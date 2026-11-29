@@ -131,7 +131,7 @@ description: "MG996Rサーボを使った首振り機能。コントローラー
 
 | 接続先1 | 接続先2 | 補足 |
 | --- | --- | --- |
-| ESP32の3V3 | ブレッドボードの+極の<strong class="red">左側</strong> | 以降、左側を3.3V電圧として扱うため注意 |
+| ESP32の3.3V | ブレッドボードの+極の<strong class="red">左側</strong> | 以降、左側を3.3V電圧として扱うため注意 |
 | ESP32のGND | ブレッドボードの-極 | - |
 
 ### PCA9685
@@ -144,7 +144,7 @@ description: "MG996Rサーボを使った首振り機能。コントローラー
 | PCA9685のSCL | config.jsonの`i2c/scl`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 5<br>- config.esp32s3-devkitc1.json：GPIO 10 |
 | PCA9685のGND | ブレッドボードの-極 | - |
 
-### MG996R（首）
+### MG996R
 
 | 接続先1 | 接続先2 | 補足 |
 | --- | --- | --- |

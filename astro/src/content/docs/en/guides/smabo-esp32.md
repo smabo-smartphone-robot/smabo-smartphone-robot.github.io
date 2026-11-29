@@ -211,7 +211,7 @@ In the tables below, "Point A" and "Point B" are directly connected in the circu
 
 | Point A | Point B | Notes |
 | --- | --- | --- |
-| ESP32 3V3 | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 3.3 V rail |
+| ESP32 3.3V | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 3.3 V rail |
 | ESP32 GND | Breadboard - rail | \- |
 
 As noted above, the left and right sides of the + rail carry different voltages.

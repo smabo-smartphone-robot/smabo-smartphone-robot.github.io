@@ -137,7 +137,7 @@ In the tables below, "Point A" and "Point B" are directly connected in the circu
 
 | Point A | Point B | Notes |
 | --- | --- | --- |
-| ESP32 3V3 | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 3.3 V rail |
+| ESP32 3.3V | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 3.3 V rail |
 | ESP32 GND | Breadboard - rail | \- |
 
 ### TB6612FNG
@@ -155,17 +155,12 @@ In the tables below, "Point A" and "Point B" are directly connected in the circu
 | TB6612FNG VCC | Breadboard + rail (<strong class="red">left</strong> side) | Logic power (3.3 V) |
 | TB6612FNG GND | Breadboard - rail | The TB6612FNG has three GND pins; connect all of them to the breadboard's - rail |
 
-### TT motor (left wheel)
+### TT motor
 
 | Point A | Point B | Notes |
 | --- | --- | --- |
 | TT motor (left wheel) terminal 1 | TB6612FNG A01 | \- |
 | TT motor (left wheel) terminal 2 | TB6612FNG A02 | If the wheel turns the wrong way, swap terminals 1 and 2 |
-
-### TT motor (right wheel)
-
-| Point A | Point B | Notes |
-| --- | --- | --- |
 | TT motor (right wheel) terminal 1 | TB6612FNG B02 | \- |
 | TT motor (right wheel) terminal 2 | TB6612FNG B01 | If the wheel turns the wrong way, swap terminals 1 and 2 |
 

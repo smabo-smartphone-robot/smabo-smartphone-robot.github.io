@@ -110,7 +110,7 @@ In the tables below, "Point A" and "Point B" are directly connected in the circu
 
 | Point A | Point B | Notes |
 | --- | --- | --- |
-| ESP32 3V3 | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 3.3 V rail |
+| ESP32 3.3V | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 3.3 V rail |
 | ESP32 GND | Breadboard - rail | \- |
 
 ### TB6612FNG
@@ -128,7 +128,7 @@ In the tables below, "Point A" and "Point B" are directly connected in the circu
 | TB6612FNG VCC | Breadboard + rail (<strong class="red">left</strong> side) | Logic power (3.3 V) |
 | TB6612FNG GND | Breadboard - rail | The TB6612FNG has three GND pins; connect all of them to the breadboard's - rail |
 
-### DG01D-E (left wheel)
+### DG01D-E
 
 | Point A | Point B | Notes |
 | --- | --- | --- |
@@ -138,11 +138,6 @@ In the tables below, "Point A" and "Point B" are directly connected in the circu
 | DG01D-E (left wheel) V | Breadboard + rail (<strong class="red">left</strong> side) | Encoder power (3.3 V); H1 and H2 also use this voltage |
 | DG01D-E (left wheel) M+ | TB6612FNG A02 | \- |
 | DG01D-E (left wheel) M- | TB6612FNG A01 | \- |
-
-### DG01D-E (right wheel)
-
-| Point A | Point B | Notes |
-| --- | --- | --- |
 | DG01D-E (right wheel) G | Breadboard - rail | \- |
 | DG01D-E (right wheel) H1 | ESP32 pin set in config.json `encoder/right/a` | Default pins:<br>- config.esp32-classic.json: GPIO 22<br>- config.esp32s3-devkitc1.json: GPIO 2 |
 | DG01D-E (right wheel) H2 | ESP32 pin set in config.json `encoder/right/b` | Default pins:<br>- config.esp32-classic.json: GPIO 23<br>- config.esp32s3-devkitc1.json: GPIO 1 |

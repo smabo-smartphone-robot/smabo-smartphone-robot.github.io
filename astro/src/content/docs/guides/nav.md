@@ -111,7 +111,7 @@ SAD101購入時についていた、<strong class="red">+極のジャンプワ�
 
 | 接続先1 | 接続先2 | 補足 |
 | --- | --- | --- |
-| ESP32の3V3 | ブレッドボードの+極の<strong class="red">左側</strong> | 以降、左側を3.3V電圧として扱うため注意 |
+| ESP32の3.3V | ブレッドボードの+極の<strong class="red">左側</strong> | 以降、左側を3.3V電圧として扱うため注意 |
 | ESP32のGND | ブレッドボードの-極 | - |
 
 ### TB6612FNG
@@ -129,7 +129,7 @@ SAD101購入時についていた、<strong class="red">+極のジャンプワ�
 | TB6612FNGのVCC | ブレッドボードの+極の<strong class="red">左側</strong> | ロジックの電源（3.3V） |
 | TB6612FNGのGND | ブレッドボードの-極 | TB6612FNGには3つGNDピンがありますが、全てブレッドボードの-極に挿してください |
 
-### DG01D-E（左車輪）
+### DG01D-E
 
 | 接続先1 | 接続先2 | 補足 |
 | --- | --- | --- |
@@ -139,11 +139,6 @@ SAD101購入時についていた、<strong class="red">+極のジャンプワ�
 | DG01D-E（左車輪）のV | ブレッドボードの+極の<strong class="red">左側</strong> | エンコーダの電源（3.3V）。H1・H2の信号もこの電圧になる |
 | DG01D-E（左車輪）のM+ | TB6612FNGのA02 | - |
 | DG01D-E（左車輪）のM- | TB6612FNGのA01 | - |
-
-### DG01D-E（右車輪）
-
-| 接続先1 | 接続先2 | 補足 |
-| --- | --- | --- |
 | DG01D-E（右車輪）のG | ブレッドボードの-極 | - |
 | DG01D-E（右車輪）のH1 | config.jsonの`encoder/right/a`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 22<br>- config.esp32s3-devkitc1.json：GPIO 2 |
 | DG01D-E（右車輪）のH2 | config.jsonの`encoder/right/b`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 23<br>- config.esp32s3-devkitc1.json：GPIO 1 |

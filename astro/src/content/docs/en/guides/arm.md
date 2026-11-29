@@ -195,7 +195,7 @@ In the tables below, "Point A" and "Point B" are directly connected in the circu
 
 | Point A | Point B | Notes |
 | --- | --- | --- |
-| ESP32 3V3 | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 3.3 V rail |
+| ESP32 3.3V | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 3.3 V rail |
 | ESP32 GND | Breadboard - rail | \- |
 
 ### PCA9685
@@ -208,28 +208,13 @@ In the tables below, "Point A" and "Point B" are directly connected in the circu
 | PCA9685 SCL | ESP32 pin set in config.json `i2c/scl` | Default pins:<br>- config.esp32-classic.json: GPIO 5<br>- config.esp32s3-devkitc1.json: GPIO 10 |
 | PCA9685 GND | Breadboard - rail | \- |
 
-### SG90 (arm joint 1)
+### SG90
 
 | Point A | Point B | Notes |
 | --- | --- | --- |
 | SG90 (arm joint 1) connector | PCA9685 channel 3 | Insert so the brown wire (GND) is on the PCA9685's GND side |
-
-### SG90 (arm joint 2)
-
-| Point A | Point B | Notes |
-| --- | --- | --- |
 | SG90 (arm joint 2) connector | PCA9685 channel 4 | Insert so the brown wire (GND) is on the PCA9685's GND side |
-
-### SG90 (arm joint 3)
-
-| Point A | Point B | Notes |
-| --- | --- | --- |
 | SG90 (arm joint 3) connector | PCA9685 channel 5 | Insert so the brown wire (GND) is on the PCA9685's GND side |
-
-### SG90 (arm joint 4)
-
-| Point A | Point B | Notes |
-| --- | --- | --- |
 | SG90 (arm joint 4) connector | PCA9685 channel 6 | Insert so the brown wire (GND) is on the PCA9685's GND side |
 
 <br />

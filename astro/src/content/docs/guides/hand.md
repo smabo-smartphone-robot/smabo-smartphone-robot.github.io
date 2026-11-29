@@ -128,7 +128,7 @@ description: "ハンドのコントローラー制御とランダム制御を実
 
 | 接続先1 | 接続先2 | 補足 |
 | --- | --- | --- |
-| ESP32の3V3 | ブレッドボードの+極の<strong class="red">左側</strong> | 以降、左側を3.3V電圧として扱うため注意 |
+| ESP32の3.3V | ブレッドボードの+極の<strong class="red">左側</strong> | 以降、左側を3.3V電圧として扱うため注意 |
 | ESP32のGND | ブレッドボードの-極 | - |
 
 ### PCA9685
@@ -141,16 +141,11 @@ description: "ハンドのコントローラー制御とランダム制御を実
 | PCA9685のSCL | config.jsonの`i2c/scl`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 5<br>- config.esp32s3-devkitc1.json：GPIO 10 |
 | PCA9685のGND | ブレッドボードの-極 | - |
 
-### SG90（左手）
+### SG90
 
 | 接続先1 | 接続先2 | 補足 |
 | --- | --- | --- |
 | SG90（左手）のコネクタ | PCA9685のchannel 0 | - |
-
-### SG90（右手）
-
-| 接続先1 | 接続先2 | 補足 |
-| --- | --- | --- |
 | SG90（右手）のコネクタ | PCA9685のchannel 1 | - |
 
 <br>

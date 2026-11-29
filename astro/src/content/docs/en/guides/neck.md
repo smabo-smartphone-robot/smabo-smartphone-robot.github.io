@@ -141,7 +141,7 @@ In the tables below, "Point A" and "Point B" are directly connected in the circu
 
 | Point A | Point B | Notes |
 | --- | --- | --- |
-| ESP32 3V3 | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 3.3 V rail |
+| ESP32 3.3V | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 3.3 V rail |
 | ESP32 GND | Breadboard - rail | \- |
 
 ### PCA9685
@@ -154,7 +154,7 @@ In the tables below, "Point A" and "Point B" are directly connected in the circu
 | PCA9685 SCL | ESP32 pin set in config.json `i2c/scl` | Default pins:<br>- config.esp32-classic.json: GPIO 5<br>- config.esp32s3-devkitc1.json: GPIO 10 |
 | PCA9685 GND | Breadboard - rail | \- |
 
-### MG996R (neck)
+### MG996R
 
 | Point A | Point B | Notes |
 | --- | --- | --- |
