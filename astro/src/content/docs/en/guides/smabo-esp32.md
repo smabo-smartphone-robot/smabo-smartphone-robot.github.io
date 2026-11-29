@@ -35,16 +35,16 @@ The following parts are required to implement this feature.
 
 | Part | Product URL | Notes |
 | --- | --- | --- |
-| ESP32-DevKitC | [link](https://www.amazon.co.jp/ESP32-DevKitC-Bluetooth-機能マイクロコントローラー-TYPE-C-デュアルコアボード/dp/B0GTY64KDC/ref=asc_df_B0GTY64KDC?mcid=350a4550c70e3d30953041512ffe110a&tag=jpgo-22&linkCode=df0&hvadid=792079627413&hvpos=&hvnetw=g&hvrand=17366440597157412973&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9199153&hvtargid=pla-2484301629565&hvocijid=17366440597157412973-B0GTY64KDC-&hvexpln=0&th=1) | Compatible alternatives OK |
-| Breadboard (SAD101)<br> | [link](https://www.amazon.co.jp/サンハヤト-ニューブレッドボード-SAD-101/dp/B00DSKCS68?th=1) | Standard breadboards have 5 holes per row, but this one has 6 — required for the ESP32's width. |
-| Jump wires | [link](https://www.amazon.co.jp/ELEGOO-120pcs%E5%A4%9A%E8%89%B2%E3%83%87%E3%83%A5%E3%83%9D%E3%83%B3%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC%E3%80%81arduino%E7%94%A8%E3%83%AF%E3%82%A4%E3%83%A4%E2%80%94%E3%82%B2%E2%80%94%E3%82%B828AWG-%E3%82%AA%E3%82%B9-%E3%83%A1%E3%82%B9-%E3%82%AA%E3%82%B9-%E3%82%AA%E3%82%B9-%E2%80%93%E3%83%A1%E3%82%B9-%E3%83%96%E3%83%AC%E3%83%83%E3%83%89%E3%83%9C%E3%83%BC%E3%83%89%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC/dp/B06Y48V9DL) | \- |
-| Battery box (AA ×4, battery-snap compatible) | [link](https://www.amazon.co.jp/dp/B011IJQ4DI?ref_=ppx_hzsearch_conn_dt_b_fed_asin_title_3) | Battery snap version is recommended for easier handling. |
+| ESP32-DevKitC | [link](https://www.amazon.co.jp/dp/B0GTY64KDC) | Compatible alternatives OK |
+| Breadboard (SAD101)<br> | [link](https://www.amazon.co.jp/dp/B00DSKCS68) | Standard breadboards have 5 holes per row, but this one has 6 — required for the ESP32's width. |
+| Jump wires | [link](https://www.amazon.co.jp/dp/B06Y48V9DL) | \- |
+| Battery box (AA ×4, battery-snap compatible) | [link](https://www.amazon.co.jp/dp/B011IJQ4DI) | Battery snap version is recommended for easier handling. |
 | Battery snap (for battery box) | [link](https://www.monotaro.com/p/6866/1105/) | A version with connector pins is recommended — easier to insert into the breadboard and less likely to come loose. |
-| Rechargeable AA batteries × 4 | [link](https://www.amazon.co.jp/Amazon%E3%83%99%E3%83%BC%E3%82%B7%E3%83%83%E3%82%AF-AmazonBasics-HR-3UTG-AMZN-%E5%85%85%E9%9B%BB%E5%BC%8F%E3%83%8B%E3%83%83%E3%82%B1%E3%83%AB%E6%B0%B4%E7%B4%A0%E9%9B%BB%E6%B1%A0-%E6%9C%80%E5%B0%8F%E5%AE%B9%E9%87%8F1900mAh%E3%80%81%E7%B4%841000%E5%9B%9E%E4%BD%BF%E7%94%A8%E5%8F%AF%E8%83%BD/dp/B00CWNMV4G/) | Rechargeable batteries are recommended. |
-| Battery charger | [link](https://www.amazon.co.jp/%E3%80%90Amazon-co-jp%E9%99%90%E5%AE%9A%E3%80%91%E3%83%91%E3%83%8A%E3%82%BD%E3%83%8B%E3%83%83%E3%82%AF-%E6%80%A5%E9%80%9F%E5%85%85%E9%9B%BB%E5%99%A8-%E5%8D%983%E5%BD%A2%E3%83%BB%E5%8D%984%E5%BD%A2-%E9%BB%92-BQ-CC73AM-K/dp/B07FQJJ58Z/) | \- |
-| Servo motor driver PCA9685 | [link](https://www.amazon.co.jp/HiLetgo-PCA9685-16%E3%83%81%E3%83%A3%E3%83%B3%E3%83%8D%E3%83%AB-12-%E3%83%93%E3%83%83%E3%83%88-Arduino%E3%81%AB%E5%AF%BE%E5%BF%9C/dp/B01D1D0CX2/) | Compatible alternatives OK, but only needed if implementing Hand / Neck / Robot Arm features. |
-| Mini breadboard | [link](https://www.amazon.co.jp/Rasbee-SYB-170-%E3%83%9F%E3%83%8B%E3%83%96%E3%83%AC%E3%83%83%E3%83%89%E3%83%9C%E3%83%BC%E3%83%89-%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%881%E5%80%8B-%E4%B8%A6%E8%A1%8C%E8%BC%B8%E5%85%A5%E5%93%81/dp/B01KRAS4NC/) | Choose one with an adhesive backing. |
-| TB6612FNG dual motor driver | [link](https://www.amazon.co.jp/TB6612FNG%E6%90%AD%E8%BC%89-%E3%83%87%E3%83%A5%E3%82%A2%E3%83%AB%E3%83%A2%E3%83%BC%E3%82%BF%E3%83%BC%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90-%E3%83%94%E3%83%B3%E3%83%98%E3%83%83%E3%83%80%E4%BB%98%E3%81%8D-%E5%AE%9F%E8%A3%85%E6%B8%88%E3%81%A7%E3%81%99%E3%81%90%E4%BD%BF%E3%81%88%E3%81%BE%E3%81%99-1-2A%C3%972%E5%87%BA%E5%8A%9B/dp/B09C5MSYCC/) | Compatible alternatives OK (though a version without pre-soldered pin headers will require soldering yourself).<br><br>Only needed if implementing Mobile Robot / Encoder Mobile Robot features. |
+| Rechargeable AA batteries × 4 | [link](https://www.amazon.co.jp/dp/B00CWNMV4G) | Rechargeable batteries are recommended. |
+| Battery charger | [link](https://www.amazon.co.jp/dp/B07FQJJ58Z) | \- |
+| Servo motor driver PCA9685 | [link](https://www.amazon.co.jp/dp/B01D1D0CX2) | Compatible alternatives OK, but only needed if implementing Hand / Neck / Robot Arm features. |
+| Mini breadboard | [link](https://www.amazon.co.jp/dp/B01KRAS4NC) | Choose one with an adhesive backing. |
+| TB6612FNG dual motor driver | [link](https://www.amazon.co.jp/dp/B09C5MSYCC) | Compatible alternatives OK (though a version without pre-soldered pin headers will require soldering yourself).<br><br>Only needed if implementing Mobile Robot / Encoder Mobile Robot features. |
 
 ## 3D Printing Parts
 
@@ -133,7 +133,9 @@ The SAD101 ships with a jumper wire inserted in the middle of the + rail.
 In smabo, the + rail is split into two zones:
 
 - **Right** side of + rail → 6 V (battery box)
-- **Left** side of + rail → 5 V (ESP32 output)
+- **Left** side of + rail → 3.3 V (ESP32 output)
+
+The left side is 3.3 V so that no signal above 3.3 V reaches the ESP32's signal pins (they are 3.3 V pins).
 
 ![Breadboard power rails](/images/esp32_breadboard_power_rails.png)
 
@@ -209,12 +211,12 @@ In the tables below, "Point A" and "Point B" are directly connected in the circu
 
 | Point A | Point B | Notes |
 | --- | --- | --- |
-| ESP32 5V | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 5 V rail |
+| ESP32 3V3 | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 3.3 V rail |
 | ESP32 GND | Breadboard - rail | \- |
 
 As noted above, the left and right sides of the + rail carry different voltages.
 
-- Mixing 6 V and 5 V on the same rail half will <strong class="red">damage the ESP32 and actuators</strong>.
+- Mixing 6 V and 3.3 V on the same rail half will <strong class="red">damage the ESP32 and actuators</strong>.
 
 Please wire carefully.
 

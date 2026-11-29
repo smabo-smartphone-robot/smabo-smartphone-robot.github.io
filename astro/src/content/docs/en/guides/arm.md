@@ -195,7 +195,7 @@ In the tables below, "Point A" and "Point B" are directly connected in the circu
 
 | Point A | Point B | Notes |
 | --- | --- | --- |
-| ESP32 5V | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 5 V rail |
+| ESP32 3V3 | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 3.3 V rail |
 | ESP32 GND | Breadboard - rail | \- |
 
 ### PCA9685
@@ -203,7 +203,7 @@ In the tables below, "Point A" and "Point B" are directly connected in the circu
 | Point A | Point B | Notes |
 | --- | --- | --- |
 | PCA9685 V+ | Breadboard + rail (<strong class="red">right</strong> side) | Servo power (6 V) |
-| PCA9685 VCC | Breadboard + rail (<strong class="red">left</strong> side) | \- |
+| PCA9685 VCC | Breadboard + rail (<strong class="red">left</strong> side) | Logic power (3.3 V); SDA and SCL also use this voltage |
 | PCA9685 SDA | ESP32 pin set in config.json `i2c/sda` | Default pins:<br>- config.esp32-classic.json: GPIO 18<br>- config.esp32s3-devkitc1.json: GPIO 11 |
 | PCA9685 SCL | ESP32 pin set in config.json `i2c/scl` | Default pins:<br>- config.esp32-classic.json: GPIO 5<br>- config.esp32s3-devkitc1.json: GPIO 10 |
 | PCA9685 GND | Breadboard - rail | \- |

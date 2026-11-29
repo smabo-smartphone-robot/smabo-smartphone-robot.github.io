@@ -36,16 +36,16 @@ smabo-esp32は
 
 | 部品名 | 商品URL | 備考 |
 | --- | --- | --- |
-| ESP32-DevKitC | [link](https://www.amazon.co.jp/ESP32-DevKitC-Bluetooth-機能マイクロコントローラー-TYPE-C-デュアルコアボード/dp/B0GTY64KDC/ref=asc_df_B0GTY64KDC?mcid=350a4550c70e3d30953041512ffe110a&tag=jpgo-22&linkCode=df0&hvadid=792079627413&hvpos=&hvnetw=g&hvrand=17366440597157412973&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9199153&hvtargid=pla-2484301629565&hvocijid=17366440597157412973-B0GTY64KDC-&hvexpln=0&th=1) | 互換品でも可 |
-| ブレッドボード（SAD101）<br> | [link](https://www.amazon.co.jp/サンハヤト-ニューブレッドボード-SAD-101/dp/B00DSKCS68?th=1) | 一般的なブレッドボードは5穴ですが、こちらは6穴になっています。<br>6穴でないとESP32のサイズ的に横幅が足りないので注意してください |
-| ジャンプワイヤー | [link](https://www.amazon.co.jp/ELEGOO-120pcs%E5%A4%9A%E8%89%B2%E3%83%87%E3%83%A5%E3%83%9D%E3%83%B3%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC%E3%80%81arduino%E7%94%A8%E3%83%AF%E3%82%A4%E3%83%A4%E2%80%94%E3%82%B2%E2%80%94%E3%82%B828AWG-%E3%82%AA%E3%82%B9-%E3%83%A1%E3%82%B9-%E3%82%AA%E3%82%B9-%E3%82%AA%E3%82%B9-%E2%80%93%E3%83%A1%E3%82%B9-%E3%83%96%E3%83%AC%E3%83%83%E3%83%89%E3%83%9C%E3%83%BC%E3%83%89%E3%82%B8%E3%83%A3%E3%83%B3%E3%83%91%E3%83%BC%E3%83%AF%E3%82%A4%E3%83%A4%E3%83%BC/dp/B06Y48V9DL?ref_=Oct_d_obs_d_3332721051_0&pd_rd_w=uPj7Z&content-id=amzn1.sym.017d4a3b-167e-4891-9b01-9ac16ba095fb&pf_rd_p=017d4a3b-167e-4891-9b01-9ac16ba095fb&pf_rd_r=D57C194X1NH6BZACFEPS&pd_rd_wg=FydDx&pd_rd_r=327745d6-16b1-418c-b484-4cea112fb00b&pd_rd_i=B06Y48V9DL) | - |
-| 電池ボックス（単3×4本、電池スナップ対応） | [link](https://www.amazon.co.jp/dp/B011IJQ4DI?ref_=ppx_hzsearch_conn_dt_b_fed_asin_title_3) | 電池スナップ対応の方が、取り回しが良いのでお勧めです。 |
-| 電池スナップ（電池ボックス用） | [link](https://www.monotaro.com/p/6866/1105/?cq_med=pla&cq_plt=gp&utm_medium=cpc&utm_source=google&utm_campaign=246-833-4061_23030379799_shopping&utm_content=&utm_term=__x_&utm_id=68661105&gad_source=1&gad_campaignid=23030381413&gbraid=0AAAAADNqOHDvKsE6jsbG6KMsfUBQKF9m5&gclid=Cj0KCQjw2_TQBhCnARIsAF3-XhxFdH-a3GLjp_a8Hy-Uc7kuFklTykWT1kFLZzA1D76_B6tY7Rw4P34aAsPaEALw_wcB) | コネクタピン付きの方が、ブレッドボードに差しやすくて、抜けにくいのでお勧めです。 |
-| 充電式単三電池 × 4 | [link](https://www.amazon.co.jp/Amazon%E3%83%99%E3%83%BC%E3%82%B7%E3%83%83%E3%82%AF-AmazonBasics-HR-3UTG-AMZN-%E5%85%85%E9%9B%BB%E5%BC%8F%E3%83%8B%E3%83%83%E3%82%B1%E3%83%AB%E6%B0%B4%E7%B4%A0%E9%9B%BB%E6%B1%A0-%E6%9C%80%E5%B0%8F%E5%AE%B9%E9%87%8F1900mAh%E3%80%81%E7%B4%841000%E5%9B%9E%E4%BD%BF%E7%94%A8%E5%8F%AF%E8%83%BD/dp/B00CWNMV4G/ref=sr_1_5?qid=1700364346&refinements=p_n_feature_thirteen_browse-bin%3A2314244051&s=electronics&sr=1-5&th=1) | 充電式の方がおすすめです。 |
-| 電池充電器 | [link](https://www.amazon.co.jp/%E3%80%90Amazon-co-jp%E9%99%90%E5%AE%9A%E3%80%91%E3%83%91%E3%83%8A%E3%82%BD%E3%83%8B%E3%83%83%E3%82%AF-%E6%80%A5%E9%80%9F%E5%85%85%E9%9B%BB%E5%99%A8-%E5%8D%983%E5%BD%A2%E3%83%BB%E5%8D%984%E5%BD%A2-%E9%BB%92-BQ-CC73AM-K/dp/B07FQJJ58Z/ref=sr_1_5?keywords=%E9%9B%BB%E6%B1%A0+%E5%85%85%E9%9B%BB%E5%99%A8&qid=1700402201&sr=8-5) | - |
-| サーボモータドライバ PCA9685 | [link](https://www.amazon.co.jp/HiLetgo-PCA9685-16%E3%83%81%E3%83%A3%E3%83%B3%E3%83%8D%E3%83%AB-12-%E3%83%93%E3%83%83%E3%83%88-Arduino%E3%81%AB%E5%AF%BE%E5%BF%9C/dp/B01D1D0CX2/ref=asc_df_B01D1D0CX2/?tag=jpgo-22&linkCode=df0&hvadid=218134682078&hvpos=&hvnetw=g&hvrand=18016470498878566809&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=1009487&hvtargid=pla-439629573722&psc=1&mcid=d238c727398c34ec915ad739f9f6f977) | 互換品でも可<br><br>「ハンド」「首振り」「ロボットアーム」のページの内容を実装する際に必要です。<br>これらの内容を実施しない場合は不要 |
-| ミニブレッドボード | [link](https://www.amazon.co.jp/Rasbee-SYB-170-%E3%83%9F%E3%83%8B%E3%83%96%E3%83%AC%E3%83%83%E3%83%89%E3%83%9C%E3%83%BC%E3%83%89-%E3%83%9B%E3%83%AF%E3%82%A4%E3%83%881%E5%80%8B-%E4%B8%A6%E8%A1%8C%E8%BC%B8%E5%85%A5%E5%93%81/dp/B01KRAS4NC/ref=asc_df_B01KRAS4NC?mcid=320216956bbd38fd8ecf662666249eee&tag=jpgo-22&linkCode=df0&hvadid=707442675525&hvpos=&hvnetw=g&hvrand=452252090448367071&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9199153&hvtargid=pla-1457964925645&psc=1&hvocijid=452252090448367071-B01KRAS4NC-&hvexpln=0) | 裏面が粘着テープになっているもの |
-| TB6612FNG搭載 デュアルモータードライバ | [link](https://www.amazon.co.jp/TB6612FNG%E6%90%AD%E8%BC%89-%E3%83%87%E3%83%A5%E3%82%A2%E3%83%AB%E3%83%A2%E3%83%BC%E3%82%BF%E3%83%BC%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90-%E3%83%94%E3%83%B3%E3%83%98%E3%83%83%E3%83%80%E4%BB%98%E3%81%8D-%E5%AE%9F%E8%A3%85%E6%B8%88%E3%81%A7%E3%81%99%E3%81%90%E4%BD%BF%E3%81%88%E3%81%BE%E3%81%99-1-2A%C3%972%E5%87%BA%E5%8A%9B/dp/B09C5MSYCC/ref=asc_df_B09C5MSYCC?mcid=de7a458999ca33708a5f7f016232bffc&tag=jpgo-22&linkCode=df0&hvadid=707474905432&hvpos=&hvnetw=g&hvrand=18243089933930576889&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9199153&hvtargid=pla-1422675660387&psc=1&hvocijid=18243089933930576889-B09C5MSYCC-&hvexpln=0) | 互換品でも可（ただし、ピンヘッダ付きでないものは自分ではんだ付けする必要があります）<br><br>「移動ロボット」「エンコーダ付き移動ロボット」のページの内容を実装する際に必要です。<br>これらの内容を実施しない場合は不要 |
+| ESP32-DevKitC | [link](https://www.amazon.co.jp/dp/B0GTY64KDC) | 互換品でも可 |
+| ブレッドボード（SAD101）<br> | [link](https://www.amazon.co.jp/dp/B00DSKCS68) | 一般的なブレッドボードは5穴ですが、こちらは6穴になっています。<br>6穴でないとESP32のサイズ的に横幅が足りないので注意してください |
+| ジャンプワイヤー | [link](https://www.amazon.co.jp/dp/B06Y48V9DL) | - |
+| 電池ボックス（単3×4本、電池スナップ対応） | [link](https://www.amazon.co.jp/dp/B011IJQ4DI) | 電池スナップ対応の方が、取り回しが良いのでお勧めです。 |
+| 電池スナップ（電池ボックス用） | [link](https://www.monotaro.com/p/6866/1105/) | コネクタピン付きの方が、ブレッドボードに差しやすくて、抜けにくいのでお勧めです。 |
+| 充電式単三電池 × 4 | [link](https://www.amazon.co.jp/dp/B00CWNMV4G) | 充電式の方がおすすめです。 |
+| 電池充電器 | [link](https://www.amazon.co.jp/dp/B07FQJJ58Z) | - |
+| サーボモータドライバ PCA9685 | [link](https://www.amazon.co.jp/dp/B01D1D0CX2) | 互換品でも可<br><br>「ハンド」「首振り」「ロボットアーム」のページの内容を実装する際に必要です。<br>これらの内容を実施しない場合は不要 |
+| ミニブレッドボード | [link](https://www.amazon.co.jp/dp/B01KRAS4NC) | 裏面が粘着テープになっているもの |
+| TB6612FNG搭載 デュアルモータードライバ | [link](https://www.amazon.co.jp/dp/B09C5MSYCC) | 互換品でも可（ただし、ピンヘッダ付きでないものは自分ではんだ付けする必要があります）<br><br>「移動ロボット」「エンコーダ付き移動ロボット」のページの内容を実装する際に必要です。<br>これらの内容を実施しない場合は不要 |
 
 ## パーツの印刷
 
@@ -106,11 +106,13 @@ SAD101は購入時の状態では、＋極の真ん中にジャンプワイヤ�
 
 smaboでは、
 - +極の「**右側**」を6V電源（乾電池×4）用
-- +極の「**左側**」を5V電源（ESP32からの出力）用
+- +極の「**左側**」を3.3V電源（ESP32からの出力）用
 
 として使用します。
 
-![ブレッドボードの電源レーン（5V電源用）](/images/esp32_breadboard_power_rails.png)
+※ 左側を3.3Vにするのは、ESP32の信号ピン（3.3V系）に、3.3Vより高い電圧の信号が入らないようにするためです。
+
+![ブレッドボードの電源レーン（左側が3.3V、右側が6V）](/images/esp32_breadboard_power_rails.png)
 
 <br>
 
@@ -189,11 +191,11 @@ SAD101購入時についていた、<strong class="red">+極のジャンプワ�
 
 | 接続先1 | 接続先2 | 補足 |
 | --- | --- | --- |
-| ESP32の5V | ブレッドボードの+極の<strong class="red">左側</strong> | 以降、左側を5V電圧として扱うため注意 |
+| ESP32の3V3 | ブレッドボードの+極の<strong class="red">左側</strong> | 以降、左側を3.3V電圧として扱うため注意 |
 | ESP32のGND | ブレッドボードの-極 | - |
 
 先述したように、+極は右側と左側で扱う電圧が異なるため
-- 今後の配線で、<strong class="red">+極の片方に6V, 5V電源を混在させると、ESP32やアクチュエータが破損する原因になる</strong>
+- 今後の配線で、<strong class="red">+極の片方に6V, 3.3V電源を混在させると、ESP32やアクチュエータが破損する原因になる</strong>
 
 ため、配線の際は十分に注意してください。
 

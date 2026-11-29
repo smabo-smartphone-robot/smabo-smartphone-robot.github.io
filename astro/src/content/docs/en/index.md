@@ -50,7 +50,14 @@ hero:
 
 <div style="text-align: center;">
   <h2>Advanced control</h2>
-  Advanced control like navigation and motion planning too (ROS-compatible)
+  <div class="media-cover">
+    <video autoplay loop muted playsinline style="max-width:100%">
+      <source src="/video/ros_nav_plan.mp4" type="video/mp4">
+    </video>
+    <div class="media-cover__overlay">
+      <p>Advanced control like navigation and motion planning too (ROS-compatible)</p>
+    </div>
+  </div>
 </div>
 
 <div class="cta-block" style="text-align: center;">
