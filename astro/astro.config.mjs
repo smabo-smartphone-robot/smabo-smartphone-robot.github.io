@@ -94,7 +94,7 @@ export default defineConfig({
 						{ label: '🔄 首振り', translations: { en: "🔄 Head Rotation" }, slug: 'guides/neck' },
 						{ label: '🚗 移動ロボット', translations: { en: "🚗 Mobile Robot" }, slug: 'guides/mobile' },
 						{ label: '🦾 ロボットアーム', translations: { en: "🦾 Robot Arm" }, slug: 'guides/arm' },
-						{ label: '⚙️ エンコーダ付', translations: { en: "⚙️ w/ Encoder" }, slug: 'guides/encmobile', badge: { text: { ja: '準備中', en: 'Coming soon' }, variant: 'note' } },
+						{ label: '⚙️ エンコーダ付', translations: { en: "⚙️ w/ Encoder" }, slug: 'guides/encmobile' },
 					],
 				},
 				{
@@ -102,7 +102,7 @@ export default defineConfig({
 					translations: { en: 'ROS' },
 					items: [
 						{ label: '🤖 brain-ros', translations: { en: "🤖 brain-ros" }, slug: 'guides/brainros' },
-						{ label: '🗺️ ナビゲーション', translations: { en: "🗺️ Navigation" }, slug: 'guides/nav', badge: { text: { ja: '準備中', en: 'Coming soon' }, variant: 'note' } },
+						{ label: '🗺️ ナビゲーション', translations: { en: "🗺️ Navigation" }, slug: 'guides/nav' },
 						{ label: '📐 動作計画', translations: { en: "📐 Motion Planning" }, slug: 'guides/plan' },
 					],
 				},

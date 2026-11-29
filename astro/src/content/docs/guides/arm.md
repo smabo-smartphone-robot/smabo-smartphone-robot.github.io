@@ -291,7 +291,7 @@ smabo-webの「Config」タブの「Modes/servos」にて、各サーボの設�
 
 次回は、以下ロードマップの
 
-- [動作計画（準備中）](/guides/plan/)
+- [動作計画](/guides/plan/)
 
 について解説します。
 
