@@ -40,7 +40,11 @@ Specifically, you will:
 
 In addition to the parts from [Encoder Mobile Robot](/en/guides/encmobile/) and [brain-ros](/en/guides/brainros/), you need the following.
 
-| Part | Product URL | Notes |
+:::note[Buying outside Japan]
+The links go to shops in Japan and are only examples. These are common parts: search for the name or model number in the first column at a shop near you.
+:::
+
+| Part | Example (Japanese shop) | Notes |
 | --- | --- | --- |
 | LiDAR (LDROBOT LD19) | \- | \- |
 | Breadboard-to-JST ZHR cable (4-pin, 1.5 mm pitch, single connector) | [link](https://www.marutsu.co.jp/GoodsDetail.jsp?salesGoodsCode=2238003) | Connects the LD19 to the ESP32 (not needed if it comes with your LD19) |

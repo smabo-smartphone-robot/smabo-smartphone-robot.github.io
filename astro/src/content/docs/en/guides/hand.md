@@ -39,7 +39,11 @@ Specifically, you will implement:
 
 In addition to the parts from [smabo-esp32](/en/guides/smabo-esp32/), you need the following.
 
-| Part | Product URL | Notes |
+:::note[Buying outside Japan]
+The links go to shops in Japan and are only examples. These are common parts: search for the name or model number in the first column at a shop near you.
+:::
+
+| Part | Example (Japanese shop) | Notes |
 | --- | --- | --- |
 | SG90 × 2 | [link](https://akizukidenshi.com/catalog/g/gM-08761/) | Compatible alternatives OK, but if the horn size differs from the genuine part, the printed parts will not fit well.<br>In that case, you may need to trim the horn or modify the 3D model. |
 

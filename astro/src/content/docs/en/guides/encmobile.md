@@ -37,7 +37,11 @@ Specifically, you will:
 
 In addition to the parts from [Mobile Robot](/en/guides/mobile/), you need the following.
 
-| Part | Product URL | Notes |
+:::note[Buying outside Japan]
+The links go to shops in Japan and are only examples. These are common parts: search for the name or model number in the first column at a shop near you.
+:::
+
+| Part | Example (Japanese shop) | Notes |
 | --- | --- | --- |
 | Hobby metal gearmotor with encoder (DG01D-E) | [link](https://www.switch-science.com/products/6374) | Used instead of the TT motors from "Mobile Robot" (2 pcs) |
 

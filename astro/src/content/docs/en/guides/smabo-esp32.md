@@ -33,7 +33,11 @@ smabo-esp32 is responsible for:
 
 The following parts are required to implement this feature.
 
-| Part | Product URL | Notes |
+:::note[Buying outside Japan]
+The links go to shops in Japan and are only examples. These are common parts: search for the name or model number in the first column at a shop near you.
+:::
+
+| Part | Example (Japanese shop) | Notes |
 | --- | --- | --- |
 | ESP32-DevKitC | [link](https://www.amazon.co.jp/dp/B0GTY64KDC) | Compatible alternatives OK |
 | Breadboard (SAD101)<br> | [link](https://www.amazon.co.jp/dp/B00DSKCS68) | Standard breadboards have 5 holes per row, but this one has 6 — required for the ESP32's width. |

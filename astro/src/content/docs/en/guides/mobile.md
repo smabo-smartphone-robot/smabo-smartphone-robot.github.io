@@ -41,7 +41,11 @@ Specifically, you will implement:
 
 In addition to the parts from [smabo-esp32](/en/guides/smabo-esp32/), you need the following.
 
-| Part | Product URL | Notes |
+:::note[Buying outside Japan]
+The links go to shops in Japan and are only examples. These are common parts: search for the name or model number in the first column at a shop near you.
+:::
+
+| Part | Example (Japanese shop) | Notes |
 | --- | --- | --- |
 | Tires for the toy DC motor | [link](https://www.amazon.co.jp/dp/B0GGBJ28H4) | Compatible tires are fine too. |
 | TT motor | [link](https://www.amazon.co.jp/dp/B0F87YT715) | The version with connector pins is recommended — easier to plug into a breadboard and less likely to slip out.<br><br>Many compatible motors exist, but if the dimensions differ significantly from a [standard TT motor](https://docs.sunfounder.com/projects/3in1-kit/ja/latest/components/component_tt_motor.html), it may not mount correctly — please check carefully. |
