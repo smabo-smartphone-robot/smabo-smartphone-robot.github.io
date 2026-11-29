@@ -38,7 +38,7 @@ Specifically, you will:
 
 ## Required Parts
 
-In addition to the parts from [Encoder Mobile Robot](/en/guides/encmobile/) and [brain-ros](/en/guides/brainros/), you need the following.
+In addition to the parts from [Encoder Mobile Robot](/en/guides/encmobile/), you need the following.
 
 :::note[Buying outside Japan]
 The links go to shops in Japan and are only examples. These are common parts: search for the name or model number in the first column at a shop near you.

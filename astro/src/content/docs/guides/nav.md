@@ -39,7 +39,7 @@ description: "必要な構成：smabo-app + smabo-esp32 + smabo-brain-ros"
 
 ## 必要パーツ
 
-「[エンコーダ付移動ロボット](/guides/encmobile/)」「[brain-ros](/guides/brainros/)」のパーツに加えて、以下のパーツが必要です。
+「[エンコーダ付移動ロボット](/guides/encmobile/)」のパーツに加えて、以下のパーツが必要です。
 
 | 部品名 | 商品URL | 備考 |
 | --- | --- | --- |
