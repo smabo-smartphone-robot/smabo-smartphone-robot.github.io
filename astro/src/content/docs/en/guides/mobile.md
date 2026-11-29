@@ -43,9 +43,9 @@ In addition to the parts from [smabo-esp32](/en/guides/smabo-esp32/), you need t
 
 | Part | Product URL | Notes |
 | --- | --- | --- |
-| Tires for the toy DC motor | [link](https://www.amazon.co.jp/EQWQSIXD-2枚スマートカーシャーシおもちゃのホイールTTギアモーターホイールタイヤ/dp/B0GGBJ28H4/ref=sr_1_26?dib=eyJ2IjoiMSJ9.4FTlNQNg2PNhrQWHWCq1VDVSeuya5EkUmhYpxFsDFUfHp1VRahy96A67RIHQH9ibIRlLIzizRUjQypePRfeWYEjC4Xkv__iO89CGUyja83DKpYSqAtFlpw3HK3JZXC8l_7CbgBxyj25WMxgNvs0Vj_mTJEgCx11oV4jH8gcaw_nnoLEoOy27waXHHP1D9GAx5wk3YoJOf7mkinbBhxyengmzAsVi34v89FbE-kC8HFcbjWRNl9fKWyn4gzRqsQEidM-blg7h4gtymWS6XWF3wP_bhkNSn8PJfFi5vSQob90.NxbnVCRKi4zdC1WBt2D3W5p2zgN_rLX3CwbBS3SBa10&dib_tag=se&keywords=TTモーター+タイヤ&qid=1780323553&sr=8-26) | Compatible tires are fine too. |
-| TT motor | [link](https://www.amazon.co.jp/DIANN-Motor-Gearbox-200RPM-Ratio/dp/B0F87YT715/ref=asc_df_B0F87YT715?mcid=9b7fc4990dc0322a82a20101948464a3&tag=jpgo-22&linkCode=df0&hvadid=781176336697&hvpos=&hvnetw=g&hvrand=18345257182238334739&hvpone=&hvptwo=&hvqmt=&hvdev=c&hvdvcmdl=&hvlocint=&hvlocphy=9199153&hvtargid=pla-2449268817747&psc=1&hvocijid=18345257182238334739-B0F87YT715-&hvexpln=0) | The version with connector pins is recommended — easier to plug into a breadboard and less likely to slip out.<br><br>Many compatible motors exist, but if the dimensions differ significantly from a [standard TT motor](https://docs.sunfounder.com/projects/3in1-kit/ja/latest/components/component_tt_motor.html), it may not mount correctly — please check carefully. |
-| Universal caster S | [link](https://www.amazon.co.jp/YAHATA-%E3%81%A9%E3%81%93%E3%81%A7%E3%82%82%E3%82%AD%E3%83%A3%E3%82%B9%E3%82%BF%E3%83%BC-S%E3%83%96%E3%83%AB%E3%83%BC-S/dp/B0091GH8YU) | \- |
+| Tires for the toy DC motor | [link](https://www.amazon.co.jp/dp/B0GGBJ28H4) | Compatible tires are fine too. |
+| TT motor | [link](https://www.amazon.co.jp/dp/B0F87YT715) | The version with connector pins is recommended — easier to plug into a breadboard and less likely to slip out.<br><br>Many compatible motors exist, but if the dimensions differ significantly from a [standard TT motor](https://docs.sunfounder.com/projects/3in1-kit/ja/latest/components/component_tt_motor.html), it may not mount correctly — please check carefully. |
+| Universal caster S | [link](https://www.amazon.co.jp/dp/B0091GH8YU) | \- |
 
 ## 3D Printing Parts
 
@@ -137,7 +137,7 @@ In the tables below, "Point A" and "Point B" are directly connected in the circu
 
 | Point A | Point B | Notes |
 | --- | --- | --- |
-| ESP32 5V | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 5 V rail |
+| ESP32 3V3 | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 3.3 V rail |
 | ESP32 GND | Breadboard - rail | \- |
 
 ### TB6612FNG
@@ -152,7 +152,7 @@ In the tables below, "Point A" and "Point B" are directly connected in the circu
 | TB6612FNG BIN2 | ESP32 pin set in config.json `dc/pins/bin2` | Default pins:<br>- config.esp32-classic.json: GPIO 14<br>- config.esp32s3-devkitc1.json: GPIO 16 |
 | TB6612FNG PWMB | ESP32 pin set in config.json `dc/pins/pwmb` | Default pins:<br>- config.esp32-classic.json: GPIO 12<br>- config.esp32s3-devkitc1.json: GPIO 17 |
 | TB6612FNG VM | Breadboard + rail (<strong class="red">right</strong> side) | Motor power (6 V) |
-| TB6612FNG VCC | Breadboard + rail (<strong class="red">left</strong> side) | \- |
+| TB6612FNG VCC | Breadboard + rail (<strong class="red">left</strong> side) | Logic power (3.3 V) |
 | TB6612FNG GND | Breadboard - rail | The TB6612FNG has three GND pins; connect all of them to the breadboard's - rail |
 
 ### TT motor (left wheel)
@@ -180,7 +180,7 @@ The TB6612FNG has each pin's role printed on the back — check it carefully bef
 
 ※ Of course, once plugged into the breadboard the pin positions are mirrored left-right compared to viewing the back side — keep that in mind.<br />
 ![Pin layout on the back of the TB6612FNG motor driver](/images/mobile_tb6612fng_backside.png)<br />
-[Reference image: TB6612FNG dual motor driver (max 1.2A continuous) (Switch Science)](https://www.switch-science.com/products/385?srsltid=AfmBOopaI6nY3Kyny25gDpjTx1m8gO5k-UhwiDTIQxFYU8d_kZrGWxxc)
+[Reference image: TB6612FNG dual motor driver (max 1.2A continuous) (Switch Science)](https://www.switch-science.com/products/385)
 :::
 
 :::note[TB6612FNG wiring tip]

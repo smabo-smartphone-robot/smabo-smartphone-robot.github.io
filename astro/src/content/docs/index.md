@@ -50,7 +50,14 @@ hero:
 
 <div style="text-align: center;">
   <h2>高度な制御</h2>
-  ナビゲーションやモーションプランなどの高度な制御も（ROS対応）
+  <div class="media-cover">
+    <video autoplay loop muted playsinline style="max-width:100%">
+      <source src="/video/ros_nav_plan.mp4" type="video/mp4">
+    </video>
+    <div class="media-cover__overlay">
+      <p>ナビゲーションやモーションプランなどの高度な制御も（ROS対応）</p>
+    </div>
+  </div>
 </div>
 
 <div class="cta-block" style="text-align: center;">
