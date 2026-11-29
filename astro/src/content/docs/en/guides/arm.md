@@ -282,7 +282,7 @@ Adjust servo angles in the 'Servo' tab to move the arm.
 
 Next, the following node on the roadmap is explained:
 
-- [Motion Planning (coming soon)](/en/guides/plan/)
+- [Motion Planning](/en/guides/plan/)
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
