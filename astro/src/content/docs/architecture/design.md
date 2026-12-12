@@ -207,7 +207,7 @@ flowchart LR
 | `/pong` | `std_msgs/msg/String` | esp32 | web | /ping の応答（ESP32 → web） |
 | `/scan` | `sensor_msgs/msg/LaserScan` | esp32 | web, ext | LiDAR の距離。サーバーは web にもそのまま送る（Sensors タブの点群表示用） |
 | `/servo/command` | `trajectory_msgs/msg/JointTrajectory` | web, app, ext | esp32 | サーボの軌道 |
-| `/speech/audio` | `audio_common_msgs/msg/AudioData` | app | server, ext | 録音した音声（base64 の WAV）。スマホで「音声データを外部に送る」を選んだとき。外部のプログラムが文字にする |
+| `/speech/audio` | `audio_common_msgs/msg/AudioData` | app | server, ext | 録音した音声（base64 の WAV）。スマホの設定で「音声データ」をオンにしたとき。外部のプログラムが文字にする |
 | `/speech/recognized` | `std_msgs/msg/String` | app, ext | web, ext | 音声認識の結果（スマホの OS の認識、または外部のプログラムの認識） |
 | `/speech/say` | `std_msgs/msg/String` | web, ext | app | 読み上げる文字列 |
 | `/vision/config` | `std_msgs/msg/String` | web, app | web, app, server | 画像処理の設定（JSON） |
@@ -334,7 +334,7 @@ WebSocket を経由します。
 
 > smabo-web がプレビューを ON にしている間だけ、smabo-app は web へ映像を送ります。検出枠は smabo-web が
 > `/vision/detections` から重ねて描きます。smabo-ros へは、ブリッジがつながっていて、スマホの設定（カメラ）の
-> 「外部に送信するデータ」で「映像」がオンのときだけ送ります。
+> 「送信するデータ」で「映像」がオンのときだけ送ります。
 
 **`/look_at` — geometry_msgs/PoseStamped**（smabo-web → smabo-app、視線追従の目標）
 
@@ -377,9 +377,11 @@ WebSocket を経由します。
 
 > **音声認識の流れ**：smabo-app が端末内の音声認識（speech_to_text）でウェイクワード（カタカナ表記などの揺れも含めて照合）を見つけ、
 > 続けて話した言葉も同じ認識で文字にして `/speech/recognized` で送ります（smabo-web で確認できます）。
-> 顔をタップしても認識を始められます。スマホの設定（音声）の「外部に送信するデータ」で「音声データ」を選んだときは、
+> 顔をタップしても認識を始められます。スマホの設定（音声）の「送信するデータ」で「音声データ」だけをオンにしたときは、
 > 文字にせずに発話を録音し（16kHz モノラル、無音が 1.5 秒続いたら停止）、WAV を base64 化して `/speech/audio` で
 > 外部のプログラム（smabo-ros）へ送ります。外部のプログラムが文字にして `/speech/recognized` を返します。
+> 「音声データ」と「smabo-appで認識した文字」の両方をオンにしたときは、録音した音声を送ったあと、同じ録音を
+> smabo-app でも文字にして `/speech/recognized` で送ります（Android 13 以上）。
 
 **`/odom` — nav_msgs/Odometry**（サーバーが `/wheel_vel` を積分して生成 → smabo-web・smabo-ros）
 

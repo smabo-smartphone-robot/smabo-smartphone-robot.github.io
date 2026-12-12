@@ -251,10 +251,10 @@ Turn on the **Camera** button at the bottom of smabo-app's screen.
 
 <br>
 
-This time the phone processes the images and passes on the results, so in smabo-app's **Settings** screen, under **Camera**, turn on
+This time the phone processes the images and passes on the results, so in smabo-web's **Config** tab, under **Phone (smabo-app)** > **Camera**, turn on (this is the default)
 - Image processing results (/vision/\*)
 
-![Camera > Send outside in smabo-app's settings screen](/images/app_settings_vision_results_en.png)
+![Phone (smabo-app) > Camera > Send outside in smabo-web's Config tab](/images/app_settings_vision_results_en.png)
 
 :::note
 If you turn on **Video (WebRTC)**, the video is sent to a program outside the phone (such as one on a PC), which can then process it.

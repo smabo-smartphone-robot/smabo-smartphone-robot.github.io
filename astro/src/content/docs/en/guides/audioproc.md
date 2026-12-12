@@ -75,19 +75,19 @@ Turn on the **Voice** button at the bottom of smabo-app's screen.
 
 ![The Voice button at the bottom of smabo-app's screen](/images/app_voice_button_en.png)
 
-This time the phone recognizes speech and passes on the result, so in smabo-app's **Settings** screen, under **Voice**, choose **Text recognised on this phone** (this is the default).
+This time the phone recognizes speech and passes on the result, so in smabo-web's **Config** tab, under **Phone (smabo-app)** > **Voice**, turn on **Text recognised by smabo-app (/speech/recognized)** (this is the default).
 
-![Voice > Send outside in smabo-app's settings screen](/images/app_settings_speech_text_en.png)
+![Phone (smabo-app) > Voice > Send outside in smabo-web's Config tab](/images/app_settings_speech_text_en.png)
 
 :::note
-If you choose **Audio**, only the audio is passed to a program outside the phone (such as one on a PC), which can then process it.
+If you turn on **Audio (/speech/audio)**, the audio is passed to a program outside the phone (such as one on a PC), which can then process it.
 :::
 
 ### Speech Recognition
 
-Say **"smabo"** to smabo and its eyes light up in rainbow colors (the wake word can be changed in smabo-app's settings screen).
+Say **"smabo"** to smabo and its eyes light up in rainbow colors (the wake word can be changed in **Phone (smabo-app)** in smabo-web's **Config** tab).
 
-While the eyes are rainbow-colored, say something and speech recognition starts (the recognition language can be changed in smabo-app's settings screen).
+While the eyes are rainbow-colored, say something and speech recognition starts (the recognition language can be changed in **Phone (smabo-app)** in smabo-web's **Config** tab).
 
 ![smabo-app listening for voice input](/images/app_voice_listening.png)
 
@@ -99,7 +99,7 @@ After the eye color returns to normal, check **Recognized speech** in the **Face
 
 ### Speech Output
 
-In **Speech / Say** in the **Face** tab of smabo-web, enter any text and click the **Say** button — the phone speaks the text (the speech language can be changed in smabo-app's settings screen).
+In **Speech / Say** in the **Face** tab of smabo-web, enter any text and click the **Say** button — the phone speaks the text (the speech language can be changed in **Phone (smabo-app)** in smabo-web's **Config** tab).
 
 ![smabo speaking text entered in smabo-web](/images/app_speech_say.jpg)
 

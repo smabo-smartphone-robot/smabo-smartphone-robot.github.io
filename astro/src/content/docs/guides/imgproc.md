@@ -68,12 +68,12 @@ smabo-appの画面下にある「カメラ（Camera）」ボタンをONにして
 
 <br>
 
-今回はスマホ内部で画像処理した結果を送信するため、smabo-appの「設定（Settings）」画面の「カメラ（Camera）」で
+今回はスマホ内部で画像処理した結果を送信するため、smabo-webの「設定（Config）」タブの「スマホ (smabo-app)」→「カメラ」で
 - 画像処理の結果 (/vision/\*)
 
-をONにしてください。
+をONにしてください（初期設定ではONになっています）。
 
-![smabo-appの設定画面の「カメラ」→「外部に送信するデータ」](/images/app_settings_vision_results.png)
+![smabo-webの設定タブの「スマホ (smabo-app)」→「カメラ」→「送信するデータ」](/images/app_settings_vision_results.png)
 
 :::note
 「映像 (WebRTC)」をONにすると、映像を外部（PCなど）に送信して、そちらで画像処理することもできます。
