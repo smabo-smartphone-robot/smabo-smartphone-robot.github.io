@@ -437,7 +437,7 @@ SLAM での使い道は [スマホ IMU の評価](#スマホ-imu-の評価2026-1
 ブラウザ上の制御 UI（React / TypeScript）。タブは Face / Sensors / Drive / Servo / Vision /
 Navigation / Motion Plan / Config / Log です。smabo-app が配るので、ブラウザでスマホのアドレスを開くだけで使えます。
 サーバーに WebSocket でつなぎ（`/web` prefix）、ESP32・スマホの config / mode はサーバーの `/devices/…` を通して各機器の **REST** へ送ります。
-Navigation と Motion Plan は smabo-ros 用で、smabo-ros の rosbridge（各タブの「ROS のホスト」、既定は smabo-app のホストの `:9090`）に直接つなぎ、
+Navigation と Motion Plan は smabo-ros 用で、smabo-ros の rosbridge（各タブの「外部端末のアドレス」、既定は `smabo-ros.local:9090`）に直接つなぎ、
 roslib と 3D ビューアで Nav2 / MoveIt2 を操作します。
 Bluetooth（Web Bluetooth、Improv）で ESP32 に Wi-Fi の設定を送ることもできます。
 

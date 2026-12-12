@@ -36,7 +36,7 @@ description: "MG996Rサーボを使った首振り機能。コントローラー
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["サーボ制御値"]},{"from":"app","to":"esp32","transport":"ws","lines":["サーボ制御値"]},{"from":"web","to":"esp32","transport":"rest","lines":["esp32設定変更"]},{"from":"app","to":"web","transport":"webrtc","lines":["画像"]},{"from":"app","to":"web","transport":"ws","lines":["画像処理結果"]}]' data-active="web,app,esp32"
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["サーボ制御値","画像処理設定"]},{"from":"app","to":"esp32","transport":"ws","lines":["サーボ制御値"]},{"from":"web","to":"esp32","transport":"rest","lines":["esp32設定変更"]},{"from":"app","to":"web","transport":"webrtc","lines":["画像"]},{"from":"app","to":"web","transport":"ws","lines":["画像処理結果"]}]' data-active="web,app,esp32"
        aria-label="smabo システム構成図（首振り をハイライト）"></svg>
 </div>
 
@@ -168,7 +168,7 @@ ESP32-DevKitC（config.esp32-classic.jsonに記載のデフォルト設定の場
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続,smabo-app---esp32の接続,smabo-web---esp32の接続">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-web---esp32の接続確認">こちらの起動手順</a>」の内容を実行してください。
 
 その後、smabo-webの「設定（Config）」タブを開いてください。
 

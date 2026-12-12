@@ -28,7 +28,7 @@ description: "スマホのカメラ映像を smabo-app で画像認識（ARマ�
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"app","to":"web","transport":"webrtc","lines":["画像"]},{"from":"web","to":"app","transport":"ws","lines":["画像処理設定"]},{"from":"app","to":"web","transport":"ws","lines":["画像処理結果"]}]'
+       data-flows='[{"from":"app","to":"web","transport":"webrtc","lines":["画像"]},{"from":"web","to":"app","transport":"ws","lines":["画像処理設定"]},{"from":"app","to":"web","transport":"ws","lines":["画像処理結果"]},{"from":"app","to":"esp32","transport":"ws","lines":["サーボ・速度指令"]}]'
        aria-label="smabo システム構成図（画像処理 をハイライト）"></svg>
 </div>
 
@@ -56,7 +56,7 @@ description: "スマホのカメラ映像を smabo-app で画像認識（ARマ�
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認">こちらの起動手順</a>」の内容を実行してください。
 
 その後、smabo-webの「画像処理（Vision）」タブを開いてください。
 

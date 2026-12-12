@@ -52,7 +52,7 @@ hero:
   <h2>Advanced control</h2>
   <div class="media-cover">
     <video autoplay loop muted playsinline style="max-width:100%">
-      <source src="/video/ros_nav_plan.mp4" type="video/mp4">
+      <source src="/video/ros_nav_plan_16x9.mp4" type="video/mp4">
     </video>
     <div class="media-cover__overlay">
       <p>Advanced control like navigation and motion planning too (ROS-compatible)</p>
