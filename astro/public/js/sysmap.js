@@ -301,7 +301,7 @@
 
     /* the nodes this repository adds (smabo_ros), with their names */
     group(40, 296, 520, 184, J ? "ROS2ノード" : "ROS 2 nodes", "sys-dt__group--nodes");
-    [[J ? "オドメトリ計算" : "Odometry", "odom_node"],
+    [[J ? "オドメトリの配信" : "Odometry (ROS time)", "odom_node"],
      [J ? "カメラ映像の受信" : "Camera feed", "webrtc_camera_node"],
      [J ? "ロボットモデルの配信" : "Robot model", "robot_model_server"],
      [J ? "サーボ指令の変換" : "Servo commands", "servo_trajectory_bridge"],
