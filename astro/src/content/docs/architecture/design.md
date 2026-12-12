@@ -396,7 +396,8 @@ WebSocket を経由します。
 }
 ```
 
-> `covariance`（各 36 要素）と frame 名は、サーバーが ESP32 の `/config` の `encoder.*` から付与します（`smabo_hub` の `odometry.dart`）。オドメトリを計算するのはサーバーだけです。smabo-ros の中では、`odom_node` がこの `/odom` の時刻を ROS の時刻に付け直し、`/odom` と tf を出します。
+> `covariance`（各 36 要素）と frame 名は、サーバーが ESP32 の `/config` の `encoder.*` から付与します（`smabo_hub` の `odometry.dart`）。smabo-ros の中では、`odom_node` がこの `/odom` の時刻を ROS の時刻に付け直し、`/odom` と tf を出します。
+> 画像処理や音声認識と同じく、スマホの設定（オドメトリ）で「オドメトリを計算する」をオフにしたり、外部に送るものを「オドメトリ (/odom)」から「車輪の速さ (/wheel_vel)」に変えたりできます。そのときは smabo-ros を `odom_source:=ros` で起動すると、`odom_node` が `/wheel_vel` から同じ計算をします（2 つの計算が同じ結果になることは、smabo-protocol の `odometry_cases.json` で確かめています）。
 
 **`/ping` / `/pong` — std_msgs/String**（疎通確認。web → esp32 が `/ping`、esp32 → web が `/pong` でエコー）
 
@@ -529,7 +530,7 @@ flowchart LR
 |---|---|
 | `hub_bridge` | smabo-app のサーバー ⇄ ROS 2。サーバーから受けたトピックを送り手の prefix 付きの名前（`/esp32/scan` など）で publish し、ROS 2 の `/cmd_vel`・`/servo/command`・`/expression`・`/look_at`・`/speech/say` などをサーバーへ送る。切れたら `retry_s`（既定 2 秒）ごとにつなぎ直す |
 | relay / `restamp_relay` | prefix 付きトピックを canonical 名へ中継（ESP32 由来は ESP32 の時計を ROS の時刻に換算して stamp を付け直す） |
-| `odom_node` | サーバーの `/odom`（ROS 2 では `/server/odom`）→ ROS の時刻に付け直した `/odom` ＋ tf |
+| `odom_node` | サーバーの `/odom`（ROS 2 では `/server/odom`）→ ROS の時刻に付け直した `/odom` ＋ tf。`odom_source:=ros` では `/wheel_vel` から自分で計算 |
 | `protocol_node` | ESP32 や smabo-web が rosbridge に直接つなぐとき（`hub_url` が空）だけ使う。`/server/info` を 5 秒ごとと `/hello` の後に送る |
 | `robot_state_publisher` / `robot_model_server` | URDF の配信と、rosbridge 越しの URDF・SRDF・メッシュの提供（`/smabo/get_file`） |
 | `mode_manager` | Navigation（Nav2）と Motion Plan（MoveIt2）の排他的な起動・停止と、ロボットモデルの切り替え |
