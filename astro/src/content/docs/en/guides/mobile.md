@@ -33,7 +33,7 @@ Specifically, you will implement:
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"app","to":"brain","transport":"webrtc","lines":["Image"]},{"from":"brain","to":"esp32","transport":"ws","lines":["Velocity command"]},{"from":"web","to":"brain","transport":"ws","lines":["Velocity command"]},{"from":"brain","to":"web","transport":"webrtc","lines":["Image"]},{"from":"brain","to":"web","transport":"ws","lines":["Image processing result"]}]'
+       data-flows='[{"from":"app","to":"esp32","transport":"ws","lines":["Velocity command"]},{"from":"web","to":"app","transport":"ws","lines":["Velocity command"]},{"from":"app","to":"web","transport":"webrtc","lines":["Image"]},{"from":"app","to":"web","transport":"ws","lines":["Image processing result"]}]'
        aria-label="smabo system architecture diagram (data flow for the mobile robot highlighted)"></svg>
 </div>
 
@@ -201,7 +201,7 @@ The finished robot from this guide looks like this:<br />
 
 ### Startup Procedure
 
-Follow the steps in <a href="/en/guides/startup/" data-steps="smabo-brainの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-brain---esp32の接続,smabo-web---esp32の接続">this startup procedure</a>.
+Follow the steps in <a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続,smabo-app---esp32の接続,smabo-web---esp32の接続">this startup procedure</a>.
 
 Then open the "Config" tab in smabo-web.
 
@@ -226,6 +226,25 @@ You can control smabo's mobile robot using the controller on the "Drive" tab.
 ### Image-Processing Control
 
 This section explains image-processing based control.
+
+#### smabo-app Settings
+
+Turn on the **Camera** button at the bottom of smabo-app's screen.
+
+![The Camera button at the bottom of smabo-app's screen](/images/app_camera_button_en.png)
+
+<br>
+
+This time the phone processes the images and passes on the results, so in smabo-app's **Settings** screen, under **Camera**, turn on
+- Image processing results (/vision/\*)
+
+![Camera > Send outside in smabo-app's settings screen](/images/app_settings_vision_results_en.png)
+
+:::note
+If you turn on **Video (WebRTC)**, the video is sent to a program outside the phone (such as one on a PC), which can then process it.
+:::
+
+#### smabo-web Settings
 
 In the "Vision" tab's "Detection" section:
 

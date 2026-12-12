@@ -1,13 +1,11 @@
 ---
 title: "smabo-app"
-description: "Install smabo-app — smabo's face and sensors — on your phone, then check the connection, face settings, sensor visualization, speech recognition, speech output and gaze control."
+description: "Install smabo-app — smabo's face, its sensors, and the server that connects every component — on your phone, then check that it starts and connects."
 ---
 
 ## Roadmap
 
 This page is the guide for the "smabo-app" node on the roadmap below.
-
-This guide assumes you have completed the [smabo-web](/en/guides/smabo-web/) setup.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
@@ -23,10 +21,13 @@ smabo-app serves as:
 
 - smabo's face
 - smabo's sensor hub (using the phone's built-in sensors)
+- the server that connects every component
+
+smabo-web, smabo-esp32 and smabo-ros all connect to smabo-app on the phone. smabo-app also serves smabo-web, so you do not need to install smabo-web on your PC.
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"app","to":"brain","transport":"webrtc","lines":["Camera feed"]},{"from":"app","to":"brain","transport":"ws","lines":["Phone sensor values"]},{"from":"brain","to":"app","transport":"ws","lines":["Control values"]}]' data-active="app"
+       data-flows='[{"from":"app","to":"web","transport":"webrtc","lines":["Camera feed"]},{"from":"app","to":"web","transport":"ws","lines":["Phone sensor values"]},{"from":"web","to":"app","transport":"ws","lines":["Control values"]},{"from":"app","to":"esp32","transport":"ws","lines":["Control values"]},{"from":"esp32","to":"app","transport":"ws","lines":["Sensor values"]}]' data-active="app"
        aria-label="smabo system diagram (smabo-app highlighted)"></svg>
 </div>
 
@@ -76,7 +77,7 @@ Run the downloaded APK to install smabo-app.
 
 ### Startup Procedure
 
-<a href="/en/guides/startup/" data-steps="smabo-brainの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-appの接続">Follow the startup procedure here</a>.
+<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続">Follow the startup procedure here</a>.
 
 <br />
 
@@ -86,14 +87,10 @@ Setup is complete once all programs start and communication is confirmed.
 
 Next, follow the guides for:
 
-- [smabo's face](/en/guides/smabo_face/)
-- [Phone sensors](/en/guides/smabo_sensors/)
-- [Audio processing](/en/guides/audioproc/)
-- [Image processing](/en/guides/imgproc/)
-- [Base parts assembly](/en/guides/base/)
+- [smabo-web](/en/guides/smabo-web/)
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
-       data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="face,sensors,voice,imgproc,baseparts"
-       aria-label="smabo build guide roadmap (next: face, phone sensors, audio processing, image processing, base parts highlighted)"></svg>
+       data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="web"
+       aria-label="smabo build guide roadmap (next: smabo-web highlighted)"></svg>
 </div>

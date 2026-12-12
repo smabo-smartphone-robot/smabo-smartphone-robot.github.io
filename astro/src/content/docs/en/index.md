@@ -9,7 +9,7 @@ hero:
 ---
 
 <div class="cta-block" style="text-align: center;">
-  <a class="btn btn--outline" href="/en/guides/smabo-brain/">Start building smabo</a>
+  <a class="btn btn--outline" href="/en/guides/smabo-app/">Start building smabo</a>
 </div>
 
 <div style="text-align: center;">
@@ -61,5 +61,5 @@ hero:
 </div>
 
 <div class="cta-block" style="text-align: center;">
-  <a class="btn btn--outline" href="/en/guides/smabo-brain/">Start building smabo</a>
+  <a class="btn btn--outline" href="/en/guides/smabo-app/">Start building smabo</a>
 </div>

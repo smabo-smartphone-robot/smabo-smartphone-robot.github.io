@@ -1,25 +1,25 @@
 ---
-title: "brain-ros（セットアップ・概要）"
-description: "必要な構成：smabo-app + smabo-esp32 + smabo-brain-ros"
+title: "smabo-ros（セットアップ・概要）"
+description: "必要な構成：smabo-app + smabo-esp32 + smabo-ros"
 ---
 
 ## ロードマップ
 
-本ページは、以下ロードマップ「smabo-brain-ros」のガイドページです。
+本ページは、以下ロードマップ「smabo-ros」のガイドページです。
 
-また、本ページは「[smabo-brain](/guides/smabo-brain/)」のガイドを実施している前提で話を進めます。
+また、本ページは「[smabo-esp32](/guides/smabo-esp32/)」のガイドを実施している前提で話を進めます。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="brainros"
-       aria-label="smabo 製作ガイドのロードマップ図（brain-ros をハイライト）"></svg>
+       aria-label="smabo 製作ガイドのロードマップ図（smabo-ros をハイライト）"></svg>
 </div>
 
 ## 概要
 
-本ページでは「smabo-brain-ros」のセットアップ手順について解説します。
+本ページでは「smabo-ros」のセットアップ手順について解説します。
 
-smabo-brain-rosはsmaboの中で
+smabo-rosはsmaboの中で
 
 - smaboのセンサ値や制御値をROS2通信として扱う
 
@@ -27,23 +27,21 @@ smabo-brain-rosはsmaboの中で
 
 ROS2通信を使うことで、以降のガイドで登場する「ナビゲーション」や「動作計画」で使用するライブラリ（Nav2やMoveIt2など）を利用することができます。
 
+なお、smabo-rosはPCにてセットアップします。
+
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"brain","transport":"ws","lines":["制御値"]},{"from":"brain","to":"web","transport":"ws","lines":["センサ値"]},{"from":"brain","to":"web","transport":"webrtc","lines":["画像"]},{"from":"brain","to":"esp32","transport":"ws","lines":["制御値"]},{"from":"esp32","to":"brain","transport":"ws","lines":["センサ値"]},{"from":"app","to":"brain","transport":"ws","lines":["スマホセンサ値"]},{"from":"app","to":"brain","transport":"webrtc","lines":["画像"]},{"from":"brain","to":"app","transport":"ws","lines":["制御値"]}]' data-active="brain"
-       data-variant="brainros"
-       aria-label="smabo システム構成図（smabo-brain-ros は smabo-brain の位置で動き、内部で WebSocket・WebRTC を ROS 2 通信に変換する）"></svg>
+       data-flows='[{"from":"app","to":"ros","transport":"ws","lines":["センサ値"]},{"from":"app","to":"ros","transport":"webrtc","lines":["画像"]},{"from":"ros","to":"app","transport":"ws","lines":["制御値"]},{"from":"app","to":"esp32","transport":"ws","lines":["制御値"]},{"from":"esp32","to":"app","transport":"ws","lines":["センサ値"]},{"from":"web","to":"ros","transport":"ws","lines":["ナビ・動作計画の指示"]},{"from":"ros","to":"web","transport":"ws","lines":["地図・計画した動作"]}]' data-active="ros"
+       aria-label="smabo システム構成図（smabo-ros は smabo-app のサーバーにつなぎ、smabo-web の Navigation・Motion Plan タブとは直接やり取りする）"></svg>
 </div>
-
 
 <br>
 
-smabo-brain, smabo-brain-rosを比較すると下図のようになります。
-
-
+smabo-rosの中は、下図のようになっています。
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
-  <svg class="sys-svg" viewBox="0 0 1200 540" role="img" data-variant="brainros-detail"
-       aria-label="smabo-brain と smabo-brain-ros の比較図（どちらも計算部分は同じ。smabo-brain は WebSocket・WebRTC で直接通信し、smabo-brain-ros は ROS 2 トピックに変換してから、ROS2 ノードや Nav2・MoveIt2 とやり取りする）"></svg>
+  <svg class="sys-svg" viewBox="0 0 1200 540" role="img" data-variant="ros-detail"
+       aria-label="smabo-ros の内部（smabo_ros_bridge が WebSocket・WebRTC を ROS 2 トピックに変換し、ROS2 ノードや Nav2・MoveIt2 が使う。smabo-web とは rosbridge でやり取りする）"></svg>
 </div>
 
 ## 必要パーツ
@@ -68,11 +66,11 @@ smabo-brain, smabo-brain-rosを比較すると下図のようになります。
 
 ## 環境の構築
 
-smabo-brain-rosの環境構築手順を以下に示します。
+smabo-rosの環境構築手順を以下に示します。
 
 ### Dockerのインストール
 
-smabo-brain-rosはDockerで動かすため、PC/SBCにDockerをインストールしてください。
+smabo-rosはDockerで動かすため、PCにDockerをインストールしてください。
 
 - Windows
   - WSLに[Docker Engine (ubuntu)](https://docs.docker.com/engine/install/ubuntu/) をインストールします。
@@ -80,7 +78,7 @@ smabo-brain-rosはDockerで動かすため、PC/SBCにDockerをインストー�
     - [参考：Dockerコマンドをsudoなしで実行する方法](https://qiita.com/DQNEO/items/da5df074c48b012152ee)
 - Mac
   - [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/) をインストールします。
-- Linux（Ubuntu・ラズパイなど）
+- Linux（Ubuntu など）
   - [Docker Engine](https://docs.docker.com/engine/install/)をインストールします。
     - 使用するLinuxディストリビューションに応じて、インストール手順が異なります。
   - インストールが完了したら、sudoなしでDockerを使えるようにします。
@@ -89,13 +87,9 @@ smabo-brain-rosはDockerで動かすため、PC/SBCにDockerをインストー�
 <br />
 
 
-### smabo-brain-rosのクローン
+### smabo-rosのクローン
 
-以下コマンドでsmabo-brain-rosリポジトリをクローンします。
-
-<br>
-
-smabo-brain-rosは、実行時にsmabo-brainのプログラムを読み込むため、「smabo-brainと同じディレクトリ（以下の例は、ホームディレクトリ）」にクローンしてください。
+以下コマンドでsmabo-rosリポジトリをクローンします。
 
 ```bash
 # ホームディレクトリへ移動
@@ -103,18 +97,8 @@ cd ~
 ```
 
 ```bash
-# smabo-brain-rosリポジトリのクローン
-git clone https://github.com/smabo-smartphone-robot/smabo-brain-ros
-```
-
-<br>
-
-以下のように、2つのリポジトリが同じディレクトリに存在することを確認してください。
-
-```
-~/
-├── smabo-brain
-└── smabo-brain-ros
+# smabo-rosリポジトリのクローン
+git clone https://github.com/smabo-smartphone-robot/smabo-ros
 ```
 
 ### Docker Imageのビルド
@@ -123,7 +107,7 @@ git clone https://github.com/smabo-smartphone-robot/smabo-brain-ros
 ※ 初回はビルドに時間がかかります（数十分程度）。
 
 ```bash
-cd ~/smabo-brain-ros
+cd ~/smabo-ros
 ```
 
 ```bash
@@ -139,7 +123,7 @@ docker compose build
 <br>
 
 :::note[プログラムを更新したとき]
-smabo-brain-rosを更新したときは、もう一度`docker compose build`を実行してください。
+smabo-rosを更新したときは、もう一度`docker compose build`を実行してください。
 :::
 
 ## 動作手順
@@ -148,7 +132,7 @@ smabo-brain-rosを更新したときは、もう一度`docker compose build`を�
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-brain-rosの起動,smabo-webの起動,smabo-brain-ros---smabo-webの接続">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続,smabo-app---esp32の接続,smabo-rosの起動,smabo-ros---smabo-webの接続">こちらの起動手順</a>」の内容を実行してください。
 
 <br />
 

@@ -28,8 +28,8 @@ description: "必要な構成：smabo-app + smabo-esp32"
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"brain","to":"esp32","transport":"ws","lines":["速度指令"]},{"from":"esp32","to":"brain","transport":"ws","lines":["ホイール速度"]}]' data-active="brain,esp32"
-       aria-label="smabo システム構成図（smabo-brain・smabo-esp32 をハイライト）"></svg>
+       data-flows='[{"from":"app","to":"esp32","transport":"ws","lines":["速度指令"]},{"from":"esp32","to":"app","transport":"ws","lines":["ホイール速度"]}]' data-active="app,esp32"
+       aria-label="smabo システム構成図（smabo-app・smabo-esp32 をハイライト）"></svg>
 </div>
 
 
@@ -204,13 +204,13 @@ DG01D-Eのケーブルは、上から
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-brainの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-brain---esp32の接続,smabo-web---esp32の接続">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続,smabo-app---esp32の接続,smabo-web---esp32の接続">こちらの起動手順</a>」の内容を実行してください。
 
-その後、smabo-webの「Config」タブを開いてください。
+その後、smabo-webの「設定（Config）」タブを開いてください。
 
 ### エンコーダ走行の有効化
 
-smabo-webの「Config」タブにて
+smabo-webの「設定（Config）」タブにて
 
 - 「dc_drive」を有効化し、
 - 「dc_drive」の中の「encoder」を有効化
@@ -221,8 +221,8 @@ smabo-webの「Config」タブにて
 
 ### 動作確認
 
-Driveタブにて、コントローラでsmaboを動作させた時に、
-- 「Position」の値や「Trail Mapでの軌道」が実際のsmaboの位置に合わせて変化
+「走行（Drive）」タブにて、コントローラでsmaboを動作させた時に、
+- 「位置（Position）」の値や「走行の軌跡（Trail Map）」での軌道が実際のsmaboの位置に合わせて変化
 
 していればOKです。
 

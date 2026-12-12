@@ -1,6 +1,6 @@
 ---
 title: "ナビゲーション"
-description: "必要な構成：smabo-app + smabo-esp32 + smabo-brain-ros"
+description: "必要な構成：smabo-app + smabo-esp32 + smabo-ros"
 ---
 
 
@@ -8,7 +8,7 @@ description: "必要な構成：smabo-app + smabo-esp32 + smabo-brain-ros"
 
 本ページは、以下ロードマップ「ナビゲーション」のガイドページです。
 
-また、本ページは「[エンコーダ付移動ロボット](/guides/encmobile/)」「[brain-ros](/guides/brainros/)」のガイドを実施している前提で話を進めます。
+また、本ページは「[エンコーダ付移動ロボット](/guides/encmobile/)」「[smabo-ros](/guides/smabo-ros/)」のガイドを実施している前提で話を進めます。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
@@ -31,9 +31,8 @@ description: "必要な構成：smabo-app + smabo-esp32 + smabo-brain-ros"
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"brain","transport":"ws","lines":["地図作成の指示","ナビの目標位置","手動の速度指令"]},{"from":"brain","to":"web","transport":"ws","lines":["地図・経路","ロボットの位置","LiDAR値"]},{"from":"brain","to":"esp32","transport":"ws","lines":["速度指令"]},{"from":"esp32","to":"brain","transport":"ws","lines":["LiDAR値","車輪の速度"]}]' data-active="brain,esp32"
-       data-variant="brainros"
-       aria-label="smabo システム構成図（smabo-brain-ros・smabo-esp32 をハイライト）"></svg>
+       data-flows='[{"from":"web","to":"ros","transport":"ws","lines":["地図作成の指示","ナビの目標位置"]},{"from":"ros","to":"web","transport":"ws","lines":["地図・経路","ロボットの位置","LiDAR値"]},{"from":"web","to":"app","transport":"ws","lines":["手動の速度指令"]},{"from":"ros","to":"app","transport":"ws","lines":["速度指令"]},{"from":"app","to":"esp32","transport":"ws","lines":["速度指令"]},{"from":"esp32","to":"app","transport":"ws","lines":["LiDAR値","車輪の速度"]},{"from":"app","to":"ros","transport":"ws","lines":["LiDAR値","車輪の速度"]}]' data-active="ros,app,esp32"
+       aria-label="smabo システム構成図（smabo-ros・smabo-app・smabo-esp32 をハイライト）"></svg>
 </div>
 
 
@@ -173,11 +172,11 @@ ESP32-DevKitC（config.esp32-classic.jsonに記載のデフォルト設定の場
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-brain-rosの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-brain-ros---smabo-webの接続,smabo-brain---esp32の接続,smabo-web---esp32の接続">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続,smabo-app---esp32の接続,smabo-web---esp32の接続,smabo-rosの起動,smabo-ros---smabo-webの接続">こちらの起動手順</a>」の内容を実行してください。
 
 <br>
 
-次に、smabo-webの「Config」タブにて
+次に、smabo-webの「設定（Config）」タブにて
 
 - 「dc_drive」と、その中の「encoder」
 - 「lidar」
@@ -188,14 +187,14 @@ ESP32-DevKitC（config.esp32-classic.jsonに記載のデフォルト設定の場
 
 SLAMの手順を説明します。
 
-smabo-webの「Navigation/SLAM」タブにて、「Start SLAM」をクリックします。
+smabo-webの「ナビゲーション（Navigation）」タブの「SLAM」にて、「SLAM を開始（Start SLAM）」をクリックします。
 
 ![smabo-webのNavigation/SLAMタブ。「Start SLAM」ボタンを赤枠で囲んだ画面](/images/nav_slam_start.png)
 
 <br>
 
-「Drive」タブにて、コントローラーでsmaboを操作して、地図を作成します。
-  - 左右に「Drive」タブと「Navigation」タブを並べると、smaboを操作しながら、地図の作成状況を確認できます。
+「走行（Drive）」タブにて、コントローラーでsmaboを操作して、地図を作成します。
+  - 左右に「走行（Drive）」タブと「ナビゲーション（Navigation）」タブを並べると、smaboを操作しながら、地図の作成状況を確認できます。
 
 ![左側に「Drive」タブ、右側に「Navigation」タブを並べ、Viewに作成途中の地図が表示されている画面](/images/nav_slam_drive_split.png)
 
@@ -203,7 +202,7 @@ smabo-webの「Navigation/SLAM」タブにて、「Start SLAM」をクリック�
 <br>
 
 
-地図が完成したら、任意の地図名を入力して「Save」をクリックします。
+地図が完成したら、任意の地図名を入力して「保存（Save）」をクリックします。
 
 ![smabo-webのNavigation/SLAMタブ。地図名の入力欄と「Save」ボタンを赤枠で囲んだ画面](/images/nav_slam_save.png)
 
@@ -217,14 +216,14 @@ smabo-webの「Navigation/SLAM」タブにて、「Start SLAM」をクリック�
 
 ### ナビゲーション
 
-smabo-webの「Navigation/Navigation」タブにて、先ほど作成したマップを選択し、「Start Navigation」をクリックします。
+smabo-webの「ナビゲーション（Navigation）」タブの「ナビゲーション（Navigation）」にて、先ほど作成したマップを選択し、「ナビゲーションを開始（Start Navigation）」をクリックします。
 
 ![smabo-webのNavigation/Navigationタブ。マップ名の選択欄と「Start Navigation」ボタンを赤枠で囲んだ画面](/images/nav_nav_start.png)
 
 <br>
 
 
-「View」の「Nav2 Goal」ボタンをクリックします。
+「表示（View）」の「Nav2 のゴール（Nav2 Goal）」ボタンをクリックします。
 
 ![smabo-webのNavigationタブ。Viewの「Nav2 Goal」ボタンを赤枠で囲んだ画面](/images/nav_goal_button.png)
 
@@ -238,7 +237,7 @@ smabo-webの「Navigation/Navigation」タブにて、先ほど作成したマ�
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav_goal_web.mp4" type="video/mp4"></video>
 
 :::note
-地図上のsmaboの自己位置がずれた場合は「Pose Estimate」にて、自己位置を補正できます。
+地図上のsmaboの自己位置がずれた場合は「位置の推定（Pose Estimate）」にて、自己位置を補正できます。
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav_pose_estimate_web.mp4" type="video/mp4"></video>
 :::

@@ -7,7 +7,7 @@ description: "Customize and 3D-print the base parts to fit your smartphone, then
 
 This page is the guide for the 'Base Parts' node on the roadmap below.
 
-This guide assumes you have completed the [smabo-app](/en/guides/smabo-app/) setup.
+This guide assumes you have completed the [smabo-web](/en/guides/smabo-web/) guide.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
@@ -181,8 +181,6 @@ Print the following parts oriented as shown in the images.
 - Always enable support material.
 :::
 
-### Common
-
 - smabo-hardware/stl/base/base.stl
 
     <br />
@@ -223,39 +221,11 @@ Print the following parts oriented as shown in the images.
 
         ![smartphone_short part](/images/base_print_smartphone_short.jpg)
 
-### If smabo-brain Is Set Up on an SBC
-
-#### For Raspberry Pi (4 or 5)
-
-- smabo-hardware/stl/raspi/raspi\_stand.stl
-
-    <br />
-
-    ![3D-printed Raspberry Pi stand (raspi_stand)](/images/raspi_print_stand.jpg)
-
-<br />
-
-- smabo-hardware/stl/raspi/raspi\_stopper1.stl
-
-    <br />
-
-    ![3D-printed Raspberry Pi stopper (raspi_stopper1)](/images/raspi_print_stopper1.jpg)
-
-<br />
-
-- smabo-hardware/stl/raspi/raspi\_stopper2.stl
-
-    <br />
-
-    ![3D-printed Raspberry Pi stopper (raspi_stopper2)](/images/raspi_print_stopper2.jpg)
-
 ## Assembly
 
 Assemble the required parts as shown in the video below.
 
 Note: the video also includes parts printed in previous steps.
-
-### Common
 
 <p>
   <iframe src="/assembly_movie/base.html" title="Base Parts Assembly"
@@ -265,21 +235,6 @@ Note: the video also includes parts printed in previous steps.
 
 :::note[Assembly tip]
 If you plan to remove your phone frequently, you can leave only the bottom part installed and slide the phone in and out from the top. Note that if the robot is inverted the phone will fall out in this configuration.
-:::
-
-### If smabo-brain Is Set Up on an SBC
-
-#### For Raspberry Pi (4 or 5)
-
-<p>
-  <iframe src="/assembly_movie/smabo_raspi.html" title="Raspberry Pi mounting parts assembly"
-          loading="lazy" allowfullscreen
-          style="width:100%; height:520px; max-height:80vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#0a0e16;"></iframe>
-</p>
-
-:::note[Assembly tip]
-Fix the Raspberry Pi to raspi\_stand using the parts shown below.<br />
-![Raspberry Pi mounted on raspi_stand](/images/assemble_raspi_stand.jpg)
 :::
 
 ### Attaching Your Smartphone

@@ -7,7 +7,7 @@ description: "スマホのマイク・カメラ・IMU・GPS を smabo のセン�
 
 本ページは、以下ロードマップ「スマホのセンサー」のガイドページです。
 
-また、本ページは「smabo-app」のガイドを実施している前提で話を進めます。
+また、本ページは「smabo-web」のガイドを実施している前提で話を進めます。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
@@ -25,7 +25,7 @@ description: "スマホのマイク・カメラ・IMU・GPS を smabo のセン�
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"app","to":"brain","transport":"webrtc","lines":["画像"]},{"from":"app","to":"brain","transport":"ws","lines":["IMU","GPS"]},{"from":"brain","to":"web","transport":"webrtc","lines":["画像"]},{"from":"brain","to":"web","transport":"ws","lines":["IMU","GPS"]}]'
+       data-flows='[{"from":"app","to":"web","transport":"webrtc","lines":["画像"]},{"from":"app","to":"web","transport":"ws","lines":["IMU","GPS"]}]'
        aria-label="smabo システム構成図（スマホのセンサー をハイライト）"></svg>
 </div>
 
@@ -57,9 +57,9 @@ description: "スマホのマイク・カメラ・IMU・GPS を smabo のセン�
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-brainの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-appの接続">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続">こちらの起動手順</a>」の内容を実行してください。
 
-その後、smabo-webの「Sensors」タブを開いてください。
+その後、smabo-webの「センサー（Sensors）」タブを開いてください。
 
 ### 各種センサーの状態を可視化
 
@@ -69,7 +69,7 @@ smaboの各種センサのON/OFFは左下のボタンで設定できます。
 
 <br>
 
-センサをONにした状態で、smabo-webの「Sensors」タブを確認すると、各種センサの情報を可視化できます。
+センサをONにした状態で、smabo-webの「センサー（Sensors）」タブを確認すると、各種センサの情報を可視化できます。
 
 ![smabo-webで可視化したスマホのセンサー情報](/images/app_sensor_web.png)
 

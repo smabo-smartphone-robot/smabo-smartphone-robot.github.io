@@ -1,13 +1,13 @@
 ---
 title: "Image Processing"
-description: "Run image recognition (AR marker, color, face, QR code) on the phone camera feed in smabo-brain, and control smabo's eyes, servos and driving based on the results."
+description: "Run image recognition (AR marker, color, face, QR code) on the phone camera feed in smabo-app, and control smabo's eyes, servos and driving based on the results."
 ---
 
 ## Roadmap
 
 This page is the guide for the "Image Processing" node on the roadmap below.
 
-This guide assumes you have completed the [smabo-brain](/en/guides/smabo-brain/) and [smabo-app](/en/guides/smabo-app/) setup.
+This guide assumes you have completed the [smabo-web](/en/guides/smabo-web/) setup.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
@@ -31,7 +31,7 @@ Specifically, you will:
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"app","to":"brain","transport":"webrtc","lines":["Image"]},{"from":"brain","to":"web","transport":"webrtc","lines":["Image"]},{"from":"brain","to":"app","transport":"ws","lines":["Eye control"]},{"from":"web","to":"brain","transport":"ws","lines":["Image processing settings"]},{"from":"brain","to":"web","transport":"ws","lines":["Image processing result"]}]'
+       data-flows='[{"from":"app","to":"web","transport":"webrtc","lines":["Image"]},{"from":"web","to":"app","transport":"ws","lines":["Image processing settings"]},{"from":"app","to":"web","transport":"ws","lines":["Image processing result"]}]'
        aria-label="smabo system diagram (Image Processing highlighted)"></svg>
 </div>
 
@@ -59,9 +59,26 @@ The finished robot does not change this time.
 
 ### Startup Procedure
 
-Follow <a href="/en/guides/startup/" data-steps="smabo-brainの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-appの接続">the startup procedure here</a>.
+Follow <a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続">the startup procedure here</a>.
 
 Then open the **Vision** tab in smabo-web.
+
+### smabo-app Settings
+
+Turn on the **Camera** button at the bottom of smabo-app's screen.
+
+![The Camera button at the bottom of smabo-app's screen](/images/app_camera_button_en.png)
+
+<br>
+
+This time the phone processes the images and passes on the results, so in smabo-app's **Settings** screen, under **Camera**, turn on
+- Image processing results (/vision/\*)
+
+![Camera > Send outside in smabo-app's settings screen](/images/app_settings_vision_results_en.png)
+
+:::note
+If you turn on **Video (WebRTC)**, the video is sent to a program outside the phone (such as one on a PC), which can then process it.
+:::
 
 ### Image Recognition
 

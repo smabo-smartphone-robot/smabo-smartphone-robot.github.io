@@ -7,7 +7,7 @@ description: "スマホ画面に表示される smabo の顔をカスタマイ�
 
 本ページは、以下ロードマップ「smaboの顔」のガイドページです。
 
-また、本ページは「smabo-app」のガイドを実施している前提で話を進めます。
+また、本ページは「smabo-web」のガイドを実施している前提で話を進めます。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
@@ -29,7 +29,7 @@ description: "スマホ画面に表示される smabo の顔をカスタマイ�
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"brain","transport":"ws","lines":["表情変更","目の制御"]},{"from":"brain","to":"app","transport":"ws","lines":["表情変更","目の制御"]}]'
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["表情変更","目の制御"]}]'
        aria-label="smabo システム構成図（smaboの顔 をハイライト）"></svg>
 </div>
 
@@ -61,13 +61,13 @@ description: "スマホ画面に表示される smabo の顔をカスタマイ�
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-brainの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-appの接続">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続">こちらの起動手順</a>」の内容を実行してください。
 
-その後、smabo-webの「Face」タブを開いてください。
+その後、smabo-webの「顔（Face）」タブを開いてください。
 
 ### smaboの顔のカスタマイズ
 
-smaboの顔は、「Face Settings」から設定を変更できます。
+smaboの顔は、「顔の設定（Face settings）」から設定を変更できます。
 
 ![smabo-appの「Face Settings」ボタン](/images/app_face_settings_button.png)
 
@@ -79,19 +79,19 @@ smaboの顔は、「Face Settings」から設定を変更できます。
 
 ### smaboの表情の変更
 
-smabo-webの「Face」タブの「Expression」で表情の名前（smabo-appのFace settingsで付けた名前）を入力して「Set」をクリックするか、表情名のボタンをクリックすると、smaboの目の種類が変化します。名前の大文字・小文字は区別しません。
+smabo-webの「顔（Face）」タブの「表情（Expression）」で表情の名前（smabo-appの「顔の設定（Face settings）」で付けた名前）を入力して「設定（Set）」をクリックするか、表情名のボタンをクリックすると、smaboの目の種類が変化します。名前の大文字・小文字は区別しません。
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye_change.mp4" type="video/mp4"></video>
 
 ### smaboの目をコントローラーで動かす
 
-smaboの目はデフォルトでは、ランダムに動きますが、モードを「Follow」に変更すると、外部からの通信により自由に動かすことができます。
+smaboの目はデフォルトでは、ランダムに動きますが、モードを「追従（Follow）」に変更すると、外部からの通信により自由に動かすことができます。
 
 ![smabo-appの顔のモードを「Follow」に設定](/images/app_eye_follow_mode.png)
 
 <br>
 
-例えば、smabo-webの「Face」タブの「Gaze control」でコントローラを操作すると、それに合わせて目が動くことが確認できます。
+例えば、smabo-webの「顔（Face）」タブの「視線の操作（Gaze control）」でコントローラを操作すると、それに合わせて目が動くことが確認できます。
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye_control_manual.mp4" type="video/mp4"></video>
 

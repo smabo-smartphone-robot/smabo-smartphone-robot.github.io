@@ -1,13 +1,13 @@
 ---
 title: "音声処理"
-description: "ウェイクワードで起動して話しかけると smabo-brain が音声認識し、smabo-web から任意の文章を発話させます。"
+description: "ウェイクワードで起動して話しかけると スマホ（smabo-app）が音声認識し、smabo-web から任意の文章を発話させます。"
 ---
 
 ## ロードマップ
 
 本ページは、以下ロードマップ「音声処理」のガイドページです。
 
-また、本ページは「smabo-app」のガイドを実施している前提で話を進めます。
+また、本ページは「smabo-web」のガイドを実施している前提で話を進めます。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
@@ -29,7 +29,7 @@ description: "ウェイクワードで起動して話しかけると smabo-brain
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"app","to":"brain","transport":"ws","lines":["音声"]},{"from":"brain","to":"web","transport":"ws","lines":["音声認識結果"]},{"from":"web","to":"brain","transport":"ws","lines":["発話文字列"]},{"from":"brain","to":"app","transport":"ws","lines":["発話文字列"]}]'
+       data-flows='[{"from":"app","to":"web","transport":"ws","lines":["音声認識結果"]},{"from":"web","to":"app","transport":"ws","lines":["発話文字列"]}]'
        aria-label="smabo システム構成図（音声処理 をハイライト）"></svg>
 </div>
 
@@ -61,9 +61,28 @@ description: "ウェイクワードで起動して話しかけると smabo-brain
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-brainの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-appの接続">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続">こちらの起動手順</a>」の内容を実行してください。
 
-その後、smabo-webの「Face」タブを開いてください。
+その後、smabo-webの「顔（Face）」タブを開いてください。
+
+### smabo-appの設定
+
+smabo-appの画面下にある「音声（Voice）」ボタンをONにしてください。
+
+![smabo-appの画面下の「音声」ボタン](/images/app_voice_button.png)
+
+<br>
+
+また、今回はスマホ内部で音声認識した結果を送信するため、smabo-appの「設定（Settings）」画面の「音声（Voice）」で
+- このスマホで認識した文字
+
+を選んでください。
+
+![smabo-appの設定画面の「音声」→「外部に送信するデータ」](/images/app_settings_speech_text.png)
+
+:::note
+「音声データ」を選ぶと、音声だけを外部（PCなど）に渡して、そちらで音声処理することもできます。
+:::
 
 ### 音声認識
 
@@ -75,19 +94,19 @@ smaboに対して「smabo」と話しかけると、smaboの目が虹色に光�
 
 <br>
 
-目の色が戻った後に、smabo-webの「Face」タブの「Recognized speech」を確認すると、先ほど話した言葉が表示されます。
+目の色が戻った後に、smabo-webの「顔（Face）」タブの「認識した音声（Recognized speech）」を確認すると、先ほど話した言葉が表示されます。
 
 ![smabo-webに表示されたsmabo-appの音声認識結果](/images/app_recognized_speech.png)
 
 ### 音声発話
 
-smabo-webの「Face」タブの「Speech / Say」で、任意の文章を入力し、「Say」ボタンをクリックすると入力された音声がスマホから発話されます（発話する言語は、smabo-appの設定画面から変更できます）。
+smabo-webの「顔（Face）」タブの「発話 / Say」で、任意の文章を入力し、「話す（Say）」ボタンをクリックすると入力された音声がスマホから発話されます（発話する言語は、smabo-appの設定画面から変更できます）。
 
 ![smabo-webで指定した文字列をsmaboが発話する画面](/images/app_speech_say.jpg)
 
 <br>
 
-なお、「Bubble ON」「Speak ON」ボタンにて発話のON/OFF、吹き出しの有無を設定可能です。
+なお、smabo-appの顔の画面にある「読み上げ（Speak）」「吹き出し（Bubble）」ボタンにて、発話のON/OFF、吹き出しの有無を設定可能です。
 
 ![smabo-appの発話ON/OFFと吹き出し表示の設定](/images/app_speech_toggle.png)
 

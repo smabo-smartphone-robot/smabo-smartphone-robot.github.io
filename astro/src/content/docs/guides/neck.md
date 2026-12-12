@@ -36,7 +36,7 @@ description: "MG996Rサーボを使った首振り機能。コントローラー
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"brain","transport":"ws","lines":["サーボ制御値"]},{"from":"brain","to":"esp32","transport":"ws","lines":["サーボ制御値"]},{"from":"web","to":"esp32","transport":"rest","lines":["esp32設定変更"]},{"from":"app","to":"brain","transport":"webrtc","lines":["画像"]},{"from":"brain","to":"web","transport":"webrtc","lines":["画像"]},{"from":"brain","to":"web","transport":"ws","lines":["画像処理結果"]}]' data-active="web,brain,esp32,app"
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["サーボ制御値"]},{"from":"app","to":"esp32","transport":"ws","lines":["サーボ制御値"]},{"from":"web","to":"esp32","transport":"rest","lines":["esp32設定変更"]},{"from":"app","to":"web","transport":"webrtc","lines":["画像"]},{"from":"app","to":"web","transport":"ws","lines":["画像処理結果"]}]' data-active="web,app,esp32"
        aria-label="smabo システム構成図（首振り をハイライト）"></svg>
 </div>
 
@@ -168,13 +168,13 @@ ESP32-DevKitC（config.esp32-classic.jsonに記載のデフォルト設定の場
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-brainの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-brain---esp32の接続,smabo-web---esp32の接続">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続,smabo-app---esp32の接続,smabo-web---esp32の接続">こちらの起動手順</a>」の内容を実行してください。
 
-その後、smabo-webの「Config」タブを開いてください。
+その後、smabo-webの「設定（Config）」タブを開いてください。
 
 ### サーボ設定
 
-smabo-webの「Config」タブの「Modes/servos」にて、各サーボの設定を変更可能です。
+smabo-webの「設定（Config）」タブの「モード（Modes）/サーボ（servos）」にて、各サーボの設定を変更可能です。
 
 ここでは、
 - 「head_pan」を有効化
@@ -187,7 +187,7 @@ smabo-webの「Config」タブの「Modes/servos」にて、各サーボの設�
 
 コントローラー制御の手順を説明します。
 
-「Config」タブの「Modes/servos」にて、head_panの
+「設定（Config）」タブの「モード（Modes）/サーボ（servos）」にて、head_panの
 - 「mode」を「manual」
 
 に設定してください。
@@ -196,7 +196,7 @@ smabo-webの「Config」タブの「Modes/servos」にて、各サーボの設�
 
 <br>
 
-「Servo」タブで各サーボの角度を変更すると、それに合わせてsmaboが左右に動作します。
+「サーボ（Servo）」タブで各サーボの角度を変更すると、それに合わせてsmaboが左右に動作します。
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo_neck_manual.mp4" type="video/mp4"></video>
 
@@ -204,7 +204,7 @@ smabo-webの「Config」タブの「Modes/servos」にて、各サーボの設�
 
 ランダム制御の手順を説明します。
 
-「Config」タブの「Modes/servos」にて、head_panの
+「設定（Config）」タブの「モード（Modes）/サーボ（servos）」にて、head_panの
 - 「mode」を「random」
 - 「group」を「neck」
 
@@ -217,7 +217,7 @@ smabo-webの「Config」タブの「Modes/servos」にて、各サーボの設�
 
 <br>
 
-なお、新規のrandom_groupは「Add Random group」をクリックすると、追加できます。
+なお、新規のrandom_groupは「+ ランダムのグループを追加（+ Add Random group）」をクリックすると、追加できます。
 
 ![smabo-webの「Add Random group」でランダム動作グループを追加](/images/hand_add_random_group.png)
 :::
@@ -232,7 +232,28 @@ smabo-webの「Config」タブの「Modes/servos」にて、各サーボの設�
 
 画像処理による制御の手順を説明します。
 
-「Config」タブの「Modes/servos」にて、head_panの
+#### smabo-appの設定
+
+smabo-appの画面下にある「カメラ（Camera）」ボタンをONにしてください。
+
+![smabo-appの画面下の「カメラ」ボタン](/images/app_camera_button.png)
+
+<br>
+
+今回はスマホの中で画像処理して、その結果を渡すので、smabo-appの「設定（Settings）」画面の「カメラ（Camera）」で
+- 画像処理の結果 (/vision/\*)
+
+をONにしてください。
+
+![smabo-appの設定画面の「カメラ」→「外部に送信するデータ」](/images/app_settings_vision_results.png)
+
+:::note
+「映像 (WebRTC)」をONにすると、映像を外部（PCなど）に送信して、そちらで画像処理することもできます。
+:::
+
+#### smabo-webの設定
+
+「設定（Config）」タブの「モード（Modes）/サーボ（servos）」にて、head_panの
 - 「mode」を「manual」
 
 に設定してください。
@@ -241,8 +262,8 @@ smabo-webの「Config」タブの「Modes/servos」にて、各サーボの設�
 
 <br>
 
-「Vision」タブの「Detection」にて、
-- 「Enabled」を有効化し、
+「画像処理（Vision）」タブの「検出（Detection）」にて、
+- 「有効（Enabled）」を有効化し、
 - 任意の認識モードを設定（ここでは、colorモードで青色の物体を認識するように設定しています）
 
 します。
@@ -251,10 +272,10 @@ smabo-webの「Config」タブの「Modes/servos」にて、各サーボの設�
 
 <br>
 
-次に、「Behaviors」の
+次に、「動作（Behaviors）」の
 - 「Servo follow」を有効化し、
-- 「Pan joint」を「head_pan」
-- 「Pan direction」を「reversed (−1)」
+- 「パンの関節（Pan joint）」を「head_pan」
+- 「パンの向き（Pan direction）」を「逆 (−1)（reversed (−1)）」
 
 に設定します。
 

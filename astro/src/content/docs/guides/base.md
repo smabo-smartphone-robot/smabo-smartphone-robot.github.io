@@ -7,7 +7,7 @@ description: "自分のスマホに合わせて固定用パーツを調整し、
 
 本ページは、以下ロードマップ「ベースパーツの作成」のガイドページです。
 
-また、本ページは「[smabo-app](/guides/smabo-app/)」のガイドを実施している前提で話を進めます。
+また、本ページは「[smabo-web](/guides/smabo-web/)」のガイドを実施している前提で話を進めます。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
@@ -217,8 +217,6 @@ smaboでは、スマートフォンを固定することができますが、ス
 - サポート材は必ずONにした状態で印刷
 :::
 
-### 共通
-
 - smabo-hardware/stl/base/base.stl
     ![3Dプリンタで印刷したsmaboのベースパーツ](/images/base_print_base.jpg)
 
@@ -244,30 +242,11 @@ smaboでは、スマートフォンを固定することができますが、ス
   - 上下で同じパーツを使用するため2つ印刷します
     ![3Dプリントしたsmartphone_short（スマホ固定パーツ・短辺用）](/images/base_print_smartphone_short.jpg)
 
-### smabo-brainをSBCにセットアップした場合
-
-#### SBC=ラズパイ（4 or 5）の場合
-
-- smabo-hardware/stl/raspi/raspi_stand.stl
-    ![3Dプリントしたラズパイ用スタンド（raspi_stand）](/images/raspi_print_stand.jpg)
-
-<br>
-
-- smabo-hardware/stl/raspi/raspi_stopper1.stl
-    ![3Dプリントしたラズパイ固定用パーツ（raspi_stopper1）](/images/raspi_print_stopper1.jpg)
-
-<br>
-
-- smabo-hardware/stl/raspi/raspi_stopper2.stl
-    ![3Dプリントしたラズパイ固定用パーツ（raspi_stopper2）](/images/raspi_print_stopper2.jpg)
-
 ## 組み立て手順
 
 以下動画のように、必要パーツを組み立てます。
 
 ※ 動画には、前回までに印刷したパーツも含まれます
-
-### 共通
 
 <p>
   <iframe src="/assembly_movie/base.html" title="ベースパーツ 組み立て手順"
@@ -281,21 +260,6 @@ smaboでは、スマートフォンを固定することができますが、ス
 
 ような形にしてもOKです。
 （この場合、もちろん上下逆さまにひっくり返すとスマホが落ちるので注意してください）。
-:::
-
-### smabo-brainをSBCにセットアップした場合
-
-#### SBC=ラズパイ（4 or 5）の場合
-
-<p>
-  <iframe src="/assembly_movie/smabo_raspi.html" title="ラズパイ 組み立て手順"
-          loading="lazy" allowfullscreen
-          style="width:100%; height:520px; max-height:80vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#0a0e16;"></iframe>
-</p>
-
-:::note[組み立ての際のポイント]
-下図のように、ラズパイを各パーツでraspi_standに固定してください。
-![ラズパイをraspi_standに固定した状態](/images/assemble_raspi_stand.jpg)
 :::
 
 ### スマホの取り付け

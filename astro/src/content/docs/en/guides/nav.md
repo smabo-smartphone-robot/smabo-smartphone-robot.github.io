@@ -1,13 +1,13 @@
 ---
 title: "Navigation"
-description: "Required setup: smabo-app + smabo-esp32 + smabo-brain-ros"
+description: "Required setup: smabo-app + smabo-esp32 + smabo-ros"
 ---
 
 ## Roadmap
 
 This page is the guide for the 'Navigation' node on the roadmap below.
 
-This guide assumes you have completed the [Encoder Mobile Robot](/en/guides/encmobile/) and [brain-ros](/en/guides/brainros/) guides.
+This guide assumes you have completed the [Encoder Mobile Robot](/en/guides/encmobile/) and [smabo-ros](/en/guides/smabo-ros/) guides.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
@@ -30,9 +30,8 @@ Specifically, you will:
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"brain","transport":"ws","lines":["Map commands","Nav goal","Manual speed"]},{"from":"brain","to":"web","transport":"ws","lines":["Map / path","Robot pose","LiDAR scan"]},{"from":"brain","to":"esp32","transport":"ws","lines":["Speed commands"]},{"from":"esp32","to":"brain","transport":"ws","lines":["LiDAR scan","Wheel speed"]}]' data-active="brain,esp32"
-       data-variant="brainros"
-       aria-label="smabo system diagram (smabo-brain-ros and smabo-esp32 highlighted)"></svg>
+       data-flows='[{"from":"web","to":"ros","transport":"ws","lines":["Map commands","Nav goal"]},{"from":"ros","to":"web","transport":"ws","lines":["Map / path","Robot pose","LiDAR scan"]},{"from":"web","to":"app","transport":"ws","lines":["Manual speed"]},{"from":"ros","to":"app","transport":"ws","lines":["Speed commands"]},{"from":"app","to":"esp32","transport":"ws","lines":["Speed commands"]},{"from":"esp32","to":"app","transport":"ws","lines":["LiDAR scan","Wheel speed"]},{"from":"app","to":"ros","transport":"ws","lines":["LiDAR scan","Wheel speed"]}]' data-active="ros,app,esp32"
+       aria-label="smabo system diagram (smabo-ros, smabo-app and smabo-esp32 highlighted)"></svg>
 </div>
 
 
@@ -176,7 +175,7 @@ Check that everything works with the steps below.
 
 ### Startup Procedure
 
-<a href="/en/guides/startup/" data-steps="smabo-brain-rosの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-brain-ros---smabo-webの接続,smabo-brain---esp32の接続,smabo-web---esp32の接続">Follow the startup procedure here</a>.
+<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続,smabo-app---esp32の接続,smabo-web---esp32の接続,smabo-rosの起動,smabo-ros---smabo-webの接続">Follow the startup procedure here</a>.
 
 <br>
 

@@ -31,7 +31,7 @@ description: "TTモータとどこでもキャスターSを使い、コントロ
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"app","to":"brain","transport":"webrtc","lines":["画像"]},{"from":"brain","to":"esp32","transport":"ws","lines":["速度指令"]},{"from":"web","to":"brain","transport":"ws","lines":["速度指令"]},{"from":"brain","to":"web","transport":"webrtc","lines":["画像"]},{"from":"brain","to":"web","transport":"ws","lines":["画像処理結果"]}]'
+       data-flows='[{"from":"app","to":"esp32","transport":"ws","lines":["速度指令"]},{"from":"web","to":"app","transport":"ws","lines":["速度指令"]},{"from":"app","to":"web","transport":"webrtc","lines":["画像"]},{"from":"app","to":"web","transport":"ws","lines":["画像処理結果"]}]'
        aria-label="smabo システム構成図（移動ロボットに関わるデータの流れをハイライト）"></svg>
 </div>
 
@@ -184,15 +184,15 @@ TB6612FNGのPWMA〜PWMBピンについてですが、「ESP32側で対応する�
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-brainの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-brain---esp32の接続,smabo-web---esp32の接続">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続,smabo-app---esp32の接続,smabo-web---esp32の接続">こちらの起動手順</a>」の内容を実行してください。
 
-その後、smabo-webの「Config」タブを開いてください。
+その後、smabo-webの「設定（Config）」タブを開いてください。
 
 ### dcモータの有効化
 
-smabo-webの「Config」タブにて
+smabo-webの「設定（Config）」タブにて
 
-- 「Modes/dc_drive」を有効化
+- 「モード（Modes）/dc_drive」を有効化
 
 します。
 
@@ -202,7 +202,7 @@ smabo-webの「Config」タブにて
 
 コントローラー制御の手順を説明します。
 
-「Drive」タブのコントローラで移動ロボットのsmaboを制御できます。
+「走行（Drive）」タブのコントローラで移動ロボットのsmaboを制御できます。
 
 ![smabo-webのDriveタブのコントローラ](/images/mobile_web_drive_tab.png)
 
@@ -212,8 +212,29 @@ smabo-webの「Config」タブにて
 
 画像処理による制御の手順を説明します。
 
-「Vision」タブの「Detection」にて、
-- 「Enabled」を有効化し、
+#### smabo-appの設定
+
+smabo-appの画面下にある「カメラ（Camera）」ボタンをONにしてください。
+
+![smabo-appの画面下の「カメラ」ボタン](/images/app_camera_button.png)
+
+<br>
+
+今回はスマホの中で画像処理して、その結果を渡すので、smabo-appの「設定（Settings）」画面の「カメラ（Camera）」で
+- 画像処理の結果 (/vision/\*)
+
+をONにしてください。
+
+![smabo-appの設定画面の「カメラ」→「外部に送信するデータ」](/images/app_settings_vision_results.png)
+
+:::note
+「映像 (WebRTC)」をONにすると、映像を外部（PCなど）に送信して、そちらで画像処理することもできます。
+:::
+
+#### smabo-webの設定
+
+「画像処理（Vision）」タブの「検出（Detection）」にて、
+- 「有効（Enabled）」を有効化し、
 - 任意の認識モードを設定（ここでは、colorモードで青色の物体を認識するように設定しています）
 
 します。
@@ -222,14 +243,14 @@ smabo-webの「Config」タブにて
 
 <br>
 
-次に、「Behaviors」の
+次に、「動作（Behaviors）」の
 - 「Drive follow」を有効化します。
 
 ![BehaviorsのDrive followを有効化](/images/mobile_vision_drive_follow_enable.png)
 
 <br>
 
-なお、Drive followモードでは、カメラから見た認識物体のサイズが「Target size」を維持するように、移動ロボットが前後方向に動きます（具体的なサイズは、preview画面の青枠にて確認可能）。
+なお、Drive followモードでは、カメラから見た認識物体のサイズが「目標の大きさ（Target size）」を維持するように、移動ロボットが前後方向に動きます（具体的なサイズは、preview画面の青枠にて確認可能）。
 
 ![previewの青枠で目標サイズを確認](/images/mobile_vision_target_size_preview.png)
 
