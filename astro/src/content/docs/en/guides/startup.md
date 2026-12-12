@@ -18,6 +18,16 @@ Open the following address in a browser on your PC or another device:
 http://smabo-app.local:9090/
 ```
 
+### Open it directly from smabo-app
+
+You can also open smabo-web from the "Open smabo-web" button in smabo-app.
+
+![The "Open smabo-web" button on smabo-app's settings screen](/images/app_open_web.png)
+
+:::note
+smabo-app does not run in the background, but when you open smabo-web with the "Open smabo-web" button, smabo-web opens inside smabo-app, so the connection is kept.
+:::
+
 ## smabo-app <-> smabo-web Connection Check
 
 When you open smabo-web, "Connected to smabo-app" should appear in the bottom-right corner.
@@ -32,7 +42,7 @@ When you open smabo-web, "Connected to smabo-app" should appear in the bottom-ri
 
 ## smabo-web <-> esp32 Connection Check
 
-In the "Config" tab, click the "Ping" button next to "REST (web↔ESP32)". If "OK" is displayed, the connection is working.
+In the "Config" tab, under "ESP32 (smabo-esp32)" > "ESP32 connection check", click the "Ping" button next to "REST (web↔ESP32)". If "OK" is displayed, the connection is working.
 
 ![REST connectivity check from smabo-web to ESP32 (OK)](/images/esp32_web_rest_ping_en.png)
 
