@@ -396,7 +396,7 @@ WebSocket を経由します。
 }
 ```
 
-> `covariance`（各 36 要素）と frame 名は、サーバーが ESP32 の `/config` の `encoder.*` から付与します（`smabo_hub` の `odometry.dart`）。smabo-ros の中では、`odom_node` が同じ計算で `/odom` と tf を出します。
+> `covariance`（各 36 要素）と frame 名は、サーバーが ESP32 の `/config` の `encoder.*` から付与します（`smabo_hub` の `odometry.dart`）。オドメトリを計算するのはサーバーだけです。smabo-ros の中では、`odom_node` がこの `/odom` の時刻を ROS の時刻に付け直し、`/odom` と tf を出します。
 
 **`/ping` / `/pong` — std_msgs/String**（疎通確認。web → esp32 が `/ping`、esp32 → web が `/pong` でエコー）
 
@@ -529,7 +529,7 @@ flowchart LR
 |---|---|
 | `hub_bridge` | smabo-app のサーバー ⇄ ROS 2。サーバーから受けたトピックを送り手の prefix 付きの名前（`/esp32/scan` など）で publish し、ROS 2 の `/cmd_vel`・`/servo/command`・`/expression`・`/look_at`・`/speech/say` などをサーバーへ送る。切れたら `retry_s`（既定 2 秒）ごとにつなぎ直す |
 | relay / `restamp_relay` | prefix 付きトピックを canonical 名へ中継（ESP32 由来は ESP32 の時計を ROS の時刻に換算して stamp を付け直す） |
-| `odom_node` | `/wheel_vel` → `/odom` ＋ tf（`odometry_core.py`。サーバーの `odometry.dart` と同じ計算） |
+| `odom_node` | サーバーの `/odom`（ROS 2 では `/server/odom`）→ ROS の時刻に付け直した `/odom` ＋ tf |
 | `protocol_node` | ESP32 や smabo-web が rosbridge に直接つなぐとき（`hub_url` が空）だけ使う。`/server/info` を 5 秒ごとと `/hello` の後に送る |
 | `robot_state_publisher` / `robot_model_server` | URDF の配信と、rosbridge 越しの URDF・SRDF・メッシュの提供（`/smabo/get_file`） |
 | `mode_manager` | Navigation（Nav2）と Motion Plan（MoveIt2）の排他的な起動・停止と、ロボットモデルの切り替え |
@@ -1360,9 +1360,9 @@ sequenceDiagram
 
 ### 4-6. ナビゲーション連携（Nav2 + cmd_vel / odom）
 
-ESP32 はホイール速度（`/wheel_vel`）と LiDAR（`/scan`）を送り、サーバー（smabo-app）と `hub_bridge` を通って smabo-ros に届きます。smabo-ros の `odom_node` が
-`/wheel_vel` を積分して `nav_msgs/Odometry`（`/odom`）と `odom → base_link` の tf を生成します。
-covariance も `odom_node` が ESP32 の `/config` から付与します。
+ESP32 はホイール速度（`/wheel_vel`）と LiDAR（`/scan`）を送り、サーバー（smabo-app）と `hub_bridge` を通って smabo-ros に届きます。`/wheel_vel` を積分して `nav_msgs/Odometry`（`/odom`）を作るのはサーバーです
+（covariance と frame 名も、サーバーが ESP32 の `/config` から付与します）。smabo-ros の `odom_node` は、その `/odom` の時刻を
+ROS の時刻に付け直し、`/odom` と `odom → base_link` の tf を出します。
 
 <pre class="mermaid">
 sequenceDiagram
@@ -1374,8 +1374,8 @@ sequenceDiagram
     Note over ROS: Nav2 がパス計画・速度計算
 
     loop Nav2 制御ループ
-        ESP32-&gt;&gt;ROS: publish /esp32/wheel_vel {left,right,dt}・/esp32/scan（サーバー経由）
-        ROS-&gt;&gt;ROS: relay → odom_node が積分 → /odom・tf（odom → base_link）
+        ESP32-&gt;&gt;ROS: publish /esp32/wheel_vel {left,right,dt}・/esp32/scan（サーバー経由。/odom はサーバーが積分）
+        ROS-&gt;&gt;ROS: odom_node が /odom の時刻を ROS の時刻に → /odom・tf（odom → base_link）
         Note over ROS: /odom・/scan で自己位置を更新（AMCL / SLAM）
         ROS-&gt;&gt;ESP32: /cmd_vel（Nav2 の速度指令）
         Note over ESP32: DiffDrive.set_cmd_vel() → 速度制御で車輪を回す
