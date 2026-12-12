@@ -29,6 +29,11 @@
 .sys-container__label      { fill: #5a5a5a; font-weight: 700; font-size: 17px; }
 .sys-container__label--body { fill: #7a1f1f; }
 
+/* 機能拡張 — the tab on top of smabo本体: lighter, split off by a dashed seam */
+.sys-container__tab  { fill: #fff; fill-opacity: .45; stroke: none; }
+.sys-container__seam { fill: none; stroke: #b85450; stroke-width: 1.5; stroke-dasharray: 6 5; }
+.sys-cont.is-active .sys-container__seam { stroke: #a81010; }
+
 /* lit when any inner component is highlighted */
 .sys-cont.is-active .sys-container--ext  { fill: #e8eaf6; stroke: var(--indigo); stroke-width: 2.8; }
 .sys-cont.is-active .sys-container--body { fill: #fde8e8; stroke: #a81010;      stroke-width: 2.8; }
