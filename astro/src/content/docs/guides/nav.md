@@ -172,7 +172,7 @@ ESP32-DevKitC（config.esp32-classic.jsonに記載のデフォルト設定の場
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続,smabo-app---esp32の接続,smabo-web---esp32の接続,smabo-rosの起動,smabo-ros---smabo-webの接続">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-web---esp32の接続確認,smabo-rosの起動,外部端末smabo-ros-smabo-webの接続確認">こちらの起動手順</a>」の内容を実行してください。
 
 <br>
 

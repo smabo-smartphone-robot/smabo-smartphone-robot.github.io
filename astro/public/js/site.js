@@ -52,11 +52,11 @@
   const EN_STEP_IDS = {
     'smabo-appの起動': 'launch-smabo-app',
     'smabo-webを開く': 'open-smabo-web',
-    'smabo-app---smabo-webの接続': 'smabo-app---smabo-web-connection',
-    'smabo-app---esp32の接続': 'smabo-app---esp32-connection',
-    'smabo-web---esp32の接続': 'smabo-web---esp32-connection',
+    'smabo-app---smabo-webの接続確認': 'smabo-app---smabo-web-connection-check',
+    'smabo-app---esp32の接続確認': 'smabo-app---esp32-connection-check',
+    'smabo-web---esp32の接続確認': 'smabo-web---esp32-connection-check',
     'smabo-rosの起動': 'launch-smabo-ros',
-    'smabo-ros---smabo-webの接続': 'smabo-ros---smabo-web-connection',
+    '外部端末smabo-ros-smabo-webの接続確認': 'outside-device-smabo-ros---smabo-web-connection-check',
   };
 
   // Starlight wraps each heading in .sl-heading-wrapper; keep a section

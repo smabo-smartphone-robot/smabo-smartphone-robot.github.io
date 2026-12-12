@@ -77,7 +77,7 @@ Run the downloaded APK to install smabo-app.
 
 ### Startup Procedure
 
-<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続">Follow the startup procedure here</a>.
+<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認">Follow the startup procedure here</a>.
 
 <br />
 

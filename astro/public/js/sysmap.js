@@ -33,10 +33,18 @@
   ];
 
   var NODES = [
-    { id: "web",   icon: "🖥️", label: "smabo-web",   sub: "ブラウザ（PC など）", subEn: "Browser (PC etc.)", x: 40,  y: 60,  w: 420, h: 120 },
-    { id: "ros",   icon: "🤖", label: "smabo-ros",   sub: "PC",             subEn: "PC",               x: 640, y: 60,  w: 320, h: 120 },
-    { id: "app",   icon: "📱", label: "smabo-app",   sub: "スマートフォン", subEn: "Smartphone", x: 40,  y: 332, w: 420, h: 120 },
-    { id: "esp32", icon: "🔌", label: "smabo-esp32", sub: "ESP32",          x: 640, y: 332, w: 320, h: 120 },
+    { id: "web",   icon: "🖥️", label: "smabo-web",   sub: "ブラウザ",       subEn: "Browser",
+      role: "smaboへの制御指示、センサ値の可視化", roleEn: "Commands to smabo, sensor visualization",
+      x: 40,  y: 60,  w: 420, h: 120 },
+    { id: "ros",   icon: "🤖", label: "smabo-ros",   sub: "PC/SBC",         subEn: "PC/SBC",
+      role: "機能拡張（ナビゲーション、動作計画）", roleEn: "Extensions (navigation, motion planning)",
+      x: 640, y: 60,  w: 320, h: 120 },
+    { id: "app",   icon: "📱", label: "smabo-app",   sub: "スマートフォン", subEn: "Smartphone",
+      role: ["smaboの顔、スマホセンサ値の送信、", "画像処理・音声処理、サーバー（通信の中継）"], roleEn: ["smabo's face, phone sensor data,", "image & audio processing, server (relay)"],
+      x: 40,  y: 332, w: 420, h: 120 },
+    { id: "esp32", icon: "🔌", label: "smabo-esp32", sub: "ESP32",          subEn: "ESP32",
+      role: "アクチュエータの制御、センサ値の送信", roleEn: "Actuator control, sensor data",
+      x: 640, y: 332, w: 320, h: 120 },
   ];
 
   /* Geometry only — labels come from data-flows at runtime.
@@ -221,8 +229,11 @@
       var g = el("g", { class: "sys-node" + (anyActive ? (on ? " is-active" : " is-dim") : "") });
       g.appendChild(el("rect", { class: "sys-node__box", x: n.x, y: n.y, width: n.w, height: n.h, rx: 14, ry: 14 }));
       {
-        g.appendChild(text(cx, cy - 6,  n.icon + "  " + n.label, "sys-node__label", "middle"));
-        g.appendChild(text(cx, cy + 16, (isEn && n.subEn ? n.subEn : n.sub), "sys-node__sub", "middle"));
+        /* role: one line, or several (an array) when it is long */
+        var role = [].concat(isEn && n.roleEn ? n.roleEn : n.role), top = cy - 18 - (role.length - 1) * 9;
+        g.appendChild(text(cx, top, n.icon + "  " + n.label, "sys-node__label", "middle"));
+        g.appendChild(text(cx, top + 23, (isEn && n.subEn ? n.subEn : n.sub), "sys-node__sub", "middle"));
+        role.forEach(function (r, i) { g.appendChild(text(cx, top + 46 + i * 18, r, "sys-node__role", "middle")); });
       }
       gN.appendChild(g);
     });
@@ -233,10 +244,9 @@
   }
 
   /* ---- data-variant="ros-detail": inside smabo-ros (viewBox 0 0 1200 540) ----
-   * smabo-ros connects to smabo-app's server as a client. smabo_ros_bridge turns
-   * the WebSocket messages and the WebRTC video into ROS 2 topics; ROS 2 nodes
-   * (odometry, …) and Nav2 / MoveIt2 use them. smabo-web's Navigation / Motion
-   * Plan tabs talk to its rosbridge directly.                              */
+   * The big picture: what comes from smabo (app, esp32, web) over WebSocket /
+   * WebRTC is converted to ROS 2, and the ROS 2 nodes (odometry, …) and the
+   * tools (Nav2 / MoveIt2) talk to it and to each other over ROS 2.         */
   function rosDetail(svg, isEn) {
     var J = !isEn;
     var defs = el("defs");
@@ -270,34 +280,48 @@
     var vals = J ? ["センサ値", "制御値"] : ["Sensor values", "Control values"];
     var img  = J ? "画像" : "Camera feed";
 
-    /* top: the phone (server) and the browser */
-    group(40, 16, 560, 60, null, "sys-dt__group--ext");
-    svg.appendChild(text(320, 51, "📱 smabo-app（" + (J ? "サーバー" : "server") + "）・🔌 smabo-esp32", "sys-dt__title", "middle"));
-    group(640, 16, 520, 60, null, "sys-dt__group--ext");
-    svg.appendChild(text(900, 51, "🖥️ smabo-web（Navigation / Motion Plan）", "sys-dt__title", "middle"));
+    /* top: smabo itself and the browser, in one frame */
+    group(40, 16, 1120, 84, null, "sys-dt__group--ext");
+    box(60,  32, 400, 52, "📱 smabo-app", null);
+    box(480, 32, 280, 52, "🔌 smabo-esp32", null);
+    box(780, 32, 360, 52, "🖥️ smabo-web", null);
 
     /* the smabo-ros frame */
-    svg.appendChild(el("rect", { class: "sys-dt__frame", x: 24, y: 150, width: 1152, height: 340, rx: 18, ry: 18 }));
+    svg.appendChild(el("rect", { class: "sys-dt__frame", x: 24, y: 150, width: 1152, height: 346, rx: 18, ry: 18 }));
     svg.appendChild(text(44, 182, "🤖  smabo-ros", "sys-node__label sys-dt__frame-label", "start"));
     svg.appendChild(text(1158, 182, "PC", "sys-node__sub", "end"));
 
-    vlink(220, 76, 196, "ws", vals, 120);
-    vlink(420, 76, 196, "webrtc", img, 120);
-    vlink(900, 76, 196, "ws", J ? "rosbridge" : "rosbridge", 120);
-    box(40, 196, 560, 44, J ? "smabo_ros_bridge（WebSocket・WebRTC ⇄ ROS 2 トピック）" : "smabo_ros_bridge (WebSocket / WebRTC ⇄ ROS 2 topics)", null, "sys-dt__conv");
-    box(640, 196, 520, 44, "rosbridge", null, "sys-dt__conv");
-    vlink(320, 240, 290, "ros");
-    vlink(900, 240, 290, "ros");
-    group(40, 290, 560, 180, J ? "ROS2ノード" : "ROS 2 nodes", "sys-dt__group--nodes",
-      J ? "変換したROS2トピックを使って計算する" : "Compute with the converted ROS 2 topics");
-    var calc = [J ? "オドメトリ" : "Odometry", J ? "カメラ画像" : "Camera image", J ? "ロボットモデル" : "Robot model"];
-    [54, 236, 418].forEach(function (x, i) { box(x, 346, 168, 108, calc[i], null, "sys-dt__calc"); });
-    group(640, 290, 520, 180, J ? "ROS 2 のツール" : "ROS 2 tools", "sys-dt__group--tools");
-    box(660,  346, 230, 108, "Nav2",    J ? "ナビゲーション" : "Navigation");
-    box(910,  346, 230, 108, "MoveIt2", J ? "動作計画" : "Motion plan");
+    /* everything that comes in is converted, then it is ROS 2 */
+    vlink(300, 100, 200, "ws", vals, 125);
+    vlink(480, 100, 200, "webrtc", img, 125);
+    vlink(960, 100, 200, "ws", J ? "地図・目標など" : "Map, goal, …", 125);
+    box(40, 200, 1120, 44, J ? "変換（WebSocket・WebRTC ⇄ ROS 2）" : "Conversion (WebSocket / WebRTC ⇄ ROS 2)", null, "sys-dt__conv");
+    vlink(280, 244, 296, "ros");
+    vlink(940, 244, 296, "ros");
+
+    /* the nodes this repository adds (smabo_ros), with their names */
+    group(40, 296, 520, 184, J ? "ROS2ノード" : "ROS 2 nodes", "sys-dt__group--nodes");
+    [[J ? "オドメトリ計算" : "Odometry", "odom_node"],
+     [J ? "カメラ映像の受信" : "Camera feed", "webrtc_camera_node"],
+     [J ? "ロボットモデルの配信" : "Robot model", "robot_model_server"],
+     [J ? "サーボ指令の変換" : "Servo commands", "servo_trajectory_bridge"],
+     [J ? "モードの切り替え" : "Mode switching", "mode_manager"]
+    ].forEach(function (n, i) {
+      box(56 + (i % 3) * 168, 336 + Math.floor(i / 3) * 70, 160, 62, n[0], n[1], "sys-dt__calc");
+    });
+    group(720, 296, 440, 184, J ? "ROS 2 のツール" : "ROS 2 tools", "sys-dt__group--tools");
+    box(740, 336, 190, 128, "Nav2",    J ? "ナビゲーション" : "Navigation");
+    box(950, 336, 190, 128, "MoveIt2", J ? "動作計画" : "Motion plan");
+
+    /* nodes <-> tools: ROS 2 communication */
+    svg.appendChild(el("path", { class: "sys-dt__link sys-dt__link--ros", d: "M 560 400 L 720 400",
+      "marker-start": "url(#sys-arrow-ros)", "marker-end": "url(#sys-arrow-ros)" }));
+    var rl = el("g", { class: "sys-flabel sys-flabel--ros is-on sys-flabel--in" });
+    rl.appendChild(text(640, 386, J ? "ROS 2 通信" : "ROS 2", "sys-flabel__item", "middle"));
+    svg.appendChild(rl);
 
     var g = el("g", { class: "sys-legend" });
-    [["ws", "WebSocket"], ["webrtc", "WebRTC"], ["ros", J ? "ROS 2 トピック" : "ROS 2 topics"]].forEach(function (row, i) {
+    [["ws", "WebSocket"], ["webrtc", "WebRTC"], ["ros", J ? "ROS 2 通信" : "ROS 2 communication"]].forEach(function (row, i) {
       var lx = 40 + i * 200, ly = 520;
       g.appendChild(el("line", { class: "sys-legend__line sys-legend__line--" + row[0], x1: lx, y1: ly, x2: lx + 32, y2: ly }));
       g.appendChild(text(lx + 42, ly + 4, row[1], "sys-legend__label", "start"));

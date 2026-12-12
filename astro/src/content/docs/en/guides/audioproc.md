@@ -65,7 +65,7 @@ The finished robot does not change this time.
 
 ### Startup Procedure
 
-Follow <a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続">the startup procedure here</a>.
+Follow <a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認">the startup procedure here</a>.
 
 Then open the **Face** tab in smabo-web.
 

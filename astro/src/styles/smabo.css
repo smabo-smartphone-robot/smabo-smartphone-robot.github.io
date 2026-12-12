@@ -181,7 +181,9 @@
 	border-radius: 12px;
 	overflow: hidden;
 }
-.media-cover video { display: block; width: 100%; }
+/* every top-page video fills the same 16:9 box (the videos themselves are
+ * 16:9; ros_nav_plan_16x9.mp4 is ros_nav_plan.mp4 with each half cropped) */
+.media-cover video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .media-cover__overlay {
 	position: absolute;
 	inset: 0;

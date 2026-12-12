@@ -37,7 +37,7 @@ The inside of smabo-ros looks like this.
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 540" role="img" data-variant="ros-detail"
-       aria-label="Inside smabo-ros (smabo_ros_bridge turns WebSocket / WebRTC into ROS 2 topics, used by its ROS 2 nodes and Nav2 / MoveIt2; smabo-web talks to it through rosbridge)"></svg>
+       aria-label="Inside smabo-ros (data from smabo-app, smabo-esp32 and smabo-web is converted to ROS 2; the ROS 2 nodes and tools such as Nav2 and MoveIt2 talk over ROS 2)"></svg>
 </div>
 
 ## Required Parts
@@ -125,7 +125,7 @@ Check that everything works with the steps below.
 
 ### Startup Procedure
 
-<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続,smabo-app---esp32の接続,smabo-rosの起動,smabo-ros---smabo-webの接続">Follow the startup procedure here</a>.
+<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-rosの起動,外部端末smabo-ros-smabo-webの接続確認">Follow the startup procedure here</a>.
 
 <br />
 

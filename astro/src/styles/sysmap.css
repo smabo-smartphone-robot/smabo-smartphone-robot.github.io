@@ -44,6 +44,7 @@
 }
 .sys-node__label { fill: var(--ink);      font-weight: 700; font-size: 17px; }
 .sys-node__sub   { fill: var(--muted);    font-weight: 600; font-size: 13px; }
+.sys-node__role  { fill: var(--muted);    font-weight: 500; font-size: 13px; }
 
 .sys-node.is-dim { opacity: 0.38; }
 .sys-node.is-active .sys-node__box {
@@ -96,6 +97,7 @@
 .sys-flabel.is-on.sys-flabel--ws     .sys-flabel__item { fill: #3d6496; }
 .sys-flabel.is-on.sys-flabel--webrtc .sys-flabel__item { fill: #9b6e00; }
 .sys-flabel.is-on.sys-flabel--rest   .sys-flabel__item { fill: #4d7a3a; }
+.sys-flabel.is-on.sys-flabel--ros    .sys-flabel__item { fill: var(--ros); }
 
 /* ----- transport legend ----- */
 .sys-legend__title { fill: var(--muted); font-size: 12px; font-weight: 700; }

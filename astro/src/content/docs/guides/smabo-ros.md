@@ -41,7 +41,7 @@ smabo-rosの中は、下図のようになっています。
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 540" role="img" data-variant="ros-detail"
-       aria-label="smabo-ros の内部（smabo_ros_bridge が WebSocket・WebRTC を ROS 2 トピックに変換し、ROS2 ノードや Nav2・MoveIt2 が使う。smabo-web とは rosbridge でやり取りする）"></svg>
+       aria-label="smabo-ros の内部（smabo-app・smabo-esp32・smabo-web から来るデータを ROS 2 に変換し、ROS2 ノードと Nav2・MoveIt2 などの ROS 2 のツールが ROS 2 で通信する）"></svg>
 </div>
 
 ## 必要パーツ
@@ -132,7 +132,7 @@ smabo-rosを更新したときは、もう一度`docker compose build`を実行�
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続,smabo-app---esp32の接続,smabo-rosの起動,smabo-ros---smabo-webの接続">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-rosの起動,外部端末smabo-ros-smabo-webの接続確認">こちらの起動手順</a>」の内容を実行してください。
 
 <br />
 
