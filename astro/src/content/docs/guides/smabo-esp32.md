@@ -26,7 +26,7 @@ smabo-esp32は
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"esp32","transport":"rest","lines":["esp32設定"]},{"from":"brain","to":"esp32","transport":"ws","lines":["制御値"]},{"from":"esp32","to":"brain","transport":"ws","lines":["センサ値"]}]' data-active="esp32"
+       data-flows='[{"from":"web","to":"esp32","transport":"rest","lines":["esp32設定"]},{"from":"app","to":"esp32","transport":"ws","lines":["制御値"]},{"from":"esp32","to":"app","transport":"ws","lines":["センサ値"]}]' data-active="esp32"
        aria-label="smabo システム構成図（smabo-esp32 をハイライト）"></svg>
 </div>
 
@@ -277,7 +277,7 @@ WiFiの周波数には2.4GHzと、5GHzの2種類がありますが、
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-brainの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-brain---esp32の接続,smabo-web---esp32の接続">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続,smabo-app---esp32の接続,smabo-web---esp32の接続">こちらの起動手順</a>」の内容を実行してください。
 
 <br>
 
@@ -291,12 +291,12 @@ WiFiの周波数には2.4GHzと、5GHzの2種類がありますが、
 - [首振り](/guides/neck/)
 - [移動ロボット](/guides/mobile/)
 - [ロボットアーム](/guides/arm/)
-- [smabo-brain-ros](/guides/brainros/)
+- [smabo-ros](/guides/smabo-ros/)
 
 について解説します。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="hand,neck,mobile,arm,brainros"
-       aria-label="smabo 製作ガイドのロードマップ図（次回：ハンド・首振り・移動ロボット・ロボットアーム・smabo-brain-ros を交互にハイライト）"></svg>
+       aria-label="smabo 製作ガイドのロードマップ図（次回：ハンド・首振り・移動ロボット・ロボットアーム・smabo-ros を交互にハイライト）"></svg>
 </div>

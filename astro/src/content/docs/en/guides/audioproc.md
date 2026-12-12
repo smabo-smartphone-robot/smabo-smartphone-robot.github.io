@@ -1,13 +1,13 @@
 ---
 title: "Audio Processing"
-description: "Wake smabo with a wake word and talk to it — smabo-brain recognizes your speech, and smabo-web makes smabo say any text."
+description: "Wake smabo with a wake word and talk to it — the phone (smabo-app) recognizes your speech, and smabo-web makes smabo say any text."
 ---
 
 ## Roadmap
 
 This page is the guide for the "Audio Processing" node on the roadmap below.
 
-This guide assumes you have completed the [smabo-app](/en/guides/smabo-app/) setup.
+This guide assumes you have completed the [smabo-web](/en/guides/smabo-web/) guide.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
@@ -33,7 +33,7 @@ Specifically, you will:
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"app","to":"brain","transport":"ws","lines":["Audio"]},{"from":"brain","to":"web","transport":"ws","lines":["Speech recognition result"]},{"from":"web","to":"brain","transport":"ws","lines":["Text to speak"]},{"from":"brain","to":"app","transport":"ws","lines":["Text to speak"]}]'
+       data-flows='[{"from":"app","to":"web","transport":"ws","lines":["Speech recognition result"]},{"from":"web","to":"app","transport":"ws","lines":["Text to speak"]}]'
        aria-label="smabo system diagram (Audio Processing highlighted)"></svg>
 </div>
 
@@ -65,9 +65,23 @@ The finished robot does not change this time.
 
 ### Startup Procedure
 
-Follow <a href="/en/guides/startup/" data-steps="smabo-brainの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-appの接続">the startup procedure here</a>.
+Follow <a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続">the startup procedure here</a>.
 
 Then open the **Face** tab in smabo-web.
+
+### smabo-app Settings
+
+Turn on the **Voice** button at the bottom of smabo-app's screen.
+
+![The Voice button at the bottom of smabo-app's screen](/images/app_voice_button_en.png)
+
+This time the phone recognizes speech and passes on the result, so in smabo-app's **Settings** screen, under **Voice**, choose **Text recognised on this phone** (this is the default).
+
+![Voice > Send outside in smabo-app's settings screen](/images/app_settings_speech_text_en.png)
+
+:::note
+If you choose **Audio**, only the audio is passed to a program outside the phone (such as one on a PC), which can then process it.
+:::
 
 ### Speech Recognition
 

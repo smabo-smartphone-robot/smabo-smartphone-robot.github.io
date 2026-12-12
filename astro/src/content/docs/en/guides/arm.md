@@ -239,7 +239,7 @@ The completed robot looks like this.
 
 ### Startup Procedure
 
-<a href="/en/guides/startup/" data-steps="smabo-brainの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-brain---esp32の接続,smabo-web---esp32の接続">Follow the startup procedure here</a>.
+<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続,smabo-app---esp32の接続,smabo-web---esp32の接続">Follow the startup procedure here</a>.
 
 ### Servo Settings
 

@@ -1,13 +1,13 @@
 ---
 title: "動作計画"
-description: "必要な構成：smabo-app + smabo-esp32 + smabo-brain-ros"
+description: "必要な構成：smabo-app + smabo-esp32 + smabo-ros"
 ---
 
 ## ロードマップ
 
 本ページは、以下ロードマップ「動作計画」のガイドページです。
 
-また、本ページは「[ロボットアーム](/guides/arm/)」「[brain-ros](/guides/brainros/)」のガイドを実施している前提で話を進めます。
+また、本ページは「[ロボットアーム](/guides/arm/)」「[smabo-ros](/guides/smabo-ros/)」のガイドを実施している前提で話を進めます。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
@@ -29,9 +29,8 @@ description: "必要な構成：smabo-app + smabo-esp32 + smabo-brain-ros"
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"brain","transport":"ws","lines":["目標姿勢","計画・実行の指示"]},{"from":"brain","to":"web","transport":"ws","lines":["計画した動作","関節角度"]},{"from":"brain","to":"esp32","transport":"ws","lines":["サーボ指令"]},{"from":"esp32","to":"brain","transport":"ws","lines":["関節角度"]}]' data-active="brain,esp32"
-       data-variant="brainros"
-       aria-label="smabo システム構成図（smabo-brain-ros・smabo-esp32 をハイライト）"></svg>
+       data-flows='[{"from":"web","to":"ros","transport":"ws","lines":["目標姿勢","計画・実行の指示"]},{"from":"ros","to":"web","transport":"ws","lines":["計画した動作","関節角度"]},{"from":"ros","to":"app","transport":"ws","lines":["サーボ指令"]},{"from":"app","to":"esp32","transport":"ws","lines":["サーボ指令"]},{"from":"esp32","to":"app","transport":"ws","lines":["関節角度"]},{"from":"app","to":"ros","transport":"ws","lines":["関節角度"]}]' data-active="ros,app,esp32"
+       aria-label="smabo システム構成図（smabo-ros・smabo-app・smabo-esp32 をハイライト）"></svg>
 </div>
 
 
@@ -68,13 +67,13 @@ description: "必要な構成：smabo-app + smabo-esp32 + smabo-brain-ros"
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-brain-rosの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-brain-ros---smabo-webの接続,smabo-brain---esp32の接続,smabo-web---esp32の接続">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続,smabo-app---esp32の接続,smabo-web---esp32の接続,smabo-rosの起動,smabo-ros---smabo-webの接続">こちらの起動手順</a>」の内容を実行してください。
 
-次に、smabo-webの「Motion Plan」タブを開いてください。
+次に、smabo-webの「動作計画（Motion Plan）」タブを開いてください。
 
 ### サーボ設定
 
-smabo-webの「Config」タブの「Modes/servos」にて、
+smabo-webの「設定（Config）」タブの「モード（Modes）/サーボ（servos）」にて、
 
 - 「arm_joint_1」「arm_joint_2」「arm_joint_3」「arm_joint_4」を有効化
 - 「mode」を「manual」
@@ -85,7 +84,7 @@ smabo-webの「Config」タブの「Modes/servos」にて、
 
 ### 動作計画モードの起動
 
-最初に「Start Motion Plan」をクリックして、動作計画モードを開始します。
+最初に「Motion Plan を開始（Start Motion Plan）」をクリックして、動作計画モードを開始します。
 
 ![smabo-webのMotion Planタブ。「Start Motion Plan」ボタンを赤枠で囲んだ画面](/images/plan_start.png)
 
@@ -95,7 +94,7 @@ smabo-webの「Config」タブの「Modes/servos」にて、
 ロボットアームを動かしたい姿勢に設定します。
 
 
-最初に、「Planning group」で動かすグループを選択します。
+最初に、「計画グループ（Planning group）」で動かすグループを選択します。
 
 ここでは、「arm」を選択してください。
 
@@ -116,19 +115,19 @@ arm_joint_1〜3を任意の角度に設定してください。
 
 動作計画のプランと実行を行います。
 
-最初に、「Plan」をクリックすると、ロボットアームが現在姿勢から目標姿勢までに至る動作が計画されます。
+最初に、「計画（Plan）」をクリックすると、ロボットアームが現在姿勢から目標姿勢までに至る動作が計画されます。
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/plan_web.mp4" type="video/mp4"></video>
 
 
 <br>
 
-そして、「Execute」をクリックすると、実際のsmaboのアームがPlanで計画した内容に従って、動作することを確認できます。
+そして、「実行（Execute）」をクリックすると、実際のsmaboのアームがPlanで計画した内容に従って、動作することを確認できます。
 
 
 <br>
 
-※ 下動画では、「Plan & Execute」ボタンにより、計画と動作を同時に実施しています。
+※ 下動画では、「計画して実行（Plan & Execute）」ボタンにより、計画と動作を同時に実施しています。
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/plan_real.mp4" type="video/mp4"></video>
 

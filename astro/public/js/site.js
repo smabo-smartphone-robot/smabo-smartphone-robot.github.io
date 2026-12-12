@@ -50,14 +50,13 @@
   function onKey(e) { if (e.key === 'Escape') close(); }
 
   const EN_STEP_IDS = {
-    'smabo-brainの起動': 'launch-smabo-brain',
-    'smabo-brain-rosの起動': 'launch-smabo-brain-ros',
-    'smabo-webの起動': 'launch-smabo-web',
-    'smabo-brain---smabo-webの接続': 'smabo-brain---smabo-web-connection',
-    'smabo-brain-ros---smabo-webの接続': 'smabo-brain-ros---smabo-web-connection',
-    'smabo-appの接続': 'connect-smabo-app',
-    'smabo-brain---esp32の接続': 'smabo-brain---esp32-connection',
+    'smabo-appの起動': 'launch-smabo-app',
+    'smabo-webを開く': 'open-smabo-web',
+    'smabo-app---smabo-webの接続': 'smabo-app---smabo-web-connection',
+    'smabo-app---esp32の接続': 'smabo-app---esp32-connection',
     'smabo-web---esp32の接続': 'smabo-web---esp32-connection',
+    'smabo-rosの起動': 'launch-smabo-ros',
+    'smabo-ros---smabo-webの接続': 'smabo-ros---smabo-web-connection',
   };
 
   // Starlight wraps each heading in .sl-heading-wrapper; keep a section

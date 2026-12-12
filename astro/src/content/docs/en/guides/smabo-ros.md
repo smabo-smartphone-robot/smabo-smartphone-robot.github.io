@@ -1,42 +1,43 @@
 ---
-title: "brain-ros (Setup & Overview)"
-description: "Required setup: smabo-app + smabo-esp32 + smabo-brain-ros"
+title: "smabo-ros (Setup & Overview)"
+description: "Required setup: smabo-app + smabo-esp32 + smabo-ros"
 ---
 
 ## Roadmap
 
-This page is the guide for the 'smabo-brain-ros' node on the roadmap below.
+This page is the guide for the 'smabo-ros' node on the roadmap below.
 
-This guide assumes you have completed the [smabo-brain](/en/guides/smabo-brain/) guide.
+This guide assumes you have completed the [smabo-esp32](/en/guides/smabo-esp32/) guide.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="brainros"
-       aria-label="smabo build guide roadmap (brain-ros highlighted)"></svg>
+       aria-label="smabo build guide roadmap (smabo-ros highlighted)"></svg>
 </div>
 
 ## Overview
 
-This page explains how to set up smabo-brain-ros.
+This page explains how to set up smabo-ros.
 
-In smabo, smabo-brain-ros is responsible for:
+In smabo, smabo-ros is responsible for:
 
 - Handling smabo's sensor values and control values as ROS 2 messages
 
 Using ROS 2 lets you use the libraries (such as Nav2 and MoveIt2) needed for "Navigation" and "Motion Planning" in the later guides.
 
+smabo-ros runs on a PC and connects to smabo-app's server as a client. It turns the sensor values and camera feed it receives from smabo-app into ROS 2 topics, and sends the control values computed on the ROS 2 side back to smabo-app.
+
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"brain","transport":"ws","lines":["Control values"]},{"from":"brain","to":"web","transport":"ws","lines":["Sensor values"]},{"from":"brain","to":"web","transport":"webrtc","lines":["Camera feed"]},{"from":"brain","to":"esp32","transport":"ws","lines":["Control values"]},{"from":"esp32","to":"brain","transport":"ws","lines":["Sensor values"]},{"from":"app","to":"brain","transport":"ws","lines":["Phone sensor values"]},{"from":"app","to":"brain","transport":"webrtc","lines":["Camera feed"]},{"from":"brain","to":"app","transport":"ws","lines":["Control values"]}]' data-active="brain"
-       data-variant="brainros"
-       aria-label="smabo system diagram (smabo-brain-ros runs at smabo-brain's position and converts WebSocket / WebRTC into ROS 2 topics inside)"></svg>
+       data-flows='[{"from":"app","to":"ros","transport":"ws","lines":["Sensor values"]},{"from":"app","to":"ros","transport":"webrtc","lines":["Camera feed"]},{"from":"ros","to":"app","transport":"ws","lines":["Control values"]},{"from":"app","to":"esp32","transport":"ws","lines":["Control values"]},{"from":"esp32","to":"app","transport":"ws","lines":["Sensor values"]},{"from":"web","to":"ros","transport":"ws","lines":["Nav / planning commands"]},{"from":"ros","to":"web","transport":"ws","lines":["Map / planned motion"]}]' data-active="ros"
+       aria-label="smabo system diagram (smabo-ros connects to smabo-app's server, and talks to smabo-web's Navigation / Motion Plan tabs directly)"></svg>
 </div>
 
-Comparing smabo-brain and smabo-brain-ros gives the diagram below.
+The inside of smabo-ros looks like this.
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
-  <svg class="sys-svg" viewBox="0 0 1200 540" role="img" data-variant="brainros-detail"
-       aria-label="smabo-brain and smabo-brain-ros side by side (the same calculation in both; smabo-brain talks WebSocket / WebRTC directly, smabo-brain-ros converts them into ROS 2 topics first and exchanges them with its ROS 2 nodes and Nav2 / MoveIt2)"></svg>
+  <svg class="sys-svg" viewBox="0 0 1200 540" role="img" data-variant="ros-detail"
+       aria-label="Inside smabo-ros (smabo_ros_bridge turns WebSocket / WebRTC into ROS 2 topics, used by its ROS 2 nodes and Nav2 / MoveIt2; smabo-web talks to it through rosbridge)"></svg>
 </div>
 
 ## Required Parts
@@ -61,11 +62,11 @@ The finished robot does not change this time.
 
 ## Setting Up the Environment
 
-The steps to set up the smabo-brain-ros environment are shown below.
+The steps to set up the smabo-ros environment are shown below.
 
 ### Installing Docker
 
-smabo-brain-ros runs in Docker, so install Docker on your PC/SBC.
+smabo-ros runs in Docker, so install Docker on your PC.
 
 - Windows
   - Install [Docker Engine (ubuntu)](https://docs.docker.com/engine/install/ubuntu/) in WSL.
@@ -73,7 +74,7 @@ smabo-brain-ros runs in Docker, so install Docker on your PC/SBC.
     - [Reference: running Docker commands without sudo (Japanese)](https://qiita.com/DQNEO/items/da5df074c48b012152ee)
 - Mac
   - Install [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/).
-- Linux (Ubuntu, Raspberry Pi, etc.)
+- Linux (Ubuntu, etc.)
   - Install [Docker Engine](https://docs.docker.com/engine/install/).
     - The installation steps differ depending on your Linux distribution.
   - Once installed, make Docker usable without sudo.
@@ -81,13 +82,9 @@ smabo-brain-ros runs in Docker, so install Docker on your PC/SBC.
 
 <br />
 
-### Cloning smabo-brain-ros
+### Cloning smabo-ros
 
-Clone the smabo-brain-ros repository with the commands below.
-
-<br>
-
-smabo-brain-ros loads the smabo-brain programs when it runs, so clone it into "the same directory as smabo-brain (your home directory in the example below)".
+Clone the smabo-ros repository with the commands below.
 
 ```bash
 # Move to your home directory
@@ -95,18 +92,8 @@ cd ~
 ```
 
 ```bash
-# Clone the smabo-brain-ros repository
-git clone https://github.com/smabo-smartphone-robot/smabo-brain-ros
-```
-
-<br>
-
-Check that both repositories are in the same directory, like this.
-
-```
-~/
-├── smabo-brain
-└── smabo-brain-ros
+# Clone the smabo-ros repository
+git clone https://github.com/smabo-smartphone-robot/smabo-ros
 ```
 
 ### Building the Docker Image
@@ -115,7 +102,7 @@ Build the Docker image with the commands below.
 Note: the first build takes a while (tens of minutes).
 
 ```bash
-cd ~/smabo-brain-ros
+cd ~/smabo-ros
 ```
 
 ```bash
@@ -129,7 +116,7 @@ You're done once it finishes without errors.
 <br>
 
 :::note[When you update the program]
-After updating smabo-brain-ros, run `docker compose build` again.
+After updating smabo-ros, run `docker compose build` again.
 :::
 
 ## Operation
@@ -138,7 +125,7 @@ Check that everything works with the steps below.
 
 ### Startup Procedure
 
-<a href="/en/guides/startup/" data-steps="smabo-brain-rosの起動,smabo-webの起動,smabo-brain-ros---smabo-webの接続">Follow the startup procedure here</a>.
+<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続,smabo-app---esp32の接続,smabo-rosの起動,smabo-ros---smabo-webの接続">Follow the startup procedure here</a>.
 
 <br />
 

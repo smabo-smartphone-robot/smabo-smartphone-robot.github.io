@@ -28,8 +28,8 @@ description: "ハンドのコントローラー制御とランダム制御を実
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"brain","transport":"ws","lines":["サーボ制御値"]},{"from":"brain","to":"esp32","transport":"ws","lines":["サーボ制御値"]},{"from":"web","to":"esp32","transport":"rest","lines":["esp32設定変更"]}]' data-active="web,brain,esp32"
-       aria-label="smabo システム構成図（smabo-web・smabo-brain・smabo-esp32 をハイライト）"></svg>
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["サーボ制御値"]},{"from":"app","to":"esp32","transport":"ws","lines":["サーボ制御値"]},{"from":"web","to":"esp32","transport":"rest","lines":["esp32設定変更"]}]' data-active="web,app,esp32"
+       aria-label="smabo システム構成図（smabo-web・smabo-app・smabo-esp32 をハイライト）"></svg>
 </div>
 
 ## 必要パーツ
@@ -170,13 +170,13 @@ SG90のケーブルは、smabo背面右下の隙間から通す形でPCA9685に�
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-brainの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-brain---esp32の接続,smabo-web---esp32の接続">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続,smabo-app---esp32の接続,smabo-web---esp32の接続">こちらの起動手順</a>」の内容を実行してください。
 
-その後、smabo-webの「Config」タブを開いてください。
+その後、smabo-webの「設定（Config）」タブを開いてください。
 
 ### サーボ設定
 
-smabo-webの「Config」タブの「Modes/servos」にて、各サーボの設定を変更可能です。
+smabo-webの「設定（Config）」タブの「モード（Modes）/サーボ（servos）」にて、各サーボの設定を変更可能です。
 
 最初に、「ハンドの左右のサーボモータは反対方向についている」ため、回転方向を合わせるために、
 - 「right_hand」のみ「inverse」を有効
@@ -198,7 +198,7 @@ smabo-webの「Config」タブの「Modes/servos」にて、各サーボの設�
 
 コントローラー制御の手順を説明します。
 
-「Config」タブの「Modes/servos」にて、left_hand, right_handの
+「設定（Config）」タブの「モード（Modes）/サーボ（servos）」にて、left_hand, right_handの
 
 - 「mode」を「manual」
 
@@ -208,7 +208,7 @@ smabo-webの「Config」タブの「Modes/servos」にて、各サーボの設�
 
 <br>
 
-「Servo」タブで各サーボの角度を変更すると、それに合わせて左右の腕が動作します。
+「サーボ（Servo）」タブで各サーボの角度を変更すると、それに合わせて左右の腕が動作します。
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo_hand_manual.mp4" type="video/mp4"></video>
 
@@ -216,7 +216,7 @@ smabo-webの「Config」タブの「Modes/servos」にて、各サーボの設�
 
 ランダム制御の手順を説明します。
 
-「Config」タブの「Modes/servos」にて、left_hand, right_handの
+「設定（Config）」タブの「モード（Modes）/サーボ（servos）」にて、left_hand, right_handの
 
 - 「mode」を「random」
 - 「group」を「hands」
@@ -234,7 +234,7 @@ smabo-webの「Config」タブの「Modes/servos」にて、各サーボの設�
 
 <br>
 
-なお、新規のrandom_groupは「Add Random group」をクリックすると、追加できます。
+なお、新規のrandom_groupは「+ ランダムのグループを追加（+ Add Random group）」をクリックすると、追加できます。
 
 ![smabo-webの「Add Random group」でランダム動作グループを追加](/images/hand_add_random_group.png)
 :::

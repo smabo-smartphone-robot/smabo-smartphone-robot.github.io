@@ -240,11 +240,11 @@ ESP32-DevKitC（config.esp32-classic.jsonに記載のデフォルト設定の場
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-brainの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-brain---esp32の接続,smabo-web---esp32の接続">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続,smabo-app---esp32の接続,smabo-web---esp32の接続">こちらの起動手順</a>」の内容を実行してください。
 
 ### サーボ設定
 
-smabo-webの「Config」タブの「Modes/servos」にて、各サーボの設定を変更可能です。
+smabo-webの「設定（Config）」タブの「モード（Modes）/サーボ（servos）」にて、各サーボの設定を変更可能です。
 
 - 「arm_joint_1」「arm_joint_2」「arm_joint_3」「arm_joint_4」を有効化
 
@@ -257,7 +257,7 @@ smabo-webの「Config」タブの「Modes/servos」にて、各サーボの設�
 
 コントローラー制御の手順を説明します。
 
-「Config」タブの「Modes/servos」にて、arm_joint_1～4の
+「設定（Config）」タブの「モード（Modes）/サーボ（servos）」にて、arm_joint_1～4の
 
 - 「mode」を「manual」
 
@@ -268,7 +268,7 @@ smabo-webの「Config」タブの「Modes/servos」にて、各サーボの設�
 
 <br>
 
-「Servo」タブで各サーボの角度を変更すると、それに合わせてアームが動作します。
+「サーボ（Servo）」タブで各サーボの角度を変更すると、それに合わせてアームが動作します。
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo_arm_manual.mp4" type="video/mp4"></video>
 

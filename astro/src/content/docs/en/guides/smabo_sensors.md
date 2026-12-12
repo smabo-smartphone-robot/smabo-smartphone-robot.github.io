@@ -7,7 +7,7 @@ description: "Use the phone's microphone, camera, IMU and GPS as smabo's sensors
 
 This page is the guide for the "Smartphone Sensors" node on the roadmap below.
 
-This guide assumes you have completed the [smabo-app](/en/guides/smabo-app/) setup.
+This guide assumes you have completed the [smabo-web](/en/guides/smabo-web/) guide.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
@@ -27,7 +27,7 @@ Specifically, you will:
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"app","to":"brain","transport":"webrtc","lines":["Image"]},{"from":"app","to":"brain","transport":"ws","lines":["IMU","GPS"]},{"from":"brain","to":"web","transport":"webrtc","lines":["Image"]},{"from":"brain","to":"web","transport":"ws","lines":["IMU","GPS"]}]'
+       data-flows='[{"from":"app","to":"web","transport":"webrtc","lines":["Image"]},{"from":"app","to":"web","transport":"ws","lines":["IMU","GPS"]}]'
        aria-label="smabo system diagram (Smartphone Sensors highlighted)"></svg>
 </div>
 
@@ -59,7 +59,7 @@ The finished robot does not change this time.
 
 ### Startup Procedure
 
-Follow <a href="/en/guides/startup/" data-steps="smabo-brainの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-appの接続">the startup procedure here</a>.
+Follow <a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続">the startup procedure here</a>.
 
 Then open the **Sensors** tab in smabo-web.
 

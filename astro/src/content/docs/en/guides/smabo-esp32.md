@@ -25,7 +25,7 @@ smabo-esp32 is responsible for:
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"esp32","transport":"rest","lines":["ESP32 config"]},{"from":"brain","to":"esp32","transport":"ws","lines":["Control values"]},{"from":"esp32","to":"brain","transport":"ws","lines":["Sensor values"]}]' data-active="esp32"
+       data-flows='[{"from":"web","to":"esp32","transport":"rest","lines":["ESP32 config"]},{"from":"app","to":"esp32","transport":"ws","lines":["Control values"]},{"from":"esp32","to":"app","transport":"ws","lines":["Sensor values"]}]' data-active="esp32"
        aria-label="smabo system diagram (smabo-esp32 highlighted)"></svg>
 </div>
 
@@ -296,7 +296,7 @@ Once you have filled in the settings, flash config.json to the ESP32 the same wa
 
 ### Startup Procedure
 
-<a href="/en/guides/startup/" data-steps="smabo-brainの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-brain---esp32の接続,smabo-web---esp32の接続">Follow the startup procedure here</a>.
+<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続,smabo-app---esp32の接続,smabo-web---esp32の接続">Follow the startup procedure here</a>.
 
 <br />
 
@@ -310,10 +310,10 @@ Next, follow the guide for:
 - [Head Rotation (Neck)](/en/guides/neck/)
 - [Mobile Robot](/en/guides/mobile/)
 - [Robot Arm](/en/guides/arm/)
-- [smabo-brain-ros](/en/guides/brainros/)
+- [smabo-ros](/en/guides/smabo-ros/)
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="hand,neck,mobile,arm,brainros"
-       aria-label="smabo build guide roadmap (next: Hand, Neck, Mobile, Arm, smabo-brain-ros highlighted alternately)"></svg>
+       aria-label="smabo build guide roadmap (next: Hand, Neck, Mobile, Arm, smabo-ros highlighted alternately)"></svg>
 </div>

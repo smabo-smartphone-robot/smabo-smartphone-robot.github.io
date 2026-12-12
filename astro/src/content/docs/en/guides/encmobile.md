@@ -28,8 +28,8 @@ Specifically, you will:
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"brain","to":"esp32","transport":"ws","lines":["Velocity command"]},{"from":"esp32","to":"brain","transport":"ws","lines":["Wheel speed"]}]' data-active="brain,esp32"
-       aria-label="smabo system diagram (smabo-brain and smabo-esp32 highlighted)"></svg>
+       data-flows='[{"from":"app","to":"esp32","transport":"ws","lines":["Velocity command"]},{"from":"esp32","to":"app","transport":"ws","lines":["Wheel speed"]}]' data-active="app,esp32"
+       aria-label="smabo system diagram (smabo-app and smabo-esp32 highlighted)"></svg>
 </div>
 
 
@@ -200,7 +200,7 @@ Check that everything works with the steps below.
 
 ### Startup Procedure
 
-<a href="/en/guides/startup/" data-steps="smabo-brainの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-brain---esp32の接続,smabo-web---esp32の接続">Follow the startup procedure here</a>.
+<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続,smabo-app---esp32の接続,smabo-web---esp32の接続">Follow the startup procedure here</a>.
 
 Then open the 'Config' tab in smabo-web.
 

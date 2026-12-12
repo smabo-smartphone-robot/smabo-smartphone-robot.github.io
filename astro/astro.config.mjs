@@ -8,6 +8,14 @@ import partytown from '@astrojs/partytown';
 // English lives under /en/ (/en/, /en/guides/…).
 export default defineConfig({
 	site: 'https://smabo-smartphone-robot.github.io',
+	// Pages that moved: smabo-brain is no longer used (smabo-app runs the
+	// server), and brain-ros was renamed smabo-ros.
+	redirects: {
+		'/guides/smabo-brain': '/guides/smabo-app/',
+		'/en/guides/smabo-brain': '/en/guides/smabo-app/',
+		'/guides/brainros': '/guides/smabo-ros/',
+		'/en/guides/brainros': '/en/guides/smabo-ros/',
+	},
 	// Text exactly as written: no automatic curly quotes or dashes.
 	markdown: { smartypants: false },
 	integrations: [
@@ -75,9 +83,8 @@ export default defineConfig({
 					label: 'セットアップと基本機能',
 					translations: { en: 'Setup & core features' },
 					items: [
-						{ label: '🧠 smabo-brain', translations: { en: "🧠 smabo-brain" }, slug: 'guides/smabo-brain' },
-						{ label: '🖥️ smabo-web', translations: { en: "🖥️ smabo-web" }, slug: 'guides/smabo-web' },
 						{ label: '📱 smabo-app', translations: { en: "📱 smabo-app" }, slug: 'guides/smabo-app' },
+						{ label: '🖥️ smabo-web', translations: { en: "🖥️ smabo-web" }, slug: 'guides/smabo-web' },
 						{ label: '😊 smaboの顔', translations: { en: "😊 smabo's Face" }, slug: 'guides/smabo_face' },
 						{ label: '📲 スマホセンサ', translations: { en: "📲 Phone Sensors" }, slug: 'guides/smabo_sensors' },
 						{ label: '🎤 音声処理', translations: { en: "🎤 Audio Processing" }, slug: 'guides/audioproc' },
@@ -101,7 +108,7 @@ export default defineConfig({
 					label: 'ROS',
 					translations: { en: 'ROS' },
 					items: [
-						{ label: '🤖 brain-ros', translations: { en: "🤖 brain-ros" }, slug: 'guides/brainros' },
+						{ label: '🤖 smabo-ros', translations: { en: "🤖 smabo-ros" }, slug: 'guides/smabo-ros' },
 						{ label: '🗺️ ナビゲーション', translations: { en: "🗺️ Navigation" }, slug: 'guides/nav' },
 						{ label: '📐 動作計画', translations: { en: "📐 Motion Planning" }, slug: 'guides/plan' },
 					],

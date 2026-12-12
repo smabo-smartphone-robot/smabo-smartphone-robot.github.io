@@ -1,13 +1,13 @@
 ---
 title: "画像処理"
-description: "スマホのカメラ映像を smabo-brain で画像認識（ARマーカー・色・顔・QR）し、認識結果をもとに smabo の目やサーボ、走行を制御します。"
+description: "スマホのカメラ映像を smabo-app で画像認識（ARマーカー・色・顔・QR）し、認識結果をもとに smabo の目やサーボ、走行を制御します。"
 ---
 
 ## ロードマップ
 
 本ページは、以下ロードマップ「画像処理」のガイドページです。
 
-また、本ページは「[smabo-brain](/guides/smabo-brain/)」と「[smabo-app](/guides/smabo-app/)」のガイドを実施している前提で話を進めます。
+また、本ページは「[smabo-web](/guides/smabo-web/)」のガイドを実施している前提で話を進めます。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
@@ -28,7 +28,7 @@ description: "スマホのカメラ映像を smabo-brain で画像認識（ARマ
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"app","to":"brain","transport":"webrtc","lines":["画像"]},{"from":"brain","to":"web","transport":"webrtc","lines":["画像"]},{"from":"brain","to":"app","transport":"ws","lines":["目の制御"]},{"from":"web","to":"brain","transport":"ws","lines":["画像処理設定"]},{"from":"brain","to":"web","transport":"ws","lines":["画像処理結果"]}]'
+       data-flows='[{"from":"app","to":"web","transport":"webrtc","lines":["画像"]},{"from":"web","to":"app","transport":"ws","lines":["画像処理設定"]},{"from":"app","to":"web","transport":"ws","lines":["画像処理結果"]}]'
        aria-label="smabo システム構成図（画像処理 をハイライト）"></svg>
 </div>
 
@@ -56,19 +56,38 @@ description: "スマホのカメラ映像を smabo-brain で画像認識（ARマ
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-brainの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-appの接続">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続">こちらの起動手順</a>」の内容を実行してください。
 
-その後、smabo-webの「Vision」タブを開いてください。
+その後、smabo-webの「画像処理（Vision）」タブを開いてください。
+
+### smabo-appの設定
+
+smabo-appの画面下にある「カメラ（Camera）」ボタンをONにしてください。
+
+![smabo-appの画面下の「カメラ」ボタン](/images/app_camera_button.png)
+
+<br>
+
+今回はスマホ内部で画像処理した結果を送信するため、smabo-appの「設定（Settings）」画面の「カメラ（Camera）」で
+- 画像処理の結果 (/vision/\*)
+
+をONにしてください。
+
+![smabo-appの設定画面の「カメラ」→「外部に送信するデータ」](/images/app_settings_vision_results.png)
+
+:::note
+「映像 (WebRTC)」をONにすると、映像を外部（PCなど）に送信して、そちらで画像処理することもできます。
+:::
 
 ### 画像認識
 
-smabo-webの「Vision」タブにて画像認識に関する設定が可能で、「Detection」の「Enabled」を有効化することで、画像認識機能を有効化できます。
+smabo-webの「画像処理（Vision）」タブにて画像認識に関する設定が可能で、「検出（Detection）」の「有効（Enabled）」を有効化することで、画像認識機能を有効化できます。
 
 ![smabo-webのVisionタブで画像認識を有効化](/images/web_vision_detection.png)
 
 <br>
 
-画像認識はいくつかの種類が用意してあり、「Mode」を変更することで、以下の物体を認識可能です。
+画像認識はいくつかの種類が用意してあり、「モード（Mode）」を変更することで、以下の物体を認識可能です。
 - ARマーカー
 - 指定した色の物体
 - 顔認識
@@ -87,7 +106,7 @@ smabo-webの「Vision」タブにて画像認識に関する設定が可能で�
  
 ### 物体認識をもとに制御
 
-「Behaviors」にて、認識結果をもとにした制御も可能です。
+「動作（Behaviors）」にて、認識結果をもとにした制御も可能です。
 
 具体的には、
 - 認識した中で、「一番大きい物体」の座標や画像サイズをもとに制御
@@ -113,9 +132,9 @@ smabo-webの「Vision」タブにて画像認識に関する設定が可能で�
 <br>
 
 例えば、「目の制御」の場合、
-- smabo-appの顔のモードを「Follow」に
+- smabo-appの顔のモードを「追従（Follow）」に
 
-![smabo-appの顔のモードを「Follow」に設定](/images/app_eye_follow_mode.png)
+![smabo-appの顔のモードを「追従（Follow）」に設定](/images/app_eye_follow_mode.png)
 
 設定します。
 

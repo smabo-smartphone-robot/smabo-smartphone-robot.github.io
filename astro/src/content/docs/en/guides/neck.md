@@ -39,7 +39,7 @@ Specifically, you will implement:
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"brain","transport":"ws","lines":["Servo control values"]},{"from":"brain","to":"esp32","transport":"ws","lines":["Servo control values"]},{"from":"web","to":"esp32","transport":"rest","lines":["ESP32 config"]},{"from":"app","to":"brain","transport":"webrtc","lines":["Camera feed"]},{"from":"brain","to":"web","transport":"webrtc","lines":["Camera feed"]},{"from":"brain","to":"web","transport":"ws","lines":["Image processing result"]}]' data-active="web,brain,esp32,app"
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["Servo control values"]},{"from":"app","to":"esp32","transport":"ws","lines":["Servo control values"]},{"from":"web","to":"esp32","transport":"rest","lines":["ESP32 config"]},{"from":"app","to":"web","transport":"webrtc","lines":["Camera feed"]},{"from":"app","to":"web","transport":"ws","lines":["Image processing result"]}]' data-active="web,app,esp32"
        aria-label="smabo system diagram (Head Rotation highlighted)"></svg>
 </div>
 
@@ -182,7 +182,7 @@ The completed robot looks like this.
 
 ### Startup Procedure
 
-<a href="/en/guides/startup/" data-steps="smabo-brainの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-brain---esp32の接続,smabo-web---esp32の接続">Follow the startup procedure here</a>.
+<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続,smabo-app---esp32の接続,smabo-web---esp32の接続">Follow the startup procedure here</a>.
 
 Then open the 'Config' tab in smabo-web.
 
@@ -242,6 +242,25 @@ After a moment, smabo will turn left/right at random intervals.
 ### Image-Processing Control
 
 Steps for image-recognition-based control.
+
+#### smabo-app Settings
+
+Turn on the **Camera** button at the bottom of smabo-app's screen.
+
+![The Camera button at the bottom of smabo-app's screen](/images/app_camera_button_en.png)
+
+<br>
+
+This time the phone processes the images and passes on the results, so in smabo-app's **Settings** screen, under **Camera**, turn on
+- Image processing results (/vision/\*)
+
+![Camera > Send outside in smabo-app's settings screen](/images/app_settings_vision_results_en.png)
+
+:::note
+If you turn on **Video (WebRTC)**, the video is sent to a program outside the phone (such as one on a PC), which can then process it.
+:::
+
+#### smabo-web Settings
 
 In the 'Config' tab → 'Modes/servos', set head\_pan's:
 

@@ -6,94 +6,100 @@
  *
  * Embed:
  *   <svg class="sys-svg" viewBox="0 0 1200 520"
- *        data-flows='[{"from":"app","to":"brain","transport":"webrtc","lines":["画像"]}]'>
+ *        data-flows='[{"from":"app","to":"web","transport":"webrtc","lines":["画像"]}]'>
  *   </svg>
  *
- * data-flows keys: from/to = node id (app|brain|esp32|web), transport = ws|webrtc|rest
+ * data-flows keys: from/to = node id (app|esp32|web|ros), transport = ws|webrtc|rest
  *
- * REST (settings) goes through the brain: smabo-web sends it to the brain's
- * /devices/esp32/… or /devices/app/…, and the brain passes it on to the
- * device (with --pairing, the web adds its Bearer token and the brain the
- * relay key, X-Smabo-Relay-Key; a paired device refuses REST from anyone
- * else). So a page's
+ * smabo-app runs the server: smabo-web, smabo-esp32 and smabo-ros all connect
+ * to it. smabo-ros is optional (a program on a PC). Settings (REST) for the
+ * ESP32 go through smabo-app: smabo-web sends them to the server's
+ * /devices/esp32/…, which passes them on. So a page's
  *   {"from":"web","to":"esp32","transport":"rest", ...}
- * is drawn as web → brain → esp32 (and web → app likewise), with the label on
- * both legs.
+ * is drawn as web → app → esp32, with the label on both legs. smabo-web's
+ * Navigation / Motion Plan tabs talk to smabo-ros's rosbridge directly
+ * (web ⇄ ros).
  */
 (function () {
   "use strict";
   var SVGNS = "http://www.w3.org/2000/svg";
 
-  /* ---- layout (viewBox 0 0 1200 520) ------------------------------------ */
+  /* ---- layout (viewBox 0 0 1000 548, set in build) ----------------------- */
   var CONTAINERS = [
-    { label: "外部ツール", labelEn: "External Tool", members: ["web"],
-      x: 403, y: 16,  w: 394, h: 190 },
-    { label: "smabo本体",  labelEn: "smabo body", members: ["app", "brain", "esp32"],
-      x: 28,  y: 298, w: 1144, h: 200, lblBottom: true },
+    { label: "外部ツール", labelEn: "External tools", members: ["web", "ros"],
+      x: 20, y: 16,  w: 960, h: 190 },
+    { label: "smabo本体",  labelEn: "smabo body", members: ["app", "esp32"],
+      x: 20, y: 298, w: 960, h: 200, lblBottom: true },
   ];
 
   var NODES = [
-    { id: "web",   icon: "🖥️", label: "smabo-web",   sub: "PC",             x: 430, y: 60,  w: 340, h: 120 },
-    { id: "app",   icon: "📱", label: "smabo-app",   sub: "スマートフォン", subEn: "Smartphone", x: 46,  y: 332, w: 210, h: 120 },
-    { id: "brain", icon: "🧠", label: "smabo-brain", sub: "SBC or PC",      x: 430, y: 332, w: 340, h: 120 },
-    { id: "esp32", icon: "🔌", label: "smabo-esp32", sub: "ESP32",          x: 944, y: 332, w: 210, h: 120 },
+    { id: "web",   icon: "🖥️", label: "smabo-web",   sub: "ブラウザ（PC など）", subEn: "Browser (PC etc.)", x: 40,  y: 60,  w: 420, h: 120 },
+    { id: "ros",   icon: "🤖", label: "smabo-ros",   sub: "PC",             subEn: "PC",               x: 640, y: 60,  w: 320, h: 120 },
+    { id: "app",   icon: "📱", label: "smabo-app",   sub: "スマートフォン", subEn: "Smartphone", x: 40,  y: 332, w: 420, h: 120 },
+    { id: "esp32", icon: "🔌", label: "smabo-esp32", sub: "ESP32",          x: 640, y: 332, w: 320, h: 120 },
   ];
 
   /* Geometry only — labels come from data-flows at runtime.
-   * Arrows between the same two boxes are evenly spaced (28 px across,
-   * 100 px down) and every label sits in its own free space:
-   *   horizontal: label = [x, lineY, anchor]      one line just above the arrow
-   *   vertical:   label = [x, refY, anchor, "top"|"bottom", maxWidth]
-   *               a stack of lines in the gap between the two containers
-   *               (y 206–298), wrapped to maxWidth so it never reaches the
-   *               next arrow; "top" stacks down from refY, "bottom" up,
-   *               "middle" centres the stack on (x, refY) — on the arrow
-   *               itself, over a white halo (web ⇄ brain arrows).          */
+   *   horizontal: label = [x, lineY, anchor]      one line just above the arrow;
+   *               fit = [maxWidth, "up"|"down"]   if that line is wider, one
+   *               item per line, stacked above ("up") or below ("down")
+   *   vertical:   label = [x, refY, anchor, "top"|"bottom"|"middle", maxWidth]
+   *               a stack of lines, wrapped to maxWidth; "middle" centres the
+   *               stack on (x, refY) — on the arrow itself, over a white halo.
+   * smabo-ros ⇄ smabo-app are elbows (app top → up → right → ros bottom),
+   * laid out as a staircase so they never cross: the one leaving app
+   * furthest right turns lowest and reaches ros furthest right. Their labels
+   * sit on the horizontal leg, left-aligned at x 470, where no vertical
+   * line passes.                                                        */
   var FLOWS = [
-    /* smabo-app ⇄ smabo-brain (y 350 / 378 / 406 / 434) */
-    { from: "app",   to: "brain", transport: "webrtc",
-      pts: [[256, 350], [430, 350]], label: [262, 350, "start"] },
+    /* smabo-web ⇄ smabo-app (x 80 / 170 / 260 / 350) */
+    { from: "web",   to: "app",   transport: "ws",
+      pts: [[80, 180], [80, 332]],   label: [80, 256, "middle", "middle", 82] },
 
-    { from: "app",   to: "brain", transport: "ws",
-      pts: [[256, 378], [430, 378]], label: [262, 378, "start"] },
+    { from: "web",   to: "app",   transport: "rest",
+      pts: [[170, 180], [170, 332]], label: [170, 256, "middle", "middle", 82] },
 
-    { from: "brain", to: "app",   transport: "rest",
-      pts: [[430, 406], [256, 406]], label: [424, 406, "end"] },
+    { from: "app",   to: "web",   transport: "webrtc",
+      pts: [[260, 332], [260, 180]], label: [260, 256, "middle", "middle", 82] },
 
-    { from: "brain", to: "app",   transport: "ws",
-      pts: [[430, 434], [256, 434]], label: [424, 434, "end"] },
+    { from: "app",   to: "web",   transport: "ws",
+      pts: [[350, 332], [350, 180]], label: [350, 256, "middle", "middle", 82] },
 
-    /* smabo-brain ⇄ smabo-esp32 (y 364 / 392 / 420) */
-    { from: "brain", to: "esp32", transport: "ws",
-      pts: [[770, 364], [944, 364]], label: [776, 364, "start"] },
+    /* smabo-app ⇄ smabo-esp32 (y 364 / 392 / 420) */
+    { from: "app",   to: "esp32", transport: "ws",
+      pts: [[460, 364], [640, 364]], label: [466, 364, "start"] },
 
-    { from: "brain", to: "esp32", transport: "rest",
-      pts: [[770, 392], [944, 392]], label: [776, 392, "start"] },
+    { from: "app",   to: "esp32", transport: "rest",
+      pts: [[460, 392], [640, 392]], label: [466, 392, "start"] },
 
-    { from: "esp32", to: "brain", transport: "ws",
-      pts: [[944, 420], [770, 420]], label: [938, 420, "end"] },
+    { from: "esp32", to: "app",   transport: "ws",
+      pts: [[640, 420], [460, 420]], label: [634, 420, "end"] },
 
-    /* smabo-web ⇄ smabo-brain (x 450 / 550 / 650 / 750) */
-    { from: "web",   to: "brain", transport: "ws",
-      pts: [[450, 180], [450, 332]], label: [450, 256, "middle", "middle", 92] },
+    /* smabo-web ⇄ smabo-ros (rosbridge; y 104 / 140) */
+    { from: "web",   to: "ros",   transport: "ws",
+      pts: [[460, 104], [640, 104]], label: [466, 104, "start"], fit: [164, "up"] },
 
-    { from: "web",   to: "brain", transport: "rest",
-      pts: [[550, 180], [550, 332]], label: [550, 256, "middle", "middle", 92] },
+    { from: "ros",   to: "web",   transport: "ws",
+      pts: [[640, 140], [460, 140]], label: [634, 140, "end"],   fit: [164, "down"] },
 
-    { from: "brain", to: "web",   transport: "webrtc",
-      pts: [[650, 332], [650, 180]], label: [650, 256, "middle", "middle", 92] },
+    /* smabo-ros ⇄ smabo-app (elbows; app x 380 / 410 / 440 turn at
+       y 232 / 254 / 276 and reach ros at x 700 / 730 / 760) */
+    { from: "app",   to: "ros",   transport: "webrtc",
+      pts: [[380, 332], [380, 232], [700, 232], [700, 180]], label: [470, 232, "start"] },
 
-    { from: "brain", to: "web",   transport: "ws",
-      pts: [[750, 332], [750, 180]], label: [750, 256, "middle", "middle", 92] },
+    { from: "app",   to: "ros",   transport: "ws",
+      pts: [[410, 332], [410, 254], [730, 254], [730, 180]], label: [470, 254, "start"] },
+
+    { from: "ros",   to: "app",   transport: "ws",
+      pts: [[760, 180], [760, 276], [440, 276], [440, 332]], label: [470, 276, "start"] },
   ];
 
   /* A flow drawn as several legs: [from, to, transport]; every leg is labelled. */
   var ROUTES = {
-    "web>esp32>rest": [["web", "brain", "rest"], ["brain", "esp32", "rest"]],
-    "web>app>rest":   [["web", "brain", "rest"], ["brain", "app",   "rest"]],
+    "web>esp32>rest": [["web", "app", "rest"], ["app", "esp32", "rest"]],
   };
 
-  /* data-flows entries → one entry per drawn leg (same leg twice: lines merged). */
+/* data-flows entries → one entry per drawn leg (same leg twice: lines merged). */
   function expandFlows(specs) {
     var out = [];
     function add(from, to, transport, lines) {
@@ -138,7 +144,10 @@
     var isEn = window.location.pathname.indexOf('/en/') !== -1;
     var variant = svg.getAttribute("data-variant") || "";
     while (svg.firstChild) svg.removeChild(svg.firstChild);
-    if (variant === "brainros-detail") { brainRosDetail(svg, isEn); return; }
+    if (variant === "ros-detail") { rosDetail(svg, isEn); return; }
+    /* the diagram spans x 20–980; the legend sits under it (y 528), so the
+     * pages' viewBox="0 0 1200 520" is replaced and the diagram draws larger */
+    svg.setAttribute("viewBox", "0 0 1000 548");
 
     /* parse data-flows */
     var activeFlows = [];
@@ -211,9 +220,7 @@
       var on = hi[n.id], cx = n.x + n.w / 2, cy = n.y + n.h / 2;
       var g = el("g", { class: "sys-node" + (anyActive ? (on ? " is-active" : " is-dim") : "") });
       g.appendChild(el("rect", { class: "sys-node__box", x: n.x, y: n.y, width: n.w, height: n.h, rx: 14, ry: 14 }));
-      if (variant === "brainros" && n.id === "brain") {
-        brainRosInside(g, n, isEn);
-      } else {
+      {
         g.appendChild(text(cx, cy - 6,  n.icon + "  " + n.label, "sys-node__label", "middle"));
         g.appendChild(text(cx, cy + 16, (isEn && n.subEn ? n.subEn : n.sub), "sys-node__sub", "middle"));
       }
@@ -225,25 +232,12 @@
     svg.appendChild(legend(isEn));
   }
 
-  /* ---- data-variant="brainros": the brain box is smabo-brain-ros ----------
-   * Drawn like smabo-brain (same place, size and arrows), with one note line:
-   * inside, the WebSocket messages and the WebRTC video become ROS 2 topics. */
-  function brainRosInside(g, n, isEn) {
-    var cx = n.x + n.w / 2, cy = n.y + n.h / 2;
-    g.appendChild(text(cx, cy - 14, "🤖  smabo-brain-ros", "sys-node__label", "middle"));
-    g.appendChild(text(cx, cy + 8, (isEn && n.subEn ? n.subEn : n.sub), "sys-node__sub", "middle"));
-    g.appendChild(text(cx, cy + 32,
-      isEn ? "※ WebSocket / WebRTC become ROS 2 topics inside" : "※ 内部で WebSocket・WebRTC を ROS 2 トピックに変換",
-      "sys-node__note", "middle"));
-  }
-
-  /* ---- data-variant="brainros-detail": smabo-brain and smabo-brain-ros side by side
-   * (viewBox 0 0 1200 540). Rows line up across the two, so the difference
-   * shows: the same devices and the same calculation, but smabo-brain talks
-   * WebSocket / WebRTC directly, while smabo-brain-ros converts them into
-   * ROS 2 topics first and runs the calculation as ROS 2 nodes, next to
-   * Nav2 / MoveIt2.                                                        */
-  function brainRosDetail(svg, isEn) {
+  /* ---- data-variant="ros-detail": inside smabo-ros (viewBox 0 0 1200 540) ----
+   * smabo-ros connects to smabo-app's server as a client. smabo_ros_bridge turns
+   * the WebSocket messages and the WebRTC video into ROS 2 topics; ROS 2 nodes
+   * (odometry, …) and Nav2 / MoveIt2 use them. smabo-web's Navigation / Motion
+   * Plan tabs talk to its rosbridge directly.                              */
+  function rosDetail(svg, isEn) {
     var J = !isEn;
     var defs = el("defs");
     ["ws", "webrtc", "ros"].forEach(function (k) {
@@ -263,57 +257,45 @@
       if (label) svg.appendChild(text(x + 14, y + 22, label, "sys-dt__group-label", "start"));
       if (note)  svg.appendChild(text(x + 14, y + 40, note,  "sys-dt__group-note",  "start"));
     }
-    /* a two-way vertical link; its label (one line or a list) to the right,
-     * centred on labelY (default: the middle of the link) */
     function vlink(x, y1, y2, kind, label, labelY) {
       svg.appendChild(el("path", { class: "sys-dt__link sys-dt__link--" + kind, d: "M " + x + " " + y1 + " L " + x + " " + y2,
         "marker-start": "url(#sys-arrow-" + kind + ")", "marker-end": "url(#sys-arrow-" + kind + ")" }));
       if (!label) return;
-      /* inside a frame (y >= 150) the label sits on the frame's fill, not on the page */
       var mid = labelY || (y1 + y2) / 2, rows = [].concat(label);
       var g = el("g", { class: "sys-flabel sys-flabel--" + kind + " is-on" + (mid >= 150 ? " sys-flabel--in" : "") });
       var top = mid + 4.5 - (rows.length - 1) * LINE_H / 2;
       rows.forEach(function (r, i) { g.appendChild(text(x + 10, top + i * LINE_H, r, "sys-flabel__item", "start")); });
       svg.appendChild(g);
     }
-    function frame(x, w, title) {
-      svg.appendChild(el("rect", { class: "sys-dt__frame", x: x, y: 150, width: w, height: 340, rx: 18, ry: 18 }));
-      svg.appendChild(text(x + 20, 182, title, "sys-node__label sys-dt__frame-label", "start"));
-      svg.appendChild(text(x + w - 18, 182, "SBC or PC", "sys-node__sub", "end"));
-    }
-    function devices(x, w) {
-      group(x, 16, w, 60, null, "sys-dt__group--ext");
-      svg.appendChild(text(x + w / 2, 51, "🖥️ smabo-web ・ 📱 smabo-app ・ 🔌 smabo-esp32", "sys-dt__title", "middle"));
-    }
     var vals = J ? ["センサ値", "制御値"] : ["Sensor values", "Control values"];
     var img  = J ? "画像" : "Camera feed";
-    var calc = [J ? "オドメトリ" : "Odometry", J ? "画像処理" : "Vision", J ? "音声認識" : "Speech"];
 
-    /* ---- left: smabo-brain — WebSocket / WebRTC straight into the calculation ---- */
-    devices(12, 440);
-    frame(12, 440, "🧠  smabo-brain");
-    vlink(220, 76, 290, "ws", vals, 120);
-    vlink(320, 76, 290, "webrtc", img, 120);
-    group(26, 290, 412, 180, J ? "Pythonモジュール" : "Python modules", "sys-dt__group--brain",
-      J ? "WebSocket・WebRTCで直接通信" : "Talks WebSocket / WebRTC directly");
-    [36, 170, 304].forEach(function (x, i) { box(x, 346, 124, 108, calc[i], null, "sys-dt__calc"); });
+    /* top: the phone (server) and the browser */
+    group(40, 16, 560, 60, null, "sys-dt__group--ext");
+    svg.appendChild(text(320, 51, "📱 smabo-app（" + (J ? "サーバー" : "server") + "）・🔌 smabo-esp32", "sys-dt__title", "middle"));
+    group(640, 16, 520, 60, null, "sys-dt__group--ext");
+    svg.appendChild(text(900, 51, "🖥️ smabo-web（Navigation / Motion Plan）", "sys-dt__title", "middle"));
 
-    /* ---- right: smabo-brain-ros — converted into ROS 2 topics first ---- */
-    devices(476, 712);
-    frame(476, 712, "🤖  smabo-brain-ros");
-    vlink(780,  76, 196, "ws", vals, 120);
-    vlink(1008, 76, 196, "webrtc", img, 120);
-    box(490, 196, 684, 44, J ? "ROS 2 変換（WebSocket・WebRTC ⇄ ROS 2 トピック）" : "ROS 2 conversion (WebSocket / WebRTC ⇄ ROS 2 topics)", null, "sys-dt__conv");
-    vlink(700,  240, 290, "ros");
-    vlink(1049, 240, 290, "ros");
-    group(490, 290, 420, 180, J ? "ROS2ノード" : "ROS 2 nodes", "sys-dt__group--brain",
-      J ? "計算部分はsmabo-brainと共通。通信部分をROS2通信にラップ" : "Calculation shared with smabo-brain, wrapped in ROS 2 messaging");
-    [501, 637, 773].forEach(function (x, i) { box(x, 346, 126, 108, calc[i], null, "sys-dt__calc"); });
-    group(924, 290, 250, 180, J ? "ROS 2 のツール" : "ROS 2 tools", "sys-dt__group--tools");
-    box(938,  346, 111, 108, "Nav2",    J ? "ナビゲーション" : "Navigation");
-    box(1059, 346, 111, 108, "MoveIt2", J ? "動作計画" : "Motion plan");
+    /* the smabo-ros frame */
+    svg.appendChild(el("rect", { class: "sys-dt__frame", x: 24, y: 150, width: 1152, height: 340, rx: 18, ry: 18 }));
+    svg.appendChild(text(44, 182, "🤖  smabo-ros", "sys-node__label sys-dt__frame-label", "start"));
+    svg.appendChild(text(1158, 182, "PC", "sys-node__sub", "end"));
 
-    /* legend (bottom) */
+    vlink(220, 76, 196, "ws", vals, 120);
+    vlink(420, 76, 196, "webrtc", img, 120);
+    vlink(900, 76, 196, "ws", J ? "rosbridge" : "rosbridge", 120);
+    box(40, 196, 560, 44, J ? "smabo_ros_bridge（WebSocket・WebRTC ⇄ ROS 2 トピック）" : "smabo_ros_bridge (WebSocket / WebRTC ⇄ ROS 2 topics)", null, "sys-dt__conv");
+    box(640, 196, 520, 44, "rosbridge", null, "sys-dt__conv");
+    vlink(320, 240, 290, "ros");
+    vlink(900, 240, 290, "ros");
+    group(40, 290, 560, 180, J ? "ROS2ノード" : "ROS 2 nodes", "sys-dt__group--nodes",
+      J ? "変換したROS2トピックを使って計算する" : "Compute with the converted ROS 2 topics");
+    var calc = [J ? "オドメトリ" : "Odometry", J ? "カメラ画像" : "Camera image", J ? "ロボットモデル" : "Robot model"];
+    [54, 236, 418].forEach(function (x, i) { box(x, 346, 168, 108, calc[i], null, "sys-dt__calc"); });
+    group(640, 290, 520, 180, J ? "ROS 2 のツール" : "ROS 2 tools", "sys-dt__group--tools");
+    box(660,  346, 230, 108, "Nav2",    J ? "ナビゲーション" : "Navigation");
+    box(910,  346, 230, 108, "MoveIt2", J ? "動作計画" : "Motion plan");
+
     var g = el("g", { class: "sys-legend" });
     [["ws", "WebSocket"], ["webrtc", "WebRTC"], ["ros", J ? "ROS 2 トピック" : "ROS 2 topics"]].forEach(function (row, i) {
       var lx = 40 + i * 200, ly = 520;
@@ -329,26 +311,40 @@
   /* Rough width of 13px bold text: CJK ≈ 1em, latin ≈ 0.58em. */
   function textWidth(str) {
     var w = 0;
-    for (var i = 0; i < str.length; i++) w += str.charCodeAt(i) > 0x2e80 ? 13 : 7.6;
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c !== 0x200b) w += c > 0x2e80 ? 13 : 7.6;   /* a zero-width space has no width */
+    }
     return w;
   }
 
   /* Break one item into lines no wider than maxW, at spaces or between
-   * CJK characters (a latin word such as "esp32" is never split).        */
+   * CJK characters (a latin word such as "esp32" is never split). Some
+   * breaks are preferred: after a space, "の", "・", "、" or a zero-width
+   * space (U+200B, a hint written in data-flows), and between a latin word
+   * and CJK text. So "手動の速度指令" becomes "手動の / 速度指令" and
+   * "esp32設定変更" becomes "esp32 / 設定変更", not "…変 / 更".          */
+  var SOFT_BREAK = /^(\s+|の|・|、|\u200b)$/;
+  var LATIN = /^[\x21-\x7e]+$/;
   function wrap(str, maxW) {
-    if (textWidth(str) <= maxW) return [str];
+    if (textWidth(str.replace(/\u200b/g, "")) <= maxW) return [str.replace(/\u200b/g, "")];
     var tokens = str.match(/[\x21-\x7e]+|\s+|[^\x00-\x7f]/g) || [str];
-    var out = [], cur = "";
-    tokens.forEach(function (t) {
-      var next = cur + t;
-      if (cur && textWidth(next.trim()) > maxW) {
-        out.push(cur.trim());
-        cur = /^\s+$/.test(t) ? "" : t;
-      } else {
-        cur = next;
+    var out = [];
+    while (tokens.length) {
+      /* the most tokens that fit (at least one) */
+      var n = 1;
+      while (n < tokens.length && textWidth(tokens.slice(0, n + 1).join("").trim()) <= maxW) n++;
+      if (n < tokens.length) {
+        /* step back to the last soft break inside the line, if any */
+        for (var k = n; k > 0; k--) {
+          if (SOFT_BREAK.test(tokens[k - 1]) ||
+              LATIN.test(tokens[k - 1]) !== LATIN.test(tokens[k])) { n = k; break; }
+        }
       }
-    });
-    if (cur.trim()) out.push(cur.trim());
+      var line = tokens.slice(0, n).join("").replace(/\u200b/g, "").trim();
+      if (line) out.push(line);
+      tokens = tokens.slice(n);
+    }
     return out;
   }
 
@@ -370,28 +366,36 @@
       rows.forEach(function (s, i) {
         g.appendChild(text(x, top + i * LINE_H, s, "sys-flabel__item", anchor));
       });
+    } else if (f.fit && textWidth(f._lines.join("・")) > f.fit[0]) {
+      /* horizontal arrow, too long for one line: one item per line, stacked
+       * away from the neighbouring arrow ("up" above it, "down" below it) */
+      var items = [];
+      f._lines.forEach(function (s) { items = items.concat(wrap(s, f.fit[0])); });
+      items.forEach(function (s, i) {
+        var y = f.fit[1] === "up" ? ry - 8 - (items.length - 1 - i) * LINE_H
+                                  : ry + 21 + i * LINE_H;
+        g.appendChild(text(x, y, s, "sys-flabel__item", anchor));
+      });
     } else {
       /* horizontal arrow: one line just above it */
-      g.appendChild(text(x, ry - 8, f._lines.join("・"), "sys-flabel__item", anchor));
+      g.appendChild(text(x, ry - 8, f._lines.join("・").replace(/\u200b/g, ""), "sys-flabel__item", anchor));
     }
     return g;
   }
 
-  /* ---- transport legend (top-right) -------------------------------------- */
+  /* ---- transport legend (one row under the diagram, as in ros-detail) ---- */
   function legend(isEn) {
     var g  = el("g", { class: "sys-legend" });
-    var x0 = 1050, y0 = 28;
-    g.appendChild(text(x0, y0 - 16, isEn ? "Legend (Transport)" : "凡例（通信方式）", "sys-legend__title", "start"));
     var rows = [
       ["ws",     "WebSocket"],
       ["webrtc", "WebRTC"],
       ["rest",   "REST API"],
     ];
     rows.forEach(function (row, i) {
-      var ly = y0 + i * 24;
+      var lx = 40 + i * 200, ly = 528;
       g.appendChild(el("line", { class: "sys-legend__line sys-legend__line--" + row[0],
-        x1: x0, y1: ly, x2: x0 + 32, y2: ly }));
-      g.appendChild(text(x0 + 42, ly + 4, row[1], "sys-legend__label", "start"));
+        x1: lx, y1: ly, x2: lx + 32, y2: ly }));
+      g.appendChild(text(lx + 42, ly + 4, row[1], "sys-legend__label", "start"));
     });
     return g;
   }

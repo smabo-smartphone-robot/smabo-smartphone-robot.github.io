@@ -1,7 +1,7 @@
 /* =========================================================
    smabo — interactive system-architecture diagram (sysmap)
    Rendered by js/sysmap.js into <svg class="sys-svg" data-active="...">.
-   Transport colours match public/images/smabo_system_architecture.drawio.svg.
+   Transport colours match the earlier draw.io diagram (drafts/old-diagrams/).
    ========================================================= */
 
 .sys-wrap { padding: 4px 0 20px; }
@@ -105,17 +105,14 @@
 .sys-legend__line--webrtc { stroke: var(--webrtc); }
 .sys-legend__line--rest   { stroke: var(--rest); }
 
-/* ----- data-variant="brainros": the note under smabo-brain-ros ----- */
-.sys-node__note { fill: var(--muted); font-weight: 600; font-size: 12px; }
-
-/* ----- data-variant="brainros-detail": inside smabo-brain-ros ----- */
+/* ----- data-variant="ros-detail": inside smabo-ros ----- */
 .sys-svg { --ros: #9673a6; }  /* ROS 2 topic — purple (drawio #9673a6) */
 .sys-dt__frame { fill: #eef0fb; stroke: var(--indigo); stroke-width: 3; }
 .sys-dt__frame-label { fill: var(--indigo-dark); }
 .sys-dt__title { fill: var(--ink); font-weight: 700; font-size: 15px; }
 .sys-dt__group { stroke-width: 1.6; stroke-dasharray: 6 5; }
 .sys-dt__group--ext   { fill: #f5f5f5; stroke: #999; }
-.sys-dt__group--brain { fill: #fff; stroke: var(--indigo); }
+.sys-dt__group--nodes { fill: #fff; stroke: var(--indigo); }
 .sys-dt__group--tools { fill: #fff; stroke: var(--ros); }
 .sys-dt__group-label { fill: var(--ink-soft); font-weight: 700; font-size: 13px; }
 .sys-dt__conv .sys-node__box { fill: #f4eef7; stroke: var(--ros); }

@@ -1,13 +1,13 @@
 ---
 title: "smabo-web"
-description: "設定変更・手動制御・センサ可視化を行うブラウザツール「smabo-web」をセットアップします。"
+description: "設定変更・手動制御・センサ可視化を行うブラウザツール「smabo-web」を、smabo-appから開きます。"
 ---
 
 ## ロードマップ
 
 本ページは、以下ロードマップ「smabo-web」のガイドページです。
 
-また、本ページは「[smabo-brain](/guides/smabo-brain/)」のガイドを実施している前提で話を進めます。
+また、本ページは「[smabo-app](/guides/smabo-app/)」のガイドを実施している前提で話を進めます。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
@@ -17,7 +17,7 @@ description: "設定変更・手動制御・センサ可視化を行うブラウ
 
 ## 概要
 
-本ページでは「smabo-web」のセットアップ手順について解説します。
+本ページでは「smabo-web」の使い方について解説します。
 
 smabo-webはsmaboの中で
 
@@ -27,7 +27,7 @@ smabo-webはsmaboの中で
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"brain","transport":"ws","lines":["制御値"]},{"from":"brain","to":"web","transport":"ws","lines":["センサ値"]},{"from":"brain","to":"web","transport":"webrtc","lines":["画像"]},{"from":"web","to":"esp32","transport":"rest","lines":["esp32設定変更"]}]' data-active="web"
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["制御値"]},{"from":"app","to":"web","transport":"ws","lines":["センサ値"]},{"from":"app","to":"web","transport":"webrtc","lines":["画像"]},{"from":"web","to":"esp32","transport":"rest","lines":["esp32設定変更"]}]' data-active="web"
        aria-label="smabo システム構成図（smabo-web をハイライト）"></svg>
 </div>
 
@@ -53,37 +53,13 @@ smabo-webはsmaboの中で
 
 ## smabo-webのセットアップ
 
-### smabo-webのクローン
-
-以下コマンドでsmabo-webリポジトリをクローンします。
-
-```bash
-# ホームディレクトリへ移動
-cd ~ 
-```
-
-```bash
-# smabo-webリポジトリのクローン
-git clone https://github.com/smabo-smartphone-robot/smabo-web
-```
-
-### パッケージのインストール
-
-各種プログラムの実行に必要なパッケージをインストールします。
-
-```bash
-cd ~/smabo-web
-```
-
-```bash
-npm install
-```
+smabo-webは、smabo-appが配っています。PCのブラウザでスマホのアドレスを開くだけで使えるので、インストールは必要ありません。
 
 ## 動作手順
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-brainの起動,smabo-webの起動,smabo-brain---smabo-webの接続">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続">こちらの起動手順</a>」の内容を実行してください。
 
 <br>
 
@@ -93,12 +69,16 @@ npm install
 
 次回は、以下ロードマップの
 
-- [smabo-app](/guides/smabo-app/)
+- [smaboの顔](/guides/smabo_face/)
+- [スマホのセンサー](/guides/smabo_sensors/)
+- [音声処理](/guides/audioproc/)
+- [画像処理](/guides/imgproc/)
+- [ベースパーツの作成](/guides/base/)
 
 について解説します。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
-       data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="app"
-       aria-label="smabo 製作ガイドのロードマップ図（次回：smabo-app をハイライト）"></svg>
+       data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="face,sensors,voice,imgproc,baseparts"
+       aria-label="smabo 製作ガイドのロードマップ図（次回：顔・スマホセンサ・音声処理・画像処理・ベースパーツの作成 を順番にハイライト）"></svg>
 </div>

@@ -31,8 +31,8 @@ Specifically, you will implement:
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"brain","transport":"ws","lines":["Servo control values"]},{"from":"brain","to":"esp32","transport":"ws","lines":["Servo control values"]},{"from":"web","to":"esp32","transport":"rest","lines":["ESP32 config"]}]' data-active="web,brain,esp32"
-       aria-label="smabo system diagram (smabo-web, smabo-brain, smabo-esp32 highlighted)"></svg>
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["Servo control values"]},{"from":"app","to":"esp32","transport":"ws","lines":["Servo control values"]},{"from":"web","to":"esp32","transport":"rest","lines":["ESP32 config"]}]' data-active="web,app,esp32"
+       aria-label="smabo system diagram (smabo-web, smabo-app, smabo-esp32 highlighted)"></svg>
 </div>
 
 ## Required Parts
@@ -205,7 +205,7 @@ The completed robot looks like this.
 
 ### Startup Procedure
 
-<a href="/en/guides/startup/" data-steps="smabo-brainの起動,smabo-webの起動,smabo-brain---smabo-webの接続,smabo-brain---esp32の接続,smabo-web---esp32の接続">Follow the startup procedure here</a>.
+<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続,smabo-app---esp32の接続,smabo-web---esp32の接続">Follow the startup procedure here</a>.
 
 Then open the 'Config' tab in smabo-web.
 
