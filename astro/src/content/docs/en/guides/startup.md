@@ -58,12 +58,12 @@ cd ~/smabo-ros
 docker compose run --rm smabo-ros ros2 launch smabo_bringup bringup.launch.py hub_url:=ws://smabo-app.local:9090/
 ```
 
+## Open smabo-ros's Control Screen
+
+To open smabo-ros's control screen (navigation and motion planning), open `http://localhost:9091/` in a browser on the PC running smabo-ros. From another device, open `http://<the PC's address>:9091/`.
+
 ## smabo-app <-> Outside device (smabo-ros) Connection Check
 
 Open smabo-web's connection check. If `smabo-ros-bridge` is listed under "Outside programs", the connection is working.
 
 !['smabo-ros-bridge' under 'Outside programs' in smabo-web's connection check](/images/web_ext_connected_en.png)
-
-## Open smabo-ros's Control Screen
-
-To open smabo-ros's control screen (navigation and motion planning), open `http://localhost:9091/` in a browser on the PC running smabo-ros. From another device, open `http://<the PC's address>:9091/`.
