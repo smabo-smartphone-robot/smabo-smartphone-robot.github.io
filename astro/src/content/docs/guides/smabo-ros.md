@@ -31,8 +31,8 @@ ROS2通信を使うことで、以降のガイドで登場する「ナビゲー�
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"app","to":"ros","transport":"ws","lines":["センサ値"]},{"from":"app","to":"ros","transport":"webrtc","lines":["画像"]},{"from":"ros","to":"app","transport":"ws","lines":["制御値"]},{"from":"app","to":"esp32","transport":"ws","lines":["制御値"]},{"from":"esp32","to":"app","transport":"ws","lines":["センサ値"]},{"from":"web","to":"ros","transport":"ws","lines":["ナビ・動作計画の指示"]},{"from":"ros","to":"web","transport":"ws","lines":["地図・計画した動作"]}]' data-active="ros"
-       aria-label="smabo システム構成図（smabo-ros は smabo-app のサーバーにつなぎ、smabo-web の Navigation・Motion Plan タブとは直接やり取りする）"></svg>
+       data-flows='[{"from":"app","to":"ros","transport":"ws","lines":["センサ値"]},{"from":"app","to":"ros","transport":"webrtc","lines":["画像"]},{"from":"ros","to":"app","transport":"ws","lines":["制御値"]},{"from":"app","to":"esp32","transport":"ws","lines":["制御値"]},{"from":"esp32","to":"app","transport":"ws","lines":["センサ値"]}]' data-active="ros"
+       aria-label="smabo システム構成図（smabo-ros は smabo-app のサーバーにつなぐ外部端末の 1 つ）"></svg>
 </div>
 
 <br>
@@ -41,7 +41,7 @@ smabo-rosの中は、下図のようになっています。
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 540" role="img" data-variant="ros-detail"
-       aria-label="smabo-ros の内部（smabo-app・smabo-esp32・smabo-web から来るデータを ROS 2 に変換し、ROS2 ノードと Nav2・MoveIt2 などの ROS 2 のツールが ROS 2 で通信する）"></svg>
+       aria-label="smabo-ros の内部（smabo-app・smabo-esp32 から来るデータを ROS 2 に変換し、ROS2 ノードと Nav2・MoveIt2 などの ROS 2 のツールが ROS 2 で通信する）"></svg>
 </div>
 
 ## 必要パーツ
@@ -132,7 +132,7 @@ smabo-rosを更新したときは、もう一度`docker compose build`を実行�
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-rosの起動,外部端末smabo-ros-smabo-webの接続確認">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-rosの起動,smabo-rosの操作画面を開く,smabo-app---外部端末smabo-rosの接続確認">こちらの起動手順</a>」の内容を実行してください。
 
 <br />
 

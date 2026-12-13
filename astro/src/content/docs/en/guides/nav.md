@@ -30,7 +30,7 @@ Specifically, you will:
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"ros","transport":"ws","lines":["Map commands","Nav goal"]},{"from":"ros","to":"web","transport":"ws","lines":["Map / path","Robot pose","LiDAR scan"]},{"from":"web","to":"app","transport":"ws","lines":["Manual speed"]},{"from":"ros","to":"app","transport":"ws","lines":["Speed commands"]},{"from":"app","to":"esp32","transport":"ws","lines":["Speed commands"]},{"from":"esp32","to":"app","transport":"ws","lines":["LiDAR scan","Wheel speed"]},{"from":"app","to":"ros","transport":"ws","lines":["LiDAR scan","Wheel speed"]}]' data-active="ros,app,esp32"
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["Manual speed"]},{"from":"ros","to":"app","transport":"ws","lines":["Speed commands"]},{"from":"app","to":"esp32","transport":"ws","lines":["Speed commands"]},{"from":"esp32","to":"app","transport":"ws","lines":["LiDAR scan","Wheel speed"]},{"from":"app","to":"ros","transport":"ws","lines":["LiDAR scan","Wheel speed"]}]' data-active="ros,app,esp32"
        aria-label="smabo system diagram (smabo-ros, smabo-app and smabo-esp32 highlighted)"></svg>
 </div>
 
@@ -175,7 +175,7 @@ Check that everything works with the steps below.
 
 ### Startup Procedure
 
-<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-web---esp32の接続確認,smabo-rosの起動,外部端末smabo-ros-smabo-webの接続確認">Follow the startup procedure here</a>.
+<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-web---esp32の接続確認,smabo-rosの起動,smabo-rosの操作画面を開く,smabo-app---外部端末smabo-rosの接続確認">Follow the startup procedure here</a>.
 
 <br>
 
@@ -188,21 +188,23 @@ Then, in the 'Config' tab of smabo-web, enable:
 
 This section explains how to run SLAM.
 
-In the 'Navigation/SLAM' tab of smabo-web, click 'Start SLAM'.
+In the Navigation tab of smabo-ros's control screen, click 'Start Nav2' and wait until it shows 'Nav2 running, no map'.
 
-![The Navigation/SLAM tab of smabo-web, with the 'Start SLAM' button boxed in red](/images/nav_slam_start.png)
+In the 'Navigation/SLAM' tab of smabo-ros's control screen, click 'Start SLAM'.
+
+![The Navigation/SLAM tab of smabo-ros's control screen, with the 'Start SLAM' button boxed in red](/images/nav_slam_start.png)
 
 
 
-In the 'Drive' tab, drive smabo with the controller to build the map.
-  - If you place the 'Drive' tab and the 'Navigation' tab side by side, you can check how the map is coming along while you drive smabo.
+In smabo-web's 'Drive' tab, drive smabo with the controller to build the map.
+  - If you place smabo-web ('Drive' tab) and smabo-ros's control screen ('Navigation' tab) side by side in the browser, you can check how the map is coming along while you drive smabo.
 
-![The 'Drive' tab on the left and the 'Navigation' tab on the right, with the map being built shown in View](/images/nav_slam_drive_split.png)
+![smabo-web's 'Drive' tab on the left and the 'Navigation' tab of smabo-ros's control screen on the right, with the map being built shown in View](/images/nav_slam_drive_split.png)
 
 
 When the map is finished, enter any map name and click 'Save'.
 
-![The Navigation/SLAM tab of smabo-web, with the map name field and the 'Save' button boxed in red](/images/nav_slam_save.png)
+![The Navigation/SLAM tab of smabo-ros's control screen, with the map name field and the 'Save' button boxed in red](/images/nav_slam_save.png)
 
 
 <br>
@@ -211,14 +213,14 @@ When the map is finished, enter any map name and click 'Save'.
 
 ### Navigation
 
-In the 'Navigation/Navigation' tab of smabo-web, select the map you just built and click 'Start Navigation'.
+In the 'Navigation/Navigation' tab of smabo-ros's control screen, select the map you just built and click 'Start Navigation'.
 
-![The Navigation/Navigation tab of smabo-web, with the map name selector and the 'Start Navigation' button boxed in red](/images/nav_nav_start.png)
+![The Navigation/Navigation tab of smabo-ros's control screen, with the map name selector and the 'Start Navigation' button boxed in red](/images/nav_nav_start.png)
 
 
 Click the 'Nav2 Goal' button in 'View'.
 
-![The Navigation tab of smabo-web, with the 'Nav2 Goal' button in View boxed in red](/images/nav_goal_button.png)
+![The Navigation tab of smabo-ros's control screen, with the 'Nav2 Goal' button in View boxed in red](/images/nav_goal_button.png)
 
 When you specify any position on the map, smabo starts driving toward it.
   - Arrow position: the goal position

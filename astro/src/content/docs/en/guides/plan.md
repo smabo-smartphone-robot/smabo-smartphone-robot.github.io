@@ -27,7 +27,7 @@ Specifically, you will:
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"ros","transport":"ws","lines":["Goal pose","Plan / execute request"]},{"from":"ros","to":"web","transport":"ws","lines":["Planned motion","Joint angles"]},{"from":"ros","to":"app","transport":"ws","lines":["Servo command"]},{"from":"app","to":"esp32","transport":"ws","lines":["Servo command"]},{"from":"esp32","to":"app","transport":"ws","lines":["Joint angles"]},{"from":"app","to":"ros","transport":"ws","lines":["Joint angles"]}]' data-active="ros,app,esp32"
+       data-flows='[{"from":"ros","to":"app","transport":"ws","lines":["Servo command"]},{"from":"app","to":"esp32","transport":"ws","lines":["Servo command"]},{"from":"esp32","to":"app","transport":"ws","lines":["Joint angles"]},{"from":"app","to":"ros","transport":"ws","lines":["Joint angles"]}]' data-active="ros,app,esp32"
        aria-label="smabo system diagram (smabo-ros, smabo-app and smabo-esp32 highlighted)"></svg>
 </div>
 
@@ -63,11 +63,11 @@ Check that everything works with the steps below.
 
 ### Startup Procedure
 
-<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-web---esp32の接続確認,smabo-rosの起動,外部端末smabo-ros-smabo-webの接続確認">Follow the startup procedure here</a>.
+<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-web---esp32の接続確認,smabo-rosの起動,smabo-rosの操作画面を開く,smabo-app---外部端末smabo-rosの接続確認">Follow the startup procedure here</a>.
 
 <br />
 
-Then open the 'Motion Plan' tab in smabo-web.
+Then open the 'Motion Plan' tab in smabo-ros's control screen.
 
 ### Servo Settings
 
@@ -80,9 +80,9 @@ In 'Modes/servos' in the 'Config' tab of smabo-web:
 
 ### Starting Motion Planning
 
-First, press 'Start Motion Plan' to start motion planning mode.
+In the Motion Plan tab of smabo-ros's control screen, click 'Start MoveIt' and wait until it shows 'Motion Plan: running'.
 
-![The Motion Plan tab of smabo-web, with the 'Start Motion Plan' button outlined in red](/images/plan_start.png)
+![The Motion Plan tab of smabo-ros's control screen, with the 'Start MoveIt' button outlined in red](/images/plan_start.png)
 
 ### Setting the Goal Pose
 
@@ -91,14 +91,14 @@ Set the pose you want the robot arm to move to.
 First, select the group to move in 'Planning group'.  
 Here, select 'arm'.
 
-![The Motion Plan tab of smabo-web, with 'arm' in 'Planning group' outlined in red](/images/plan_group_arm.png)
+![The Motion Plan tab of smabo-ros's control screen, with 'arm' in 'Planning group' outlined in red](/images/plan_group_arm.png)
 
 <br />
 
 Next, set the pose of the robot arm.  
 Set arm\_joint\_1 to 3 to any angles you like.
 
-![The Motion Plan tab of smabo-web, with the goal angle sliders for arm_joint_1 to 3 outlined in red](/images/plan_goal_joints.png)
+![The Motion Plan tab of smabo-ros's control screen, with the goal angle sliders for arm_joint_1 to 3 outlined in red](/images/plan_goal_joints.png)
 
 ### Planning and Executing
 

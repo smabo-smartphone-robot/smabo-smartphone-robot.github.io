@@ -32,9 +32,9 @@ PC で **smabo-ros** を動かし、サーバーにつなぎます。
 | コンポーネント | 役割 | 実装 | サーバーとの接続 |
 |---|---|---|---|
 | smabo-app | **サーバー**、smabo の「顔（目）」、スマホセンサ（IMU / GPS / カメラ）、音声認識・発話、画像処理、オドメトリ積分、smabo-web の配信 | Flutter（スマートフォン）。サーバーは純粋な Dart のパッケージ `smabo_hub` | **サーバー**（`ws://<スマホ>:9090/`）。アプリ自身も `/app` prefix のクライアントとしてつなぐ。設定の REST は `:8081` |
-| smabo-web | 制御 UI・テレメトリ可視化・設定 | React / TypeScript（ブラウザ） | WS クライアント（`/web` prefix）＋ サーバーの HTTP API（`/devices/…`）。Navigation / Motion Plan タブは smabo-ros の rosbridge に直接つなぐ |
+| smabo-web | 制御 UI・テレメトリ可視化・設定 | React / TypeScript（ブラウザ） | WS クライアント（`/web` prefix）＋ サーバーの HTTP API（`/devices/…`）。外部端末は、サーバーが知らせる一覧だけを扱う |
 | smabo-esp32 | アクチュエータ制御・センサ取得 | MicroPython（ESP32） | WS クライアント（`/esp32` prefix）＋ 設定の REST（`:80`） |
-| smabo-ros | ROS 2 との橋渡し（Nav2 / MoveIt2）。任意 | ROS 2 Humble（Docker、PC） | WS クライアント（`/ext` prefix、`smabo_ros_bridge`）。smabo-web 用に rosbridge（`:9090`）も開く |
+| smabo-ros | ROS 2 との橋渡し（Nav2 / MoveIt2）。任意 | ROS 2 Humble（Docker、PC） | WS クライアント（`/ext` prefix、`smabo_ros_bridge`）。自分の画面（Navigation / Motion Plan、`:9091`）と、その画面用の rosbridge（`:9090`）も開く |
 | smabo-sim | 実機なしで ESP32 とスマホの代わりをするシミュレータ | Python | ESP32・スマホと同じ（WS クライアント＋ REST） |
 | smabo-protocol | トピック表（誰が何を送り、何を受け取るか）の一次情報 | JSON ＋ 生成スクリプト | ―（各リポジトリに写しを生成） |
 
@@ -52,7 +52,6 @@ graph TB
     ros &lt;--&gt; |"WS（/ext prefix）"| app
     web -.-&gt; |"HTTP /devices/esp32/… /devices/app/…"| app
     app -.-&gt; |"REST /config /mode（中継）"| esp32
-    web &lt;-.-&gt; |"rosbridge（Navigation / Motion Plan）"| ros
 </pre>
 
 ### 通信モデル
@@ -186,27 +185,24 @@ flowchart LR
 
 | トピック | 型 | 送る | 受け取る | 説明 |
 |---|---|---|---|---|
-| `/server/info` | `std_msgs/msg/String` | server | web, app, esp32, ext | サーバー（smabo-app）のプロトコル番号と版、つながっている外部のプログラムの有無（JSON）。接続時と /hello の後、外部のプログラムがつながった・切れたとき |
+| `/server/info` | `std_msgs/msg/String` | server | web, app, esp32, ext | サーバー（smabo-app）のプロトコル番号と版、つながっている外部のプログラムの有無（ext）と一覧（exts: [{addr, client, version, since}]。addr はサーバーから見た接続元のアドレス、since は接続した時刻〔UNIX 秒〕）（JSON）。接続時と /hello の後、外部のプログラムがつながった・切れたとき |
 | `/cmd_vel` | `geometry_msgs/msg/Twist` | web, app, ext | esp32, ext（写し /observed/…） | 走行指令（速度と角速度） |
 | `/config` | `std_msgs/msg/String` | esp32 | web, app, server, ext | ESP32 の設定の写し（Wi-Fi を除く JSON）。変わったとき。web は REST で読み直す |
 | `/config_url` | `std_msgs/msg/String` | esp32 | web | ESP32 の設定 REST API の場所（http://ip:port）。5 秒ごと |
 | `/expression` | `std_msgs/msg/String` | web, ext | app, ext（写し /observed/…） | 表情の切り替え（JSON {"id", "name"}。name の大文字小文字は区別しない）。結果は /expression/result に同じ id で返る |
 | `/expression/result` | `std_msgs/msg/String` | app | web, ext | /expression の結果（JSON {"id", "status", "reason"?}）。status は succeeded・rejected（reason: unknown_name・empty） |
 | `/gps/fix` | `sensor_msgs/msg/NavSatFix` | app | web, ext | スマホの GPS |
-| `/hello` | `std_msgs/msg/String` | web, app, esp32, ext | server | クライアントのプロトコル番号と版（JSON）。接続のたびに 1 回 |
+| `/hello` | `std_msgs/msg/String` | web, app, esp32, ext | server | クライアントのプロトコル番号と版（JSON: protocol, client, version）。接続のたびに 1 回 |
 | `/imu/data` | `sensor_msgs/msg/Imu` | app | web, ext | スマホの IMU |
-| `/initialpose` | `geometry_msgs/msg/PoseWithCovarianceStamped` | web（smabo-ros の rosbridge へ） | - | 自己位置の初期値（smabo-web が smabo-ros の rosbridge に直接送る） |
 | `/joint_states` | `sensor_msgs/msg/JointState` | esp32 | app, server, ext | サーボの角度 |
 | `/look_at` | `geometry_msgs/msg/PoseStamped` | web, ext | app, ext（写し /observed/…） | 目で追う先 |
-| `/mode/command` | `std_msgs/msg/String` | web（smabo-ros の rosbridge へ） | - | ナビゲーション／動作計画モードの起動・終了の指示（JSON。smabo-web が smabo-ros の rosbridge に直接送る） |
-| `/nav/command` | `std_msgs/msg/String` | web（smabo-ros の rosbridge へ） | - | SLAM・地図保存・ナビゲーションの指示（JSON。smabo-web が smabo-ros の rosbridge に直接送る） |
 | `/odom` | `nav_msgs/msg/Odometry` | server | web, ext | 車輪の速度から積分した自己位置 |
 | `/phone/config` | `std_msgs/msg/String` | app | web, ext | スマホの設定の全体（JSON）。変わったとき |
 | `/phone/config_url` | `std_msgs/msg/String` | app | web | スマホの設定 REST API の場所。5 秒ごと |
 | `/ping` | `std_msgs/msg/String` | web | esp32 | WebSocket の往復確認（web → ESP32） |
 | `/pong` | `std_msgs/msg/String` | esp32 | web | /ping の応答（ESP32 → web） |
 | `/scan` | `sensor_msgs/msg/LaserScan` | esp32 | web, ext | LiDAR の距離。サーバーは web にもそのまま送る（Sensors タブの点群表示用） |
-| `/servo/command` | `trajectory_msgs/msg/JointTrajectory` | web, app, ext, web（smabo-ros の rosbridge へ） | esp32, ext（写し /observed/…） | サーボの軌道 |
+| `/servo/command` | `trajectory_msgs/msg/JointTrajectory` | web, app, ext | esp32, ext（写し /observed/…） | サーボの軌道 |
 | `/speech/audio` | `audio_common_msgs/msg/AudioData` | app | server, ext | 録音した音声（base64 の WAV）。スマホで「音声データを外部に送る」を選んだとき。外部のプログラムが文字にする |
 | `/speech/recognized` | `std_msgs/msg/String` | app, ext | web, ext | 音声認識の結果（スマホの OS の認識、または外部のプログラムの認識） |
 | `/speech/say` | `std_msgs/msg/String` | web, ext | app, ext（写し /observed/…） | 読み上げ（JSON {"id", "text"}）。結果は /speech/say/result に同じ id で返る |
@@ -223,8 +219,6 @@ flowchart LR
 | `/webrtc/web_offer` | `std_msgs/msg/String` | app | web | WebRTC のシグナリング（カメラの送り手 = app → web） |
 | `/wheel_vel` | `smabo_interfaces/msg/WheelVel` | esp32 | web, server, ext | 左右の車輪の速度。サーバーが /odom に積分し、web にもそのまま送る（車輪ごとの回転の確認用） |
 
-> 「web（smabo-ros の rosbridge へ）」のトピック（`/initialpose`・`/nav/command`・`/mode/command`・`/servo/command`）は、
-> smabo-web の Navigation / Motion Plan タブが、サーバーを通さず smabo-ros の rosbridge へそのままの名前で送ります（protocol.json の `web_ros_topics`）。
 > 「ext（写し）」は、web や app が送った指令の写しが、外部のプログラムに `/observed/<送り手><トピック>`（例: `/observed/web/cmd_vel`）として届くものです（見るだけ）。
 
 ### 結果の返る指令
@@ -468,16 +462,120 @@ SLAM での使い道は [スマホ IMU の評価](#スマホ-imu-の評価2026-1
 ### smabo-web
 
 ブラウザ上の制御 UI（React / TypeScript）。タブは Face / Sensors / Drive / Servo / Vision /
-Navigation / Motion Plan / Config / Log です。smabo-app が配るので、ブラウザでスマホのアドレスを開くだけで使えます。
+Config / Log です。smabo-app が配るので、ブラウザでスマホのアドレスを開くだけで使えます。
 サーバーに WebSocket でつなぎ（`/web` prefix）、ESP32・スマホの config / mode はサーバーの `/devices/…` を通して各機器の **REST** へ送ります。
-Navigation と Motion Plan は smabo-ros 用で、smabo-ros の rosbridge（各タブの「外部端末のアドレス」、既定は `smabo-ros.local:9090`）に直接つなぎ、
-roslib と 3D ビューアで Nav2 / MoveIt2 を操作します。
+smabo-web は smabo 本体（smabo-app・smabo-esp32）の画面で、ROS のことは扱いません。接続の確認の「外部端末」に、
+サーバーが `/server/info` の `exts` で知らせる外部端末の一覧（アドレス・名前・バージョン・つながった時刻）を出します。外部端末の画面は扱いません。
 Bluetooth（Web Bluetooth、Improv）で ESP32 に Wi-Fi の設定を送ることもできます。
 
-#### Navigation タブ
+#### 走行（Drive タブ）のキー操作
+
+矢印キーを押している間だけ速度指令を送り、**キーを離したら**（またはウィンドウからフォーカスが外れたら）
+すぐ停止（速度 0）を送ります。短く押しただけで、ESP32 のデッドマン（`dc.cmd_timeout`）まで進み続けることはありません。
+
+#### リロード後の状態保持
+
+ページを読み込み直しても、利用者が選んだ状態はブラウザの `localStorage` から戻します。
+測定値・接続状態・実行中かどうかなどの「その場の状態」は保存しません。
+
+<pre class="mermaid">
+flowchart LR
+    ui["利用者の操作&lt;br/&gt;（入力・選択・開閉）"] --&gt;|"usePersistentState"| ls[("localStorage&lt;br/&gt;smabo-ui:*")]
+    ls --&gt;|"読み込み時に型を確認して復元&lt;br/&gt;（壊れた値は既定値）"| ui
+</pre>
+
+| 保存するもの | キー |
+|---|---|
+| サーバー（smabo-app）・ESP32・スマホの接続先 | `smabo-server-host`・`smabo-esp32-host`・`smabo-phone-host` |
+| Drive の速度上限 | `smabo-ui:drive.*` |
+| Face の表情名・発話の履歴、Log のフィルタ・送信欄、表情エディタの選択 | `smabo-ui:face.*`・`smabo-ui:log.*`・`smabo-ui:expr.*` |
+| Config の各セクションの開閉 | `smabo-ui:details.*` |
+| 言語・テーマ・タブの配置 | `smabo-web.lang`・`smabo-web.theme`・`smabo-web.workspace` |
+| Sensors・Drive・Servo・Config のカードの並び、Servo の関節角 | `smabo-sensors-order`・`smabo-drive-order`・`smabo-arm-order`・`smabo-config-servos-order`・`smabo-arm-angles` |
+
+### smabo-ros
+
+ROS 2 が必要な機能（Nav2・MoveIt2）のための、任意のコンポーネントです（ROS 2 Humble、Docker、PC）。
+`smabo_ros_bridge` の `hub_bridge` が smabo-app のサーバーに `/ext` のクライアントとしてつなぎ、
+smabo のトピックを ROS 2 のトピックに変換します（[カチャカ](https://github.com/pf-robotics/kachaka-api)の ROS 2 ブリッジと同じ考え方）。
+ナビゲーションと動作計画は、smabo-ros が自分で配る画面（Navigation / Motion Plan、リポジトリの `web/`）で操作します。
+`ui_server` が画面を `:9091` で配り、画面は同じ PC の rosbridge_suite（`:9090`）につなぎます。
+ブラウザで `http://<PC のアドレス>:9091/` を開いて使います。
+トピックは ROS 2 でもそのままの名前（`/scan` など）で、smabo-ros の操作画面も rosbridge にそのままの名前で送ります。
+
+<pre class="mermaid">
+flowchart LR
+    app{{"smabo-app のサーバー"}} &lt;--&gt;|"WS（/ext）"| hb["hub_bridge&lt;br/&gt;（smabo_ros_bridge）"]
+    hb --&gt;|"/scan などを publish&lt;br/&gt;（時刻を ROS の時刻に直す）"| g["ROS 2 グラフ&lt;br/&gt;odom_node・Nav2・MoveIt2 …"]
+    g --&gt;|"/cmd_vel・/servo/command など"| hb
+    app -. "WebRTC 映像" .-&gt; cam["webrtc_camera_node&lt;br/&gt;/camera/image_raw"]
+    ui["smabo-ros の操作画面&lt;br/&gt;Navigation / Motion Plan（ui_server :9091）"] &lt;--&gt;|"rosbridge :9090"| g
+</pre>
+
+| ノード | 役割 |
+|---|---|
+| `hub_bridge` | smabo-app のサーバー ⇄ ROS 2。サーバーから受けたトピックをそのままの名前（`/scan` など）で publish し（ESP32 とスマホの時刻は ROS の時刻に換算して付け直す。`clock_sync.py`）、ROS 2 の `/cmd_vel`・`/servo/command`・`/expression`・`/look_at`・`/speech/say` などをサーバーへ送る。smabo-web と smabo-app の指令の写しは `/observed/web/…`・`/observed/app/…` に出す。アクション `/smabo/say`・`/smabo/set_expression`（結果の返る指令）と、設定のサービス `/smabo/esp32/get_config` など（サーバーの `/devices/…` を通る）も持つ。切れたら `retry_s`（既定 2 秒）ごとにつなぎ直す |
+| `odom_node` | サーバーの `/odom`（ROS 2 では `/server/odom`）→ ROS の時刻に付け直した `/odom` ＋ tf。`odom_source:=ros` では `/wheel_vel` から自分で計算 |
+| `ui_server` | smabo-ros の操作画面（`web/` をビルドしたもの、`/opt/smabo_ui`）を HTTP（`:9091`）で配る |
+| `robot_state_publisher` / `robot_model_server` | URDF の配信と、rosbridge 越しの URDF・SRDF・メッシュの提供（`/smabo/get_file`） |
+| `robot_manager` | ナビゲーション・動作計画を、操作画面からそれぞれ別々に開始・停止する。動いている機能のモデルを合わせた URDF を robot_state_publisher に渡し、状態を `/robot/state` で知らせる |
+| `stack_runner` | nav・plan のコンテナの中で、開始された機能（Nav2・MoveIt2）を、その機能のモデルで起動・停止する |
+| `nav_manager` | Navigation の中で、SLAM（Cartographer）と地図上の自己位置推定（AMCL）を切り替え、地図を保存 |
+| `servo_trajectory_bridge` | MoveIt2 の軌道を `/servo/command` として ESP32 へ渡す |
+| `webrtc_camera_node` | smabo-app の WebRTC 映像を終端し、`sensor_msgs/Image`（`/camera/image_raw`）を出す（自分のノードで画像を扱うための入口） |
+
+smabo-ros は **core**・**nav**（Nav2）・**plan**（MoveIt2）の 3 つのコンテナに分かれ、どれも起動したままです。
+ナビゲーションと動作計画は、操作画面の各タブで別々に開始・停止します。片方を開始しても、もう片方は止まらないので、
+片方だけでも両方同時にでも動かせます。それぞれ自分で使うモデル（`smabo_description/robots/<名前>.yaml`：既定は
+ナビゲーションが `mobile`、動作計画が `arm`。自分で書いたファイルも可）で起動します。core の `robot_manager` は、
+動いている機能のモデルを合わせた URDF（両方なら `mobile + arm`）を robot_state_publisher に渡し、nav・plan の
+コンテナの `stack_runner` は `/robot/state` を見て、開始された機能を子プロセスで起動・停止します。MoveIt は自分の
+モデルの URDF・SRDF で計画します。台車とアームを両方持つモデル（モバイルマニピュレータ）を作れば、両方の機能で
+そのモデルを選んで、1 つのモデルで両方を動かせます。起動したときは `SMABO_ROBOT` のモデルで、そのモデルにある機能が
+すぐ動きます。どちらか一方のコンテナだけ（`docker compose up core nav`）でも動きます。
+コンテナは同じホストネットワークで ROS 2（DDS）を話します。
+nav コンテナの中の SLAM と AMCL の切り替えは `nav_manager` が子プロセス（`child_process.py` の
+`start_group` / `stop_group`）で行います。プロセスグループ全体に SIGINT → SIGTERM → SIGKILL を
+段階的に送り、古いノードが消えてから次を起動します。
+
+<pre class="mermaid">
+flowchart TB
+    cfg["操作画面&lt;br/&gt;（開始・停止 /robot/command）"]
+    subgraph bringup["core コンテナ（bringup.launch.py・いつも）"]
+        hb2["hub_bridge"]
+        rb["rosbridge :9090"]
+        uis["ui_server :9091"]
+        od["odom_node"]
+        rsp["robot_state_publisher&lt;br/&gt;robot_model_server"]
+        cam2["webrtc_camera_node"]
+        sm["robot_manager"]
+    end
+    subgraph navc["nav コンテナ（いつも）"]
+        nr["stack_runner"]
+        nav["nav.launch.py"]
+    end
+    subgraph planc["plan コンテナ（いつも）"]
+        pr["stack_runner"]
+        plan["plan.launch.py"]
+    end
+    cfg -.-&gt; sm
+    sm -.-&gt;|"URDF"| rsp
+    sm -.-&gt;|"/robot/state"| nr
+    sm -.-&gt;|"/robot/state"| pr
+    nr --&gt;|"開始されたら（子プロセス）"| nav
+    pr --&gt;|"開始されたら（子プロセス）"| plan
+    nav --&gt; nav2["Nav2&lt;br/&gt;planner・controller・bt_navigator"]
+    nav --&gt; nm["nav_manager"]
+    nm --&gt;|"mapping（子プロセス）"| carto["Cartographer"]
+    nm --&gt;|"navigation（子プロセス）"| amcl["map_server + AMCL"]
+    plan --&gt; mg["move_group（MoveIt2）"]
+    plan --&gt; stb["servo_trajectory_bridge"]
+</pre>
+
+#### smabo-ros の操作画面の Navigation タブ
 
 Navigation タブは、地図を作る **SLAM** と、保存した地図の上で動く **Navigation** の 2 つのサブタブに分かれます。
-どちらも smabo-ros の同じ `nav` モード（Nav2）を使い、3D ビューは共通です。
+どちらも smabo-ros の nav コンテナ（Nav2）を使い、3D ビューは共通です。
 
 <pre class="mermaid">
 flowchart TB
@@ -505,121 +603,37 @@ flowchart TB
 
 | 部分 | 動き |
 |---|---|
-| Start / Stop | 1 つのボタン。そのサブタブの側（SLAM か地図ナビ）が動いていれば Stop、止まっていれば Start。起動中・停止中は押せない |
-| 起動の仕方 | Nav2 が止まっていれば `/mode/command`（`{"op":"start","mode":"nav","map":""}` で SLAM、`"map":"<名前>"` で地図ナビ）。動いていれば Nav2 を止めずに `/nav/command`（`mapping` / `navigate`）で切り替える |
+| Start / Stop | 1 つのボタン。そのサブタブの側（SLAM か地図ナビ）が動いていれば Stop、止まっていれば Start。Nav2 が動いていないとき（Nav2 を開始していない・nav コンテナがない）と、nav_manager の処理中は押せない |
+| 起動の仕方 | Nav2 は、「Nav2 を開始」してから止めるまで、nav コンテナで動いている。`/nav/command`（`mapping` で SLAM、`navigate` で地図ナビ、`stop` で止める）で、Nav2 を止めずに切り替える |
 | 切り替えの確認 | もう片方が動いているときは「Stop it and start …?」と確認してから切り替える（SLAM を止めると保存していない地図は消える） |
-| Save | `/nav/command {"op":"save"}` を送り、nav_manager が保存を終えたと知らせたら（busy の後に `map` が保存名）モードを止める。失敗したら SLAM を続ける |
+| Save | `/nav/command {"op":"save"}` を送り、nav_manager が保存を終えたと知らせたら（busy の後に `map` が保存名）SLAM を止める（`/nav/command {"op":"stop"}`）。失敗したら SLAM を続ける |
 | 矢印ツール | SLAM 中は出さない（SLAM が自分で位置を推定する）。Cancel goal は Nav2 Goal を送ってから、着く・断られる・取り消すまでの間だけ押せる |
 | Display | レイヤー（Map・Global / Local costmap・Plan・Footprint・Particles・Scan・Robot）。Particles は既定で非表示 |
 
-#### 走行（Drive タブ）のキー操作
-
-矢印キーを押している間だけ速度指令を送り、**キーを離したら**（またはウィンドウからフォーカスが外れたら）
-すぐ停止（速度 0）を送ります。短く押しただけで、ESP32 のデッドマン（`dc.cmd_timeout`）まで進み続けることはありません。
-
-#### リロード後の状態保持
-
-ページを読み込み直しても、利用者が選んだ状態はブラウザの `localStorage` から戻します。
-測定値・接続状態・実行中かどうかなどの「その場の状態」は保存しません。
-
-<pre class="mermaid">
-flowchart LR
-    ui["利用者の操作&lt;br/&gt;（入力・選択・開閉）"] --&gt;|"usePersistentState"| ls[("localStorage&lt;br/&gt;smabo-ui:*")]
-    ls --&gt;|"読み込み時に型を確認して復元&lt;br/&gt;（壊れた値は既定値）"| ui
-    ros["Start ボタン&lt;br/&gt;（Start SLAM など）"] --&gt;|"smabo-ros-connected"| ls2[("localStorage")]
-    ls2 --&gt;|"リロード後に再接続"| ros
-</pre>
-
-| 保存するもの | キー |
-|---|---|
-| ROS の接続（Start ボタンで一度接続したら、そのブラウザで保持） | `smabo-ros-connected` |
-| サーバー（smabo-app）・ESP32・スマホ・ROS の接続先 | `smabo-server-host`・`smabo-esp32-host`・`smabo-phone-host`・`smabo-ros-host` |
-| Navigation のサブタブ・2D / 3D・非表示レイヤー・選んだ地図 | `smabo-ui:nav.*` |
-| Drive の速度上限、Motion Plan の group・関節の目標・計画パラメータ | `smabo-ui:drive.*`・`smabo-ui:plan.*` |
-| Face の表情名・発話の履歴、Log のフィルタ・送信欄、表情エディタの選択 | `smabo-ui:face.*`・`smabo-ui:log.*`・`smabo-ui:expr.*` |
-| Config の各セクションの開閉 | `smabo-ui:details.*` |
-| 言語・テーマ・タブの配置 | `smabo-web.lang`・`smabo-web.theme`・`smabo-web.workspace` |
-| Sensors・Drive・Servo・Config のカードの並び、Servo の関節角 | `smabo-sensors-order`・`smabo-drive-order`・`smabo-arm-order`・`smabo-config-servos-order`・`smabo-arm-angles` |
-
-### smabo-ros
-
-ROS 2 が必要な機能（Nav2・MoveIt2）のための、任意のコンポーネントです（ROS 2 Humble、Docker、PC）。
-`smabo_ros_bridge` の `hub_bridge` が smabo-app のサーバーに `/ext` のクライアントとしてつなぎ、
-smabo のトピックを ROS 2 のトピックに変換します（[カチャカ](https://github.com/pf-robotics/kachaka-api)の ROS 2 ブリッジと同じ考え方）。
-smabo-web の Navigation / Motion Plan タブ用には rosbridge_suite（`:9090`）を開きます。
-トピックは ROS 2 でもそのままの名前（`/scan` など）で、smabo-web の Navigation / Motion Plan タブも rosbridge にそのままの名前で送ります。
-
-<pre class="mermaid">
-flowchart LR
-    app{{"smabo-app のサーバー"}} &lt;--&gt;|"WS（/ext）"| hb["hub_bridge&lt;br/&gt;（smabo_ros_bridge）"]
-    hb --&gt;|"/scan などを publish&lt;br/&gt;（時刻を ROS の時刻に直す）"| g["ROS 2 グラフ&lt;br/&gt;odom_node・Nav2・MoveIt2 …"]
-    g --&gt;|"/cmd_vel・/servo/command など"| hb
-    app -. "WebRTC 映像" .-&gt; cam["webrtc_camera_node&lt;br/&gt;/camera/image_raw"]
-    web["smabo-web&lt;br/&gt;Navigation / Motion Plan"] &lt;--&gt;|"rosbridge :9090"| g
-</pre>
-
-| ノード | 役割 |
-|---|---|
-| `hub_bridge` | smabo-app のサーバー ⇄ ROS 2。サーバーから受けたトピックをそのままの名前（`/scan` など）で publish し（ESP32 とスマホの時刻は ROS の時刻に換算して付け直す。`clock_sync.py`）、ROS 2 の `/cmd_vel`・`/servo/command`・`/expression`・`/look_at`・`/speech/say` などをサーバーへ送る。smabo-web と smabo-app の指令の写しは `/observed/web/…`・`/observed/app/…` に出す。アクション `/smabo/say`・`/smabo/set_expression`（結果の返る指令）と、設定のサービス `/smabo/esp32/get_config` など（サーバーの `/devices/…` を通る）も持つ。切れたら `retry_s`（既定 2 秒）ごとにつなぎ直す |
-| `odom_node` | サーバーの `/odom`（ROS 2 では `/server/odom`）→ ROS の時刻に付け直した `/odom` ＋ tf。`odom_source:=ros` では `/wheel_vel` から自分で計算 |
-| `robot_state_publisher` / `robot_model_server` | URDF の配信と、rosbridge 越しの URDF・SRDF・メッシュの提供（`/smabo/get_file`） |
-| `mode_manager` | Navigation（Nav2）と Motion Plan（MoveIt2）の排他的な起動・停止と、ロボットモデルの切り替え |
-| `nav_manager` | Navigation の中で、SLAM（Cartographer）と地図上の自己位置推定（AMCL）を切り替え、地図を保存 |
-| `servo_trajectory_bridge` | MoveIt2 の軌道を `/servo/command` として ESP32 へ渡す |
-| `webrtc_camera_node` | smabo-app の WebRTC 映像を終端し、`sensor_msgs/Image`（`/camera/image_raw`）を出す（自分のノードで画像を扱うための入口） |
-
-重いスタックは必要なときだけ子プロセス（`ros2 launch`）として動かします。`mode_manager` が Navigation と
-Motion Plan のどちらか一方を起動し、起動する前に robot_state_publisher の URDF をそのモードのロボット
-（Navigation は DG01D-E の台車＋ LD19、Motion Plan はアーム）に切り替えます。smabo-web は
-`/mode/command` で起動・停止を指示し、`/mode/state`（ラッチ、変化時と毎秒）で状態を受け取ります。
-子プロセスの起動と停止は、`mode_manager` と `nav_manager` で共通の `child_process.py`
-（`start_group` / `stop_group`）にまとめてあります。プロセスグループ全体に SIGINT → SIGTERM → SIGKILL を
-段階的に送り、古いノードが消えてから次のスタックを起動します。
-
-<pre class="mermaid">
-flowchart TB
-    subgraph bringup["bringup（常に動く）"]
-        hb2["hub_bridge"]
-        rb["rosbridge :9090"]
-        od["odom_node"]
-        rsp["robot_state_publisher&lt;br/&gt;robot_model_server"]
-        cam2["webrtc_camera_node"]
-        mm["mode_manager"]
-    end
-    mm --&gt;|"start nav（子プロセス）"| nav["nav.launch.py"]
-    mm --&gt;|"start plan（子プロセス）"| plan["plan.launch.py"]
-    mm -.-&gt;|"URDF を切り替え"| rsp
-    nav --&gt; nav2["Nav2&lt;br/&gt;planner・controller・bt_navigator"]
-    nav --&gt; nm["nav_manager"]
-    nm --&gt;|"mapping（子プロセス）"| carto["Cartographer"]
-    nm --&gt;|"navigation（子プロセス）"| amcl["map_server + AMCL"]
-    plan --&gt; mg["move_group（MoveIt2）"]
-    plan --&gt; stb["servo_trajectory_bridge"]
-</pre>
-
 コンテナ内の DDS（Fast DDS）は UDP だけを使い、共有メモリのトランスポートは使いません（`docker/fastdds_udp.xml`）。
 
-> 共有メモリ（SHM）を使うと、ノードの再起動を繰り返したときに残った共有メモリのせいで `mode_manager` の
+> 共有メモリ（SHM）を使うと、ノードの再起動を繰り返したときに残った共有メモリのせいで、以前の `mode_manager` の
 > 送信が止まる（デッドロックする）ことがありました。`FASTRTPS_DEFAULT_PROFILES_FILE` で UDP だけのプロファイルを
 > 既定にし、コンテナの起動時に `/dev/shm` の Fast DDS のファイルを消します。
 
 #### Navigation の起動と、SLAM / 地図ナビの切り替え
 
-`mode_manager` は `/mode/command` の `map` で起動の仕方を決めます。`""`（空）なら SLAM、名前なら
-その地図で AMCL です（`nav.launch.py` の `slam` / `map` 引数）。地図が無ければ何も止めずに `no such map` を返します。
-Nav2 が動いている間の切り替えは `nav_manager`（`/nav/command`）が担い、Nav2 は動かしたままです。
+nav コンテナの `stack_runner` は、「Nav2 を開始」されると Nav2 を動かし、`nav_manager` は何も始めずに待ちます（`off`）。
+`SMABO_MAP` に地図の名前を渡すと、最初に起動したときだけ、その地図で AMCL を始めます（`nav.launch.py` の `map` 引数。`slam:=true` なら SLAM）。
+その後の開始・切り替え・停止は `nav_manager`（`/nav/command`）が担い、Nav2 は動かしたままです。
+地図が無ければ何も止めずに `no such map` を返します。
 
 <pre class="mermaid">
 stateDiagram-v2
     direction LR
-    [*] --&gt; 停止
-    停止 --&gt; mapping : /mode/command start nav, map ""
-    停止 --&gt; navigation : /mode/command start nav, map "名前"
+    [*] --&gt; 停止 : nav コンテナの起動
+    停止 --&gt; mapping : /nav/command mapping
+    停止 --&gt; navigation : /nav/command navigate
     mapping --&gt; navigation : /nav/command navigate（同じ地図なら位置を引き継ぐ）
     navigation --&gt; mapping : /nav/command mapping
     mapping --&gt; mapping : /nav/command save（地図を保存）
-    mapping --&gt; 停止 : /mode/command stop
-    navigation --&gt; 停止 : /mode/command stop
+    mapping --&gt; 停止 : /nav/command stop
+    navigation --&gt; 停止 : /nav/command stop
     state mapping {
         [*] --&gt; Cartographer
     }
@@ -628,20 +642,19 @@ stateDiagram-v2
     }
 </pre>
 
-smabo-web の SLAM タブで保存したときの流れ:
+smabo-ros の操作画面の SLAM タブで保存したときの流れ:
 
 <pre class="mermaid">
 sequenceDiagram
-    participant web as smabo-web（SLAM タブ）
+    participant web as smabo-ros の操作画面（SLAM タブ）
     participant nm as nav_manager
-    participant mm as mode_manager
 
     web-&gt;&gt;nm: /nav/command {"op":"save","name":"room_1"}
     nm--&gt;&gt;web: /nav/state busy: true
     Note over nm: map_saver_cli で room_1.yaml / .pgm を書く
     alt 保存できた
         nm--&gt;&gt;web: /nav/state busy: false, map: "room_1"
-        web-&gt;&gt;mm: /mode/command {"op":"stop"}
+        web-&gt;&gt;nm: /nav/command {"op":"stop"}
         Note over web: Navigation タブで room_1 を選んで Start Navigation
     else 失敗
         nm--&gt;&gt;web: /nav/state message: "map_saver failed …"
@@ -1395,7 +1408,7 @@ ROS の時刻に付け直し、`/odom` と `odom → base_link` の tf を出し
 
 <pre class="mermaid">
 sequenceDiagram
-    participant Web as smabo-web（Navigation タブ）
+    participant Web as smabo-ros の操作画面（Navigation タブ）
     participant ROS as smabo-ros（hub_bridge・rosbridge + Nav2）
     participant ESP32
 
