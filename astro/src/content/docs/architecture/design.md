@@ -518,33 +518,52 @@ flowchart LR
 | `odom_node` | サーバーの `/odom`（ROS 2 では `/server/odom`）→ ROS の時刻に付け直した `/odom` ＋ tf。`odom_source:=ros` では `/wheel_vel` から自分で計算 |
 | `ui_server` | smabo-ros の操作画面（`web/` をビルドしたもの、`/opt/smabo_ui`）を HTTP（`:9091`）で配る |
 | `robot_state_publisher` / `robot_model_server` | URDF の配信と、rosbridge 越しの URDF・SRDF・メッシュの提供（`/smabo/get_file`） |
-| `mode_manager` | Navigation（Nav2）と Motion Plan（MoveIt2）の排他的な起動・停止と、ロボットモデルの切り替え |
+| `robot_manager` | ナビゲーション・動作計画を、操作画面からそれぞれ別々に開始・停止する。動いている機能のモデルを合わせた URDF を robot_state_publisher に渡し、状態を `/robot/state` で知らせる |
+| `stack_runner` | nav・plan のコンテナの中で、開始された機能（Nav2・MoveIt2）を、その機能のモデルで起動・停止する |
 | `nav_manager` | Navigation の中で、SLAM（Cartographer）と地図上の自己位置推定（AMCL）を切り替え、地図を保存 |
 | `servo_trajectory_bridge` | MoveIt2 の軌道を `/servo/command` として ESP32 へ渡す |
 | `webrtc_camera_node` | smabo-app の WebRTC 映像を終端し、`sensor_msgs/Image`（`/camera/image_raw`）を出す（自分のノードで画像を扱うための入口） |
 
-重いスタックは必要なときだけ子プロセス（`ros2 launch`）として動かします。`mode_manager` が Navigation と
-Motion Plan のどちらか一方を起動し、起動する前に robot_state_publisher の URDF をそのモードのロボット
-（Navigation は DG01D-E の台車＋ LD19、Motion Plan はアーム）に切り替えます。smabo-ros の操作画面は
-`/mode/command` で起動・停止を指示し、`/mode/state`（ラッチ、変化時と毎秒）で状態を受け取ります。
-子プロセスの起動と停止は、`mode_manager` と `nav_manager` で共通の `child_process.py`
-（`start_group` / `stop_group`）にまとめてあります。プロセスグループ全体に SIGINT → SIGTERM → SIGKILL を
-段階的に送り、古いノードが消えてから次のスタックを起動します。
+smabo-ros は **core**・**nav**（Nav2）・**plan**（MoveIt2）の 3 つのコンテナに分かれ、どれも起動したままです。
+ナビゲーションと動作計画は、操作画面の各タブで別々に開始・停止します。片方を開始しても、もう片方は止まらないので、
+片方だけでも両方同時にでも動かせます。それぞれ自分で使うモデル（`smabo_description/robots/<名前>.yaml`：既定は
+ナビゲーションが `mobile`、動作計画が `arm`。自分で書いたファイルも可）で起動します。core の `robot_manager` は、
+動いている機能のモデルを合わせた URDF（両方なら `mobile + arm`）を robot_state_publisher に渡し、nav・plan の
+コンテナの `stack_runner` は `/robot/state` を見て、開始された機能を子プロセスで起動・停止します。MoveIt は自分の
+モデルの URDF・SRDF で計画します。台車とアームを両方持つモデル（モバイルマニピュレータ）を作れば、両方の機能で
+そのモデルを選んで、1 つのモデルで両方を動かせます。起動したときは `SMABO_ROBOT` のモデルで、そのモデルにある機能が
+すぐ動きます。どちらか一方のコンテナだけ（`docker compose up core nav`）でも動きます。
+コンテナは同じホストネットワークで ROS 2（DDS）を話します。
+nav コンテナの中の SLAM と AMCL の切り替えは `nav_manager` が子プロセス（`child_process.py` の
+`start_group` / `stop_group`）で行います。プロセスグループ全体に SIGINT → SIGTERM → SIGKILL を
+段階的に送り、古いノードが消えてから次を起動します。
 
 <pre class="mermaid">
 flowchart TB
-    subgraph bringup["bringup（常に動く）"]
+    cfg["操作画面&lt;br/&gt;（開始・停止 /robot/command）"]
+    subgraph bringup["core コンテナ（bringup.launch.py・いつも）"]
         hb2["hub_bridge"]
         rb["rosbridge :9090"]
         uis["ui_server :9091"]
         od["odom_node"]
         rsp["robot_state_publisher&lt;br/&gt;robot_model_server"]
         cam2["webrtc_camera_node"]
-        mm["mode_manager"]
+        sm["robot_manager"]
     end
-    mm --&gt;|"start nav（子プロセス）"| nav["nav.launch.py"]
-    mm --&gt;|"start plan（子プロセス）"| plan["plan.launch.py"]
-    mm -.-&gt;|"URDF を切り替え"| rsp
+    subgraph navc["nav コンテナ（いつも）"]
+        nr["stack_runner"]
+        nav["nav.launch.py"]
+    end
+    subgraph planc["plan コンテナ（いつも）"]
+        pr["stack_runner"]
+        plan["plan.launch.py"]
+    end
+    cfg -.-&gt; sm
+    sm -.-&gt;|"URDF"| rsp
+    sm -.-&gt;|"/robot/state"| nr
+    sm -.-&gt;|"/robot/state"| pr
+    nr --&gt;|"開始されたら（子プロセス）"| nav
+    pr --&gt;|"開始されたら（子プロセス）"| plan
     nav --&gt; nav2["Nav2&lt;br/&gt;planner・controller・bt_navigator"]
     nav --&gt; nm["nav_manager"]
     nm --&gt;|"mapping（子プロセス）"| carto["Cartographer"]
@@ -556,7 +575,7 @@ flowchart TB
 #### smabo-ros の操作画面の Navigation タブ
 
 Navigation タブは、地図を作る **SLAM** と、保存した地図の上で動く **Navigation** の 2 つのサブタブに分かれます。
-どちらも smabo-ros の同じ `nav` モード（Nav2）を使い、3D ビューは共通です。
+どちらも smabo-ros の nav コンテナ（Nav2）を使い、3D ビューは共通です。
 
 <pre class="mermaid">
 flowchart TB
@@ -584,36 +603,37 @@ flowchart TB
 
 | 部分 | 動き |
 |---|---|
-| Start / Stop | 1 つのボタン。そのサブタブの側（SLAM か地図ナビ）が動いていれば Stop、止まっていれば Start。起動中・停止中は押せない |
-| 起動の仕方 | Nav2 が止まっていれば `/mode/command`（`{"op":"start","mode":"nav","map":""}` で SLAM、`"map":"<名前>"` で地図ナビ）。動いていれば Nav2 を止めずに `/nav/command`（`mapping` / `navigate`）で切り替える |
+| Start / Stop | 1 つのボタン。そのサブタブの側（SLAM か地図ナビ）が動いていれば Stop、止まっていれば Start。Nav2 が動いていないとき（Nav2 を開始していない・nav コンテナがない）と、nav_manager の処理中は押せない |
+| 起動の仕方 | Nav2 は、「Nav2 を開始」してから止めるまで、nav コンテナで動いている。`/nav/command`（`mapping` で SLAM、`navigate` で地図ナビ、`stop` で止める）で、Nav2 を止めずに切り替える |
 | 切り替えの確認 | もう片方が動いているときは「Stop it and start …?」と確認してから切り替える（SLAM を止めると保存していない地図は消える） |
-| Save | `/nav/command {"op":"save"}` を送り、nav_manager が保存を終えたと知らせたら（busy の後に `map` が保存名）モードを止める。失敗したら SLAM を続ける |
+| Save | `/nav/command {"op":"save"}` を送り、nav_manager が保存を終えたと知らせたら（busy の後に `map` が保存名）SLAM を止める（`/nav/command {"op":"stop"}`）。失敗したら SLAM を続ける |
 | 矢印ツール | SLAM 中は出さない（SLAM が自分で位置を推定する）。Cancel goal は Nav2 Goal を送ってから、着く・断られる・取り消すまでの間だけ押せる |
 | Display | レイヤー（Map・Global / Local costmap・Plan・Footprint・Particles・Scan・Robot）。Particles は既定で非表示 |
 
 コンテナ内の DDS（Fast DDS）は UDP だけを使い、共有メモリのトランスポートは使いません（`docker/fastdds_udp.xml`）。
 
-> 共有メモリ（SHM）を使うと、ノードの再起動を繰り返したときに残った共有メモリのせいで `mode_manager` の
+> 共有メモリ（SHM）を使うと、ノードの再起動を繰り返したときに残った共有メモリのせいで、以前の `mode_manager` の
 > 送信が止まる（デッドロックする）ことがありました。`FASTRTPS_DEFAULT_PROFILES_FILE` で UDP だけのプロファイルを
 > 既定にし、コンテナの起動時に `/dev/shm` の Fast DDS のファイルを消します。
 
 #### Navigation の起動と、SLAM / 地図ナビの切り替え
 
-`mode_manager` は `/mode/command` の `map` で起動の仕方を決めます。`""`（空）なら SLAM、名前なら
-その地図で AMCL です（`nav.launch.py` の `slam` / `map` 引数）。地図が無ければ何も止めずに `no such map` を返します。
-Nav2 が動いている間の切り替えは `nav_manager`（`/nav/command`）が担い、Nav2 は動かしたままです。
+nav コンテナの `stack_runner` は、「Nav2 を開始」されると Nav2 を動かし、`nav_manager` は何も始めずに待ちます（`off`）。
+`SMABO_MAP` に地図の名前を渡すと、最初に起動したときだけ、その地図で AMCL を始めます（`nav.launch.py` の `map` 引数。`slam:=true` なら SLAM）。
+その後の開始・切り替え・停止は `nav_manager`（`/nav/command`）が担い、Nav2 は動かしたままです。
+地図が無ければ何も止めずに `no such map` を返します。
 
 <pre class="mermaid">
 stateDiagram-v2
     direction LR
-    [*] --&gt; 停止
-    停止 --&gt; mapping : /mode/command start nav, map ""
-    停止 --&gt; navigation : /mode/command start nav, map "名前"
+    [*] --&gt; 停止 : nav コンテナの起動
+    停止 --&gt; mapping : /nav/command mapping
+    停止 --&gt; navigation : /nav/command navigate
     mapping --&gt; navigation : /nav/command navigate（同じ地図なら位置を引き継ぐ）
     navigation --&gt; mapping : /nav/command mapping
     mapping --&gt; mapping : /nav/command save（地図を保存）
-    mapping --&gt; 停止 : /mode/command stop
-    navigation --&gt; 停止 : /mode/command stop
+    mapping --&gt; 停止 : /nav/command stop
+    navigation --&gt; 停止 : /nav/command stop
     state mapping {
         [*] --&gt; Cartographer
     }
@@ -628,14 +648,13 @@ smabo-ros の操作画面の SLAM タブで保存したときの流れ:
 sequenceDiagram
     participant web as smabo-ros の操作画面（SLAM タブ）
     participant nm as nav_manager
-    participant mm as mode_manager
 
     web-&gt;&gt;nm: /nav/command {"op":"save","name":"room_1"}
     nm--&gt;&gt;web: /nav/state busy: true
     Note over nm: map_saver_cli で room_1.yaml / .pgm を書く
     alt 保存できた
         nm--&gt;&gt;web: /nav/state busy: false, map: "room_1"
-        web-&gt;&gt;mm: /mode/command {"op":"stop"}
+        web-&gt;&gt;nm: /nav/command {"op":"stop"}
         Note over web: Navigation タブで room_1 を選んで Start Navigation
     else 失敗
         nm--&gt;&gt;web: /nav/state message: "map_saver failed …"

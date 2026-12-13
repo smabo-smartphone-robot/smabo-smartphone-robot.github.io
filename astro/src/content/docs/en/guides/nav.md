@@ -188,7 +188,9 @@ Then, in the 'Config' tab of smabo-web, enable:
 
 This section explains how to run SLAM.
 
-In the 'Navigation/SLAM' tab of smabo-ros's control screen (open `http://localhost:9091/` in a browser on the PC), click 'Start SLAM'.
+In the Navigation tab of smabo-ros's control screen, click 'Start Nav2' and wait until it shows 'Nav2 running, no map'.
+
+In the 'Navigation/SLAM' tab of smabo-ros's control screen, click 'Start SLAM'.
 
 ![The Navigation/SLAM tab of smabo-ros's control screen, with the 'Start SLAM' button boxed in red](/images/nav_slam_start.png)
 

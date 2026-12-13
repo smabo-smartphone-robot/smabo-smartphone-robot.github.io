@@ -67,7 +67,7 @@ Check that everything works with the steps below.
 
 <br />
 
-Then open the 'Motion Plan' tab in smabo-ros's control screen (open `http://localhost:9091/` in a browser on the PC).
+Then open the 'Motion Plan' tab in smabo-ros's control screen.
 
 ### Servo Settings
 
@@ -80,9 +80,9 @@ In 'Modes/servos' in the 'Config' tab of smabo-web:
 
 ### Starting Motion Planning
 
-First, press 'Start Motion Plan' to start motion planning mode.
+In the Motion Plan tab of smabo-ros's control screen, click 'Start MoveIt' and wait until it shows 'Motion Plan: running'.
 
-![The Motion Plan tab of smabo-ros's control screen, with the 'Start Motion Plan' button outlined in red](/images/plan_start.png)
+![The Motion Plan tab of smabo-ros's control screen, with the 'Start MoveIt' button outlined in red](/images/plan_start.png)
 
 ### Setting the Goal Pose
 
