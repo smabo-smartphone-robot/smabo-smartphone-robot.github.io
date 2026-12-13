@@ -55,7 +55,7 @@ cd ~/smabo-ros
 ```
 
 ```bash
-docker compose run --rm smabo-ros ros2 launch smabo_bringup bringup.launch.py hub_url:=ws://smabo-app.local:9090/
+SMABO_HUB_URL=ws://smabo-app.local:9090/ docker compose up
 ```
 
 ## Open smabo-ros's Control Screen

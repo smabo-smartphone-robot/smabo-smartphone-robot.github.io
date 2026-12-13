@@ -69,7 +69,7 @@ description: "必要な構成：smabo-app + smabo-esp32 + smabo-ros"
 
 「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-web---esp32の接続確認,smabo-rosの起動,smabo-rosの操作画面を開く,smabo-app---外部端末smabo-rosの接続確認">こちらの起動手順</a>」の内容を実行してください。
 
-次に、smabo-rosの操作画面（PCのブラウザで`http://localhost:9091/`を開きます）の「動作計画（Motion Plan）」タブを開いてください。
+次に、smabo-rosの操作画面の「動作計画（Motion Plan）」タブを開いてください。
 
 ### サーボ設定
 
@@ -82,11 +82,11 @@ smabo-webの「設定（Config）」タブの「モード（Modes）/サーボ�
 
 ![smabo-webのConfigタブ。「arm_joint_1」〜「arm_joint_4」の有効化と「mode」の「manual」を赤枠で囲んだ画面](/images/plan_servo_settings.png)
 
-### 動作計画モードの起動
+### 動作計画の起動
 
-最初に「Motion Plan を開始（Start Motion Plan）」をクリックして、動作計画モードを開始します。
+smabo-rosの操作画面の「動作計画（Motion Plan）」タブで、「MoveIt を開始（Start MoveIt）」をクリックし、「動作計画: 実行中（Motion Plan: running）」と表示されるまで待ちます。
 
-![smabo-rosの操作画面のMotion Planタブ。「Start Motion Plan」ボタンを赤枠で囲んだ画面](/images/plan_start.png)
+![smabo-rosの操作画面のMotion Planタブ。「Start MoveIt」ボタンを赤枠で囲んだ画面](/images/plan_start.png)
 
 
 ### 目標姿勢の指定
