@@ -10,7 +10,7 @@ description: "TTモータとどこでもキャスターSを使い、コントロ
 また、本ページは「[smabo-esp32](/guides/smabo-esp32/)」のガイドを実施している前提で話を進めます。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="mobile"
        aria-label="smabo 製作ガイドのロードマップ図（移動ロボットをハイライト）"></svg>
 </div>
@@ -269,7 +269,7 @@ smabo-appの画面下にある「カメラ（Camera）」ボタンをONにして
 について解説します。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="encmobile"
        aria-label="smabo 製作ガイドのロードマップ図（次回：エンコーダ付移動ロボット をハイライト）"></svg>
 </div>

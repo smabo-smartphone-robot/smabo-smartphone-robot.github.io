@@ -8,7 +8,7 @@ description: "Install smabo-app — smabo's face, its sensors, and the server th
 This page is the guide for the "smabo-app" node on the roadmap below.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="app"
        aria-label="smabo build guide roadmap (smabo-app highlighted)"></svg>
 </div>
@@ -90,7 +90,7 @@ Next, follow the guides for:
 - [smabo-web](/en/guides/smabo-web/)
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="web"
        aria-label="smabo build guide roadmap (next: smabo-web highlighted)"></svg>
 </div>

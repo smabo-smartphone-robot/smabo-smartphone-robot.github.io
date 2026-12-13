@@ -10,7 +10,7 @@ This page is the guide for the 'Encoder Mobile Robot' node on the roadmap below.
 This guide assumes you have completed the [Mobile Robot](/en/guides/mobile/) guide.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="encmobile"
        aria-label="smabo build guide roadmap (Encoder Mobile Robot highlighted)"></svg>
 </div>
@@ -231,7 +231,7 @@ Next, the following node on the roadmap is explained:
 - [Navigation](/en/guides/nav/)
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="nav"
        aria-label="smabo build guide roadmap (next: Navigation highlighted)"></svg>
 </div>

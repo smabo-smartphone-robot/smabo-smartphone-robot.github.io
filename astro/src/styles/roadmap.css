@@ -29,13 +29,17 @@
 /* phase bands */
 .band { stroke: none; }
 .band--app,
-.band--esp32,
-.band--brain,
-.band--brainros { fill: transparent; }
+.band--brain { fill: transparent; }
+.band--esp32 { fill: color-mix(in srgb, var(--muted) 7%, transparent); }
+.band--brainros {
+  fill: color-mix(in srgb, var(--muted) 14%, transparent);
+  stroke: none;
+}
 .band-sep { stroke: var(--line); stroke-width: 2; stroke-dasharray: 6 7; }
 .band-label {
   fill: var(--muted); font-weight: 700;
-  font-size: 21px;
+  font-size: 24px;
+  pointer-events: none;
 }
 .band-label .req { fill: var(--muted); font-size: 15px; font-weight: 700; }
 .band-label--app,

@@ -10,7 +10,7 @@ This page is the guide for the 'smabo-esp32' node on the roadmap below.
 This guide assumes you have completed the [Base Parts](/en/guides/base/) guide.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="esp32"
        aria-label="smabo build guide roadmap (smabo-esp32 highlighted)"></svg>
 </div>
@@ -313,7 +313,7 @@ Next, follow the guide for:
 - [smabo-ros](/en/guides/smabo-ros/)
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="hand,neck,mobile,arm,brainros"
        aria-label="smabo build guide roadmap (next: Hand, Neck, Mobile, Arm, smabo-ros highlighted alternately)"></svg>
 </div>

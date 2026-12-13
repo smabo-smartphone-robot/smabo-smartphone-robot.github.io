@@ -10,7 +10,7 @@ This page is the guide for the "Smartphone Sensors" node on the roadmap below.
 This guide assumes you have completed the [smabo-web](/en/guides/smabo-web/) guide.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="sensors"
        aria-label="smabo build guide roadmap (Smartphone Sensors highlighted)"></svg>
 </div>
@@ -82,7 +82,7 @@ Next, the following node on the roadmap is explained:
 - [Base Parts](/en/guides/base/)
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="baseparts"
        aria-label="smabo build guide roadmap (next: Base Parts highlighted)"></svg>
 </div>

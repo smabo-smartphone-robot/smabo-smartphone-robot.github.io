@@ -10,7 +10,7 @@ This page is the guide for the 'Navigation' node on the roadmap below.
 This guide assumes you have completed the [Encoder Mobile Robot](/en/guides/encmobile/) and [smabo-ros](/en/guides/smabo-ros/) guides.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="nav"
        aria-label="smabo build guide roadmap (Navigation highlighted)"></svg>
 </div>
@@ -239,7 +239,7 @@ If smabo's position on the map drifts, you can correct it with 'Pose Estimate'.
 This page is one of the end points of the roadmap.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="nav"
        aria-label="smabo build guide roadmap (Navigation highlighted)"></svg>
 </div>

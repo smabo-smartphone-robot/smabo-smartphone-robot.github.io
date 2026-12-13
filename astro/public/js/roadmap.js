@@ -32,28 +32,28 @@
     { id: "esp32",     file: "smabo-esp32", icon: "🔌", label: "smabo-esp32",   x: 600, y: 650, w: 140, h: 70, phase: "esp32",
       tip: "「smabo-esp32」のセットアップ手順について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>smabo-esp32は<br>・<strong>esp32に繋いだセンサやアクチュエータの制御</strong><br>の役割を担います。<svg class='sys-svg rmap-tip-sysmap' viewBox='0 0 1200 520' data-flows='[{\"from\":\"web\",\"to\":\"esp32\",\"transport\":\"rest\",\"lines\":[\"esp32設定\"]},{\"from\":\"app\",\"to\":\"esp32\",\"transport\":\"ws\",\"lines\":[\"制御値\"]},{\"from\":\"esp32\",\"to\":\"app\",\"transport\":\"ws\",\"lines\":[\"センサ値\"]}]' data-active='esp32'></svg>",
       tipEn: "Set up smabo-esp32 — the firmware controlling sensors and actuators connected to the ESP32.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>smabo-esp32 is responsible for:<br>・<strong>Controlling sensors and actuators connected to the ESP32</strong><br><svg class='sys-svg rmap-tip-sysmap' viewBox='0 0 1200 520' data-flows='[{\"from\":\"web\",\"to\":\"esp32\",\"transport\":\"rest\",\"lines\":[\"ESP32 config\"]},{\"from\":\"app\",\"to\":\"esp32\",\"transport\":\"ws\",\"lines\":[\"Control values\"]},{\"from\":\"esp32\",\"to\":\"app\",\"transport\":\"ws\",\"lines\":[\"Sensor values\"]}]' data-active='esp32'></svg>" },
-    { id: "hand",      file: "hand", icon: "🤏", label: "ハンド",              labelEn: "Hand",           x: 355, y: 790, w: 140, h: 70, phase: "esp32",
+    { id: "hand",      file: "hand", icon: "🤏", label: "ハンド",              labelEn: "Hand",           x: 320, y: 790, w: 140, h: 70, phase: "esp32",
       tip: "「ハンド機能」について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>・<strong>ハンドのコントローラー制御</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/smabo_hand_manual.mp4\" type=\"video/mp4\"></video><br>・<strong>ハンドのランダム制御</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/smabo_hand_random.mp4\" type=\"video/mp4\"></video>",
       tipEn: "Learn about the Hand feature.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>・<strong>Manual controller control of the hand</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/smabo_hand_manual.mp4\" type=\"video/mp4\"></video><br>・<strong>Random motion control of the hand</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/smabo_hand_random.mp4\" type=\"video/mp4\"></video>" },
-    { id: "neck",      file: "neck", icon: "🔄", label: "首振り",              labelEn: "Head Rotation", x: 535, y: 790, w: 140, h: 70, phase: "esp32",
+    { id: "neck",      file: "neck", icon: "🔄", label: "首振り",              labelEn: "Head Rotation", x: 500, y: 790, w: 140, h: 70, phase: "esp32",
       tip: "「首振り機能」について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>・<strong>首振りのコントローラー制御</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/smabo_neck_manual.mp4\" type=\"video/mp4\"></video><br>・<strong>首振りのランダム制御</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/smabo_neck_random.mp4\" type=\"video/mp4\"></video><br>・<strong>画像認識による首振り制御</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/smabo_neck_img_proc.mp4\" type=\"video/mp4\"></video>",
       tipEn: "Learn about the Head Rotation (Neck) feature.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>・<strong>Manual controller control</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/smabo_neck_manual.mp4\" type=\"video/mp4\"></video><br>・<strong>Random motion control</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/smabo_neck_random.mp4\" type=\"video/mp4\"></video><br>・<strong>Image-recognition-based head tracking</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/smabo_neck_img_proc.mp4\" type=\"video/mp4\"></video>" },
-    { id: "mobile",    icon: "🚗", label: "移動ロボット",   labelEn: "Mobile Robot",   x: 695, y: 790, w: 140, h: 70, phase: "esp32",
+    { id: "mobile",    icon: "🚗", label: "移動ロボット",   labelEn: "Mobile Robot",   x: 860, y: 790, w: 140, h: 70, phase: "esp32",
       tip: "「移動ロボット機能」について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>・<strong>移動ロボットのコントローラー制御</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/tt_motor_manual_control.mp4\" type=\"video/mp4\"></video><br>・<strong>移動ロボットの画像処理による制御</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/tt_motor_img_proc.mp4\" type=\"video/mp4\"></video>",
       tipEn: "Learn about the Mobile Robot feature.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>・<strong>Controller control of the mobile robot</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/tt_motor_manual_control.mp4\" type=\"video/mp4\"></video><br>・<strong>Image-processing based control of the mobile robot</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/tt_motor_img_proc.mp4\" type=\"video/mp4\"></video>" },
-    { id: "arm",       icon: "🦾", label: "ロボットアーム", labelEn: "Robot Arm",       x: 845, y: 790, w: 140, h: 70, phase: "esp32",
+    { id: "arm",       icon: "🦾", label: "ロボットアーム", labelEn: "Robot Arm",       x: 680, y: 790, w: 140, h: 70, phase: "esp32",
       tip: "「ロボットアーム機能」について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>・<strong>ロボットアームのコントローラー制御</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/smabo_arm_manual.mp4\" type=\"video/mp4\"></video>",
       tipEn: "Learn about the Robot Arm feature.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>・<strong>Manual controller control of the robot arm</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/smabo_arm_manual.mp4\" type=\"video/mp4\"></video>" },
-    { id: "encmobile", icon: "⚙️", label: "エンコーダ付",   labelEn: "w/ Encoder",     x: 695, y: 920, w: 140, h: 70, phase: "esp32",
+    { id: "encmobile", icon: "⚙️", label: "エンコーダ付",   labelEn: "w/ Encoder",     x: 860, y: 920, w: 140, h: 70, phase: "esp32",
       tip: "「エンコーダ付移動ロボット機能」について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>・<strong>エンコーダ付きDCモータによる移動量推定</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/encmobile_drive_real.mp4\" type=\"video/mp4\"></video>",
       tipEn: "Learn about the Encoder Mobile Robot feature.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>・<strong>Estimating the distance traveled with encoder DC motors</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/encmobile_drive_real.mp4\" type=\"video/mp4\"></video>" },
-    { id: "brainros",  file: "smabo-ros", icon: "🤖", label: "smabo-ros",                      x: 995, y: 790, w: 140, h: 70, phase: "brainros",
+    { id: "brainros",  file: "smabo-ros", icon: "🤖", label: "smabo-ros",                      x: 770, y: 1040, w: 140, h: 70, phase: "brainros",
       tip: "「smabo-ros」のセットアップ手順について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>smabo-rosは<br>・<strong>smabo-appのサーバーにつなぎ、smaboのセンサ値や制御値をROS2通信として扱う</strong><br>の役割を担います（PCで動かす、追加の機能です）。<svg class='sys-svg rmap-tip-sysmap' viewBox='0 0 1200 520' data-flows='[{\"from\":\"app\",\"to\":\"ros\",\"transport\":\"ws\",\"lines\":[\"センサ値\"]},{\"from\":\"ros\",\"to\":\"app\",\"transport\":\"ws\",\"lines\":[\"制御値\"]},{\"from\":\"app\",\"to\":\"ros\",\"transport\":\"webrtc\",\"lines\":[\"画像\"]},{\"from\":\"web\",\"to\":\"ros\",\"transport\":\"ws\",\"lines\":[\"ナビ・動作計画の指示\"]},{\"from\":\"ros\",\"to\":\"web\",\"transport\":\"ws\",\"lines\":[\"地図・計画した動作\"]}]' data-active='ros'></svg>",
       tipEn: "Set up smabo-ros — it connects to smabo-app's server and handles smabo's sensor and control values as ROS 2 messages.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>smabo-ros is responsible for:<br>・<strong>Connecting to smabo-app's server and handling smabo's sensor and control values as ROS 2 messages</strong> (an add-on that runs on a PC)<svg class='sys-svg rmap-tip-sysmap' viewBox='0 0 1200 520' data-flows='[{\"from\":\"app\",\"to\":\"ros\",\"transport\":\"ws\",\"lines\":[\"Sensor values\"]},{\"from\":\"ros\",\"to\":\"app\",\"transport\":\"ws\",\"lines\":[\"Control values\"]},{\"from\":\"app\",\"to\":\"ros\",\"transport\":\"webrtc\",\"lines\":[\"Camera feed\"]},{\"from\":\"web\",\"to\":\"ros\",\"transport\":\"ws\",\"lines\":[\"Nav / planning commands\"]},{\"from\":\"ros\",\"to\":\"web\",\"transport\":\"ws\",\"lines\":[\"Map / planned motion\"]}]' data-active='ros'></svg>" },
-    { id: "nav",       icon: "🗺️", label: "ナビゲーション", labelEn: "Navigation",      x: 695, y: 1050, w: 140, h: 70, phase: "brainros",
+    { id: "nav",       icon: "🗺️", label: "ナビゲーション", labelEn: "Navigation",      x: 860, y: 1170, w: 140, h: 70, phase: "brainros",
       tip: "「ナビゲーション機能」について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>・<strong>SLAMによる地図作成</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/nav_slam_real.mp4\" type=\"video/mp4\"></video><br>・<strong>地図上の目的地への自律移動</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/nav_goal_real.mp4\" type=\"video/mp4\"></video>",
       tipEn: "Learn about the Navigation feature.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>・<strong>Building a map with SLAM</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/nav_slam_real.mp4\" type=\"video/mp4\"></video><br>・<strong>Driving autonomously to a goal on the map</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/nav_goal_real.mp4\" type=\"video/mp4\"></video>" },
-    { id: "plan",      icon: "📐", label: "動作計画",       labelEn: "Motion Planning", x: 845, y: 1050, w: 140, h: 70, phase: "brainros",
+    { id: "plan",      icon: "📐", label: "動作計画",       labelEn: "Motion Planning", x: 680, y: 1170, w: 140, h: 70, phase: "brainros",
       tip: "「動作計画機能」について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>・<strong>ロボットアームの動作計画と実行</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/plan_real.mp4\" type=\"video/mp4\"></video>",
       tipEn: "Learn about the Motion Planning feature.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>・<strong>Planning and executing robot arm motions</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/plan_real.mp4\" type=\"video/mp4\"></video>" }
   ];
@@ -62,8 +62,8 @@
   //   app/web/baseparts/esp32 = 670（中央列）
   //   smabo-app の子機能を横一列に: face = 330, sensors = 540, voice = 800, imgproc = 1010
   //   baseparts は web の子（中央, esp32 の親）→ app → web → baseparts → esp32
-  //   hand = 425, neck = 605, mobile/encmobile = 765, arm = 915, brainros = 1065
-  //   nav = 765, plan = 915
+  //   hand = 390, neck = 570, arm = 750, mobile/encmobile = 930
+  //   PC の段: brainros = 840（arm と mobile の線の間）, plan = 750, nav = 930
 
   var EDGES = [
     { from: "app",       to: "web",       d: "M 670 110 L 670 178" },
@@ -73,22 +73,26 @@
     { from: "web",       to: "imgproc",   d: "M 670 250 L 670 348 Q 670 358 680 358 L 1000 358 Q 1010 358 1010 368 L 1010 388" },
     { from: "web",       to: "baseparts", d: "M 670 250 L 670 518" },
     { from: "baseparts", to: "esp32",     d: "M 670 590 L 670 648" },
-    { from: "esp32",     to: "hand",      d: "M 670 720 L 670 746 Q 670 756 660 756 L 435 756 Q 425 756 425 766 L 425 788" },
-    { from: "esp32",     to: "neck",      d: "M 670 720 L 670 746 Q 670 756 660 756 L 615 756 Q 605 756 605 766 L 605 788" },
-    { from: "esp32",     to: "mobile",    d: "M 670 720 L 670 746 Q 670 756 680 756 L 755 756 Q 765 756 765 766 L 765 788" },
-    { from: "esp32",     to: "arm",       d: "M 670 720 L 670 746 Q 670 756 680 756 L 905 756 Q 915 756 915 766 L 915 788" },
-    { from: "esp32",     to: "brainros",  d: "M 670 720 L 670 746 Q 670 756 680 756 L 1055 756 Q 1065 756 1065 766 L 1065 788" },
-    { from: "mobile",    to: "encmobile", d: "M 765 860 L 765 918" },
-    { from: "encmobile", to: "nav",       d: "M 765 990 L 765 1048" },
-    { from: "arm",       to: "plan",      d: "M 915 860 L 915 1048" },
-    { from: "brainros",  to: "nav",       d: "M 1065 860 L 1065 1008 Q 1065 1018 1055 1018 L 925 1018 M 905 1018 L 775 1018 Q 765 1018 765 1028 L 765 1048", jumps: [{x: 915, y: 1018}] },
-    { from: "brainros",  to: "plan",      d: "M 1065 860 L 1065 908 Q 1065 918 1055 918 L 925 918 Q 915 918 915 928 L 915 1048" }
+    { from: "esp32",     to: "hand",      d: "M 670 720 L 670 746 Q 670 756 660 756 L 400 756 Q 390 756 390 766 L 390 788" },
+    { from: "esp32",     to: "neck",      d: "M 670 720 L 670 746 Q 670 756 660 756 L 580 756 Q 570 756 570 766 L 570 788" },
+    { from: "esp32",     to: "mobile",    d: "M 670 720 L 670 746 Q 670 756 680 756 L 920 756 Q 930 756 930 766 L 930 788" },
+    { from: "esp32",     to: "arm",       d: "M 670 720 L 670 746 Q 670 756 680 756 L 740 756 Q 750 756 750 766 L 750 788" },
+    { from: "esp32",     to: "brainros",  d: "M 670 720 L 670 746 Q 670 756 680 756 L 830 756 Q 840 756 840 766 L 840 1038" },
+    { from: "mobile",    to: "encmobile", d: "M 930 860 L 930 918" },
+    { from: "encmobile", to: "nav",       d: "M 930 990 L 930 1168" },
+    { from: "arm",       to: "plan",      d: "M 750 860 L 750 1168" },
+    { from: "brainros",  to: "nav",       d: "M 840 1110 L 840 1128 Q 840 1138 850 1138 L 920 1138 Q 930 1138 930 1148 L 930 1168" },
+    { from: "brainros",  to: "plan",      d: "M 840 1110 L 840 1128 Q 840 1138 830 1138 L 760 1138 Q 750 1138 750 1148 L 750 1168" }
   ];
 
+  // 必要な機器ごとの区切り（上から 基礎 / 変形 / 機能拡張）。
   var BANDS = [
-    { cls: "brain",    top: -24, bot: 470  },
-    { cls: "esp32",    top: 470, bot: 1000 },
-    { cls: "brainros", top: 1000, bot: 1130 }
+    { cls: "brain",    d: "M -10 -24 H 1440 V 620 H -10 Z",
+      label: "基礎（スマホだけ）", labelEn: "Basics (phone only)", lx: 236, ly: 4 },
+    { cls: "esp32",    d: "M 222 620 H 1138 V 1000 H 222 Z",
+      label: "変形（スマホ+ESP32）", labelEn: "Transform (phone + ESP32)", lx: 236, ly: 640 },
+    { cls: "brainros", d: "M 222 1000 H 1138 V 1262 H 222 Z",
+      label: "機能拡張（スマホ+ESP32+PC/SBC）", labelEn: "Extensions (phone + ESP32 + PC/SBC)", lx: 236, ly: 1030 }
   ];
 
   // Shared with guide-nav.js (header menu, guide list, "you are here"
@@ -151,7 +155,12 @@
   // bands (background)
   var gBands = el("g", {});
   BANDS.forEach(function (b) {
-    gBands.appendChild(el("rect", { class: "band band--" + b.cls, x: -10, y: b.top, width: 1450, height: b.bot - b.top }));
+    gBands.appendChild(el("path", { class: "band band--" + b.cls, d: b.d }));
+  });
+  BANDS.forEach(function (b) {
+    var t = el("text", { class: "band-label band-label--" + b.cls, x: b.lx, y: b.ly, "dominant-baseline": "hanging" });
+    t.textContent = isEn ? b.labelEn : b.label;
+    gBands.appendChild(t);
   });
   svg.appendChild(gBands);
 

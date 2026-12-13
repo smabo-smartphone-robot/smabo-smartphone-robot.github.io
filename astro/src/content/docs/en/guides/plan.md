@@ -10,7 +10,7 @@ This page is the guide for the 'Motion Planning' node on the roadmap below.
 This guide assumes you have completed the [Robot Arm](/en/guides/arm/) and [smabo-ros](/en/guides/smabo-ros/) guides.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="plan"
        aria-label="smabo build guide roadmap (Motion Planning highlighted)"></svg>
 </div>
@@ -123,7 +123,7 @@ Note: in the video below, the 'Plan & Execute' button plans and executes the mot
 This page is one of the end points of the roadmap.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="plan"
        aria-label="smabo build guide roadmap (Motion Planning highlighted)"></svg>
 </div>
