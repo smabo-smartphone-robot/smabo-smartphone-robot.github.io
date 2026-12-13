@@ -29,15 +29,15 @@ smabo-ros runs on a PC and connects to smabo-app's server as a client. It turns 
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"app","to":"ros","transport":"ws","lines":["Sensor values"]},{"from":"app","to":"ros","transport":"webrtc","lines":["Camera feed"]},{"from":"ros","to":"app","transport":"ws","lines":["Control values"]},{"from":"app","to":"esp32","transport":"ws","lines":["Control values"]},{"from":"esp32","to":"app","transport":"ws","lines":["Sensor values"]},{"from":"web","to":"ros","transport":"ws","lines":["Nav / planning commands"]},{"from":"ros","to":"web","transport":"ws","lines":["Map / planned motion"]}]' data-active="ros"
-       aria-label="smabo system diagram (smabo-ros connects to smabo-app's server, and talks to smabo-web's Navigation / Motion Plan tabs directly)"></svg>
+       data-flows='[{"from":"app","to":"ros","transport":"ws","lines":["Sensor values"]},{"from":"app","to":"ros","transport":"webrtc","lines":["Camera feed"]},{"from":"ros","to":"app","transport":"ws","lines":["Control values"]},{"from":"app","to":"esp32","transport":"ws","lines":["Control values"]},{"from":"esp32","to":"app","transport":"ws","lines":["Sensor values"]}]' data-active="ros"
+       aria-label="smabo system diagram (smabo-ros is one outside device connected to smabo-app's server)"></svg>
 </div>
 
 The inside of smabo-ros looks like this.
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 540" role="img" data-variant="ros-detail"
-       aria-label="Inside smabo-ros (data from smabo-app, smabo-esp32 and smabo-web is converted to ROS 2; the ROS 2 nodes and tools such as Nav2 and MoveIt2 talk over ROS 2)"></svg>
+       aria-label="Inside smabo-ros (data from smabo-app and smabo-esp32 is converted to ROS 2; the ROS 2 nodes and tools such as Nav2 and MoveIt2 talk over ROS 2)"></svg>
 </div>
 
 ## Required Parts
@@ -125,7 +125,7 @@ Check that everything works with the steps below.
 
 ### Startup Procedure
 
-<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-rosの起動,外部端末smabo-ros-smabo-webの接続確認">Follow the startup procedure here</a>.
+<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-rosの起動,smabo-app---外部端末smabo-rosの接続確認,smabo-rosの操作画面を開く">Follow the startup procedure here</a>.
 
 <br />
 

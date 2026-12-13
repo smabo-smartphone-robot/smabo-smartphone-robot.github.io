@@ -56,7 +56,8 @@
     'smabo-app---esp32の接続確認': 'smabo-app---esp32-connection-check',
     'smabo-web---esp32の接続確認': 'smabo-web---esp32-connection-check',
     'smabo-rosの起動': 'launch-smabo-ros',
-    '外部端末smabo-ros-smabo-webの接続確認': 'outside-device-smabo-ros---smabo-web-connection-check',
+    'smabo-app---外部端末smabo-rosの接続確認': 'smabo-app---outside-device-smabo-ros-connection-check',
+    'smabo-rosの操作画面を開く': 'open-smabo-ross-control-screen',
   };
 
   // Starlight wraps each heading in .sl-heading-wrapper; keep a section

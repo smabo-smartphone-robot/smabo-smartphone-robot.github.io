@@ -29,7 +29,7 @@ description: "必要な構成：smabo-app + smabo-esp32 + smabo-ros"
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"ros","transport":"ws","lines":["目標姿勢","計画・実行の指示"]},{"from":"ros","to":"web","transport":"ws","lines":["計画した動作","関節角度"]},{"from":"ros","to":"app","transport":"ws","lines":["サーボ指令"]},{"from":"app","to":"esp32","transport":"ws","lines":["サーボ指令"]},{"from":"esp32","to":"app","transport":"ws","lines":["関節角度"]},{"from":"app","to":"ros","transport":"ws","lines":["関節角度"]}]' data-active="ros,app,esp32"
+       data-flows='[{"from":"ros","to":"app","transport":"ws","lines":["サーボ指令"]},{"from":"app","to":"esp32","transport":"ws","lines":["サーボ指令"]},{"from":"esp32","to":"app","transport":"ws","lines":["関節角度"]},{"from":"app","to":"ros","transport":"ws","lines":["関節角度"]}]' data-active="ros,app,esp32"
        aria-label="smabo システム構成図（smabo-ros・smabo-app・smabo-esp32 をハイライト）"></svg>
 </div>
 
@@ -67,9 +67,9 @@ description: "必要な構成：smabo-app + smabo-esp32 + smabo-ros"
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-web---esp32の接続確認,smabo-rosの起動,外部端末smabo-ros-smabo-webの接続確認">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-web---esp32の接続確認,smabo-rosの起動,smabo-app---外部端末smabo-rosの接続確認,smabo-rosの操作画面を開く">こちらの起動手順</a>」の内容を実行してください。
 
-次に、smabo-webの「動作計画（Motion Plan）」タブを開いてください。
+次に、smabo-rosの操作画面（PCのブラウザで`http://localhost:9091/`を開きます）の「動作計画（Motion Plan）」タブを開いてください。
 
 ### サーボ設定
 
@@ -86,7 +86,7 @@ smabo-webの「設定（Config）」タブの「モード（Modes）/サーボ�
 
 最初に「Motion Plan を開始（Start Motion Plan）」をクリックして、動作計画モードを開始します。
 
-![smabo-webのMotion Planタブ。「Start Motion Plan」ボタンを赤枠で囲んだ画面](/images/plan_start.png)
+![smabo-rosの操作画面のMotion Planタブ。「Start Motion Plan」ボタンを赤枠で囲んだ画面](/images/plan_start.png)
 
 
 ### 目標姿勢の指定
@@ -98,7 +98,7 @@ smabo-webの「設定（Config）」タブの「モード（Modes）/サーボ�
 
 ここでは、「arm」を選択してください。
 
-![smabo-webのMotion Planタブ。「Planning group」の「arm」を赤枠で囲んだ画面](/images/plan_group_arm.png)
+![smabo-rosの操作画面のMotion Planタブ。「Planning group」の「arm」を赤枠で囲んだ画面](/images/plan_group_arm.png)
 
 
 <br>
@@ -107,7 +107,7 @@ smabo-webの「設定（Config）」タブの「モード（Modes）/サーボ�
 
 arm_joint_1〜3を任意の角度に設定してください。
 
-![smabo-webのMotion Planタブ。arm_joint_1〜3の目標角度のスライダーを赤枠で囲んだ画面](/images/plan_goal_joints.png)
+![smabo-rosの操作画面のMotion Planタブ。arm_joint_1〜3の目標角度のスライダーを赤枠で囲んだ画面](/images/plan_goal_joints.png)
 
 
 

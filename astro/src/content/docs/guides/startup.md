@@ -58,16 +58,12 @@ cd ~/smabo-ros
 docker compose run --rm smabo-ros ros2 launch smabo_bringup bringup.launch.py hub_url:=ws://smabo-app.local:9090/
 ```
 
-## 外部端末（smabo-ros）<->smabo-webの接続確認
+## smabo-app <-> 外部端末（smabo-ros）の接続確認
 
-smabo-webの「接続の確認」を開き、「smabo-web ↔ 外部端末」の「接続」を押します。「外部端末に接続中」と表示されればOKです。
+smabo-webの「接続の確認」を開き、「外部端末」に`smabo-ros-bridge`が表示されればOKです。
 
-![smabo-webの「接続の確認」の「smabo-web ↔ 外部端末」で、外部端末に接続中と表示された状態](/images/web_ext_connected.png)
+![smabo-webの「接続の確認」の「外部端末」に、smabo-ros-bridgeが表示された状態](/images/web_ext_connected.png)
 
-<br>
+## smabo-rosの操作画面を開く
 
-Mac（Docker Desktop）では、コンテナから`smabo-ros.local`を出せないため、PCで以下も実行しておきます。
-
-```bash
-~/smabo-ros/tools/announce_mdns.sh
-```
+smabo-rosの操作画面（ナビゲーション・動作計画）は、smabo-rosを起動したPCのブラウザで`http://localhost:9091/`を開きます。ほかの端末からは`http://<PCのアドレス>:9091/`を開きます。

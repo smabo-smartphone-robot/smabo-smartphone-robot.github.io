@@ -58,16 +58,12 @@ cd ~/smabo-ros
 docker compose run --rm smabo-ros ros2 launch smabo_bringup bringup.launch.py hub_url:=ws://smabo-app.local:9090/
 ```
 
-## Outside device (smabo-ros) <-> smabo-web Connection Check
+## smabo-app <-> Outside device (smabo-ros) Connection Check
 
-Open smabo-web's connection check and press "Connect" under "smabo-web ↔ outside device". If "Connected to the outside device" is displayed, the connection is working.
+Open smabo-web's connection check. If `smabo-ros-bridge` is listed under "Outside programs", the connection is working.
 
-!['Connected to the outside device' under 'smabo-web ↔ outside device' in smabo-web's connection check](/images/web_ext_connected_en.png)
+!['smabo-ros-bridge' under 'Outside programs' in smabo-web's connection check](/images/web_ext_connected_en.png)
 
-<br>
+## Open smabo-ros's Control Screen
 
-On a Mac (Docker Desktop) the container cannot publish `smabo-ros.local`, so also run the following on the PC:
-
-```bash
-~/smabo-ros/tools/announce_mdns.sh
-```
+To open smabo-ros's control screen (navigation and motion planning), open `http://localhost:9091/` in a browser on the PC running smabo-ros. From another device, open `http://<the PC's address>:9091/`.

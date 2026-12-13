@@ -31,7 +31,7 @@ description: "必要な構成：smabo-app + smabo-esp32 + smabo-ros"
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"ros","transport":"ws","lines":["地図作成の指示","ナビの目標位置"]},{"from":"ros","to":"web","transport":"ws","lines":["地図・経路","ロボットの位置","LiDAR値"]},{"from":"web","to":"app","transport":"ws","lines":["手動の速度指令"]},{"from":"ros","to":"app","transport":"ws","lines":["速度指令"]},{"from":"app","to":"esp32","transport":"ws","lines":["速度指令"]},{"from":"esp32","to":"app","transport":"ws","lines":["LiDAR値","車輪の速度"]},{"from":"app","to":"ros","transport":"ws","lines":["LiDAR値","車輪の速度"]}]' data-active="ros,app,esp32"
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["手動の速度指令"]},{"from":"ros","to":"app","transport":"ws","lines":["速度指令"]},{"from":"app","to":"esp32","transport":"ws","lines":["速度指令"]},{"from":"esp32","to":"app","transport":"ws","lines":["LiDAR値","車輪の速度"]},{"from":"app","to":"ros","transport":"ws","lines":["LiDAR値","車輪の速度"]}]' data-active="ros,app,esp32"
        aria-label="smabo システム構成図（smabo-ros・smabo-app・smabo-esp32 をハイライト）"></svg>
 </div>
 
@@ -172,7 +172,7 @@ ESP32-DevKitC（config.esp32-classic.jsonに記載のデフォルト設定の場
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-web---esp32の接続確認,smabo-rosの起動,外部端末smabo-ros-smabo-webの接続確認">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-web---esp32の接続確認,smabo-rosの起動,smabo-app---外部端末smabo-rosの接続確認,smabo-rosの操作画面を開く">こちらの起動手順</a>」の内容を実行してください。
 
 <br>
 
@@ -187,16 +187,16 @@ ESP32-DevKitC（config.esp32-classic.jsonに記載のデフォルト設定の場
 
 SLAMの手順を説明します。
 
-smabo-webの「ナビゲーション（Navigation）」タブの「SLAM」にて、「SLAM を開始（Start SLAM）」をクリックします。
+smabo-rosの操作画面（PCのブラウザで`http://localhost:9091/`を開きます）の「ナビゲーション（Navigation）」タブの「SLAM」にて、「SLAM を開始（Start SLAM）」をクリックします。
 
-![smabo-webのNavigation/SLAMタブ。「Start SLAM」ボタンを赤枠で囲んだ画面](/images/nav_slam_start.png)
+![smabo-rosの操作画面のNavigation/SLAMタブ。「Start SLAM」ボタンを赤枠で囲んだ画面](/images/nav_slam_start.png)
 
 <br>
 
-「走行（Drive）」タブにて、コントローラーでsmaboを操作して、地図を作成します。
-  - 左右に「走行（Drive）」タブと「ナビゲーション（Navigation）」タブを並べると、smaboを操作しながら、地図の作成状況を確認できます。
+smabo-webの「走行（Drive）」タブにて、コントローラーでsmaboを操作して、地図を作成します。
+  - smabo-web（「走行（Drive）」タブ）とsmabo-rosの操作画面（「ナビゲーション（Navigation）」タブ）をブラウザで左右に並べると、smaboを操作しながら、地図の作成状況を確認できます。
 
-![左側に「Drive」タブ、右側に「Navigation」タブを並べ、Viewに作成途中の地図が表示されている画面](/images/nav_slam_drive_split.png)
+![左側にsmabo-webの「Drive」タブ、右側にsmabo-rosの操作画面の「Navigation」タブを並べ、Viewに作成途中の地図が表示されている画面](/images/nav_slam_drive_split.png)
 
 
 <br>
@@ -204,7 +204,7 @@ smabo-webの「ナビゲーション（Navigation）」タブの「SLAM」にて
 
 地図が完成したら、任意の地図名を入力して「保存（Save）」をクリックします。
 
-![smabo-webのNavigation/SLAMタブ。地図名の入力欄と「Save」ボタンを赤枠で囲んだ画面](/images/nav_slam_save.png)
+![smabo-rosの操作画面のNavigation/SLAMタブ。地図名の入力欄と「Save」ボタンを赤枠で囲んだ画面](/images/nav_slam_save.png)
 
 
 
@@ -216,16 +216,16 @@ smabo-webの「ナビゲーション（Navigation）」タブの「SLAM」にて
 
 ### ナビゲーション
 
-smabo-webの「ナビゲーション（Navigation）」タブの「ナビゲーション（Navigation）」にて、先ほど作成したマップを選択し、「ナビゲーションを開始（Start Navigation）」をクリックします。
+smabo-rosの操作画面の「ナビゲーション（Navigation）」タブの「ナビゲーション（Navigation）」にて、先ほど作成したマップを選択し、「ナビゲーションを開始（Start Navigation）」をクリックします。
 
-![smabo-webのNavigation/Navigationタブ。マップ名の選択欄と「Start Navigation」ボタンを赤枠で囲んだ画面](/images/nav_nav_start.png)
+![smabo-rosの操作画面のNavigation/Navigationタブ。マップ名の選択欄と「Start Navigation」ボタンを赤枠で囲んだ画面](/images/nav_nav_start.png)
 
 <br>
 
 
 「表示（View）」の「Nav2 のゴール（Nav2 Goal）」ボタンをクリックします。
 
-![smabo-webのNavigationタブ。Viewの「Nav2 Goal」ボタンを赤枠で囲んだ画面](/images/nav_goal_button.png)
+![smabo-rosの操作画面のNavigationタブ。Viewの「Nav2 Goal」ボタンを赤枠で囲んだ画面](/images/nav_goal_button.png)
 
 <br>
 
