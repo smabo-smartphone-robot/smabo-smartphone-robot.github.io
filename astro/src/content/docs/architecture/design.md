@@ -4,15 +4,16 @@ description: "smabo（スマホロボット）システム全体の構成と、s
 ---
 
 - **対象**: smabo（スマホロボット）システム全体（smabo-app / smabo-web / smabo-esp32 / smabo-ros / smabo-sim / smabo-protocol）
-- **通信プロトコル**: rosbridge v2.0 互換 WebSocket JSON（プロトコル 2）。スマホの **smabo-app** がサーバーを兼ね、各コンポーネントがつなぐハブ&スポーク構成
+- **通信プロトコル**: rosbridge v2.0 互換 WebSocket JSON（プロトコル 3）。スマホの **smabo-app** がサーバーを兼ね、各コンポーネントがつなぐハブ&スポーク構成
 - **設定系**: ESP32・スマホの config / mode は各機器の REST API。smabo-web は smabo-app のサーバーの `/devices/…` に送り、サーバーが機器へ中継する
 - **認証**: なし（LAN 内利用前提。ペアリングやパスワードはない）
-- **更新日**: 2026-12-12
+- **更新日**: 2026-12-13
 
 > 本ドキュメントは、smabo システム全体の構成（[システム全体構成](#システム全体構成) / [コンポーネント概要](#コンポーネント概要) / [画像処理](#画像処理物体検出と追従)）と、
 > 各コンポーネントのうち最も実装詳細の多い **smabo-esp32（ファームウェア）の詳細**（§1〜§8）をまとめます。
 >
 > プロトコル 1 までは、PC の **smabo-brain** がサーバーでした。プロトコル 2 で、サーバーは smabo-app（スマホ）に移り、smabo-brain はアーカイブしました。smabo-brain-ros は **smabo-ros** に名前を変え、smabo-app のサーバーにつなぐクライアントになりました。
+> プロトコル 3 で、`/speech/say`・`/expression` は id 付きで結果の返る指令になり、古い構成のための仕組み（送りっぱなしの指令、PC の rosbridge をサーバーにする構成、古い設定の読み替え）はなくしました。
 
 ---
 
@@ -100,7 +101,6 @@ smabo-web は ESP32・スマホの設定（config / mode）をサーバーの
 
 | 項目 | 内容 |
 |---|---|
-| 目印 | サーバーは `/server/info` に `relay: true` を付ける。smabo-web はこれを見て中継を使う |
 | 機器の場所 | 機器は自分の REST の場所を `/config_url`（ESP32）・`/phone/config_url`（スマホ）で 5 秒ごとに知らせる |
 | 変更の知らせ | 設定が変わると、機器は `/config`（ESP32、Wi-Fi を除く）・`/phone/config`（スマホ）を送る。smabo-web はそれを見て REST で読み直す |
 | 機器が未接続 | 機器がサーバーにつながっていないときは `504 device_offline`。中継は 5 秒で打ち切る |
@@ -179,7 +179,7 @@ flowchart LR
 
 ### トピック一覧
 
-トピック・型・送り手・受け手は **smabo-protocol の `protocol.json`** が一次情報です（プロトコル 2）。
+トピック・型・送り手・受け手は **smabo-protocol の `protocol.json`** が一次情報です（プロトコル 3）。
 `gen.py` が各リポジトリ向けの写し（smabo-sim・smabo-esp32・smabo-ros は Python、smabo-web は TypeScript、smabo-app は Dart）を生成し、
 各リポジトリの CI が写しの古さを検出します。「server」はサーバー自身が作って送る、または受け取って使うトピックです。
 「ext」はサーバーにつなぐ外部のプログラム（smabo-ros）で、つながっていないとき、ext だけが受け取るトピックは捨てられます。
@@ -187,30 +187,31 @@ flowchart LR
 | トピック | 型 | 送る | 受け取る | 説明 |
 |---|---|---|---|---|
 | `/server/info` | `std_msgs/msg/String` | server | web, app, esp32, ext | サーバー（smabo-app）のプロトコル番号と版、つながっている外部のプログラムの有無（JSON）。接続時と /hello の後、外部のプログラムがつながった・切れたとき |
-| `/cmd_vel` | `geometry_msgs/msg/Twist` | web, app, ext | esp32 | 走行指令（速度と角速度） |
+| `/cmd_vel` | `geometry_msgs/msg/Twist` | web, app, ext | esp32, ext（写し /observed/…） | 走行指令（速度と角速度） |
 | `/config` | `std_msgs/msg/String` | esp32 | web, app, server, ext | ESP32 の設定の写し（Wi-Fi を除く JSON）。変わったとき。web は REST で読み直す |
 | `/config_url` | `std_msgs/msg/String` | esp32 | web | ESP32 の設定 REST API の場所（http://ip:port）。5 秒ごと |
-| `/expression` | `std_msgs/msg/String` | web, ext | app | 表情の名前（大文字小文字は区別しない） |
-| `/goal_pose` | `geometry_msgs/msg/PoseStamped` | web | - | ナビゲーションの目的地（ROS 2 の Nav2 を動かす外部のプログラムのみ。例: smabo-ros） |
+| `/expression` | `std_msgs/msg/String` | web, ext | app, ext（写し /observed/…） | 表情の切り替え（JSON {"id", "name"}。name の大文字小文字は区別しない）。結果は /expression/result に同じ id で返る |
+| `/expression/result` | `std_msgs/msg/String` | app | web, ext | /expression の結果（JSON {"id", "status", "reason"?}）。status は succeeded・rejected（reason: unknown_name・empty） |
 | `/gps/fix` | `sensor_msgs/msg/NavSatFix` | app | web, ext | スマホの GPS |
 | `/hello` | `std_msgs/msg/String` | web, app, esp32, ext | server | クライアントのプロトコル番号と版（JSON）。接続のたびに 1 回 |
 | `/imu/data` | `sensor_msgs/msg/Imu` | app | web, ext | スマホの IMU |
-| `/initialpose` | `geometry_msgs/msg/PoseWithCovarianceStamped` | web | - | 自己位置の初期値（ROS 2 の Nav2 を動かす外部のプログラムのみ。例: smabo-ros） |
+| `/initialpose` | `geometry_msgs/msg/PoseWithCovarianceStamped` | web（smabo-ros の rosbridge へ） | - | 自己位置の初期値（smabo-web が smabo-ros の rosbridge に直接送る） |
 | `/joint_states` | `sensor_msgs/msg/JointState` | esp32 | app, server, ext | サーボの角度 |
-| `/look_at` | `geometry_msgs/msg/PoseStamped` | web, ext | app | 目で追う先 |
-| `/mode/command` | `std_msgs/msg/String` | web | - | ナビゲーション／動作計画モードの起動・終了の指示（JSON。ROS 2 の Nav2 / MoveIt 2 を動かす外部のプログラムのみ。例: smabo-ros） |
-| `/nav/command` | `std_msgs/msg/String` | web | - | SLAM・地図保存・ナビゲーションの指示（JSON。ROS 2 の Nav2 / MoveIt 2 を動かす外部のプログラムのみ。例: smabo-ros） |
+| `/look_at` | `geometry_msgs/msg/PoseStamped` | web, ext | app, ext（写し /observed/…） | 目で追う先 |
+| `/mode/command` | `std_msgs/msg/String` | web（smabo-ros の rosbridge へ） | - | ナビゲーション／動作計画モードの起動・終了の指示（JSON。smabo-web が smabo-ros の rosbridge に直接送る） |
+| `/nav/command` | `std_msgs/msg/String` | web（smabo-ros の rosbridge へ） | - | SLAM・地図保存・ナビゲーションの指示（JSON。smabo-web が smabo-ros の rosbridge に直接送る） |
 | `/odom` | `nav_msgs/msg/Odometry` | server | web, ext | 車輪の速度から積分した自己位置 |
-| `/phone/config` | `std_msgs/msg/String` | app | web | スマホの設定の全体（JSON）。変わったとき |
+| `/phone/config` | `std_msgs/msg/String` | app | web, ext | スマホの設定の全体（JSON）。変わったとき |
 | `/phone/config_url` | `std_msgs/msg/String` | app | web | スマホの設定 REST API の場所。5 秒ごと |
 | `/ping` | `std_msgs/msg/String` | web | esp32 | WebSocket の往復確認（web → ESP32） |
 | `/pong` | `std_msgs/msg/String` | esp32 | web | /ping の応答（ESP32 → web） |
 | `/scan` | `sensor_msgs/msg/LaserScan` | esp32 | web, ext | LiDAR の距離。サーバーは web にもそのまま送る（Sensors タブの点群表示用） |
-| `/servo/command` | `trajectory_msgs/msg/JointTrajectory` | web, app, ext | esp32 | サーボの軌道 |
-| `/speech/audio` | `audio_common_msgs/msg/AudioData` | app | server, ext | 録音した音声（base64 の WAV）。スマホの設定で「音声データ」をオンにしたとき。外部のプログラムが文字にする |
+| `/servo/command` | `trajectory_msgs/msg/JointTrajectory` | web, app, ext, web（smabo-ros の rosbridge へ） | esp32, ext（写し /observed/…） | サーボの軌道 |
+| `/speech/audio` | `audio_common_msgs/msg/AudioData` | app | server, ext | 録音した音声（base64 の WAV）。スマホで「音声データを外部に送る」を選んだとき。外部のプログラムが文字にする |
 | `/speech/recognized` | `std_msgs/msg/String` | app, ext | web, ext | 音声認識の結果（スマホの OS の認識、または外部のプログラムの認識） |
-| `/speech/say` | `std_msgs/msg/String` | web, ext | app | 読み上げる文字列 |
-| `/vision/config` | `std_msgs/msg/String` | web, app | web, app, server | 画像処理の設定（JSON） |
+| `/speech/say` | `std_msgs/msg/String` | web, ext | app, ext（写し /observed/…） | 読み上げ（JSON {"id", "text"}）。結果は /speech/say/result に同じ id で返る |
+| `/speech/say/result` | `std_msgs/msg/String` | app | web, ext | /speech/say の結果（JSON {"id", "status", "reason"?}）。status は accepted（話し始めた）・succeeded（話し終えた）・aborted（別の発話で止まった。reason: preempted）・rejected（話さなかった。reason: tts_off・repeated・empty） |
+| `/vision/config` | `std_msgs/msg/String` | web, app | web, app, server, ext | 画像処理の設定（JSON） |
 | `/vision/detections` | `vision_msgs/msg/Detection2DArray` | app | web, ext | 画像処理の検出結果 |
 | `/vision/markers` | `std_msgs/msg/String` | app | web, ext | AR マーカー番号・QR の内容 |
 | `/webrtc/answer` | `std_msgs/msg/String` | server, ext | app | WebRTC のシグナリング（外部のプログラム → app） |
@@ -222,8 +223,22 @@ flowchart LR
 | `/webrtc/web_offer` | `std_msgs/msg/String` | app | web | WebRTC のシグナリング（カメラの送り手 = app → web） |
 | `/wheel_vel` | `smabo_interfaces/msg/WheelVel` | esp32 | web, server, ext | 左右の車輪の速度。サーバーが /odom に積分し、web にもそのまま送る（車輪ごとの回転の確認用） |
 
-> 受け取り手が「-」のトピック（`/goal_pose`・`/initialpose`・`/nav/command`・`/mode/command`）は、サーバーを通りません。
-> smabo-web の Navigation / Motion Plan タブが、smabo-ros の rosbridge へ直接送ります。
+> 「web（smabo-ros の rosbridge へ）」のトピック（`/initialpose`・`/nav/command`・`/mode/command`・`/servo/command`）は、
+> smabo-web の Navigation / Motion Plan タブが、サーバーを通さず smabo-ros の rosbridge へそのままの名前で送ります（protocol.json の `web_ros_topics`）。
+> 「ext（写し）」は、web や app が送った指令の写しが、外部のプログラムに `/observed/<送り手><トピック>`（例: `/observed/web/cmd_vel`）として届くものです（見るだけ）。
+
+### 結果の返る指令
+
+`/speech/say`（発話）と `/expression`（表情）は、id 付きの JSON を送る指令です（protocol.json の `commands`）。
+受け手（smabo-app）は、同じ id で結果のトピックに `{"id", "status", "reason"?}` を返します。status は ROS 2 のアクションに合わせて
+accepted・succeeded・aborted・rejected です。id のない指令は受け付けません。
+
+| 指令 | 送る JSON | 結果 | 結果の例 |
+|---|---|---|---|
+| `/speech/say` | `{"id", "text"}` | `/speech/say/result` | accepted（話し始めた）→ succeeded（話し終えた）。別の発話で止まると aborted（preempted）、TTS がオフなら rejected（tts_off）、同じ文の繰り返しは rejected（repeated）、空なら rejected（empty） |
+| `/expression` | `{"id", "name"}` | `/expression/result` | succeeded。知らない名前は rejected（unknown_name）、空なら rejected（empty） |
+
+結果はサーバーが web と ext に配ります。smabo-ros の `hub_bridge` は、これを ROS 2 のアクション（`/smabo/say`・`/smabo/set_expression`）にします。
 
 ### サーバーの振り分け
 
@@ -231,10 +246,12 @@ flowchart LR
 
 | 送り手 | サーバーの処理 |
 |---|---|
-| web | `/cmd_vel`・`/servo/command` は操作権の確認を通って **esp32 へ**。`/expression`・`/look_at`・`/speech/say`、カメラのプレビューのシグナリング（`/webrtc/preview`・`web_answer`・`web_ice`）と `/vision/config` は **app へ**。ナビゲーションのトピックは捨てる（smabo-ros の rosbridge に直接送るため）。それ以外は **esp32 へ** |
+| web | `/cmd_vel`・`/servo/command` は操作権の確認を通って **esp32 へ**。`/expression`・`/look_at`・`/speech/say`、カメラのプレビューのシグナリング（`/webrtc/preview`・`web_answer`・`web_ice`）と `/vision/config` は **app へ**。`/ping` は **esp32 へ**。web の表にないトピックは捨てる（ナビゲーションの指令は smabo-ros の rosbridge に直接送るため） |
 | app | `/cmd_vel`・`/servo/command`（画像処理の追従）は **esp32 へ**。`/webrtc/offer`・`/webrtc/app_ice`・`/speech/audio` は **ext へ**。それ以外は **web へ**（ext が読むトピックは ext へも） |
 | esp32 | `/wheel_vel` は積分して `/odom` を配信。すべて **web へ**（ext が読むトピックは ext へも）。`/config` と `/joint_states` は **app へも**（追従に関節角度を使う） |
 | ext | `/cmd_vel`・`/servo/command` は **esp32 へ**。`/expression`・`/look_at`・`/speech/say`・`/webrtc/answer` は **app へ**。それ以外は **web へ** |
+
+web と app が送った指令（`/cmd_vel`・`/servo/command`・`/expression`・`/look_at`・`/speech/say`）は、ext がつながっていれば写しを `/observed/web/…`・`/observed/app/…` として ext にも送ります（操作権で止められた指令は送りません）。
 
 スマホの設定で「外部に送らない」と選んだもの（例: `/speech/recognized`）は、ext が読むトピックでも ext には渡しません。
 
@@ -248,16 +265,17 @@ sequenceDiagram
 
     Note over app,esp32: ⓪ 接続（各クライアント共通）
     esp32-&gt;&gt;app: advertise / subscribe（protocol の表どおり）
-    esp32-&gt;&gt;app: publish /esp32/hello {"protocol":2,…}
-    app-&gt;&gt;esp32: /server/info {"protocol":2,…}
+    esp32-&gt;&gt;app: publish /esp32/hello {"protocol":3,…}
+    app-&gt;&gt;esp32: /server/info {"protocol":3,…}
 
     Note over app,esp32: ① スマホセンサ（app → web）
     app-&gt;&gt;web: /imu/data・/gps/fix を配信
     Note over app,web: カメラ映像は WebRTC（app → web、シグナリングは /webrtc/*）
 
     Note over app,esp32: ② 顔・発話の制御（web → app）
-    web-&gt;&gt;app: publish /web/look_at（/expression・/speech/say）
-    Note over app: 顔に反映
+    web-&gt;&gt;app: publish /web/look_at（/expression・/speech/say は id 付き）
+    Note over app: 顔に反映・読み上げ
+    app-&gt;&gt;web: /speech/say/result・/expression/result（同じ id）
 
     Note over app,esp32: ③ 走行・サーボ（web → esp32）
     web-&gt;&gt;app: publish /web/cmd_vel・/web/servo/command
@@ -278,11 +296,11 @@ smabo-esp32 が扱う `/cmd_vel`・`/servo/command`・`/joint_states`・`/wheel_
 **`/hello` — std_msgs/String**（各クライアント → サーバー） / **`/server/info` — std_msgs/String**（サーバー → 各クライアント）
 
 ```json
-{"data": "{\"protocol\": 2, \"client\": \"smabo-web\", \"version\": \"0.3.0\"}"}
-{"data": "{\"protocol\": 2, \"server\": \"smabo-hub\", \"version\": \"0.3.0\", \"relay\": true, \"control\": true, \"ext\": false, \"in_app\": true}"}
+{"data": "{\"protocol\": 3, \"client\": \"smabo-web\", \"version\": \"0.3.0\"}"}
+{"data": "{\"protocol\": 3, \"server\": \"smabo-hub\", \"version\": \"0.3.0\", \"ext\": false, \"in_app\": true}"}
 ```
 
-> 互換性を決めるのは `protocol` だけで、`version` は表示用です。`relay` は設定の中継、`control` は操作権の管理があること、
+> 互換性を決めるのは `protocol` だけで、`version` は表示用です。
 > `ext` は外部のプログラム（smabo-ros）がつながっているか、`in_app` はサーバーが smabo-app の中で動いているか（PC で `dart run` したときは false）を表します。
 
 **`/imu/data` — sensor_msgs/Imu**（smabo-app → smabo-web）
@@ -351,15 +369,27 @@ WebSocket を経由します。
 > `position` を方向ベクトルとして解釈します（REP-103: x=前 / y=左 / z=上）。
 > smabo-app は `gazeX = -y/x`・`gazeY = -z/x` で画面上の視線方向へ変換します（`pose` 無しの bare `Pose` も受理）。
 
-**`/expression` — std_msgs/String**（smabo-web → smabo-app、表情の名前）
+**`/expression` — std_msgs/String**（smabo-web・外部のプログラム → smabo-app、表情の切り替え）
 
 ```json
-{"data": "Angry"}
+{"data": "{\"id\": \"web-1\", \"name\": \"Angry\"}"}
 ```
 
-> 名前は大文字小文字と前後の空白を区別せずに照らし合わせます。知らない名前は無視されます（表示は変わらず、smabo-app のログに残る）。表情の名前は smabo-app の中で重ならないようになっています。
+> 名前は大文字小文字と前後の空白を区別せずに照らし合わせます。知らない名前では表示は変わらず、`/expression/result` に rejected（unknown_name）が返ります。表情の名前は smabo-app の中で重ならないようになっています。
 
-**`/speech/say` — std_msgs/String**（smabo-web → smabo-app、読み上げテキスト）
+**`/speech/say` — std_msgs/String**（smabo-web・外部のプログラム → smabo-app、読み上げ）
+
+```json
+{"data": "{\"id\": \"web-2\", \"text\": \"こんにちは\"}"}
+```
+
+**`/speech/say/result`・`/expression/result` — std_msgs/String**（smabo-app → smabo-web・外部のプログラム、指令の結果）
+
+```json
+{"data": "{\"id\": \"web-2\", \"status\": \"succeeded\"}"}
+{"data": "{\"id\": \"web-1\", \"status\": \"rejected\", \"reason\": \"unknown_name\"}"}
+```
+
 **`/speech/recognized` — std_msgs/String**（smabo-app → smabo-web、認識テキスト）
 
 ```json
@@ -432,7 +462,7 @@ smabo の「顔（目）」を表示し、スマートフォンの IMU / GPS / �
 | 設定の中継（`/devices/…`）と smabo-web の配信 | `gateway.dart` |
 | mDNS（`smabo-app.local`） | `mdns.dart` |
 
-スマホの IMU（`/imu/data`）は smabo-ros では `/app/imu/data` → `/imu/data` に中継されます。
+スマホの IMU（`/imu/data`）は、smabo-ros の `hub_bridge` が時刻を ROS の時刻に直して `/imu/data` に出します。
 SLAM での使い道は [スマホ IMU の評価](#スマホ-imu-の評価2026-11-22-の実測) を参照してください。
 
 ### smabo-web
@@ -503,7 +533,7 @@ flowchart LR
 | 保存するもの | キー |
 |---|---|
 | ROS の接続（Start ボタンで一度接続したら、そのブラウザで保持） | `smabo-ros-connected` |
-| サーバー（smabo-app）・ESP32・スマホ・ROS の接続先 | `smabo-server-host`・`smabo-esp32-host`・`smabo-phone-host`・`smabo-ros-host`（プロトコル 1 の `smabo-brain-host` は読み込み時に引き継ぐ） |
+| サーバー（smabo-app）・ESP32・スマホ・ROS の接続先 | `smabo-server-host`・`smabo-esp32-host`・`smabo-phone-host`・`smabo-ros-host` |
 | Navigation のサブタブ・2D / 3D・非表示レイヤー・選んだ地図 | `smabo-ui:nav.*` |
 | Drive の速度上限、Motion Plan の group・関節の目標・計画パラメータ | `smabo-ui:drive.*`・`smabo-ui:plan.*` |
 | Face の表情名・発話の履歴、Log のフィルタ・送信欄、表情エディタの選択 | `smabo-ui:face.*`・`smabo-ui:log.*`・`smabo-ui:expr.*` |
@@ -517,12 +547,12 @@ ROS 2 が必要な機能（Nav2・MoveIt2）のための、任意のコンポー
 `smabo_ros_bridge` の `hub_bridge` が smabo-app のサーバーに `/ext` のクライアントとしてつなぎ、
 smabo のトピックを ROS 2 のトピックに変換します（[カチャカ](https://github.com/pf-robotics/kachaka-api)の ROS 2 ブリッジと同じ考え方）。
 smabo-web の Navigation / Motion Plan タブ用には rosbridge_suite（`:9090`）を開きます。
+トピックは ROS 2 でもそのままの名前（`/scan` など）で、smabo-web の Navigation / Motion Plan タブも rosbridge にそのままの名前で送ります。
 
 <pre class="mermaid">
 flowchart LR
     app{{"smabo-app のサーバー"}} &lt;--&gt;|"WS（/ext）"| hb["hub_bridge&lt;br/&gt;（smabo_ros_bridge）"]
-    hb --&gt;|"/esp32/scan などを publish"| rl["relays / restamp_relay&lt;br/&gt;canonical 名へ"]
-    rl --&gt; g["ROS 2 グラフ&lt;br/&gt;odom_node・Nav2・MoveIt2 …"]
+    hb --&gt;|"/scan などを publish&lt;br/&gt;（時刻を ROS の時刻に直す）"| g["ROS 2 グラフ&lt;br/&gt;odom_node・Nav2・MoveIt2 …"]
     g --&gt;|"/cmd_vel・/servo/command など"| hb
     app -. "WebRTC 映像" .-&gt; cam["webrtc_camera_node&lt;br/&gt;/camera/image_raw"]
     web["smabo-web&lt;br/&gt;Navigation / Motion Plan"] &lt;--&gt;|"rosbridge :9090"| g
@@ -530,10 +560,8 @@ flowchart LR
 
 | ノード | 役割 |
 |---|---|
-| `hub_bridge` | smabo-app のサーバー ⇄ ROS 2。サーバーから受けたトピックを送り手の prefix 付きの名前（`/esp32/scan` など）で publish し、ROS 2 の `/cmd_vel`・`/servo/command`・`/expression`・`/look_at`・`/speech/say` などをサーバーへ送る。切れたら `retry_s`（既定 2 秒）ごとにつなぎ直す |
-| relay / `restamp_relay` | prefix 付きトピックを canonical 名へ中継（ESP32 由来は ESP32 の時計を ROS の時刻に換算して stamp を付け直す） |
+| `hub_bridge` | smabo-app のサーバー ⇄ ROS 2。サーバーから受けたトピックをそのままの名前（`/scan` など）で publish し（ESP32 とスマホの時刻は ROS の時刻に換算して付け直す。`clock_sync.py`）、ROS 2 の `/cmd_vel`・`/servo/command`・`/expression`・`/look_at`・`/speech/say` などをサーバーへ送る。smabo-web と smabo-app の指令の写しは `/observed/web/…`・`/observed/app/…` に出す。アクション `/smabo/say`・`/smabo/set_expression`（結果の返る指令）と、設定のサービス `/smabo/esp32/get_config` など（サーバーの `/devices/…` を通る）も持つ。切れたら `retry_s`（既定 2 秒）ごとにつなぎ直す |
 | `odom_node` | サーバーの `/odom`（ROS 2 では `/server/odom`）→ ROS の時刻に付け直した `/odom` ＋ tf。`odom_source:=ros` では `/wheel_vel` から自分で計算 |
-| `protocol_node` | ESP32 や smabo-web が rosbridge に直接つなぐとき（`hub_url` が空）だけ使う。`/server/info` を 5 秒ごとと `/hello` の後に送る |
 | `robot_state_publisher` / `robot_model_server` | URDF の配信と、rosbridge 越しの URDF・SRDF・メッシュの提供（`/smabo/get_file`） |
 | `mode_manager` | Navigation（Nav2）と Motion Plan（MoveIt2）の排他的な起動・停止と、ロボットモデルの切り替え |
 | `nav_manager` | Navigation の中で、SLAM（Cartographer）と地図上の自己位置推定（AMCL）を切り替え、地図を保存 |
@@ -553,7 +581,6 @@ flowchart TB
     subgraph bringup["bringup（常に動く）"]
         hb2["hub_bridge"]
         rb["rosbridge :9090"]
-        rl["relay / restamp_relay"]
         od["odom_node"]
         rsp["robot_state_publisher&lt;br/&gt;robot_model_server"]
         cam2["webrtc_camera_node"]
@@ -650,19 +677,19 @@ LiDAR は 1 周を約 0.1 秒かけて測ります。ロボットがその場で
 | どこで | 何を |
 |---|---|
 | smabo-esp32（`lidar_ld06.py`） | 光線を**測った順**（1 周の始まり＝LiDAR の生の角度 0 から）に並べる。時計回りの LiDAR では `angle_increment` が負。`stamp` は 1 周の始まり、`time_increment = scan_time / bins` |
-| smabo-ros（`restamp_relay`） | ESP32 の時計（起動からの ms）を ROS の時刻に換算する。受信した時刻をそのまま使わない |
+| smabo-ros（`hub_bridge` の `clock_sync.py`） | ESP32 の時計（起動からの ms）を ROS の時刻に換算する。受信した時刻をそのまま使わない |
 
 <pre class="mermaid">
 sequenceDiagram
     participant L as LiDAR（時計回り）
     participant E as smabo-esp32
-    participant R as restamp_relay
+    participant R as hub_bridge（smabo-app 経由）
     participant C as Cartographer
 
     Note over L,E: 1 周（約 0.1 秒）：生の角度 0° → 359° の順に測る
     L-&gt;&gt;E: 点（UART）
     E-&gt;&gt;E: ranges[i] = 生の角度 i° の距離（測った順）
-    E-&gt;&gt;R: /esp32/scan（stamp = 1 周の始まり[ESP32 の時計]、time_increment、scan_time）
+    E-&gt;&gt;R: /scan（stamp = 1 周の始まり[ESP32 の時計]、time_increment、scan_time）
     Note over E,R: Wi-Fi の遅れ：ふつう数 ms、まれに 1 秒近く
     R-&gt;&gt;R: 時計のずれ = 直近 30 秒の min(受信時刻 − (stamp + scan_time))
     R-&gt;&gt;C: /scan（stamp = ESP32 の stamp + 時計のずれ）
@@ -672,7 +699,6 @@ sequenceDiagram
 - **受信時刻を使わない理由**: 実測では、スキャンの遅れは中央値で数 ms ですが、まとめて届くことがあり、90% 点で 50 ms、最大 1 秒でした。受信時刻を付けると、そのスキャンを「別の向きで測った」ことになります。
 - **時計のずれの求め方**（`ClockSync`）: 直近 30 秒でいちばん速く届いたメッセージの「受信時刻 − 送信時刻」を時計のずれとします。ESP32 の時計の進み方のずれ（数十 ppm）は 30 秒の窓で追従し、ESP32 が再起動して時計が 0 に戻ったら（5 秒以上の飛び）推定し直します。実測では、換算後の stamp は前のスキャンの終わりと 0.2 ms 以内でつながりました。
 - **シミュレータ**: smabo-sim の LiDAR は全方向を一瞬で測るので、`time_increment = 0`（補正しない）。
-- **注意**: 古いファームウェア（反時計回りに並べ直して先頭が 1 周の始まりでない）に新しい `restamp_relay` を組み合わせると、補正が逆向きにかかります。smabo-esp32 と smabo-ros は一緒に更新してください。
 
 #### スマホ IMU の評価（2026-11-22 の実測）
 
@@ -803,7 +829,7 @@ sequenceDiagram
 | `face` | 顔検出（OpenCV Haar） | — |
 | `qr` | QR コード（位置＋内容） | 内容 → `/vision/markers` |
 
-> `speak=true` のとき、`aruco` の番号 / `qr` の内容を `/speech/say` に流して smabo-app が発話します。
+> `speak=true` のとき、`aruco` の番号 / `qr` の内容を smabo-app が自分で読み上げます（`/speech/say` は通らず、結果も出ません）。
 > 同じ文字列の連投は smabo-app 側で抑制（変化時のみ発話）します。
 
 ### 処理の置き場所
@@ -857,7 +883,7 @@ smabo-web → smabo-app。`std_msgs/String` の `data` に設定 JSON（文字�
 | `min_area_frac` | 検出の最小サイズ（フレーム面積に対する割合）。これ未満の検出を全モードで除外（微小ノイズ・ALL の誤検出抑制） |
 | `capture_fps` | 検出に回すフレームの頻度（1〜30 fps）。高いほど追従の反応が速く、CPU と帯域を使う |
 | `aruco_dict` | AR モードの辞書（例 `DICT_4X4_50`）。印刷したマーカーと一致が必要。`"ALL"` で代表的な全辞書を走査（少し重く・誤検出増）。検出器はキャッシュ |
-| `speak` | 検出文字列を `/speech/say` に流すか |
+| `speak` | 検出文字列を読み上げるか |
 | `hfov_deg` | カメラ水平画角（pixel → 角度の変換に使用） |
 | `target_marker_id` | 追従を優先する AR ID（null＝最大面積） |
 | `target_joints` | 首 policy が動かす関節（`pan`、`tilt` は空なら動かさない）・符号・PID ゲイン・見失いを許すフレーム数 |
@@ -1518,7 +1544,7 @@ sequenceDiagram
 </pre>
 
 > `servos.joint_states_rate = 0` で無効化できます。`modes.servos = false` のときは送信しません。
-> stamp は ESP32 の起動からの時間です。smabo-ros は ROS の時刻に換算して付け直します（`restamp_relay`）。
+> stamp は ESP32 の起動からの時間です。smabo-ros は ROS の時刻に換算して付け直します（`hub_bridge` の `clock_sync.py`）。
 
 ---
 
@@ -1719,7 +1745,7 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 **プロトコルの確認** `/server/info` — `std_msgs/String`
 
 ```json
-{"op": "publish", "topic": "/server/info", "msg": {"data": "{\"protocol\": 2, \"server\": \"smabo-hub\", \"version\": \"0.3.0\", …}"}}
+{"op": "publish", "topic": "/server/info", "msg": {"data": "{\"protocol\": 3, \"server\": \"smabo-hub\", \"version\": \"0.3.0\", …}"}}
 ```
 
 > プロトコル番号が ESP32 の `protocol_gen.PROTOCOL_VERSION` と違うとき、ESP32 は notice で警告します（同じ警告は 1 回だけ）。
@@ -1825,7 +1851,7 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 #### `/hello` / `/pong` — `std_msgs/String`
 
 ```json
-{"op": "publish", "topic": "/esp32/hello", "msg": {"data": "{\"protocol\": 1, \"client\": \"smabo-esp32\", \"version\": \"0.2.0\"}"}}
+{"op": "publish", "topic": "/esp32/hello", "msg": {"data": "{\"protocol\": 3, \"client\": \"smabo-esp32\", \"version\": \"0.2.0\"}"}}
 {"op": "publish", "topic": "/esp32/pong", "msg": {"data": "<受け取った /ping のトークン>"}}
 ```
 
@@ -1895,8 +1921,6 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 | `server.host` | string | `"192.168.1.100"` | サーバー（smabo-app を動かすスマホ）のホスト / IP。`configs/` のテンプレートでは `"smabo-app.local"` |
 | `server.port` | int | `9090` | サーバーの待ち受けポート |
 | `server.path` | string | `""` | WebSocket のパス（空なら `/`） |
-
-> プロトコル 1 では、この設定の名前は `brain` でした。古い `config.json` の `brain` は、起動時に `server` として読み込みます（ペアリングの `token`・`invite` と `http.relay_key_sha256` は捨てます）。
 
 ### REST API
 
