@@ -10,7 +10,7 @@ This page is the guide for the 'Hand' node on the roadmap below.
 This guide assumes you have completed the [smabo-esp32](/en/guides/smabo-esp32/) setup.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="hand"
        aria-label="smabo build guide roadmap (Hand highlighted)"></svg>
 </div>
@@ -285,7 +285,7 @@ smabo has many other features to explore.
 If you want to explore other features, pick another page from the roadmap.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active=""
        aria-label="smabo build guide roadmap"></svg>
 </div>

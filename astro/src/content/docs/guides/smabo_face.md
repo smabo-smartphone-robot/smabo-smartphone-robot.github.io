@@ -10,7 +10,7 @@ description: "スマホ画面に表示される smabo の顔をカスタマイ�
 また、本ページは「smabo-web」のガイドを実施している前提で話を進めます。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="face"
        aria-label="smabo 製作ガイドのロードマップ図（smaboの顔 をハイライト）"></svg>
 </div>
@@ -104,7 +104,7 @@ smaboの目はデフォルトでは、ランダムに動きますが、モード
 について解説します。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="baseparts"
        aria-label="smabo 製作ガイドのロードマップ図（次回：ベースパーツの作成 をハイライト）"></svg>
 </div>

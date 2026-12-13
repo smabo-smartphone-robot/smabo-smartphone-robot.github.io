@@ -10,7 +10,7 @@ This page is the guide for the 'Base Parts' node on the roadmap below.
 This guide assumes you have completed the [smabo-web](/en/guides/smabo-web/) guide.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="baseparts"
        aria-label="smabo build guide roadmap (Base Parts highlighted)"></svg>
 </div>
@@ -261,7 +261,7 @@ Next, follow the guide for:
 - [smabo-esp32](/en/guides/smabo-esp32/)
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="esp32"
        aria-label="smabo build guide roadmap (next: smabo-esp32 highlighted)"></svg>
 </div>

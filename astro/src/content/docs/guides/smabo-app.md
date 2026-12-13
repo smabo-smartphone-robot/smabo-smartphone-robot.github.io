@@ -8,7 +8,7 @@ description: "smaboの「顔」とセンサ、各コンポーネントをつな�
 本ページは、以下ロードマップ「smabo-app」のガイドページです。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="app"
        aria-label="smabo 製作ガイドのロードマップ図（smabo-app をハイライト）"></svg>
 </div>
@@ -93,7 +93,7 @@ smabo-appはsmaboの中で
 について解説します。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="web"
        aria-label="smabo 製作ガイドのロードマップ図（次回：smabo-web をハイライト）"></svg>
 </div>

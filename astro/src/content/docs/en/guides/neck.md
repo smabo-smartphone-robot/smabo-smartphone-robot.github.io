@@ -10,7 +10,7 @@ This page is the guide for the 'Head Rotation (Neck)' node on the roadmap below.
 This guide assumes you have completed the [smabo-esp32](/en/guides/smabo-esp32/) setup.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="neck"
        aria-label="smabo build guide roadmap (Head Rotation highlighted)"></svg>
 </div>
@@ -300,7 +300,7 @@ This is a terminal node on the roadmap.
 To explore other features, pick another page from the roadmap.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="neck"
        aria-label="smabo build guide roadmap (Head Rotation highlighted)"></svg>
 </div>

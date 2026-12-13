@@ -10,7 +10,7 @@ This page is the guide for the 'Robot Arm' node on the roadmap below.
 This guide assumes you have completed the [smabo-esp32](/en/guides/smabo-esp32/) setup.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="arm"
        aria-label="smabo build guide roadmap (Robot Arm highlighted)"></svg>
 </div>
@@ -274,7 +274,7 @@ Next, the following node on the roadmap is explained:
 - [Motion Planning](/en/guides/plan/)
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="plan"
        aria-label="smabo build guide roadmap (next: Motion Planning highlighted)"></svg>
 </div>

@@ -10,7 +10,7 @@ description: "必要な構成：smabo-app + smabo-esp32"
 また、本ページは「[移動ロボット](/guides/mobile/)」のガイドを実施している前提で話を進めます。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="encmobile"
        aria-label="smabo 製作ガイドのロードマップ図（エンコーダ付移動ロボット をハイライト）"></svg>
 </div>
@@ -242,7 +242,7 @@ smabo-webの「設定（Config）」タブにて
 について解説します。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="nav"
        aria-label="smabo 製作ガイドのロードマップ図（次回：ナビゲーション をハイライト）"></svg>
 </div>

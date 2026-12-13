@@ -10,7 +10,7 @@ description: "自分のスマホに合わせて固定用パーツを調整し、
 また、本ページは「[smabo-web](/guides/smabo-web/)」のガイドを実施している前提で話を進めます。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="baseparts"
        aria-label="smabo 製作ガイドのロードマップ図（ベースパーツの作成をハイライト）"></svg>
 </div>
@@ -288,7 +288,7 @@ smaboでは、スマートフォンを固定することができますが、ス
 について解説します。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="esp32"
        aria-label="smabo 製作ガイドのロードマップ図（次回：smabo-esp32 をハイライト）"></svg>
 </div>

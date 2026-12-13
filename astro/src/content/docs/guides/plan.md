@@ -10,7 +10,7 @@ description: "必要な構成：smabo-app + smabo-esp32 + smabo-ros"
 また、本ページは「[ロボットアーム](/guides/arm/)」「[smabo-ros](/guides/smabo-ros/)」のガイドを実施している前提で話を進めます。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="plan"
        aria-label="smabo 製作ガイドのロードマップ図（動作計画 をハイライト）"></svg>
 </div>
@@ -136,7 +136,7 @@ arm_joint_1〜3を任意の角度に設定してください。
 本ページは、ロードマップ上の終着点のひとつです。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
-  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1150" role="img"
+  <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="plan"
        aria-label="smabo 製作ガイドのロードマップ図（動作計画 をハイライト）"></svg>
 </div>
