@@ -80,8 +80,8 @@ export default defineConfig({
 			// (/architecture/design/) is reached by URL only, as before.
 			sidebar: [
 				{
-					label: 'セットアップと基本機能',
-					translations: { en: 'Setup & core features' },
+					label: '基礎（スマホだけ）',
+					translations: { en: 'Basics (phone only)' },
 					items: [
 						{ label: '📱 smabo-app', translations: { en: "📱 smabo-app" }, slug: 'guides/smabo-app' },
 						{ label: '🖥️ smabo-web', translations: { en: "🖥️ smabo-web" }, slug: 'guides/smabo-web' },
@@ -89,13 +89,13 @@ export default defineConfig({
 						{ label: '📲 スマホセンサ', translations: { en: "📲 Phone Sensors" }, slug: 'guides/smabo_sensors' },
 						{ label: '🎤 音声処理', translations: { en: "🎤 Audio Processing" }, slug: 'guides/audioproc' },
 						{ label: '👁️ 画像処理', translations: { en: "👁️ Image Processing" }, slug: 'guides/imgproc' },
+						{ label: '🧩 ベースパーツの作成', translations: { en: "🧩 Base Parts" }, slug: 'guides/base' },
 					],
 				},
 				{
-					label: 'ハードウェア',
-					translations: { en: 'Hardware' },
+					label: '変形（スマホ+ESP32）',
+					translations: { en: 'Transform (phone + ESP32)' },
 					items: [
-						{ label: '🧩 ベースパーツの作成', translations: { en: "🧩 Base Parts" }, slug: 'guides/base' },
 						{ label: '🔌 smabo-esp32', translations: { en: "🔌 smabo-esp32" }, slug: 'guides/smabo-esp32' },
 						{ label: '🤏 ハンド', translations: { en: "🤏 Hand" }, slug: 'guides/hand' },
 						{ label: '🔄 首振り', translations: { en: "🔄 Head Rotation" }, slug: 'guides/neck' },
@@ -105,8 +105,8 @@ export default defineConfig({
 					],
 				},
 				{
-					label: 'ROS',
-					translations: { en: 'ROS' },
+					label: '機能拡張（スマホ+ESP32+PC/SBC）',
+					translations: { en: 'Extensions (phone + ESP32 + PC/SBC)' },
 					items: [
 						{ label: '🤖 smabo-ros', translations: { en: "🤖 smabo-ros" }, slug: 'guides/smabo-ros' },
 						{ label: '🗺️ ナビゲーション', translations: { en: "🗺️ Navigation" }, slug: 'guides/nav' },
