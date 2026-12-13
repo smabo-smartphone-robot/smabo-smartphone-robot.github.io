@@ -60,7 +60,13 @@ docker compose run --rm smabo-ros ros2 launch smabo_bringup bringup.launch.py hu
 
 ## Open smabo-ros's Control Screen
 
-To open smabo-ros's control screen (navigation and motion planning), open `http://localhost:9091/` in a browser on the PC running smabo-ros. From another device, open `http://<the PC's address>:9091/`.
+Open the following URL in a browser on the PC running smabo-ros.
+
+```
+http://localhost:9091/
+```
+
+*From another device, open `http://<the PC's address>:9091/`.
 
 ## smabo-app <-> Outside device (smabo-ros) Connection Check
 

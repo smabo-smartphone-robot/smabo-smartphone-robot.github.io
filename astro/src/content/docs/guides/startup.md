@@ -60,7 +60,13 @@ docker compose run --rm smabo-ros ros2 launch smabo_bringup bringup.launch.py hu
 
 ## smabo-rosの操作画面を開く
 
-smabo-rosの操作画面（ナビゲーション・動作計画）は、smabo-rosを起動したPCのブラウザで`http://localhost:9091/`を開きます。ほかの端末からは`http://<PCのアドレス>:9091/`を開きます。
+smabo-rosを起動したPCのブラウザで、以下のURLにアクセスしてください。
+
+```
+http://localhost:9091/
+```
+
+※他の端末からは `http://<PCのアドレス>:9091/` にアクセスしてください
 
 ## smabo-app <-> 外部端末（smabo-ros）の接続確認
 
