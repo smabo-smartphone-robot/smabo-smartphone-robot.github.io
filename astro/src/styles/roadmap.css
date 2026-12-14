@@ -29,9 +29,9 @@
 /* phase bands */
 .band { stroke: none; }
 .band--app,
-.band--brain { fill: transparent; }
+.band--phone { fill: transparent; }
 .band--esp32 { fill: color-mix(in srgb, var(--muted) 7%, transparent); }
-.band--brainros {
+.band--ros {
   fill: color-mix(in srgb, var(--muted) 14%, transparent);
   stroke: none;
 }
@@ -46,10 +46,10 @@
 .band-label--app .req,
 .band-label--esp32,
 .band-label--esp32 .req,
-.band-label--brain,
-.band-label--brain .req,
-.band-label--brainros,
-.band-label--brainros .req { fill: var(--ink); }
+.band-label--phone,
+.band-label--phone .req,
+.band-label--ros,
+.band-label--ros .req { fill: var(--ink); }
 
 /* edges */
 .edge {

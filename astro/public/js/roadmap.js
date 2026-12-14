@@ -8,22 +8,22 @@
   // ---- data ------------------------------------------------------------
   // ext: true → 別リポジトリの外部ツール（必須）。色を分けて区別する。
   var NODES = [
-    { id: "app",       file: "smabo-app", icon: "📱", label: "smabo-app", x: 600, y: 40, w: 140, h: 70, phase: "brain",
+    { id: "app",       file: "smabo-app", icon: "📱", label: "smabo-app", x: 600, y: 40, w: 140, h: 70, phase: "phone",
       tip: "「smabo-app」のセットアップ手順について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>smabo-appは<br>・<strong>smaboの顔</strong><br>・<strong>smaboのセンサー</strong><br>・<strong>各コンポーネントをつなぐサーバー</strong><br>の役割を担います。<svg class='sys-svg rmap-tip-sysmap' viewBox='0 0 1200 520' data-flows='[{\"from\":\"web\",\"to\":\"app\",\"transport\":\"ws\",\"lines\":[\"制御値\"]},{\"from\":\"app\",\"to\":\"web\",\"transport\":\"ws\",\"lines\":[\"センサ値\"]},{\"from\":\"app\",\"to\":\"web\",\"transport\":\"webrtc\",\"lines\":[\"画像\"]},{\"from\":\"app\",\"to\":\"esp32\",\"transport\":\"ws\",\"lines\":[\"制御値\"]},{\"from\":\"esp32\",\"to\":\"app\",\"transport\":\"ws\",\"lines\":[\"センサ値\"]}]' data-active='app'></svg>",
       tipEn: "Set up smabo-app — the smartphone app that is smabo's face, its sensors, and the server every other part connects to.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>smabo-app serves as:<br>・<strong>smabo's face</strong><br>・<strong>smabo's sensors</strong><br>・<strong>The server connecting all components</strong><br><svg class='sys-svg rmap-tip-sysmap' viewBox='0 0 1200 520' data-flows='[{\"from\":\"web\",\"to\":\"app\",\"transport\":\"ws\",\"lines\":[\"Control values\"]},{\"from\":\"app\",\"to\":\"web\",\"transport\":\"ws\",\"lines\":[\"Sensor values\"]},{\"from\":\"app\",\"to\":\"web\",\"transport\":\"webrtc\",\"lines\":[\"Camera feed\"]},{\"from\":\"app\",\"to\":\"esp32\",\"transport\":\"ws\",\"lines\":[\"Control values\"]},{\"from\":\"esp32\",\"to\":\"app\",\"transport\":\"ws\",\"lines\":[\"Sensor values\"]}]' data-active='app'></svg>" },
-    { id: "web",       file: "smabo-web", icon: "🖥️", label: "smabo-web",     x: 600, y: 180, w: 140, h: 70, phase: "brain", ext: true,
+    { id: "web",       file: "smabo-web", icon: "🖥️", label: "smabo-web",     x: 600, y: 180, w: 140, h: 70, phase: "phone", ext: true,
       tip: "smabo-webの使い方について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>smabo-webは<br>・<strong>smaboの設定の変更、手動操作、センサの可視化などの補助的ツール</strong><br>の役割を担います。smabo-appが配るので、ブラウザでスマホのアドレスを開くだけで使えます。<svg class='sys-svg rmap-tip-sysmap' viewBox='0 0 1200 520' data-flows='[{\"from\":\"web\",\"to\":\"app\",\"transport\":\"ws\",\"lines\":[\"制御値\"]},{\"from\":\"app\",\"to\":\"web\",\"transport\":\"ws\",\"lines\":[\"センサ値\"]},{\"from\":\"app\",\"to\":\"web\",\"transport\":\"webrtc\",\"lines\":[\"画像\"]},{\"from\":\"web\",\"to\":\"esp32\",\"transport\":\"rest\",\"lines\":[\"esp32設定変更\"]}]' data-active='web'></svg>",
       tipEn: "Use smabo-web — the browser-based tool for configuration, manual control, and sensor visualization.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>smabo-web serves as:<br>・<strong>An auxiliary tool for configuring smabo, manual control, and sensor visualization</strong><br>smabo-app serves it, so you only open the phone's address in a browser.<svg class='sys-svg rmap-tip-sysmap' viewBox='0 0 1200 520' data-flows='[{\"from\":\"web\",\"to\":\"app\",\"transport\":\"ws\",\"lines\":[\"Control values\"]},{\"from\":\"app\",\"to\":\"web\",\"transport\":\"ws\",\"lines\":[\"Sensor values\"]},{\"from\":\"app\",\"to\":\"web\",\"transport\":\"webrtc\",\"lines\":[\"Camera feed\"]},{\"from\":\"web\",\"to\":\"esp32\",\"transport\":\"rest\",\"lines\":[\"ESP32 config\"]}]' data-active='web'></svg>" },
-    { id: "face",      file: "smabo_face", icon: "😊", label: "smaboの顔",   labelEn: "smabo's Face",   x: 260, y: 390, w: 140, h: 70, phase: "brain",
+    { id: "face",      file: "smabo_face", icon: "😊", label: "smaboの顔",   labelEn: "smabo's Face",   x: 260, y: 390, w: 140, h: 70, phase: "phone",
       tip: "「smaboの顔機能」の使い方について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>・<strong>smabo-webから、smaboの表情を変更</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/eye_change.mp4\" type=\"video/mp4\"></video><br>・<strong>smabo-webから、smaboの目をコントロール</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/eye_control_manual.mp4\" type=\"video/mp4\"></video>",
       tipEn: "Learn how to use smabo's face feature.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>・<strong>Change smabo's expressions via smabo-web</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/eye_change.mp4\" type=\"video/mp4\"></video><br>・<strong>Control smabo's eyes via smabo-web</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/eye_control_manual.mp4\" type=\"video/mp4\"></video>" },
-    { id: "sensors",   file: "smabo_sensors", icon: "📲", label: "スマホセンサ", labelEn: "Phone Sensors", x: 470, y: 390, w: 140, h: 70, phase: "brain",
+    { id: "sensors",   file: "smabo_sensors", icon: "📲", label: "スマホセンサ", labelEn: "Phone Sensors", x: 470, y: 390, w: 140, h: 70, phase: "phone",
       tip: "「smaboのセンサー」について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>・<strong>スマホのセンサデータ（画像、IMU、GPS）をsmabo-webで可視化</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/smabo-web-sensor.mp4\" type=\"video/mp4\"></video>",
       tipEn: "Learn about smabo's Smartphone Sensors.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>・<strong>Visualize smartphone sensor data (camera, IMU, GPS) in smabo-web</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/smabo-web-sensor.mp4\" type=\"video/mp4\"></video>" },
-    { id: "voice",     file: "audioproc", icon: "🎤", label: "音声処理",     labelEn: "Audio Processing", x: 730, y: 390, w: 140, h: 70, phase: "brain",
+    { id: "voice",     file: "audioproc", icon: "🎤", label: "音声処理",     labelEn: "Audio Processing", x: 730, y: 390, w: 140, h: 70, phase: "phone",
       tip: "「音声処理機能」について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>・<strong>スマホで取得した音声を、音声認識</strong><br><img data-src=\"/images/app_recognized_speech.png\"><br>・<strong>smabo-webで指定した文字列を発話</strong><br><img data-src=\"/images/app_speech_say.jpg\">",
       tipEn: "Learn about the Audio Processing feature.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>・<strong>Speech recognition from phone microphone</strong><br><img data-src=\"/images/app_recognized_speech.png\"><br>・<strong>Text-to-speech via smabo-web</strong><br><img data-src=\"/images/app_speech_say.jpg\">" },
-    { id: "imgproc",   file: "imgproc", icon: "👁️", label: "画像処理",      labelEn: "Image Processing",   x: 940, y: 390, w: 140, h: 70, phase: "brain",
+    { id: "imgproc",   file: "imgproc", icon: "👁️", label: "画像処理",      labelEn: "Image Processing",   x: 940, y: 390, w: 140, h: 70, phase: "phone",
       tip: "「画像処理機能」について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>・<strong>カメラから取得した画像をもとに、対象物体を識別</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/img_proc_smabo_web.mp4\" type=\"video/mp4\"></video><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/eye_control_img_proc.mp4\" type=\"video/mp4\"></video>",
       tipEn: "Learn about the Image Processing feature.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>・<strong>Object detection from camera feed</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/img_proc_smabo_web.mp4\" type=\"video/mp4\"></video><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/eye_control_img_proc.mp4\" type=\"video/mp4\"></video>" },
     { id: "baseparts", file: "base", icon: "🧩", label: "ベースパーツの作成", labelEn: "Base Parts",   x: 600, y: 520, w: 140, h: 70, phase: "esp32",
@@ -47,13 +47,13 @@
     { id: "encmobile", icon: "⚙️", label: "エンコーダ付",   labelEn: "w/ Encoder",     x: 860, y: 920, w: 140, h: 70, phase: "esp32",
       tip: "「エンコーダ付移動ロボット機能」について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>・<strong>エンコーダ付きDCモータによる移動量推定</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/encmobile_drive_real.mp4\" type=\"video/mp4\"></video>",
       tipEn: "Learn about the Encoder Mobile Robot feature.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>・<strong>Estimating the distance traveled with encoder DC motors</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/encmobile_drive_real.mp4\" type=\"video/mp4\"></video>" },
-    { id: "brainros",  file: "smabo-ros", icon: "🤖", label: "smabo-ros",                      x: 770, y: 1040, w: 140, h: 70, phase: "brainros",
+    { id: "ros",  file: "smabo-ros", icon: "🤖", label: "smabo-ros",                      x: 770, y: 1040, w: 140, h: 70, phase: "ros",
       tip: "「smabo-ros」のセットアップ手順について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>smabo-rosは<br>・<strong>smabo-appのサーバーにつなぎ、smaboのセンサ値や制御値をROS2通信として扱う</strong><br>の役割を担います（PCで動かす、追加の機能です）。<svg class='sys-svg rmap-tip-sysmap' viewBox='0 0 1200 520' data-flows='[{\"from\":\"app\",\"to\":\"ros\",\"transport\":\"ws\",\"lines\":[\"センサ値\"]},{\"from\":\"ros\",\"to\":\"app\",\"transport\":\"ws\",\"lines\":[\"制御値\"]},{\"from\":\"app\",\"to\":\"ros\",\"transport\":\"webrtc\",\"lines\":[\"画像\"]},{\"from\":\"web\",\"to\":\"ros\",\"transport\":\"ws\",\"lines\":[\"ナビ・動作計画の指示\"]},{\"from\":\"ros\",\"to\":\"web\",\"transport\":\"ws\",\"lines\":[\"地図・計画した動作\"]}]' data-active='ros'></svg>",
       tipEn: "Set up smabo-ros — it connects to smabo-app's server and handles smabo's sensor and control values as ROS 2 messages.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>smabo-ros is responsible for:<br>・<strong>Connecting to smabo-app's server and handling smabo's sensor and control values as ROS 2 messages</strong> (an add-on that runs on a PC)<svg class='sys-svg rmap-tip-sysmap' viewBox='0 0 1200 520' data-flows='[{\"from\":\"app\",\"to\":\"ros\",\"transport\":\"ws\",\"lines\":[\"Sensor values\"]},{\"from\":\"ros\",\"to\":\"app\",\"transport\":\"ws\",\"lines\":[\"Control values\"]},{\"from\":\"app\",\"to\":\"ros\",\"transport\":\"webrtc\",\"lines\":[\"Camera feed\"]},{\"from\":\"web\",\"to\":\"ros\",\"transport\":\"ws\",\"lines\":[\"Nav / planning commands\"]},{\"from\":\"ros\",\"to\":\"web\",\"transport\":\"ws\",\"lines\":[\"Map / planned motion\"]}]' data-active='ros'></svg>" },
-    { id: "nav",       icon: "🗺️", label: "ナビゲーション", labelEn: "Navigation",      x: 860, y: 1170, w: 140, h: 70, phase: "brainros",
+    { id: "nav",       icon: "🗺️", label: "ナビゲーション", labelEn: "Navigation",      x: 860, y: 1170, w: 140, h: 70, phase: "ros",
       tip: "「ナビゲーション機能」について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>・<strong>SLAMによる地図作成</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/nav_slam_real.mp4\" type=\"video/mp4\"></video><br>・<strong>地図上の目的地への自律移動</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/nav_goal_real.mp4\" type=\"video/mp4\"></video>",
       tipEn: "Learn about the Navigation feature.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>・<strong>Building a map with SLAM</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/nav_slam_real.mp4\" type=\"video/mp4\"></video><br>・<strong>Driving autonomously to a goal on the map</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/nav_goal_real.mp4\" type=\"video/mp4\"></video>" },
-    { id: "plan",      icon: "📐", label: "動作計画",       labelEn: "Motion Planning", x: 680, y: 1170, w: 140, h: 70, phase: "brainros",
+    { id: "plan",      icon: "📐", label: "動作計画",       labelEn: "Motion Planning", x: 680, y: 1170, w: 140, h: 70, phase: "ros",
       tip: "「動作計画機能」について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>・<strong>ロボットアームの動作計画と実行</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/plan_real.mp4\" type=\"video/mp4\"></video>",
       tipEn: "Learn about the Motion Planning feature.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>・<strong>Planning and executing robot arm motions</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/plan_real.mp4\" type=\"video/mp4\"></video>" }
   ];
@@ -63,7 +63,7 @@
   //   smabo-app の子機能を横一列に: face = 330, sensors = 540, voice = 800, imgproc = 1010
   //   baseparts は web の子（中央, esp32 の親）→ app → web → baseparts → esp32
   //   hand = 390, neck = 570, arm = 750, mobile/encmobile = 930
-  //   PC の段: brainros = 840（arm と mobile の線の間）, plan = 750, nav = 930
+  //   PC の段: ros = 840（arm と mobile の線の間）, plan = 750, nav = 930
 
   var EDGES = [
     { from: "app",       to: "web",       d: "M 670 110 L 670 178" },
@@ -77,21 +77,21 @@
     { from: "esp32",     to: "neck",      d: "M 670 720 L 670 746 Q 670 756 660 756 L 580 756 Q 570 756 570 766 L 570 788" },
     { from: "esp32",     to: "mobile",    d: "M 670 720 L 670 746 Q 670 756 680 756 L 920 756 Q 930 756 930 766 L 930 788" },
     { from: "esp32",     to: "arm",       d: "M 670 720 L 670 746 Q 670 756 680 756 L 740 756 Q 750 756 750 766 L 750 788" },
-    { from: "esp32",     to: "brainros",  d: "M 670 720 L 670 746 Q 670 756 680 756 L 830 756 Q 840 756 840 766 L 840 1038" },
+    { from: "esp32",     to: "ros",  d: "M 670 720 L 670 746 Q 670 756 680 756 L 830 756 Q 840 756 840 766 L 840 1038" },
     { from: "mobile",    to: "encmobile", d: "M 930 860 L 930 918" },
     { from: "encmobile", to: "nav",       d: "M 930 990 L 930 1168" },
     { from: "arm",       to: "plan",      d: "M 750 860 L 750 1168" },
-    { from: "brainros",  to: "nav",       d: "M 840 1110 L 840 1128 Q 840 1138 850 1138 L 920 1138 Q 930 1138 930 1148 L 930 1168" },
-    { from: "brainros",  to: "plan",      d: "M 840 1110 L 840 1128 Q 840 1138 830 1138 L 760 1138 Q 750 1138 750 1148 L 750 1168" }
+    { from: "ros",  to: "nav",       d: "M 840 1110 L 840 1128 Q 840 1138 850 1138 L 920 1138 Q 930 1138 930 1148 L 930 1168" },
+    { from: "ros",  to: "plan",      d: "M 840 1110 L 840 1128 Q 840 1138 830 1138 L 760 1138 Q 750 1138 750 1148 L 750 1168" }
   ];
 
   // 必要な機器ごとの区切り（上から 基礎 / 変形 / 機能拡張）。
   var BANDS = [
-    { cls: "brain",    d: "M -10 -24 H 1440 V 620 H -10 Z",
+    { cls: "phone",    d: "M -10 -24 H 1440 V 620 H -10 Z",
       label: "基礎（スマホだけ）", labelEn: "Basics (phone only)", lx: 236, ly: 4 },
     { cls: "esp32",    d: "M 222 620 H 1138 V 1000 H 222 Z",
       label: "変形（スマホ+ESP32）", labelEn: "Transform (phone + ESP32)", lx: 236, ly: 640 },
-    { cls: "brainros", d: "M 222 1000 H 1138 V 1262 H 222 Z",
+    { cls: "ros", d: "M 222 1000 H 1138 V 1262 H 222 Z",
       label: "機能拡張（スマホ+ESP32+PC/SBC）", labelEn: "Extensions (phone + ESP32 + PC/SBC)", lx: 236, ly: 1030 }
   ];
 

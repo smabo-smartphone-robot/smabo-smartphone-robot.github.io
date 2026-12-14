@@ -297,6 +297,6 @@ WiFiの周波数には2.4GHzと、5GHzの2種類がありますが、
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
-       data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="hand,neck,mobile,arm,brainros"
+       data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="hand,neck,mobile,arm,ros"
        aria-label="smabo 製作ガイドのロードマップ図（次回：ハンド・首振り・移動ロボット・ロボットアーム・smabo-ros を交互にハイライト）"></svg>
 </div>

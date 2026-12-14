@@ -302,7 +302,7 @@
      [J ? "カメラ映像の受信" : "Camera feed", "webrtc_camera_node"],
      [J ? "ロボットモデルの配信" : "Robot model", "robot_model_server"],
      [J ? "サーボ指令の変換" : "Servo commands", "servo_trajectory_bridge"],
-     [J ? "モードの切り替え" : "Mode switching", "mode_manager"]
+     [J ? "ロボットのモデルの管理" : "Robot model manager", "robot_manager"]
     ].forEach(function (n, i) {
       box(56 + (i % 3) * 168, 336 + Math.floor(i / 3) * 70, 160, 62, n[0], n[1], "sys-dt__calc");
     });

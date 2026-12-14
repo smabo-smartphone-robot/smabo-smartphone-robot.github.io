@@ -22,7 +22,7 @@ smabo の製作ガイドと設計書のサイトです。[Astro Starlight](https
 - 見出しは `##` から始めます（ページタイトルが `#` の代わり）。タイトルと説明文は先頭の `title` / `description` に書きます。
 - タイトル付きの注記は `:::note[タイトル]` 〜 `:::`。特に目立たせる注記は `:::caution[タイトル]`。タイトルなしの注記は `>` の引用で書きます。
 - 赤字の太字は `<strong class="red">…</strong>`。
-- 起動手順のポップアップは `<a href="/guides/startup/" data-steps="smabo-brainの起動,…">こちらの起動手順</a>`（`data-steps` は起動手順ページの見出し id）。
+- 起動手順のポップアップは `<a href="/guides/startup/" data-steps="smabo-appの起動,…">こちらの起動手順</a>`（`data-steps` は起動手順ページの見出し id）。
 - ロードマップ図は `<div class="rmap-wrap">…<svg class="rmap-svg" data-active="<ノードid>" …></svg></div>`、構成図は `<div class="sys-wrap">…<svg class="sys-svg" data-flows='[…]' data-active="…"></svg></div>`（書き方は既存のガイドを参照）。
 - 組み立て動画は `<iframe src="/assembly_movie/<名前>.html" …>` で埋め込みます。
 - Mermaid の図は `<pre class="mermaid">…</pre>` で書きます（`<`、`>`、`&` は `&lt;` などにします）。
