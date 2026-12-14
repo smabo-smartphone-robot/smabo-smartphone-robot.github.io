@@ -11,9 +11,6 @@ description: "smabo（スマホロボット）システム全体の構成と、s
 
 > 本ドキュメントは、smabo システム全体の構成（[システム全体構成](#システム全体構成) / [コンポーネント概要](#コンポーネント概要) / [画像処理](#画像処理物体検出と追従)）と、
 > 各コンポーネントのうち最も実装詳細の多い **smabo-esp32（ファームウェア）の詳細**（§1〜§8）をまとめます。
->
-> プロトコル 1 までは、PC の **smabo-brain** がサーバーでした。プロトコル 2 で、サーバーは smabo-app（スマホ）に移り、smabo-brain はアーカイブしました。smabo-brain-ros は **smabo-ros** に名前を変え、smabo-app のサーバーにつなぐクライアントになりました。
-> プロトコル 3 で、`/speech/say`・`/expression` は id 付きで結果の返る指令になり、古い構成のための仕組み（送りっぱなしの指令、PC の rosbridge をサーバーにする構成、古い設定の読み替え）はなくしました。
 
 ---
 
@@ -612,7 +609,7 @@ flowchart TB
 
 コンテナ内の DDS（Fast DDS）は UDP だけを使い、共有メモリのトランスポートは使いません（`docker/fastdds_udp.xml`）。
 
-> 共有メモリ（SHM）を使うと、ノードの再起動を繰り返したときに残った共有メモリのせいで、以前の `mode_manager` の
+> 共有メモリ（SHM）を使うと、ノードの再起動を繰り返したときに残った共有メモリのせいで、ノードの
 > 送信が止まる（デッドロックする）ことがありました。`FASTRTPS_DEFAULT_PROFILES_FILE` で UDP だけのプロファイルを
 > 既定にし、コンテナの起動時に `/dev/shm` の Fast DDS のファイルを消します。
 
@@ -810,7 +807,7 @@ smabo-app が、自分のカメラの静止画を `capture_fps`（`/vision/confi
 分離し、同じ検出結果を複数アクチュエータで再利用できる構成です。
 
 > 検出は OpenCV（dartcv4）を使い（`lib/core/vision/detectors.dart`）、設定・幾何変換・各 policy は
-> `vision_logic.dart` にまとめています（プロトコル 1 の smabo-brain の `vision.py` を Dart に移したもの）。
+> `vision_logic.dart` にまとめています。
 > 検出はバックグラウンドの isolate で動かし、顔や画面の描画を止めません。
 
 ### データフロー
