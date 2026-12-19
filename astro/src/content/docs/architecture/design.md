@@ -6,10 +6,11 @@ description: "smabo（スマホロボット）システム全体の構成と、s
 - **対象**: smabo（スマホロボット）システム全体（smabo-app / smabo-web / smabo-esp32 / smabo-ros / smabo-sim / smabo-protocol）
 - **通信プロトコル**: rosbridge v2.0 互換 WebSocket JSON（プロトコル 3）。スマホの **smabo-app** がサーバーを兼ね、各コンポーネントがつなぐハブ&スポーク構成
 - **設定系**: ESP32・スマホの config / mode は各機器の REST API。smabo-web は smabo-app のサーバーの `/devices/…` に送り、サーバーが機器へ中継する
+- **LLM**: 会話と MCP サーバー（`/mcp`）は、smabo-app のサーバーの中にある（[LLM と MCP](#llm-と-mcp)）
 - **認証**: なし（LAN 内利用前提。ペアリングやパスワードはない）
-- **更新日**: 2026-12-13
+- **更新日**: 2026-12-20
 
-> 本ドキュメントは、smabo システム全体の構成（[システム全体構成](#システム全体構成) / [コンポーネント概要](#コンポーネント概要) / [画像処理](#画像処理物体検出と追従)）と、
+> 本ドキュメントは、smabo システム全体の構成（[システム全体構成](#システム全体構成) / [コンポーネント概要](#コンポーネント概要) / [画像処理](#画像処理物体検出と追従) / [LLM と MCP](#llm-と-mcp)）と、
 > 各コンポーネントのうち最も実装詳細の多い **smabo-esp32（ファームウェア）の詳細**（§1〜§8）をまとめます。
 
 ---
@@ -21,15 +22,19 @@ smabo は、スマホの **smabo-app** がサーバーを兼ね、ほかのコ�
 相互の直接接続は持ちません（設定系の REST もサーバーが中継します）。
 
 基本機能（走行・アーム・表情・発話・オドメトリ・LiDAR の表示・設定・カメラ映像・音声認識・画像処理）は、
-smabo-app と smabo-esp32 だけで動きます。Nav2・MoveIt2 など ROS 2 が必要な機能を使うときだけ、
+smabo-app と smabo-esp32 だけで動きます。LLM との会話は、これに LLM のサービス（クラウドか、PC のローカル LLM）を足して使います。Nav2・MoveIt2 など ROS 2 が必要な機能を使うときだけ、
 PC で **smabo-ros** を動かし、サーバーにつなぎます。
+
+smabo-ros は、サーバーにつなぐ外部のプログラムの 1 つの例です。決まりと安全の仕組みはサーバーとプロトコルにあるので、
+ほかのプログラムも同じ方法でつなげます。ESP32 以外の機器も、`/esp32` の役割でつなげばロボットを動かす機器になれます
+（[関節と台車の共通の情報](#関節と台車の共通の情報joints--base)）。
 
 ### コンポーネント構成
 
 | コンポーネント | 役割 | 実装 | サーバーとの接続 |
 |---|---|---|---|
-| smabo-app | **サーバー**、smabo の「顔（目）」、スマホセンサ（IMU / GPS / カメラ）、音声認識・発話、画像処理、オドメトリ積分、smabo-web の配信 | Flutter（スマートフォン）。サーバーは純粋な Dart のパッケージ `smabo_hub` | **サーバー**（`ws://<スマホ>:9090/`）。アプリ自身も `/app` prefix のクライアントとしてつなぐ。設定の REST は `:8081` |
-| smabo-web | 制御 UI・テレメトリ可視化・設定 | React / TypeScript（ブラウザ） | WS クライアント（`/web` prefix）＋ サーバーの HTTP API（`/devices/…`）。外部端末は、サーバーが知らせる一覧だけを扱う |
+| smabo-app | **サーバー**、smabo の「顔（目）」、スマホセンサ（IMU / GPS / カメラ）、音声認識・発話、画像処理、オドメトリ積分、LLM との会話と MCP サーバー、smabo-web の配信 | Flutter（スマートフォン）。サーバーは純粋な Dart のパッケージ `smabo_hub` | **サーバー**（`ws://<スマホ>:9090/`）。アプリ自身も `/app` prefix のクライアントとしてつなぐ。設定の REST は `:8081` |
+| smabo-web | 制御 UI・テレメトリ可視化・設定 | React / TypeScript（ブラウザ） | WS クライアント（`/web` prefix）＋ サーバーの HTTP API（`/devices/…`・`/llm/…`）。外部端末は、サーバーが知らせる一覧だけを扱う |
 | smabo-esp32 | アクチュエータ制御・センサ取得 | MicroPython（ESP32） | WS クライアント（`/esp32` prefix）＋ 設定の REST（`:80`） |
 | smabo-ros | ROS 2 との橋渡し（Nav2 / MoveIt2）。任意 | ROS 2 Humble（Docker、PC） | WS クライアント（`/ext` prefix、`smabo_ros_bridge`）。自分の画面（Navigation / Motion Plan、`:9091`）と、その画面用の rosbridge（`:9090`）も開く |
 | smabo-sim | 実機なしで ESP32 とスマホの代わりをするシミュレータ | Python | ESP32・スマホと同じ（WS クライアント＋ REST） |
@@ -42,13 +47,17 @@ graph TB
     app{{"smabo-app（サーバー・顔・センサ）　ws://スマホ:9090/"}}
     web["smabo-web（制御UI）"]
     esp32["smabo-esp32（アクチュエータ／センサ）"]
-    ros["smabo-ros（ROS 2、任意）"]
+    mcp["MCP に対応した外のアプリ（任意）"]
+    ros["外部のプログラム（例: smabo-ros、任意）"]
+    llm["LLM のサービス（任意）"]
 
     web &lt;--&gt; |"WS（/web prefix）"| app
     esp32 &lt;--&gt; |"WS（/esp32 prefix）"| app
-    ros &lt;--&gt; |"WS（/ext prefix）"| app
     web -.-&gt; |"HTTP /devices/esp32/… /devices/app/…"| app
+    mcp -.-&gt; |"HTTP /mcp"| app
+    ros &lt;--&gt; |"WS（/ext prefix）"| app
     app -.-&gt; |"REST /config /mode（中継）"| esp32
+    app -.-&gt; |"HTTP（会話・音声認識）"| llm
 </pre>
 
 ### 通信モデル
@@ -56,7 +65,7 @@ graph TB
 | 項目 | 内容 |
 |---|---|
 | プロトコル | RFC 6455 WebSocket、UTF-8 JSON（rosbridge v2.0 互換）、1 メッセージ = 1 フレーム |
-| 待受 | smabo-app のサーバーが `:9090` の **`/` 1 か所**で待ち受ける。同じポートの HTTP で smabo-web の画面と `/devices/…` も配る。mDNS で `smabo-app.local` として見つかる |
+| 待受 | smabo-app のサーバーが `:9090` の **`/` 1 か所**で待ち受ける。同じポートの HTTP で smabo-web の画面と `/devices/…`、LLM の設定と会話（`/llm/…`）、MCP サーバー（`/mcp`）も配る。mDNS で `smabo-app.local` として見つかる |
 | 接続手順 | 接続 → 送るトピックを `advertise`、読むトピックを `subscribe` → 送信元 prefix 付きで `publish` → `/hello` を 1 回送る（[接続と役割の判別](#接続と役割の判別)） |
 | 設定系 | ESP32（`:80`）とスマホ（`:8081`）がそれぞれ REST API を持つ。smabo-web はサーバーの `/devices/esp32/…`・`/devices/app/…` へ送り、サーバーが機器へ**中継**する |
 | 認証 | なし（信頼済み LAN 内利用前提）。同じ Wi-Fi にいる機器なら、どれでもつながる |
@@ -70,8 +79,10 @@ graph TB
 接続直後の流れは次のとおりです。
 
 1. 送るトピックを `advertise`、読むトピックを `subscribe` する（トピックと型は smabo-protocol の表どおり）。
-2. `/hello` を 1 回 publish する：`{"protocol": N, "client": 名前, "version": x.y.z}`。
+2. `/hello` を 1 回 publish する：`{"protocol": N, "client": 名前, "version": x.y.z}`。1 つの外部のプログラムが `/ext` と `/esp32` の 2 つの接続を使うときは、両方に同じ `program`（重ならない文字列）を付ける。機器として送ったデータは、自分の `/ext` の接続には戻らない。
 3. サーバーは `/server/info` を返す。外部のプログラム（ext）がつながった・切れたときにも送る。プロトコル番号が違えば、サーバーと各クライアントの両方が警告する（smabo-web には `hello` の notice で表示）。
+
+`/esp32` の役割は「ロボットを動かす機器」で、複数つなげます（例: 台車は ESP32、アームは別のプログラム）。
 
 サーバーは 5 秒ごとに WebSocket の ping を送るので、電源を切った ESP32 もおよそ 10 秒で切断として検知します。
 
@@ -135,6 +146,11 @@ sequenceDiagram
 - 操作権は `{"op":"control","action":"release"}`、タブを閉じる、接続が切れる、のいずれかで手放される。
 - 操作権が移るとき（手放されたときも）、サーバーはロボットを止め（速度 0 の `/cmd_vel`）、全ブラウザに今の持ち主を知らせる（`control` の notice）。
 
+操作権はブラウザどうしの決まりです。外部のプログラムと LLM に対しては、人の操作を優先します。
+
+- ブラウザから 0 以外の `/cmd_vel` が来ている間とその後の 1 秒は、外部のプログラムの 0 以外の `/cmd_vel` を捨てる。停止（0）はいつでも通す。
+- 体を動かすツール（[LLM と MCP](#llm-と-mcp)）の実行中に、ブラウザから走行かサーボの指令（停止を含む）が来ると、そのツールを止める。
+
 <pre class="mermaid">
 stateDiagram-v2
     [*] --&gt; 空き
@@ -148,7 +164,7 @@ stateDiagram-v2
 ### 送信元 prefix 規約
 
 各クライアントは publish するトピックに**送信元 prefix** を付けて送ります
-（smabo-app → `/app`、smabo-web → `/web`、smabo-esp32 → `/esp32`、smabo-ros → `/ext`）。
+（smabo-app → `/app`、smabo-web → `/web`、smabo-esp32 → `/esp32`、smabo-ros などの外部のプログラム → `/ext`）。
 サーバーはこの prefix を**剥がしてから** canonical なトピック名で宛先へ配信します
 （例: web が送る `/web/cmd_vel` → `/cmd_vel`、esp32 が送る `/esp32/wheel_vel` → `/wheel_vel` と、積分した `/odom`）。
 受信側は常に prefix 無しの canonical 名で受け取ります。
@@ -178,32 +194,45 @@ flowchart LR
 トピック・型・送り手・受け手は **smabo-protocol の `protocol.json`** が一次情報です（プロトコル 3）。
 `gen.py` が各リポジトリ向けの写し（smabo-sim・smabo-esp32・smabo-ros は Python、smabo-web は TypeScript、smabo-app は Dart）を生成し、
 各リポジトリの CI が写しの古さを検出します。「server」はサーバー自身が作って送る、または受け取って使うトピックです。
-「ext」はサーバーにつなぐ外部のプログラム（smabo-ros）で、つながっていないとき、ext だけが受け取るトピックは捨てられます。
+「ext」はサーバーにつなぐ外部のプログラム（例: smabo-ros）で、つながっていないとき、ext だけが受け取るトピックは捨てられます。
 
 | トピック | 型 | 送る | 受け取る | 説明 |
 |---|---|---|---|---|
-| `/server/info` | `std_msgs/msg/String` | server | web, app, esp32, ext | サーバー（smabo-app）のプロトコル番号と版、つながっている外部のプログラムの有無（ext）と一覧（exts: [{addr, client, version, since}]。addr はサーバーから見た接続元のアドレス、since は接続した時刻〔UNIX 秒〕）（JSON）。接続時と /hello の後、外部のプログラムがつながった・切れたとき |
+| `/server/info` | `std_msgs/msg/String` | server | web, app, esp32, ext | サーバー（smabo-app）のプロトコル番号と版、つながっている外部のプログラムの有無（ext）と一覧（exts: [{addr, client, version, since}]。addr はサーバーから見た接続元のアドレス、since は接続した時刻〔UNIX 秒〕）（JSON）。devices: true は、機器（/esp32 の接続）を複数つなげることと、/hello の program に対応していること。接続時と /hello の後、外部のプログラムがつながった・切れたとき |
+| `/base` | `std_msgs/msg/String` | server | web, server, ext | 台車の情報（JSON {"on", "measured", "max_linear"?, "max_angular"?, "wheels"?: {"separation"?, "radius"?}, "odom"?: {"frame"?, "base_frame"?, "covariance"?}, "size"?: {"front", "back", "left", "right"}}）。走らせる側（LLM のツール・オドメトリの計算・smabo-web・smabo-ros）は、ESP32 の設定ではなくこれを読む。単位は m・rad・秒。on は今 /cmd_vel で走れるか、measured は実際に動いた量を測れるか（/wheel_vel か、自分の /odom）、wheels は左右 2 輪の台車の車輪の間隔と半径、odom は /wheel_vel から計算する /odom の frame 名と共分散、size は base_link から車体の端までの長さ（障害物の手前で止まるために使う。なければ smabo の大きさ）。サーバーが ESP32 の /config から作り、変わったときと、相手がつながったときに送る。走らせる機器が自分の情報を /esp32/base として送れば、そちらを使う |
 | `/cmd_vel` | `geometry_msgs/msg/Twist` | web, app, ext | esp32, ext（写し /observed/…） | 走行指令（速度と角速度） |
 | `/config` | `std_msgs/msg/String` | esp32 | web, app, server, ext | ESP32 の設定の写し（Wi-Fi を除く JSON）。変わったとき。web は REST で読み直す |
 | `/config_url` | `std_msgs/msg/String` | esp32 | web | ESP32 の設定 REST API の場所（http://ip:port）。5 秒ごと |
 | `/expression` | `std_msgs/msg/String` | web, ext | app, ext（写し /observed/…） | 表情の切り替え（JSON {"id", "name"}。name の大文字小文字は区別しない）。結果は /expression/result に同じ id で返る |
 | `/expression/result` | `std_msgs/msg/String` | app | web, ext | /expression の結果（JSON {"id", "status", "reason"?}）。status は succeeded・rejected（reason: unknown_name・empty） |
+| `/camera/snapshot` | `std_msgs/msg/String` | server | app | スマホのカメラの写真を 1 枚求める（JSON {"id"}）。サーバーの LLM のツール look が使う。結果は /camera/snapshot/result に同じ id で返る |
+| `/camera/snapshot/result` | `std_msgs/msg/String` | app | server | /camera/snapshot の結果（JSON {"id", "status", "reason"?, "mime"?, "data"?}）。status は succeeded（data は base64 の画像。長い辺が 768 px までの JPEG）・rejected（reason: camera_off）・aborted。サーバーが受け取り、web にも外部のプログラムにも渡さない |
 | `/gps/fix` | `sensor_msgs/msg/NavSatFix` | app | web, ext | スマホの GPS |
-| `/hello` | `std_msgs/msg/String` | web, app, esp32, ext | server | クライアントのプロトコル番号と版（JSON: protocol, client, version）。接続のたびに 1 回 |
+| `/hello` | `std_msgs/msg/String` | web, app, esp32, ext | server | クライアントのプロトコル番号と版（JSON: protocol, client, version, program?）。接続のたびに 1 回。1 つの外部のプログラムが /ext と /esp32 の 2 つの接続を使うときは、両方に同じ program（重ならない文字列）を付ける。すると、機器として送ったデータは、自分の /ext の接続には戻らない |
 | `/imu/data` | `sensor_msgs/msg/Imu` | app | web, ext | スマホの IMU |
 | `/joint_states` | `sensor_msgs/msg/JointState` | esp32 | app, server, ext | サーボの角度 |
+| `/joints` | `std_msgs/msg/String` | server | web, app, server, ext | 関節の一覧（JSON {"on", "joints": [{"name", "type", "min", "max", "home"?, "last"?, "max_speed"?, "enabled", "reads_position"}], "arms"?: [{"name", "steps": [{"xyz", "rpy"?, "joint"?, "axis"?}], "gripper"?: {"joint", "open", "closed"}, "keep_out"?: [{"min", "max"}]}]}）。関節を動かす側（LLM のツール・smabo-web・smabo-ros など）は、ESP32 の設定ではなくこれを読む。値の単位は /servo/command・/joint_states と同じ rad（直動は m）、max_speed は毎秒。type は revolute・prismatic。on は今動かせるか（サーボの機能がオンか）、enabled はその関節に力が入っているか、reads_position は /joint_states が実際に読み取った位置か（false は指令した値）、home は初期位置、last は最後の位置。arms はアームの形（なくてもよい。あると、サーバーが手先の位置を計算し、LLM が手先を動かせる）: steps は base_link から手先までを URDF の joint と同じ順・同じ意味で並べたもの（joint のない段は固定。単位は m・rad）、gripper は開閉する関節とその開・閉の位置、keep_out はアームが入ってはいけない箱（base_link から見た 2 つの角、m）。サーバーが ESP32 の /config から作り、変わったときと、相手がつながったときに送る。関節を動かす機器が自分の一覧を /esp32/joints として送れば、そちらを使う |
+| `/llm/input` | `std_msgs/msg/String` | ext | server | LLM の会話ホストに、声を通さずに文字で話しかける（data がその文）。返事は /llm/reply。声で話すかは会話ホストの設定どおり（話す） |
+| `/llm/reply` | `std_msgs/msg/String` | server | web, ext | 会話ホストの答え（JSON {"input", "via", "text", "ok", "error"?}）。1 回の話しかけごとに 1 つ。via は speech（声）・text（文字）。text は返事の文（ツールを使ったあとの文も含めてつなげたもの） |
 | `/look_at` | `geometry_msgs/msg/PoseStamped` | web, ext | app, ext（写し /observed/…） | 目で追う先 |
-| `/odom` | `nav_msgs/msg/Odometry` | server | web, ext | 車輪の速度から積分した自己位置 |
+| `/odom` | `nav_msgs/msg/Odometry` | server | web, server, ext | 車輪の速度から積分した自己位置。走らせる機器が自分で計算した位置を /esp32/odom として送れば、サーバーは計算せずに、それを配る |
 | `/phone/config` | `std_msgs/msg/String` | app | web, ext | スマホの設定の全体（JSON）。変わったとき |
 | `/phone/config_url` | `std_msgs/msg/String` | app | web | スマホの設定 REST API の場所。5 秒ごと |
 | `/ping` | `std_msgs/msg/String` | web | esp32 | WebSocket の往復確認（web → ESP32） |
 | `/pong` | `std_msgs/msg/String` | esp32 | web | /ping の応答（ESP32 → web） |
-| `/scan` | `sensor_msgs/msg/LaserScan` | esp32 | web, ext | LiDAR の距離。サーバーは web にもそのまま送る（Sensors タブの点群表示用） |
+| `/range` | `sensor_msgs/msg/Range` | esp32 | web, server, ext | 距離センサー 1 つの値。header.frame_id はセンサーの名前（/sensors の name）、range は m。max_range 以上は「何もない」、0 は「当たっている」（バンパーや、床がないことを知らせる段差センサーもこの形で送れる）。種類によらず、サーバーが障害物の手前で止まるために使う。1 秒に 5 回以上送る |
+| `/scan` | `sensor_msgs/msg/LaserScan` | esp32 | web, server, ext | LiDAR の距離。サーバーは web にもそのまま送る（Sensors タブの点群表示用）。サーバーは障害物の手前で止まるためにも使う |
+| `/sensors` | `std_msgs/msg/String` | server | web, server, ext | 距離を測るセンサーの取り付け位置（JSON {"sensors": [{"name", "x", "y", "yaw"}]}）。name は /range・/scan の header.frame_id と同じ。x・y は base_link から見た位置（前・左が正、m）、yaw は向き（左回りが正、rad）。サーバーが ESP32 の /config の sensors と lidar から作り、変わったときと、相手がつながったときに送る。センサーを持つ機器が自分の一覧を /esp32/sensors として送れば、そちらを使う |
 | `/servo/command` | `trajectory_msgs/msg/JointTrajectory` | web, app, ext | esp32, ext（写し /observed/…） | サーボの軌道 |
-| `/speech/audio` | `audio_common_msgs/msg/AudioData` | app | server, ext | 録音した音声（base64 の WAV）。スマホで「音声データを外部に送る」を選んだとき。外部のプログラムが文字にする |
-| `/speech/recognized` | `std_msgs/msg/String` | app, ext | web, ext | 音声認識の結果（スマホの OS の認識、または外部のプログラムの認識） |
+| `/speech/audio` | `smabo_interfaces/msg/SpeechAudio` | app | server, ext | 録音した音声（{id, data}。data は base64 の WAV）。スマホで「音声データを外部に送る」を選んだとき、または LLM の音声認識で「機能拡張に送る」を選んだとき。id が付いているものは LLM からの依頼で、外部のプログラムは文字にして同じ id で /speech/recognized に返す |
+| `/speech/recognized` | `smabo_interfaces/msg/SpeechText` | app, ext | web, ext | 音声認識の結果（{id, data, error}。data は文字）。id が空なら知らせるだけ（スマホの OS の認識など）。/speech/audio の id を付けたものは LLM への返事で、60 秒以内の 1 回だけ受け取る。失敗したら error に理由を入れる |
 | `/speech/say` | `std_msgs/msg/String` | web, ext | app, ext（写し /observed/…） | 読み上げ（JSON {"id", "text"}）。結果は /speech/say/result に同じ id で返る |
 | `/speech/say/result` | `std_msgs/msg/String` | app | web, ext | /speech/say の結果（JSON {"id", "status", "reason"?}）。status は accepted（話し始めた）・succeeded（話し終えた）・aborted（別の発話で止まった。reason: preempted）・rejected（話さなかった。reason: tts_off・repeated・empty） |
+| `/tool/call` | `std_msgs/msg/String` | server | ext | 登録したツールの呼び出し（JSON {"id", "name", "args"}）。同じ id で /tool/result に返す |
+| `/tool/cancel` | `std_msgs/msg/String` | server | ext | 実行中のツールをやめてほしい（JSON {"id", "reason"}）。id は /tool/call のもの。reason は stopped（止めてと言われた）・timeout・browser_took_over など。受け取ったら、体を動かしているものをすぐに止める。サーバーはもう結果を待っていない |
+| `/tool/result` | `std_msgs/msg/String` | ext | server | /tool/call の結果（JSON {"id", "status", "reason"?, "content"?}）。status は succeeded・aborted・rejected。content は LLM に返す文（文字列） |
+| `/tools` | `std_msgs/msg/String` | ext | server | 外部のプログラムが LLM 用のツールを登録する（JSON の配列。1 つは MCP のツールの定義と同じ形 {"name", "description", "inputSchema", "_meta"?}）。送るたびに、そのプログラムのツールの一覧を置き換える（空の配列で全部消す）。切れると消える。_meta の smabo/moves が true のツール（と書いていないツール）は体を動かすツールとして扱い、LLM の設定で体を動かすことを許したときだけ使える。1 度に 1 つだけ動き、止めるときは /tool/cancel が届く。smabo/timeout_s で結果を待つ秒数（既定 30）。結果は /tools/status |
+| `/tools/status` | `std_msgs/msg/String` | server | ext | /tools の結果（JSON {"accepted": [名前…], "rejected": [{"name", "reason"}]}）。reason は invalid（書き方が違う）・duplicate（同じ名前がもうある） |
 | `/vision/config` | `std_msgs/msg/String` | web, app | web, app, server, ext | 画像処理の設定（JSON） |
 | `/vision/detections` | `vision_msgs/msg/Detection2DArray` | app | web, ext | 画像処理の検出結果 |
 | `/vision/markers` | `std_msgs/msg/String` | app | web, ext | AR マーカー番号・QR の内容 |
@@ -237,10 +266,14 @@ accepted・succeeded・aborted・rejected です。id のない指令は受け�
 
 | 送り手 | サーバーの処理 |
 |---|---|
-| web | `/cmd_vel`・`/servo/command` は操作権の確認を通って **esp32 へ**。`/expression`・`/look_at`・`/speech/say`、カメラのプレビューのシグナリング（`/webrtc/preview`・`web_answer`・`web_ice`）と `/vision/config` は **app へ**。`/ping` は **esp32 へ**。web の表にないトピックは捨てる（ナビゲーションの指令は smabo-ros の rosbridge に直接送るため） |
-| app | `/cmd_vel`・`/servo/command`（画像処理の追従）は **esp32 へ**。`/webrtc/offer`・`/webrtc/app_ice`・`/speech/audio` は **ext へ**。それ以外は **web へ**（ext が読むトピックは ext へも） |
-| esp32 | `/wheel_vel` は積分して `/odom` を配信。すべて **web へ**（ext が読むトピックは ext へも）。`/config` と `/joint_states` は **app へも**（追従に関節角度を使う） |
-| ext | `/cmd_vel`・`/servo/command` は **esp32 へ**。`/expression`・`/look_at`・`/speech/say`・`/webrtc/answer` は **app へ**。それ以外は **web へ** |
+| web | `/cmd_vel`・`/servo/command` は操作権の確認を通って **esp32 へ**。`/expression`・`/look_at`・`/speech/say`、カメラのプレビューのシグナリング（`/webrtc/preview`・`web_answer`・`web_ice`）と `/vision/config` は **app へ**。`/ping` は **esp32 へ**。web の表にないトピックは捨てる（ナビゲーションの指令は smabo-ros の rosbridge に直接送るため）。体を動かすツールの実行中に走行・サーボの指令が来たら、そのツールを止める |
+| app | `/cmd_vel`・`/servo/command`（画像処理の追従）は **esp32 へ**。`/webrtc/offer`・`/webrtc/app_ice`・`/speech/audio` は **ext へ**。`/camera/snapshot/result` は**サーバーの中だけ**で使い、どこにも渡さない。それ以外は **web へ**（ext が読むトピックは ext へも） |
+| esp32 | `/wheel_vel` は積分して `/odom` を配信。すべて **web へ**（ext が読むトピックは ext へも）。`/config` と `/joint_states` は **app へも**（追従に関節角度を使う）。`/config` からは `/joints`（**web・app・ext へ**）と `/base`・`/sensors`（**web・ext へ**）も作る。`/scan` と `/range` は、障害物の手前で止まるためにサーバーも使う。機器が自分の `/joints`・`/base`・`/sensors`・`/odom` を送れば、サーバーが作る代わりにそれを配る |
+| ext | `/cmd_vel`・`/servo/command` は **esp32 へ**（人が走らせている間の `/cmd_vel` は捨てる）。`/tools`・`/tool/result`・`/llm/input` は**サーバー**が受け取る。`/expression`・`/look_at`・`/speech/say`・`/webrtc/answer` は **app へ**。それ以外は **web へ** |
+
+機器が複数つながっているときは、`/cmd_vel` は台車の情報を送った機器だけに、`/servo/command` はその関節を持つ機器だけに送ります。どの機器のものかわからないときは、すべての機器に送ります。
+
+サーバー自身も、LLM のツールのために `/cmd_vel`・`/servo/command` を esp32 へ、`/speech/say`・`/expression`・`/camera/snapshot` を app へ、`/tool/call`・`/tool/cancel`・`/tools/status` を ext へ、`/llm/reply` を web と ext へ送ります。
 
 web と app が送った指令（`/cmd_vel`・`/servo/command`・`/expression`・`/look_at`・`/speech/say`）は、ext がつながっていれば写しを `/observed/web/…`・`/observed/app/…` として ext にも送ります（操作権で止められた指令は送りません）。
 
@@ -288,11 +321,11 @@ smabo-esp32 が扱う `/cmd_vel`・`/servo/command`・`/joint_states`・`/wheel_
 
 ```json
 {"data": "{\"protocol\": 3, \"client\": \"smabo-web\", \"version\": \"0.3.0\"}"}
-{"data": "{\"protocol\": 3, \"server\": \"smabo-hub\", \"version\": \"0.3.0\", \"ext\": false, \"in_app\": true}"}
+{"data": "{\"protocol\": 3, \"server\": \"smabo-hub\", \"version\": \"0.3.0\", \"ext\": false, \"exts\": [], \"devices\": true, \"in_app\": true}"}
 ```
 
 > 互換性を決めるのは `protocol` だけで、`version` は表示用です。
-> `ext` は外部のプログラム（smabo-ros）がつながっているか、`in_app` はサーバーが smabo-app の中で動いているか（PC で `dart run` したときは false）を表します。
+> `ext` は外部のプログラム（例: smabo-ros）がつながっているか、`exts` はその一覧、`devices` は機器を複数つなげることと `/hello` の `program` に対応していること、`in_app` はサーバーが smabo-app の中で動いているか（PC で `dart run` したときは false）を表します。
 
 **`/imu/data` — sensor_msgs/Imu**（smabo-app → smabo-web）
 
@@ -381,24 +414,31 @@ WebSocket を経由します。
 {"data": "{\"id\": \"web-1\", \"status\": \"rejected\", \"reason\": \"unknown_name\"}"}
 ```
 
-**`/speech/recognized` — std_msgs/String**（smabo-app → smabo-web、認識テキスト）
+**`/speech/recognized` — smabo_interfaces/SpeechText**（smabo-app → smabo-web、認識テキスト）
 
 ```json
 {"data": "こんにちは"}
+{"id": "stt-1a2b-1", "data": "こんにちは"}
+{"id": "stt-1a2b-2", "data": "", "error": "no model"}
 ```
 
-**`/speech/audio` — audio_common_msgs/AudioData**（smabo-app → smabo-ros、wake 後に録音した発話音声。任意）
+> `id` がなければ（空なら）、認識した文字を知らせるだけです。`/speech/audio` の `id` を付けたものは LLM への返事で、
+> 失敗したときは `error` に理由を入れます。
+
+**`/speech/audio` — smabo_interfaces/SpeechAudio**（smabo-app → smabo-ros、wake 後に録音した発話音声。任意）
 
 ```json
 {"data": "<base64 エンコードした 16kHz モノラル WAV>"}
+{"id": "stt-1a2b-1", "data": "<同じ>"}
 ```
 
 > `data` は `uint8[]`（rosbridge では base64 文字列）。中身は自己記述的な WAV（ヘッダに
-> フォーマット / サンプルレート / チャンネルを持つ）なので追加フィールドは不要です。
+> フォーマット / サンプルレート / チャンネルを持つ）です。`id` は、LLM が文字を待っているときだけ付きます
+> （音声認識で「機能拡張に送る」を選んだとき）。外部のプログラムは同じ `id` で `/speech/recognized` に返します。
 
 > **音声認識の流れ**：smabo-app が端末内の音声認識（speech_to_text）でウェイクワード（カタカナ表記などの揺れも含めて照合）を見つけ、
 > 続けて話した言葉も同じ認識で文字にして `/speech/recognized` で送ります（smabo-web で確認できます）。
-> 顔をタップしても認識を始められます。スマホの設定（音声）の「送信するデータ」で「音声データ」だけをオンにしたときは、
+> 顔の画面の「話しかける」ボタンでも認識を始められます。スマホの設定（音声）の「送信するデータ」で「音声データ」だけをオンにしたときは、
 > 文字にせずに発話を録音し（16kHz モノラル、無音が 1.5 秒続いたら停止）、WAV を base64 化して `/speech/audio` で
 > 外部のプログラム（smabo-ros）へ送ります。外部のプログラムが文字にして `/speech/recognized` を返します。
 > 「音声データ」と「smabo-appで認識した文字」の両方をオンにしたときは、録音した音声を送ったあと、同じ録音を
@@ -419,8 +459,32 @@ WebSocket を経由します。
 }
 ```
 
-> `covariance`（各 36 要素）と frame 名は、サーバーが ESP32 の `/config` の `encoder.*` から付与します（`smabo_hub` の `odometry.dart`）。smabo-ros の中では、`odom_node` がこの `/odom` の時刻を ROS の時刻に付け直し、`/odom` と tf を出します。
-> 画像処理や音声認識と同じく、スマホの設定（オドメトリ）で「オドメトリを計算する」をオフにしたり、外部に送るものを「オドメトリ (/odom)」から「車輪の速さ (/wheel_vel)」に変えたりできます。そのときは smabo-ros を `odom_source:=ros` で起動すると、`odom_node` が `/wheel_vel` から同じ計算をします（2 つの計算が同じ結果になることは、smabo-protocol の `odometry_cases.json` で確かめています）。
+> `covariance`（各 36 要素）と frame 名は、サーバーが台車の情報 `/base` の `odom`（ESP32 では `/config` の `encoder.*` から作る）から付与します（`smabo_hub` の `odometry.dart`）。走らせる機器が自分の `/odom` を送るときは、計算せずにそれを配ります。smabo-ros の中では、`odom_node` がこの `/odom` の時刻を ROS の時刻に付け直し、`/odom` と tf を出します。
+> 画像処理や音声認識と同じく、スマホの設定（オドメトリ）で「オドメトリを計算する」をオフにしたり、外部に送るものを「オドメトリ (/odom)」から「車輪の速さ (/wheel_vel)」に変えたりできます。そのときは smabo-ros を `odom_source:=ros` で起動すると、`odom_node` が `/wheel_vel` と `/base`（車輪の間隔など）から同じ計算をします（2 つの計算が同じ結果になることは、smabo-protocol の `odometry_cases.json` で確かめています）。
+
+**`/joints` — std_msgs/String**（サーバー → smabo-web・smabo-app・外部のプログラム、関節の一覧） / **`/base` — std_msgs/String**（サーバー → smabo-web・外部のプログラム、台車の情報）
+
+`data` の JSON の例（中身の意味は[トピック一覧](#トピック一覧)、使い方は[関節と台車の共通の情報](#関節と台車の共通の情報joints--base)）:
+
+```json
+{"on": true, "joints": [{"name": "head_pan", "type": "revolute", "min": -1.57, "max": 1.57,
+                         "max_speed": 1.57, "enabled": true, "reads_position": false}]}
+```
+
+```json
+{"on": true, "measured": true, "max_linear": 0.3, "max_angular": 1.5,
+ "wheels": {"separation": 0.13, "radius": 0.03},
+ "odom": {"frame": "odom", "base_frame": "base_footprint"}}
+```
+
+**`/llm/input` — std_msgs/String**（外部のプログラム → サーバー、文字で話しかける） / **`/llm/reply` — std_msgs/String**（サーバー → smabo-web・外部のプログラム、LLM の答え）
+
+```json
+{"data": "こんにちは"}
+{"data": "{\"input\": \"こんにちは\", \"via\": \"text\", \"text\": \"こんにちは、元気だよ。\", \"ok\": true}"}
+```
+
+ツールの登録と呼び出し（`/tools`・`/tool/call` など）の流れは、[外部のプログラムのツール](#外部のプログラムのツール)を参照してください。
 
 **`/ping` / `/pong` — std_msgs/String**（疎通確認。web → esp32 が `/ping`、esp32 → web が `/pong` でエコー）
 
@@ -436,7 +500,7 @@ WebSocket を経由します。
 
 smabo の「顔（目）」を表示し、スマートフォンの IMU / GPS / カメラをセンサとして提供します。
 あわせて、全コンポーネントがつなぐ**サーバー**（`smabo_hub`、`:9090`）を動かし、同じポートで smabo-web の画面を配ります。
-オドメトリの積分、音声認識（端末の認識）、画像処理（[画像処理](#画像処理物体検出と追従)）もスマホの中で行います。
+オドメトリの積分、音声認識（端末の認識）、画像処理（[画像処理](#画像処理物体検出と追従)）、LLM との会話とツールの実行（[LLM と MCP](#llm-と-mcp)）もスマホの中で行います。
 アプリ自身も `localhost:9090` に `/app` prefix のクライアントとしてつなぎ、センサを publish、
 `/look_at`・`/expression`・`/speech/say` を受けて目や発話を制御します。
 設定は端末の REST API（`:8081`、`GET/POST /config`、表情は `/face/…`）で読み書きします。
@@ -450,6 +514,10 @@ smabo の「顔（目）」を表示し、スマートフォンの IMU / GPS / �
 | `/hello` と `/server/info` | `hello.dart` |
 | 操作権 | `control.dart` |
 | オドメトリ | `odometry.dart` |
+| 関節の一覧（`/joints`）・台車の情報（`/base`）・アームの形 | `joints.dart`・`base.dart`・`arm.dart` |
+| 部品の接続状態（`get_status` 用） | `parts.dart` |
+| 距離センサーの位置（`/sensors`）と、進む先の障害物 | `obstacles.dart` |
+| LLM の会話・ツール・MCP サーバー・設定 | `llm/`（[LLM と MCP](#llm-と-mcp)） |
 | 設定の中継（`/devices/…`）と smabo-web の配信 | `gateway.dart` |
 | mDNS（`smabo-app.local`） | `mdns.dart` |
 
@@ -459,8 +527,10 @@ SLAM での使い道は [スマホ IMU の評価](#スマホ-imu-の評価2026-1
 ### smabo-web
 
 ブラウザ上の制御 UI（React / TypeScript）。タブは Face / Sensors / Drive / Servo / Vision /
-Config / Log です。smabo-app が配るので、ブラウザでスマホのアドレスを開くだけで使えます。
+LLM / Config / Log です。smabo-app が配るので、ブラウザでスマホのアドレスを開くだけで使えます。
 サーバーに WebSocket でつなぎ（`/web` prefix）、ESP32・スマホの config / mode はサーバーの `/devices/…` を通して各機器の **REST** へ送ります。
+Config タブの ESP32 のサーボ・走行・LiDAR の値は、「保存」を押したときにまとめて送ります。機能のオン・オフと、サーボの有効・無効はすぐに反映します。
+Servo タブと画像処理の追従先は、ESP32 の設定ではなく関節の一覧 `/joints` を使います。LLM タブでは、文字での会話と、声での会話の記録を扱います。
 smabo-web は smabo 本体（smabo-app・smabo-esp32）の画面で、ROS のことは扱いません。接続の確認の「外部端末」に、
 サーバーが `/server/info` の `exts` で知らせる外部端末の一覧（アドレス・名前・バージョン・つながった時刻）を出します。外部端末の画面は扱いません。
 Bluetooth（Web Bluetooth、Improv）で ESP32 に Wi-Fi の設定を送ることもできます。
@@ -486,6 +556,7 @@ flowchart LR
 | サーバー（smabo-app）・ESP32・スマホの接続先 | `smabo-server-host`・`smabo-esp32-host`・`smabo-phone-host` |
 | Drive の速度上限 | `smabo-ui:drive.*` |
 | Face の表情名・発話の履歴、Log のフィルタ・送信欄、表情エディタの選択 | `smabo-ui:face.*`・`smabo-ui:log.*`・`smabo-ui:expr.*` |
+| LLM の返事を読み上げるか | `smabo-ui:llm.*` |
 | Config の各セクションの開閉 | `smabo-ui:details.*` |
 | 言語・テーマ・タブの配置 | `smabo-web.lang`・`smabo-web.theme`・`smabo-web.workspace` |
 | Sensors・Drive・Servo・Config のカードの並び、Servo の関節角 | `smabo-sensors-order`・`smabo-drive-order`・`smabo-arm-order`・`smabo-config-servos-order`・`smabo-arm-angles` |
@@ -511,14 +582,15 @@ flowchart LR
 
 | ノード | 役割 |
 |---|---|
-| `hub_bridge` | smabo-app のサーバー ⇄ ROS 2。サーバーから受けたトピックをそのままの名前（`/scan` など）で publish し（ESP32 とスマホの時刻は ROS の時刻に換算して付け直す。`clock_sync.py`）、ROS 2 の `/cmd_vel`・`/servo/command`・`/expression`・`/look_at`・`/speech/say` などをサーバーへ送る。smabo-web と smabo-app の指令の写しは `/observed/web/…`・`/observed/app/…` に出す。アクション `/smabo/say`・`/smabo/set_expression`（結果の返る指令）と、設定のサービス `/smabo/esp32/get_config` など（サーバーの `/devices/…` を通る）も持つ。切れたら `retry_s`（既定 2 秒）ごとにつなぎ直す |
-| `odom_node` | サーバーの `/odom`（ROS 2 では `/server/odom`）→ ROS の時刻に付け直した `/odom` ＋ tf。`odom_source:=ros` では `/wheel_vel` から自分で計算 |
+| `hub_bridge` | smabo-app のサーバー ⇄ ROS 2。サーバーから受けたトピックをそのままの名前（`/scan` など）で publish し（ESP32 とスマホの時刻は ROS の時刻に換算して付け直す。`clock_sync.py`）、ROS 2 の `/cmd_vel`・`/servo/command`・`/expression`・`/look_at`・`/speech/say` などをサーバーへ送る。smabo-web と smabo-app の指令の写しは `/observed/web/…`・`/observed/app/…` に出す。アクション `/smabo/say`・`/smabo/set_expression`（結果の返る指令）と、設定のサービス `/smabo/esp32/get_config` など（サーバーの `/devices/…` を通る）も持つ。自分の ROS 2 ドライバーを持つ台車・アームは、2 つ目の接続で機器としてつなぐ（`device_link.py`）。ROS 2 のノードが `/tools` に出したツールも、まとめてサーバーへ送る。切れたら `retry_s`（既定 2 秒）ごとにつなぎ直す |
+| `odom_node` | サーバーの `/odom`（ROS 2 では `/server/odom`）→ ROS の時刻に付け直した `/odom` ＋ tf。`odom_source:=ros` では `/wheel_vel` と `/base` から自分で計算 |
 | `ui_server` | smabo-ros の操作画面（`web/` をビルドしたもの、`/opt/smabo_ui`）を HTTP（`:9091`）で配る |
 | `robot_state_publisher` / `robot_model_server` | URDF の配信と、rosbridge 越しの URDF・SRDF・メッシュの提供（`/smabo/get_file`） |
 | `robot_manager` | ナビゲーション・動作計画を、操作画面からそれぞれ別々に開始・停止する。動いている機能のモデルを合わせた URDF を robot_state_publisher に渡し、状態を `/robot/state` で知らせる |
 | `stack_runner` | nav・plan のコンテナの中で、開始された機能（Nav2・MoveIt2）を、その機能のモデルで起動・停止する |
 | `nav_manager` | Navigation の中で、SLAM（Cartographer）と地図上の自己位置推定（AMCL）を切り替え、地図を保存 |
 | `servo_trajectory_bridge` | MoveIt2 の軌道を `/servo/command` として ESP32 へ渡す |
+| `llm_tools` | Nav2・MoveIt2 を、smabo-app の LLM のツールとして登録する |
 | `webrtc_camera_node` | smabo-app の WebRTC 映像を終端し、`sensor_msgs/Image`（`/camera/image_raw`）を出す（自分のノードで画像を扱うための入口） |
 
 smabo-ros は **core**・**nav**（Nav2）・**plan**（MoveIt2）の 3 つのコンテナに分かれ、どれも起動したままです。
@@ -748,7 +820,7 @@ LiDAR（LD06 / LD19）を制御 / 取得します。smabo-app のサーバーに
 ### smabo-sim
 
 実機なしで ESP32 とスマホの代わりをするシミュレータです。サーバーへの接続、トピック、REST API
-（`GET/POST /config`、`POST /mode`。ポート 80 が使えないときは 8080）は実機と同じなので、
+（`GET/POST /config`、`POST /mode`、`GET /status`。ポート 80 が使えないときは 8080）は実機と同じなので、
 smabo-web とサーバーはシミュレータと実機を区別しません。スマホなしで試すときは、PC で `dart run smabo_hub` を動かしてつなぎます。走行の制御部（`firmware.DriveFirmware`）と設定の既定値
 （`config.DEFAULTS`）は smabo-esp32 の `dc_motors.py`・`config.py` の写しで、
 `tests/test_firmware_parity.py` が隣にある smabo-esp32 のファイルを読み込み、既定値と駆動の出力（duty）が
@@ -848,7 +920,7 @@ sequenceDiagram
 |---|---|
 | 検出 | カメラの静止画 → `detectors.dart`（isolate） → `/vision/detections`・`/vision/markers` を配信 |
 | gaze policy | detections → 顔の視線（アプリの中） |
-| neck policy | detections → `/servo/command`（関節角度はサーバーが届ける ESP32 の `/joint_states` を使う） |
+| neck policy | detections → `/servo/command`（関節角度はサーバーが届ける `/joint_states`、どの関節があるかは関節の一覧 `/joints` を使う） |
 | drive policy | detections → `/cmd_vel`（台車で追従） |
 | 制御 | `/vision/config` をサーバーが smabo-app へ届ける |
 
@@ -962,6 +1034,196 @@ PID の積分と微分はフレームをまたいで保持し、`lost_tolerance`
 
 ---
 
+## 関節と台車の共通の情報（/joints ・ /base）
+
+ロボットを動かす機器（今は主に ESP32）は変わりうるものとし、関節や台車を動かす側は、その機器の設定を直接読みません。
+代わりに、サーバーが配る 2 つの情報を読みます。
+
+<pre class="mermaid">
+flowchart LR
+    esp["smabo-esp32&lt;br/&gt;/config"] --&gt;|"サーバーが作る"| hub{{"サーバー&lt;br/&gt;joints.dart・base.dart"}}
+    own["ほかの機器&lt;br/&gt;/esp32/joints・/esp32/base"] --&gt;|"そのまま使う"| hub
+    hub --&gt; j["/joints&lt;br/&gt;関節の一覧"]
+    hub --&gt; b["/base&lt;br/&gt;台車の情報"]
+    j --&gt; u["LLM のツール・smabo-web・画像処理の追従・外部のプログラム"]
+    b --&gt; v["LLM のツール・オドメトリ・smabo-web・外部のプログラム"]
+</pre>
+
+| 情報 | 中身 | 作り方 |
+|---|---|---|
+| `/joints` | 関節の名前・種類（回転 / 直動）・範囲・速さの上限・有効か・実際の角度を読めるか。任意でアームの形（`arms`） | ESP32 の `/config` の `servos` から。機器が `/esp32/joints` を送れば、それを使う |
+| `/base` | 走れるか・動いた量を測れるか・速さの上限・車輪の間隔と半径・`/odom` の frame 名と共分散 | ESP32 の `/config` の `dc`・`encoder` から。機器が `/esp32/base` を送れば、それを使う |
+
+- サーバーは、内容が変わったときと、相手がつながったときに送ります。機器が複数あるときは、関節の一覧を 1 つにまとめます。切れた機器の分は消えます。
+- 単位は `/servo/command`・`/joint_states` と同じ rad・m・秒です。チャンネルやパルス幅のような部品ごとの値は ESP32 の設定に残り、見るのは設定画面だけです。
+- `arms` は、`base_link` から手先までの関節の並び（URDF の joint と同じ意味）です。ESP32 は送らないので、アームの関節が `arm_joint_1`〜`arm_joint_4` だけのときは、サーバーが smabo のアームの形を使います。
+
+ESP32 以外のプログラムが機器になるときは、`/cmd_vel` が 0.5 秒とぎれたら止まる、サーバーとの接続が切れたら止まる、という決まりを機器の側で守ります。
+詳しくは smabo-protocol の README「外部のプログラムが機器にもなる方法」を参照してください。
+
+### 距離センサーと障害物（/range ・ /sensors）
+
+障害物の手前で止まる判断は、サーバーの `obstacles.dart` が行います。センサーの種類は知らず、どの値も「ロボットのまわりの床の上の点」に直してから見ます。
+そのため、`/range` を送るだけで、どのセンサーも使えます。
+
+<pre class="mermaid">
+flowchart LR
+    li["LiDAR"] --&gt;|"/scan"| ob{{"obstacles.dart&lt;br/&gt;進む先の空き"}}
+    us["自分で足したセンサー&lt;br/&gt;sensor_〇〇.py"] --&gt;|"/range"| ob
+    pc["ほかの機器&lt;br/&gt;（Raspberry Pi など）"] --&gt;|"/esp32/range・/esp32/sensors"| ob
+    cfg["ESP32 の /config&lt;br/&gt;sensors・lidar"] --&gt;|"取り付け位置"| ob
+    ob --&gt; mv["move&lt;br/&gt;近づくと遅くし、10 cm 手前で止まる"]
+    ob --&gt; gd["get_distances"]
+</pre>
+
+| 決まり | 値 |
+|---|---|
+| 見る範囲 | 進む向きの、ロボットの幅（両側に 2 cm の余裕）の中 |
+| 止まる位置 | ロボットの端から 10 cm 手前。結果は `aborted`（`obstacle`）で、残りの距離と、見つけたセンサーの名前を返す |
+| 古い値 | 0.6 秒より古い値は使わない。走行中にセンサーの値が来なくなったら止まる（`distance_sensor_went_silent`） |
+| センサーがないとき | 今までどおり走り、結果で「見ていない」と伝える |
+| ロボットの大きさ | `/base` の `size`。なければ smabo の大きさ（前 7 cm・後ろ 7.5 cm・左右 8 cm） |
+
+止まるのは LLM と MCP のツール `move` だけです。人の操作や、外部のナビゲーションには働きません。
+
+---
+
+## LLM と MCP
+
+LLM を使うための部品は、サーバー（`smabo_hub` の `llm/`）にあります。スマホの中のサーバーでも、PC で `dart run smabo_hub` したサーバーでも同じです。
+LLM が決めるのは「何をするか」だけで、動かし方・速さの上限・止める条件は、サーバーと ESP32 が持ちます。
+
+<pre class="mermaid">
+flowchart LR
+    voice["声&lt;br/&gt;（音声認識の結果）"] --&gt; agent
+    text["文字&lt;br/&gt;/llm/chat・/llm/input"] --&gt; agent
+    subgraph hub["サーバー（smabo_hub の llm/）"]
+        agent["会話ホスト&lt;br/&gt;agent.dart"]
+        mcp["MCP サーバー&lt;br/&gt;mcp.dart（/mcp）"]
+        tools["ツールの層&lt;br/&gt;tools.dart"]
+        agent --&gt; tools
+        mcp --&gt; tools
+    end
+    agent &lt;--&gt;|"HTTP"| llm["LLM のサービス"]
+    host["MCP に対応した外のアプリ"] --&gt; mcp
+    tools --&gt; app["smabo-app&lt;br/&gt;発話・表情・写真"]
+    tools --&gt; dev["ロボットを動かす機器&lt;br/&gt;走行・サーボ"]
+    tools --&gt; ext["外部のプログラム&lt;br/&gt;（登録したツール）"]
+</pre>
+
+| 部品 | ファイル | 役割 |
+|---|---|---|
+| ツールの層 | `tools.dart`・`schema.dart` | すべてのツールの呼び出しが通る。ツールがあるか・引数が形に合うか・許可されているかを確かめて実行し、結果を返す |
+| 体を動かすツール | `motion.dart` | 走行・旋回・サーボ・アームの手先・グリッパー |
+| センサーを読むツール | `senses.dart` | 画像処理の結果・LiDAR の距離・スマホの傾き・GPS の位置 |
+| 会話ホスト | `agent.dart` | 話しかけられたことを LLM に渡し、LLM が選んだツールを実行し、返事を読み上げる |
+| LLM の呼び出し | `llm_client.dart` | OpenAI 互換と Claude（Messages API） |
+| 音声認識 | `stt.dart` | 録音を外部サービスの API に送って文字にする |
+| MCP サーバー | `mcp.dart` | `/mcp`（Streamable HTTP）。外のアプリに同じツールを見せる |
+| 設定と API | `llm_config.dart`・`llm_service.dart` | `GET/POST /llm/config`・`POST /llm/test`・`POST /llm/chat` |
+
+### ツール
+
+MCP サーバーは 1 つだけです。次のツールは、サーバーが自分で持ちます。
+
+| ツール | 内容 | 使えるとき |
+|---|---|---|
+| `say`・`set_expression` | 話す・表情を変える | smabo-app の接続中 |
+| `get_status` | 接続・部品・サーボの角度・手先の位置・オドメトリを読む | いつでも |
+| `get_distances` | まわりの 8 方向の距離と、距離センサーの値を読む | LiDAR か距離センサーのデータが来ている |
+| `get_posture` | スマホの傾きと、動かされているかを読む | IMU がオン |
+| `look` | カメラで写真を撮る | `allow_camera` を許可し、カメラがオン |
+| `get_detections` | 画像処理の結果を読む | 同上で、画像処理もオン |
+| `get_location` | GPS の位置を読む | `allow_location` を許可し、GPS の位置が来ている |
+| `move`・`turn` | まっすぐ走る・その場で回る | `allow_motion` を許可し、走行の機能がオン |
+| `move_servo` | サーボを 1 つ動かす | `allow_motion` を許可し、サーボの機能がオン |
+| `move_arm`・`set_gripper` | アームの手先を動かす・グリッパーを開閉する | 同上で、アームの形がわかる |
+| `stop` | すぐに止める | 動かすツールが使えるとき |
+
+`allow_motion`・`allow_camera`・`allow_location` は、どれも既定はオフです。会話ホストは返事をそのまま読み上げるので、LLM に `say` は見せません。
+引数などの詳細は smabo-app の README「LLM と MCP」を参照してください。
+
+> **部品の接続状態**: `get_status` は、LiDAR とエンコーダーの状態を、サーバーに届いているデータ（`/scan`・`/wheel_vel`）から判断します。
+> そのため、`GET /status` のない古い ESP32 や別の機器でも使えます。サーボの基板は、`GET /status`（§5-3）があるときだけわかります。
+
+### 会話の流れ
+
+<pre class="mermaid">
+sequenceDiagram
+    participant app as smabo-app（顔・声）
+    participant srv as サーバー（会話ホスト・ツールの層）
+    participant llm as LLM のサービス
+    participant dev as ESP32
+
+    app-&gt;&gt;srv: /speech/recognized「30 センチ前に進んで」
+    srv-&gt;&gt;llm: 会話の履歴とツールの一覧
+    llm--&gt;&gt;srv: move(distance_m: 0.3)
+    Note over srv: 許可・引数・ほかの操作を確かめる
+    srv-&gt;&gt;dev: /cmd_vel（50 ms ごと、/odom で距離を測る）
+    srv-&gt;&gt;dev: /cmd_vel（停止）
+    srv-&gt;&gt;llm: ツールの結果
+    llm--&gt;&gt;srv: 返事の文
+    srv-&gt;&gt;app: /speech/say
+    Note over srv: /llm/reply を smabo-web と外部のプログラムへ
+</pre>
+
+- **音声認識の場所**は、スマホ（既定）・外部サービス・外部のプログラムから選びます。どれでも、LLM に渡すのは文字です。外部のプログラムに頼むときは、`/speech/audio` と同じ `id` の付いた `/speech/recognized` を返事として受け取ります。
+- **文字で話しかける**には、smabo-web の LLM タブ（`POST /llm/chat`）か、外部のプログラムの `/llm/input` を使います。声と同じ会話の続きになります。
+- **呼びすぎの防止**: 答えるのは 1 分に 10 回まで、順番待ちは 3 つまでです。1 回の話しかけでツールを呼ぶ往復にも上限があります（`max_steps`、既定 5）。
+- **カメラの画像**は、LLM が `look` を呼んだとき（と、`photo` を付けて手先を動かしたとき）だけ撮ります。長い辺を 768 px まで縮めて渡し、保存はしません。
+
+### 体を動かすときの決まり
+
+LLM が何を頼んでも、次の決まりはサーバーが守ります。
+
+| 項目 | 決まり |
+|---|---|
+| 走行・旋回 | 1 回に 1 m・360° まで。0.15 m/s・1.0 rad/s まで |
+| サーボ | 60°/s と、関節の範囲まで |
+| アームの手先 | 1 回に前後・左右・上下それぞれ 20 cm まで。10 cm/s まで。届かない所と、自分の体に入る動きは断る |
+| 同時に動くツール | 1 つだけ（外部のプログラムのツールも含む） |
+| 距離と角度 | `/odom` で測る。測れない台車では時間から見積もり、結果にもそう書く |
+| 途中で止まるとき | 「止まって」など（LLM を通さない）、ブラウザからの操作、ほかのプログラムからの同じモーターへの指令、許可をオフにしたとき、機器との接続が切れたとき、車輪が回らないとき、時間切れ |
+
+`move` は、LiDAR か距離センサーがあれば障害物の手前で止まります（[距離センサーと障害物](#距離センサーと障害物range--sensors)）。よけて進むことはしません。`turn`・`move_arm` は障害物を見ません。サーバー自体が止まったときは、ESP32 のデッドマン（`dc.cmd_timeout`）が走行を止めます。
+
+### 外部のプログラムのツール
+
+`/ext` でつないだプログラムは、自分のツールを登録できます。ツールの定義は MCP のツールと同じ形です。
+
+<pre class="mermaid">
+sequenceDiagram
+    participant ext as 外部のプログラム（例: smabo-ros）
+    participant srv as サーバー（ツールの層）
+    participant llm as LLM（会話ホスト・外のアプリ）
+
+    ext-&gt;&gt;srv: /ext/tools（ツールの定義の一覧）
+    srv-&gt;&gt;ext: /tools/status（受け付けた名前・断った理由）
+    llm-&gt;&gt;srv: ツールを呼ぶ
+    srv-&gt;&gt;ext: /tool/call {"id", "name", "args"}
+    alt 終わった
+        ext-&gt;&gt;srv: /ext/tool/result（同じ id）
+        srv--&gt;&gt;llm: 結果
+    else 途中でやめる（停止・時間切れ・人の操作）
+        srv-&gt;&gt;ext: /tool/cancel {"id", "reason"}
+        Note over ext: 動かしているものをすぐに止める
+    end
+    Note over ext,srv: 切断すると、そのプログラムのツールは消える
+</pre>
+
+`_meta` の `smabo/moves` が `true` のツールと、書いていないツールは、体を動かすツールとして扱い、`allow_motion` がオンの間だけ使えます。
+smabo-ros は、Nav2・MoveIt2 の動作中に `where_am_i`・`remember_place`・`go_to_place`・`go_to_position`・`move_arm_to_pose` を登録します。
+
+### 設定と API キー
+
+設定は smabo-web の Config タブの「LLM（会話と MCP）」で変え、サーバーが `GET/POST /llm/config` で受けます。
+API キーは、スマホでは Android の Keystore・iOS の Keychain で暗号化して保存します（PC ではファイル。持ち主だけが読める権限）。
+読み出しでは返さず、設定済みかどうかと末尾 4 文字だけを返します。
+
+> サーバーには認証がないので、同じ Wi-Fi にいる機器は、LLM の設定の変更も MCP サーバーの利用もできます。
+
+---
+
 > **以下 §1〜§8 は smabo-esp32（ファームウェア）の詳細**です。
 > ESP32 は smabo-app のサーバーへ WebSocket **クライアント**として接続し
 > （`ws://<server-host>:<port>/`、既定 `smabo-app.local:9090`）、アクチュエータ制御とセンサ取得を担います。
@@ -979,7 +1241,7 @@ smabo-esp32/
 ├── ws_client.py         # RFC 6455 WebSocket クライアント（サーバーへ接続・自動再接続・送信キュー）
 ├── server_link.py       # サーバーとのメッセージ（ハンドシェイク・publish・notice・/server/info の確認）
 ├── protocol_gen.py      # トピック表とプロトコル番号（smabo-protocol の gen.py が生成。手で編集しない）
-├── http_server.py       # 設定とモードの REST API（GET/POST /config、POST /mode）
+├── http_server.py       # 設定とモードの REST API（GET/POST /config、POST /mode、GET /status）
 ├── robot.py             # オーケストレータ（サブシステムとモードの管理・受信の振り分け）
 ├── pca9685.py           # PCA9685 PWM ドライバ（サーボ用 I2C）
 ├── servo_controller.py  # JointGroup（全サーボ共通）
@@ -988,6 +1250,8 @@ smabo-esp32/
 ├── encoder.py           # GPIO 割り込みによるエンコーダカウント
 ├── wheel_publisher.py   # エンコーダ → ホイール速度（/wheel_vel）送信と速度制御への入力
 ├── lidar_ld06.py        # LD06 / LD19（LD06 形式・YDLIDAR 形式）→ /scan
+├── sensors.py           # 自分で足した距離センサー → /range
+├── sensor_example.py    # 距離センサーのドライバーのひな形（sensor_<名前>.py にコピーして使う）
 ├── fastpath.py          # 重いバイト処理の native（viper）版（LiDAR パケット処理・WebSocket のマスク）
 ├── config.json          # 実機の差分設定（DEFAULTS へ deep-merge。Wi-Fi / サーバーの接続先 等。git 管理外）
 └── configs/             # ボード別 config.json テンプレート（後述 §8）
@@ -1092,6 +1356,7 @@ classDiagram
         +on_server_connect()
         +on_message(client, text)
         +config_json() dict
+        +status_json() dict
         +set_config(patch)
         +set_mode(partial)
         +apply_modes(modes)
@@ -1108,6 +1373,7 @@ classDiagram
         +set_freq(freq)
         +set_us(channel, us)
         +off(channel)
+        +alive() bool
     }
 
     class JointGroup {
@@ -1143,6 +1409,7 @@ classDiagram
     }
 
     class QuadEncoder {
+        +moved : bool
         +read_and_reset() int
     }
 
@@ -1153,13 +1420,14 @@ classDiagram
     class Ld06 {
         +protocol : str
         +run(publish) async
+        +alive() bool
         +deinit()
     }
 
     Robot --&gt; Config         : 参照
     Robot --&gt; ServerLink     : 送信
     ServerLink --&gt; WSClient  : フレーム送信
-    ConfigHTTPServer --&gt; Robot : set_config / set_mode
+    ConfigHTTPServer --&gt; Robot : set_config / set_mode / status_json
     Robot --&gt; PCA9685        : 参照
     Robot "1" *-- "0..1" JointGroup   : servo_group
     Robot "1" *-- "0..1" RandomMotion
@@ -1216,6 +1484,7 @@ flowchart LR
 | `drive_wd` | `DiffDrive.watchdog_task()` | cmd_vel デッドマン監視（100 ms 周期） | `dc_drive` or `encoder_drive` |
 | `odom` | `WheelPublisher.run()` | エンコーダ読み取り・速度制御への入力・`/wheel_vel` 送信 | `modes.encoder_drive = true` |
 | `scan` | `Ld06.run()` | LiDAR の UART 読み取り・1 回転ごとの `/scan` 送信 | `modes.lidar = true` |
+| `range_<name>` | `RangeSensor.run()` | 距離センサーの読み取りと `/range` 送信（センサーの数だけ） | 設定の `sensors` にあり、`enabled` が `false` でない |
 
 サブシステムとは別に、`main.py` が次のタスクを常時動かします。
 
@@ -1841,6 +2110,26 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 > `ranges` は測った順（1 周の始まり＝生の角度 0 から）で、`header.stamp` は 1 周の始まり（ESP32 の時計）です。
 > 時計回りの LiDAR（既定）では `angle_increment` が負になります（上の例）。
 
+#### `/range` — `sensor_msgs/Range`
+
+```json
+{
+  "op": "publish",
+  "topic": "/esp32/range",
+  "msg": {
+    "header": {"stamp": {"sec": 0, "nanosec": 0}, "frame_id": "front"},
+    "radiation_type": 0,
+    "field_of_view": 0.0,
+    "min_range": 0.0,
+    "max_range": 2.0,
+    "range": 0.42
+  }
+}
+```
+
+> 設定の `sensors` にあるセンサーごとに、`rate`（既定 10 Hz）で送ります。`header.frame_id` は設定に書いた名前です。
+> 範囲内に何もないときは `range` が `max_range` に、当たっているときは 0 になります。センサーが答えないときは送りません。
+
 #### `/config` — `std_msgs/String`
 
 ```json
@@ -1884,6 +2173,7 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 | `GET /config` | ― | 全設定（JSON） | `wifi.password` は `"****"` |
 | `POST /config` | 設定の部分パッチ | `{"ok": true}` | deep-merge して保存。ピン・バス系の変更は再起動（§7） |
 | `POST /mode` | モードの部分指定 | `{"ok": true}` | サブシステムの有効・無効（§4-10） |
+| `GET /status` | なし | `{"servo_driver", "lidar", "encoders", "sensors", "modes"}` | 部品の接続状態。確かめられないものは `null` |
 | `OPTIONS *` | ― | 204 | CORS の事前確認 |
 
 ```json
@@ -2095,6 +2385,9 @@ hands グループ: ["left_hand","right_hand"] — 2.0〜5.0 秒ごとに同時�
 | `lidar.range_max` | float | `12.0` | 最大距離 (m) |
 | `lidar.clockwise` | bool | `true` | LiDAR の角度が時計回り（LD06 / LD19 / YDLIDAR 系） |
 | `lidar.angle_offset` | float | `0.0` | ロボットの角度 = (時計回りなら −生の角度) + `angle_offset`（deg、反時計回りが正）。正面の物が左（+90°）に出るなら −90 |
+| `lidar.x`・`lidar.y` | float | なし（0） | `base_link` から見た LiDAR の位置 (m)。中心以外に付けたときに書く |
+| `sensors.<name>` | object | なし | 自分で足した距離センサー（`driver`・`x`・`y`・`yaw_deg`・`max_range` など）。項目は smabo-esp32 の README |
+| `body` | object | なし | 本体の大きさ（`front`・`back`・`left`・`right`、`base_link` から端まで m）。変えたときに書く |
 
 ---
 

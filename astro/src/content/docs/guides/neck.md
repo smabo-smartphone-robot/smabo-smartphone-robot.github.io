@@ -190,7 +190,7 @@ smabo-webの「設定（Config）」タブの「モード（Modes）/サーボ�
 「設定（Config）」タブの「モード（Modes）/サーボ（servos）」にて、head_panの
 - 「mode」を「manual」
 
-に設定してください。
+に設定し、「保存（Save）」をクリックしてください。
 
 ![head_panのmodeをmanualに設定](/images/neck_config_mode_manual.jpg)
 
@@ -208,7 +208,7 @@ smabo-webの「設定（Config）」タブの「モード（Modes）/サーボ�
 - 「mode」を「random」
 - 「group」を「neck」
 
-に設定してください。
+に設定し、「保存（Save）」をクリックしてください。
 
 ![head_panのmodeをrandom、groupをneckに設定](/images/neck_config_mode_random.jpg)
 
@@ -256,7 +256,7 @@ smabo-appの画面下にある「カメラ（Camera）」ボタンをONにして
 「設定（Config）」タブの「モード（Modes）/サーボ（servos）」にて、head_panの
 - 「mode」を「manual」
 
-に設定してください。
+に設定し、「保存（Save）」をクリックしてください。
 
 ![head_panのmodeをmanualに設定](/images/neck_config_mode_manual.jpg)
 

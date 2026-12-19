@@ -261,7 +261,7 @@ smabo-webの「設定（Config）」タブの「モード（Modes）/サーボ�
 
 - 「mode」を「manual」
 
-に設定してください。
+に設定し、「保存（Save）」をクリックしてください。
 
 ![alt text](/images/arm_servo_mode_manual.webp)
 

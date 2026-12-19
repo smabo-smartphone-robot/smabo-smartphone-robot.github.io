@@ -259,6 +259,8 @@ In the 'Config' tab → 'Modes/servos', for arm\_joint\_1 to 4, set:
 
 - 'mode' to 'manual'
 
+Then click 'Save'.
+
 ![Mode set to manual](/images/arm_servo_mode_manual.webp)
 
 <br />

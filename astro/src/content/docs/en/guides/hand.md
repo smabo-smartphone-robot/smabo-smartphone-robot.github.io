@@ -217,6 +217,8 @@ First, since the left and right hand servos are mounted in opposite directions, 
 
 - 'inverse' for 'right\_hand' only
 
+Then click 'Save'.
+
 ![Enable inverse for right_hand](/images/hand_servo_inverse.png)
 
 <br />
@@ -235,6 +237,8 @@ In the 'Config' tab → 'Modes/servos', for left\_hand and right\_hand, set:
 
 - 'mode' to 'manual'
 
+Then click 'Save'.
+
 ![Mode set to manual](/images/hand_mode_manual.png)
 
 <br />
@@ -251,6 +255,8 @@ In the 'Config' tab → 'Modes/servos', for left\_hand and right\_hand, set:
 
 - 'mode' to 'random'
 - 'group' to 'hands'
+
+Then click 'Save'.
 
 ![Mode set to random](/images/hand_mode_random.png)
 
