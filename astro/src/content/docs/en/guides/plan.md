@@ -76,6 +76,8 @@ In 'Modes/servos' in the 'Config' tab of smabo-web:
 - enable 'arm\_joint\_1', 'arm\_joint\_2', 'arm\_joint\_3' and 'arm\_joint\_4'
 - set 'mode' to 'manual'
 
+Then click 'Save'.
+
 ![The Config tab of smabo-web, with arm_joint_1 to arm_joint_4 enabled and mode set to manual outlined in red](/images/plan_servo_settings.png)
 
 ### Starting Motion Planning

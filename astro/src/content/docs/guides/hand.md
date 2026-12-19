@@ -181,7 +181,7 @@ smabo-webの「設定（Config）」タブの「モード（Modes）/サーボ�
 最初に、「ハンドの左右のサーボモータは反対方向についている」ため、回転方向を合わせるために、
 - 「right_hand」のみ「inverse」を有効
 
-にします。
+にし、「保存（Save）」をクリックします。
 
 ![smabo-webのConfigでright_handのinverseを有効化](/images/hand_servo_inverse.png)
 
@@ -202,7 +202,7 @@ smabo-webの「設定（Config）」タブの「モード（Modes）/サーボ�
 
 - 「mode」を「manual」
 
-に設定してください。
+に設定し、「保存（Save）」をクリックしてください。
 
 ![ハンドのサーボのmodeをmanualに設定](/images/hand_mode_manual.png)
 
@@ -221,7 +221,7 @@ smabo-webの「設定（Config）」タブの「モード（Modes）/サーボ�
 - 「mode」を「random」
 - 「group」を「hands」
 
-に設定してください。
+に設定し、「保存（Save）」をクリックしてください。
 
 ![ハンドのサーボのmodeをrandom、groupをhandsに設定](/images/hand_mode_random.png)
 

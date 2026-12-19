@@ -204,6 +204,8 @@ In the 'Config' tab → 'Modes/servos', for head\_pan, set:
 
 - 'mode' to 'manual'
 
+Then click 'Save'.
+
 ![Mode set to manual](/images/neck_config_mode_manual.jpg)
 
 <br />
@@ -220,6 +222,8 @@ In the 'Config' tab → 'Modes/servos', for head\_pan, set:
 
 - 'mode' to 'random'
 - 'group' to 'neck'
+
+Then click 'Save'.
 
 ![Mode set to random](/images/neck_config_mode_random.jpg)
 
@@ -265,6 +269,8 @@ If you turn on **Video (WebRTC)**, the video is sent to a program outside the ph
 In the 'Config' tab → 'Modes/servos', set head\_pan's:
 
 - 'mode' to 'manual'
+
+Then click 'Save'.
 
 ![Mode set to manual for image control](/images/neck_config_mode_manual.jpg)
 

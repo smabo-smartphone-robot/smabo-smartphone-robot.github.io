@@ -77,7 +77,8 @@ export default defineConfig({
 				{ tag: 'script', attrs: { src: '/js/site.js', defer: true } },
 			],
 			// Grouped and ordered like the roadmap (roadmap.js). The design doc
-			// (/architecture/design/) is reached by URL only, as before.
+			// (/architecture/design/) is reached by URL only, as before, and so is
+			// the LLM guide (/guides/llm/) for now.
 			sidebar: [
 				{
 					label: '基礎（スマホだけ）',

@@ -23,6 +23,9 @@
     { id: "voice",     file: "audioproc", icon: "🎤", label: "音声処理",     labelEn: "Audio Processing", x: 730, y: 390, w: 140, h: 70, phase: "phone",
       tip: "「音声処理機能」について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>・<strong>スマホで取得した音声を、音声認識</strong><br><img data-src=\"/images/app_recognized_speech.png\"><br>・<strong>smabo-webで指定した文字列を発話</strong><br><img data-src=\"/images/app_speech_say.jpg\">",
       tipEn: "Learn about the Audio Processing feature.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>・<strong>Speech recognition from phone microphone</strong><br><img data-src=\"/images/app_recognized_speech.png\"><br>・<strong>Text-to-speech via smabo-web</strong><br><img data-src=\"/images/app_speech_say.jpg\">" },
+    { id: "llm",       file: "llm", icon: "💬", label: "LLM", x: 760, y: 520, w: 140, h: 70, phase: "phone",
+      tip: "「LLM」との会話機能について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>・<strong>smaboに話しかけた内容をLLMに送信し、返信を読み上げ</strong><br>・<strong>smabo-webから、文字でLLMに話しかける</strong><br><img data-src=\"/images/web_llm_chat.png\">",
+      tipEn: "Learn how to talk with an LLM through smabo.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>・<strong>Send what you say to an LLM and hear the reply</strong><br>・<strong>Talk to the LLM in text from smabo-web</strong><br><img data-src=\"/images/web_llm_chat.png\">" },
     { id: "imgproc",   file: "imgproc", icon: "👁️", label: "画像処理",      labelEn: "Image Processing",   x: 940, y: 390, w: 140, h: 70, phase: "phone",
       tip: "「画像処理機能」について解説します。<br><a class='rmap-tip-btn' data-guide-btn>ガイドを読む</a><br>・<strong>カメラから取得した画像をもとに、対象物体を識別</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/img_proc_smabo_web.mp4\" type=\"video/mp4\"></video><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source src=\"/video/eye_control_img_proc.mp4\" type=\"video/mp4\"></video>",
       tipEn: "Learn about the Image Processing feature.<br><a class='rmap-tip-btn' data-guide-btn>Read Guide</a><br>・<strong>Object detection from camera feed</strong><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/img_proc_smabo_web.mp4\" type=\"video/mp4\"></video><br><video autoplay loop muted playsinline style=\"max-width:100%\"><source data-vsrc=\"/video/eye_control_img_proc.mp4\" type=\"video/mp4\"></video>" },
@@ -70,6 +73,7 @@
     { from: "web",       to: "face",      d: "M 670 250 L 670 348 Q 670 358 660 358 L 340 358 Q 330 358 330 368 L 330 388" },
     { from: "web",       to: "sensors",   d: "M 670 250 L 670 348 Q 670 358 660 358 L 550 358 Q 540 358 540 368 L 540 388" },
     { from: "web",       to: "voice",     d: "M 670 250 L 670 348 Q 670 358 680 358 L 790 358 Q 800 358 800 368 L 800 388" },
+    { from: "voice",     to: "llm",       d: "M 800 460 L 800 518" },
     { from: "web",       to: "imgproc",   d: "M 670 250 L 670 348 Q 670 358 680 358 L 1000 358 Q 1010 358 1010 368 L 1010 388" },
     { from: "web",       to: "baseparts", d: "M 670 250 L 670 518" },
     { from: "baseparts", to: "esp32",     d: "M 670 590 L 670 648" },
@@ -84,6 +88,13 @@
     { from: "ros",  to: "nav",       d: "M 840 1110 L 840 1128 Q 840 1138 850 1138 L 920 1138 Q 930 1138 930 1148 L 930 1168" },
     { from: "ros",  to: "plan",      d: "M 840 1110 L 840 1128 Q 840 1138 830 1138 L 760 1138 Q 750 1138 750 1148 L 750 1168" }
   ];
+
+  // LLM のガイドは、今は URL でだけ開ける（サイドバーにも出さない）。
+  // ロードマップには、そのガイドのページの中でだけ出す。
+  if (!/\/guides\/llm\/?$/.test(window.location.pathname)) {
+    NODES = NODES.filter(function (n) { return n.id !== "llm"; });
+    EDGES = EDGES.filter(function (e) { return e.from !== "llm" && e.to !== "llm"; });
+  }
 
   // 必要な機器ごとの区切り（上から 基礎 / 変形 / 機能拡張）。
   var BANDS = [

@@ -78,7 +78,7 @@ smabo-webの「設定（Config）」タブの「モード（Modes）/サーボ�
 - 「arm_joint_1」「arm_joint_2」「arm_joint_3」「arm_joint_4」を有効化
 - 「mode」を「manual」
 
-に設定してください。
+に設定し、「保存（Save）」をクリックしてください。
 
 ![smabo-webのConfigタブ。「arm_joint_1」〜「arm_joint_4」の有効化と「mode」の「manual」を赤枠で囲んだ画面](/images/plan_servo_settings.png)
 
