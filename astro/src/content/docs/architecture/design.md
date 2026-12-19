@@ -1243,11 +1243,13 @@ smabo-esp32/
 ├── protocol_gen.py      # トピック表とプロトコル番号（smabo-protocol の gen.py が生成。手で編集しない）
 ├── http_server.py       # 設定とモードの REST API（GET/POST /config、POST /mode、GET /status）
 ├── robot.py             # オーケストレータ（サブシステムとモードの管理・受信の振り分け）
-├── pca9685.py           # PCA9685 PWM ドライバ（サーボ用 I2C）
-├── servo_controller.py  # JointGroup（全サーボ共通）
+├── servo_controller.py  # JointGroup（全サーボ共通。軌道・速さの上限・角度の範囲）
+├── servo_pca9685.py     # サーボのドライバー: 角度 → PCA9685 のパルス
+├── pca9685.py           # PCA9685 のチップの制御（I2C）
 ├── random_motion.py     # グループ単位のランダム動作（タイミンググループ管理）
-├── dc_motors.py         # TB6612FNG 差動駆動（cmd_vel・車輪の速度制御・デッドマン停止）
-├── encoder.py           # GPIO 割り込みによるエンコーダカウント
+├── dc_motors.py         # 差動駆動（cmd_vel・車輪の速度制御・デッドマン停止）
+├── motor_tb6612.py      # モーターのドライバー: デューティ → TB6612FNG のピン
+├── encoder_irq.py       # エンコーダのドライバー: GPIO 割り込みによるカウント
 ├── wheel_publisher.py   # エンコーダ → ホイール速度（/wheel_vel）送信と速度制御への入力
 ├── lidar_ld06.py        # LD06 / LD19（LD06 形式・YDLIDAR 形式）→ /scan
 ├── sensors.py           # 自分で足した距離センサー → /range
@@ -1275,6 +1277,7 @@ flowchart TB
     main --&gt; http["http_server"]
     main --&gt; robot["robot"]
     main --&gt; cfg["config"]
+    main --&gt; sdrv["servo_pca9685"]
     ws --&gt; bl["server_link"]
     bl --&gt; pg["protocol_gen"]
     http --&gt; robot
@@ -1283,8 +1286,10 @@ flowchart TB
     robot --&gt; dcm["dc_motors"]
     robot --&gt; wp["wheel_publisher"]
     robot --&gt; li["lidar_ld06"]
-    sv --&gt; pca["pca9685"]
-    wp --&gt; enc["encoder"]
+    sv --&gt; sdrv
+    sdrv --&gt; pca["pca9685"]
+    dcm --&gt; mdrv["motor_tb6612"]
+    wp --&gt; enc["encoder_irq"]
     wp --&gt; dcm
     li --&gt; fp["fastpath"]
     ws --&gt; fp
@@ -1342,7 +1347,7 @@ classDiagram
 
     class Robot {
         +cfg : Config
-        +pca : PCA9685
+        +servos : Servos
         +ws  : WSClient
         +link : ServerLink
         +servo_group   : JointGroup
@@ -1367,6 +1372,12 @@ classDiagram
         -_joint_states_task() async
         -_persist_angles_task() async
         -_reboot_after(ms, reasons) async
+    }
+
+    class Servos {
+        +write(spec, angle)
+        +off(spec)
+        +alive() bool
     }
 
     class PCA9685 {
@@ -1408,7 +1419,12 @@ classDiagram
         +stop(brake)
     }
 
-    class QuadEncoder {
+    class Motors {
+        +left
+        +right
+    }
+
+    class Encoder {
         +moved : bool
         +read_and_reset() int
     }
@@ -1428,23 +1444,28 @@ classDiagram
     Robot --&gt; ServerLink     : 送信
     ServerLink --&gt; WSClient  : フレーム送信
     ConfigHTTPServer --&gt; Robot : set_config / set_mode / status_json
-    Robot --&gt; PCA9685        : 参照
+    Robot --&gt; Servos         : 参照
     Robot "1" *-- "0..1" JointGroup   : servo_group
     Robot "1" *-- "0..1" RandomMotion
     Robot "1" *-- "0..1" DiffDrive
     Robot "1" *-- "0..1" WheelPublisher
     Robot "1" *-- "0..1" Ld06
-    JointGroup   --&gt; PCA9685    : PWM 出力
+    JointGroup   --&gt; Servos     : 角度を書く
+    Servos       --&gt; PCA9685    : PWM 出力
     RandomMotion --&gt; JointGroup : 角度指令
     RandomMotion --&gt; Config     : 参照（毎ループ読み直し）
     DiffDrive "1" *-- "2" _Motor : left / right
-    WheelPublisher --&gt; QuadEncoder : カウント読み取り
+    _Motor --&gt; Motors : 左右それぞれの drive(duty) / stop(brake)
+    WheelPublisher --&gt; Encoder : カウント読み取り
     WheelPublisher --&gt; DiffDrive   : update_speed（実測速度）
     DiffDrive --&gt; Config        : 参照（毎回読み直し）
 </pre>
 
 > **共通化ポイント**: 首・ハンド・アームを含む全サーボを `servo_group`（`JointGroup` の単一インスタンス）で管理します。
 > ランダム動作のグループ分けは `RandomMotion` が担い、`JointGroup` 自体はグループを意識しません。
+>
+> **部品をさわる所の分担**: ピンや I2C を直接さわるのは、ドライバー（`motor_tb6612.py`・`servo_pca9685.py`・`encoder_irq.py`）だけです。
+> 速度制御・停止・軌道・角度の範囲は `dc_motors.py`・`servo_controller.py` が受け持つので、部品が変わっても同じです。
 >
 > **サーバーとの通信の分担**: `WSClient` は WebSocket の接続・再接続・送信キューだけを持ち、
 > どのトピックをどの形で送るか（ハンドシェイク、prefix、notice）は `ServerLink` が持ちます。
@@ -1522,7 +1543,7 @@ sequenceDiagram
     participant main
     participant Config
     participant WiFi as wifi_manager
-    participant PCA as I2C / PCA9685
+    participant PCA as Servos（I2C / PCA9685）
     participant WSClient
     participant Robot
     participant HTTP as ConfigHTTPServer
@@ -1531,9 +1552,9 @@ sequenceDiagram
     Config-&gt;&gt;Config: _load() — config.json を読み DEFAULTS とマージ
     main-&gt;&gt;WiFi: connect(cfg)
     WiFi--&gt;&gt;main: WLAN オブジェクト
-    main-&gt;&gt;PCA: I2C() + PCA9685()（未接続ならサーボ機能なし）
+    main-&gt;&gt;PCA: Servos(cfg)（未接続ならサーボ機能なし）
     main-&gt;&gt;WSClient: WSClient(server.host, server.port, "/", on_message, on_connect)
-    main-&gt;&gt;Robot: Robot(cfg, pca, ws)
+    main-&gt;&gt;Robot: Robot(cfg, servos, ws)
     main-&gt;&gt;main: improv.start()（Wi-Fi 未接続のときだけ BLE で設定を受け付ける）
     main-&gt;&gt;WSClient: create_task(ws.run())  ← サーバーへ接続（自動再接続）
     main-&gt;&gt;HTTP: create_task(ConfigHTTPServer(robot, http.port).run())
@@ -1627,7 +1648,7 @@ sequenceDiagram
     loop 20 ms ごと (servo_follower タスク)
         JointGroup-&gt;&gt;JointGroup: deadline 到達 → _target 更新
         JointGroup-&gt;&gt;JointGroup: max_speed 制限で _current を _target に近づける
-        JointGroup-&gt;&gt;PCA9685: set_us(channel, us)
+        JointGroup-&gt;&gt;Servos: write(spec, angle)
     end
 </pre>
 
@@ -1656,7 +1677,7 @@ sequenceDiagram
             JointGroup-&gt;&gt;JointGroup: _target を該当ポイントの角度に更新
         end
         JointGroup-&gt;&gt;JointGroup: max_speed 制限で _current を _target に追従
-        JointGroup-&gt;&gt;PCA9685: set_us(channel, us)
+        JointGroup-&gt;&gt;Servos: write(spec, angle)
     end
 </pre>
 
@@ -1834,15 +1855,15 @@ ESP32 はエンコーダのホイール速度を送るだけで、x/y/θ への�
 
 <pre class="mermaid">
 sequenceDiagram
-    participant QuadEncoder
+    participant Encoder
     participant WheelPublisher
     participant DiffDrive
     participant Robot
     participant Brain as サーバー
 
     loop 1/publish_rate 秒ごと (デフォルト 20 Hz)
-        WheelPublisher-&gt;&gt;QuadEncoder: enc_left.read_and_reset()
-        WheelPublisher-&gt;&gt;QuadEncoder: enc_right.read_and_reset()
+        WheelPublisher-&gt;&gt;Encoder: enc_left.read_and_reset()
+        WheelPublisher-&gt;&gt;Encoder: enc_right.read_and_reset()
         WheelPublisher-&gt;&gt;WheelPublisher: count → 距離 → 速度 (m/s)、実 dt を計測
         WheelPublisher-&gt;&gt;DiffDrive: update_speed(v_l, v_r, dt)
         DiffDrive-&gt;&gt;DiffDrive: 車輪ごとに duty = ff·目標 + kp·誤差 + I（I += ki·誤差·dt）
