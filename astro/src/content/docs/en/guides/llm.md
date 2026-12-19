@@ -101,12 +101,12 @@ What you say next is sent to the LLM. With **Speak** on, smabo reads the reply a
 When the buttons are hidden, double-tap the screen to show them.
 :::
 
-Choose where speech is recognized under **Config** → **LLM (conversation and MCP)** → **Speech recognition**.
+Choose where speech is recognized under **Config** → **Phone (smabo-app)** → **Voice**.
 
 | Where | What happens |
 | --- | --- |
 | The phone (free) | Speech is recognized inside the phone |
-| An outside service | The audio is sent to the service, and the recognized text goes to the LLM |
+| An outside service | The audio is sent to the service, and the recognized text goes to the LLM. A paid service charges each time you talk, even while the LLM is off |
 | Send to an extension | The audio is sent on `/speech/audio`, and the text that comes back on `/speech/recognized` with the same id goes to the LLM |
 
 ### Talk in text
@@ -135,7 +135,7 @@ With tools, the LLM can do more than talk. Tools are functions an LLM can call. 
 
 ### Show the camera, move the robot
 
-`look`, `get_detections`, `get_location` and the tools that move the robot are off at first. To use them, turn them on under **Config** → **LLM (conversation and MCP)** → **What the LLM may do**.
+`look`, `get_detections`, `get_location` and the tools that move the robot are off at first. To use them, turn them on under **Config** → **What the LLM and MCP may do**.
 
 | Setting | What it does |
 | --- | --- |
