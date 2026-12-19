@@ -4,6 +4,10 @@ smabo プロジェクトの公式サイト（GitHub Pages）。
 
 公開URL: <https://smabo-smartphone-robot.github.io/>
 
+<p align="center">
+  <a href="https://smabo-smartphone-robot.github.io/"><img src="docs/images/site.webp" alt="smabo の公式サイトのトップページ" width="720"></a>
+</p>
+
 サイトは [Astro Starlight](https://starlight.astro.build) で作っています。原稿・設定・画像はすべて [astro/](astro/) にあります（書き方とコマンドは [astro/README.md](astro/README.md)）。
 
 ```
