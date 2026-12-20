@@ -10,7 +10,7 @@ description: "smabo（スマホロボット）システム全体の構成と、s
 - **認証**: なし（LAN 内利用前提。ペアリングやパスワードはない）
 - **更新日**: 2026-12-20
 
-> 本ドキュメントは、smabo システム全体の構成（[システム全体構成](#システム全体構成) / [コンポーネント概要](#コンポーネント概要) / [画像処理](#画像処理物体検出と追従) / [LLM と MCP](#llm-と-mcp) / [ガイド別のシーケンス図](#ガイド別のシーケンス図)）と、
+> 本ドキュメントは、smabo システム全体の構成（[システム全体構成](#システム全体構成) / [コンポーネント概要](#コンポーネント概要) / [画像処理](#画像処理物体検出と追従) / [LLM と MCP](#llm-と-mcp) / [セキュリティ](#セキュリティ) / [ガイド別のシーケンス図](#ガイド別のシーケンス図)）と、
 > 各コンポーネントのうち最も実装詳細の多い **smabo-esp32（ファームウェア）の詳細**（§1〜§8）をまとめます。
 
 ---
@@ -36,7 +36,7 @@ smabo-ros は、サーバーにつなぐ外部のプログラムの 1 つの例�
 | smabo-app | **サーバー**、smabo の「顔（目）」、スマホセンサ（IMU / GPS / カメラ）、音声認識・発話、画像処理、オドメトリ積分、LLM との会話と MCP サーバー、smabo-web の配信 | Flutter（スマートフォン）。サーバーは純粋な Dart のパッケージ `smabo_hub` | **サーバー**（`ws://<スマホ>:9090/`）。アプリ自身も `/app` prefix のクライアントとしてつなぐ。設定の REST は `:8081` |
 | smabo-web | 制御 UI・テレメトリ可視化・設定 | React / TypeScript（ブラウザ） | WS クライアント（`/web` prefix）＋ サーバーの HTTP API（`/devices/…`・`/llm/…`）。外部端末は、サーバーが知らせる一覧だけを扱う |
 | smabo-esp32 | アクチュエータ制御・センサ取得 | MicroPython（ESP32） | WS クライアント（`/esp32` prefix）＋ 設定の REST（`:80`） |
-| smabo-ros | ROS 2 との橋渡し（Nav2 / MoveIt2）。任意 | ROS 2 Humble（Docker、PC） | WS クライアント（`/ext` prefix、`smabo_ros_bridge`）。自分の画面（Navigation / Motion Plan、`:9091`）と、その画面用の rosbridge（`:9090`）も開く |
+| smabo-ros | ROS 2 との橋渡し（Nav2 / MoveIt2）。任意 | ROS 2 Jazzy（Docker、PC） | WS クライアント（`/ext` prefix、`smabo_ros_bridge`）。自分の画面（Navigation / Motion Plan、`:9091`）と、その画面用の rosbridge（`:9090`）も開く |
 | smabo-sim | 実機なしで ESP32 とスマホの代わりをするシミュレータ | Python | ESP32・スマホと同じ（WS クライアント＋ REST） |
 | smabo-protocol | トピック表（誰が何を送り、何を受け取るか）の一次情報 | JSON ＋ 生成スクリプト | ―（各リポジトリに写しを生成） |
 
@@ -69,6 +69,7 @@ graph TB
 | 接続手順 | 接続 → 送るトピックを `advertise`、読むトピックを `subscribe` → 送信元 prefix 付きで `publish` → `/hello` を 1 回送る（[接続と役割の判別](#接続と役割の判別)） |
 | 設定系 | ESP32（`:80`）とスマホ（`:8081`）がそれぞれ REST API を持つ。smabo-web はサーバーの `/devices/esp32/…`・`/devices/app/…` へ送り、サーバーが機器へ**中継**する |
 | 認証 | なし（信頼済み LAN 内利用前提）。同じ Wi-Fi にいる機器なら、どれでもつながる |
+| 接続元の確認 | ブラウザのページは、LAN の中で開いたもの（`Origin` が LAN のアドレスか名前）だけを受け付ける。ほかのサイトのページや、`Host` が LAN の名前でない接続（DNS リバインディング）は 403。WebSocket・REST・MCP のすべてと、ESP32・スマホ・smabo-ros の REST・rosbridge に共通（[セキュリティ](#セキュリティ)） |
 
 ### 接続と役割の判別
 
@@ -113,7 +114,7 @@ smabo-web は ESP32・スマホの設定（config / mode）をサーバーの
 | 機器が未接続 | 機器がサーバーにつながっていないときは `504 device_offline`。中継は 5 秒で打ち切る |
 | 例外 | Bluetooth の Wi-Fi 設定（Improv）は、smabo-web が機器へ直接送る |
 
-各機器の REST API は CORS を開いているので、ブラウザから直接呼ぶこともできます。
+各機器の REST API は、LAN の中で開いたページからなら、ブラウザから直接呼ぶこともできます。
 
 設定を変えるときの流れ:
 
@@ -220,8 +221,8 @@ flowchart LR
 | `/phone/config_url` | `std_msgs/msg/String` | app | web | スマホの設定 REST API の場所。5 秒ごと |
 | `/ping` | `std_msgs/msg/String` | web | esp32 | WebSocket の往復確認（web → ESP32） |
 | `/pong` | `std_msgs/msg/String` | esp32 | web | /ping の応答（ESP32 → web） |
-| `/range` | `sensor_msgs/msg/Range` | esp32 | web, server, ext | 距離センサー 1 つの値。header.frame_id はセンサーの名前（/sensor_info の name）、range は m。max_range 以上は「何もない」、0 は「当たっている」（バンパーや、床がないことを知らせる段差センサーもこの形で送れる）。種類によらず、サーバーが障害物の手前で止まるために使う。1 秒に 5 回以上送る |
-| `/scan` | `sensor_msgs/msg/LaserScan` | esp32 | web, server, ext | LiDAR の距離。サーバーは web にもそのまま送る（Sensors タブの点群表示用）。サーバーは障害物の手前で止まるためにも使う |
+| `/range` | `sensor_msgs/msg/Range` | esp32 | web, server, ext | 距離センサー 1 つの値。header.frame_id はセンサーの名前（/sensor_info の name）、range は m。null か max_range 以上は「何もない」、0 は「当たっている」（バンパーや、床がないことを知らせる段差センサーもこの形で送れる）。種類によらず、サーバーが障害物の手前で止まるために使う。1 秒に 5 回以上送る |
+| `/scan` | `sensor_msgs/msg/LaserScan` | esp32 | web, server, ext | LiDAR の距離。反射のない方向は null（ROS 2 では +Inf）。サーバーは web にもそのまま送る（Sensors タブの点群表示用）。サーバーは障害物の手前で止まるためにも使う |
 | `/sensor_info` | `smabo_interfaces/msg/SensorInfo` | server | web, server, ext | 距離を測るセンサーの取り付け位置。サーバーが ESP32 の /config の sensors と lidar から作り、変わったときと、相手がつながったときに送る。センサーを持つ機器が自分の一覧を /esp32/sensor_info として送れば、そちらを使う |
 | `/joint_trajectory` | `trajectory_msgs/msg/JointTrajectory` | web, app, ext | esp32, ext（写し /observed/…） | サーボの軌道 |
 | `/speech/audio` | `smabo_interfaces/msg/SpeechAudio` | app | server, ext | 録音した音声（WAV）。スマホで「音声データを外部に送る」を選んだとき、または音声認識をする場所に「機能拡張に送る」を選んだとき。id が付いているものは音声認識の依頼で、外部のプログラムは文字にして同じ id で /speech_to_text に返す |
@@ -578,7 +579,7 @@ flowchart LR
 
 ### smabo-ros
 
-ROS 2 が必要な機能（Nav2・MoveIt2）のための、任意のコンポーネントです（ROS 2 Humble、Docker、PC）。
+ROS 2 が必要な機能（Nav2・MoveIt2）のための、任意のコンポーネントです（ROS 2 Jazzy、Docker、PC）。
 `smabo_ros_bridge` の `hub_bridge` が smabo-app のサーバーに `/ext` のクライアントとしてつなぎ、
 smabo のトピックを ROS 2 のトピックに変換します（[カチャカ](https://github.com/pf-robotics/kachaka-api)の ROS 2 ブリッジと同じ考え方）。
 ナビゲーションと動作計画は、smabo-ros が自分で配る画面（Navigation / Motion Plan、リポジトリの `web/`）で操作します。
@@ -604,9 +605,9 @@ flowchart LR
 | `robot_manager` | ナビゲーション・動作計画を、操作画面からそれぞれ別々に開始・停止する。動いている機能のモデルを合わせた URDF を robot_state_publisher に渡し、状態を `/robot/state`（`RobotState`）で知らせる。指令はサービス（`/robot/start_stack`・`/robot/stop_stack`・`/robot/reload_stack`・`/robot/set_model`）で受け、終わってから結果を返す |
 | `stack_runner` | nav・plan のコンテナの中で、開始された機能（Nav2・MoveIt2）を、その機能のモデルで起動・停止する |
 | `nav_manager` | Navigation の中で、SLAM（Cartographer）と地図上の自己位置推定（AMCL）を切り替え、地図を保存。指令はサービス（`/nav/start_mapping`・`/nav/save_map`・`/nav/start_navigation`・`/nav/stop`）で受け、終わってから結果を返す |
-| `servo_trajectory_bridge` | MoveIt2 の軌道を `/joint_trajectory` として ESP32 へ渡す |
+| `servo_trajectory_bridge` | MoveIt2 の軌道を `/joint_trajectory` として ESP32 へ渡し、`/joint_states` を見て結果を返す。軌道の終わりから 2 秒以内に、全部の関節が目標の ±0.05 rad に入れば成功、入らなければ `GOAL_TOLERANCE_VIOLATED`。知らない関節の指令は `INVALID_JOINTS` |
 | `llm_tools` | Nav2・MoveIt2 を、smabo-app の LLM のツールとして登録する |
-| `webrtc_camera_node` | smabo-app の WebRTC 映像を終端し、`sensor_msgs/Image`（`/camera/image_raw`）を出す（自分のノードで画像を扱うための入口） |
+| `webrtc_camera_node` | smabo-app の WebRTC 映像を終端し、`sensor_msgs/Image`（`/camera/image_raw`）と `sensor_msgs/CameraInfo`（`/camera/camera_info`）を出す（自分のノードで画像を扱うための入口）。frame は `camera_optical_frame` |
 
 smabo-ros は **core**・**nav**（Nav2）・**plan**（MoveIt2）の 3 つのコンテナに分かれ、どれも起動したままです。
 ナビゲーションと動作計画は、操作画面の各タブで別々に開始・停止します。片方を開始しても、もう片方は止まらないので、
@@ -1006,10 +1007,10 @@ smabo-web → smabo-app。`std_msgs/String` の `data` に設定 JSON（文字�
 
 ```json
 {
-  "header": {"stamp": {"sec": 0, "nanosec": 0}, "frame_id": "camera"},
+  "header": {"stamp": {"sec": 0, "nanosec": 0}, "frame_id": "camera_optical_frame"},
   "source_img_width": 640, "source_img_height": 480,
   "detections": [{
-    "header": {"stamp": {"sec": 0, "nanosec": 0}, "frame_id": "camera"},
+    "header": {"stamp": {"sec": 0, "nanosec": 0}, "frame_id": "camera_optical_frame"},
     "bbox": {"center": {"position": {"x": 320.0, "y": 180.0}, "theta": 0.0},
              "size_x": 96.0, "size_y": 96.0},
     "results": [{"hypothesis": {"class_id": "face", "score": 0.92}}]
@@ -1250,7 +1251,79 @@ smabo-ros は、Nav2・MoveIt2 の動作中に `where_am_i`・`remember_place`�
 API キーは、スマホでは Android の Keystore・iOS の Keychain で暗号化して保存します（PC ではファイル。持ち主だけが読める権限）。
 読み出しでは返さず、設定済みかどうかと末尾 4 文字だけを返します。
 
-> サーバーには認証がないので、同じ Wi-Fi にいる機器は、LLM の設定の変更も MCP サーバーの利用もできます。
+> サーバーには認証がないので、同じ Wi-Fi にいる機器は、LLM の設定の変更も MCP サーバーの利用もできます。ほかのサイトのページからはできません。
+
+## セキュリティ
+
+smabo は、**信頼できる人だけが使う Wi-Fi** の中で動かす前提です。
+守るのは、ロボットの操作（走行・サーボ）、カメラ・マイク・位置、Wi-Fi のパスワード、API キーです。
+
+攻撃の名前は、[OWASP の攻撃の一覧](https://owasp.org/www-community/attacks/)・[OWASP IoT](https://owasp.org/www-project-internet-of-things/)・[ROS 2 の脅威モデル](https://design.ros2.org/articles/ros2_threat_model.html) などで使われるものです。決まった名前がないものは、内容で書いています。
+
+| 状態 | 意味 |
+|---|---|
+| 対応済み | 防ぐ処理がある |
+| 一部対応 | 防げない場合が残っている |
+| 未対応 | 防ぐ処理がない。前提（信頼できる Wi-Fi）で避ける |
+| 対応不要 | 攻撃の対象になるものが smabo にないか、smabo の外で守るもの |
+
+<div class="attacks">
+
+### Web と API
+
+| 攻撃 | 状態 | 内容 |
+|---|---|---|
+| CSRF（クロスサイトリクエストフォージェリ） | 対応済み | ほかのサイトのページからの REST・MCP は、`Origin` を確かめて 403 |
+| CSWSH（クロスサイト WebSocket ハイジャック） | 対応済み | サーバーと smabo-ros の rosbridge は、WebSocket でも `Origin` を確かめて 403 |
+| DNS リバインディング | 対応済み | `Host` が IP アドレスか LAN の中の名前でなければ 403 |
+| パストラバーサル | 対応済み | 画面のファイル・地図・ロボットのモデルは、決まったフォルダーの外を読み書きしない |
+| Zip Slip・Zip 爆弾 | 対応済み | ロボットのパッケージの zip は、中のパス・ファイル数（2000 まで）・展開後の大きさ（64 MB まで）を確かめる |
+| XXE（XML 外部エンティティ参照）・Billion Laughs | 対応済み | URDF・SRDF を読む XML パーサー（expat）が拒否する |
+| OS コマンドインジェクション | 対応済み | 外のプログラムは、シェルを通さず引数の配列で起動する |
+| 安全でないデシリアライゼーション | 対応済み | 受け取るのは JSON と、`yaml.safe_load` で読む YAML だけ |
+| XSS（クロスサイトスクリプティング） | 対応済み | smabo-web と smabo-ros の画面は React で文字として表示し、HTML として差し込まない |
+| クリックジャッキング | 一部対応 | サーバーが配る画面は `X-Frame-Options: SAMEORIGIN`。smabo-ros の画面（`:9091`）にはない |
+| SSRF（サーバーサイドリクエストフォージェリ） | 一部対応 | 中継の行き先は ESP32 とスマホだけ。LLM と音声認識のアドレスは、同じ Wi-Fi の機器が自由に変えられる |
+| SQL インジェクション | 対応不要 | データベースを使っていない |
+| ブルートフォース・パスワードリスト攻撃 | 対応不要 | ログインもパスワードもない（下の「不正アクセス」を参照） |
+| セッションハイジャック・セッション固定 | 対応不要 | ログインの状態も Cookie も持たない |
+
+### ネットワーク
+
+| 攻撃 | 状態 | 内容 |
+|---|---|---|
+| 不正アクセス（認証なし） | 未対応 | 同じ Wi-Fi の機器は、どれでも操作・設定の変更・LLM の利用ができる |
+| なりすまし（スプーフィング） | 未対応 | `/hello` の役割と mDNS の名前は、本物かを確かめていない |
+| 盗聴（スニッフィング） | 未対応 | `http`・`ws` で暗号化していない。画面で入力した API キーも、Wi-Fi の中をそのまま流れる。サーバーからクラウドの LLM へは、設定のアドレスが `https` なら暗号化される |
+| 中間者攻撃（MITM）・リプレイ攻撃 | 未対応 | 通信が途中で書き換えられたり、送り直されたりしたことを見分けられない |
+| DoS（サービス拒否）・DDoS | 未対応 | サーバーと ESP32 に、接続数・大きさ・回数の上限がない。指令が途絶えたときは、ウォッチドッグが車輪を止める |
+| DDS への割り込み（ROS 2） | 未対応 | smabo-ros は SROS 2（DDS の認証と暗号化）を使っていない |
+| インターネットからの直接の侵入 | 対応不要 | 外に公開しない。ルーターでポートを開けないこと |
+| Wi-Fi への攻撃（偽アクセスポイント・認証解除・電波妨害） | 対応不要 | ルーターと OS の側で守るもの。WPA2 / WPA3 と、推測されにくいパスワードを使う |
+
+### LLM と MCP
+
+| 攻撃 | 状態 | 内容 |
+|---|---|---|
+| プロンプトインジェクション | 一部対応 | 体を動かす・カメラ・位置は、最初は許可しない。許可したあとは、カメラに写った文字などの指示に LLM が従うことを防ぎきれない |
+| 過剰な権限（Excessive Agency） | 対応済み | 許可はツールの層で確かめる。LLM の指示でも、走行とサーボには上限が、走行には障害物の手前での停止が効く |
+| 際限のない消費（Unbounded Consumption） | 一部対応 | 1 回の発話でのツールの往復に上限（`max_steps`）がある。会話の回数や料金には上限がない |
+| ツールポイズニング | 未対応 | 同じ Wi-Fi の機器は、どれでもツールを登録できる。説明文は LLM にそのまま渡る |
+| API キーの盗み出し | 一部対応 | 読み出しでは末尾 4 文字だけを返し、接続先を変えるとキーを消す。画面で入力するときの盗聴は防げない |
+| 学習データの汚染・モデルの盗用 | 対応不要 | smabo はモデルの学習も配布もしない |
+
+### 端末と配布物
+
+| 攻撃 | 状態 | 内容 |
+|---|---|---|
+| 偽のアプリでの上書き | 一部対応 | 配布用の鍵で APK に署名できる。鍵がないときはデバッグ用の鍵で署名し、警告を出す |
+| サプライチェーン攻撃 | 一部対応 | 画面の依存は `package-lock.json` で固定し、`npm ci` で入れる。弱点の自動の検査はない |
+| 悪意のあるロボットのパッケージ | 一部対応 | zip の形と URDF を確かめる。xacro や設定の中身が安全かは見分けられないので、信頼できる人のものだけを使う |
+| Bluetooth からの設定の書き換え | 一部対応 | 受け付けるのは、起動時に Wi-Fi につながらない間だけ。その間は、近くの誰でも設定できる。`improv.enabled: false` で止められる |
+| 物理的な攻撃（本体からの読み出し） | 未対応 | ESP32 の `config.json` の Wi-Fi のパスワードは暗号化していない。手放すときは消す |
+| OTA（無線での更新）の乗っ取り | 対応不要 | ESP32 に OTA の機能がない。書き込みは USB だけ |
+
+</div>
 
 ---
 
@@ -2193,12 +2266,17 @@ sequenceDiagram
     tb-&gt;&gt;srv: /joint_trajectory（軌道の全部の点。hub_bridge 経由）
     srv-&gt;&gt;esp: /joint_trajectory
     Note over esp: 各点の時刻に合わせてアームを動かす
-    Note over tb: 軌道の時間が過ぎるまで待つ
-    tb--&gt;&gt;mg: 成功
+    esp-&gt;&gt;srv: /joint_states（関節の今の角度）
+    srv-&gt;&gt;tb: /joint_states（hub_bridge 経由）
+    alt 軌道の終わりから 2 秒以内に、全部の関節が目標に着いた
+        tb--&gt;&gt;mg: 成功
+    else 着かない
+        tb--&gt;&gt;mg: 失敗（GOAL_TOLERANCE_VIOLATED と、ずれた関節）
+    end
     mg--&gt;&gt;ui: 結果
 </pre>
 
-サーボは実際の角度を返さないので、成功は「軌道の時間が過ぎた」という意味です。
+SG90 などのサーボは実際の角度を返さず、ESP32 の `/joint_states` はサーボに出している角度です。そのため、成功は「ESP32 が目標の角度まで動かした」という意味で、アームが物に引っかかったことまではわかりません。
 
 ### ガイド: LLM
 
@@ -2844,7 +2922,7 @@ sequenceDiagram
 
 > `time_from_start` は `load_trajectory()` 呼び出し時刻からの相対時間です。
 > 各ポイントへの移動は `max_speed` (deg/s) の上限内でなめらかに追従します。
-> smabo-ros では `servo_trajectory_bridge` が MoveIt2 の軌道をこの形で送り、軌道の時間が過ぎたら成功を返します。
+> smabo-ros では `servo_trajectory_bridge` が MoveIt2 の軌道をこの形で送り、`/joint_states` で目標に着いたことを確かめてから成功を返します。
 
 ---
 
@@ -3282,7 +3360,7 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
     "scan_time": 0.1,
     "range_min": 0.05,
     "range_max": 12.0,
-    "ranges": ["…lidar.bins 個の距離 (m)。0.0 は反射なし…"]
+    "ranges": ["…lidar.bins 個の距離 (m)。null は反射なし…"]
   }
 }
 ```
@@ -3310,7 +3388,7 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 ```
 
 > 設定の `sensors` にあるセンサーごとに、`rate`（既定 10 Hz）で送ります。`header.frame_id` は設定に書いた名前です。
-> 範囲内に何もないときは `range` が `max_range` に、当たっているときは 0 になります。センサーが答えないときは送りません。
+> 範囲内に何もないときは `range` が `null` に、当たっているときは 0 になります。センサーが答えないときは送りません。
 
 #### `/config` — `std_msgs/String`
 
@@ -3370,7 +3448,7 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 > - `POST /config` は送った部分だけを deep-merge します（省略したキーは変更なし）。`wifi.password` が `"****"` のときは無視するので、`GET` した内容をそのまま送り返してもパスワードは消えません。
 > - `POST /mode` の `modes` は部分指定可。未指定のモードは現在値を維持します。`dc_drive` と `encoder_drive` は同時 `true` にできません（`encoder_drive` が優先）。
 > - 本文が JSON でなければ 400、知らないパスは 404。
-> - CORS はすべて許可します（ブラウザから直接呼ぶこともできます）。
+> - ブラウザからは、LAN の中で開いたページだけが呼べます（その `Origin` を CORS で許可）。ほかのサイトのページには 403 を返します。
 
 ---
 
