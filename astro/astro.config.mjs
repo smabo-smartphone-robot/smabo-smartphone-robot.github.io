@@ -8,8 +8,7 @@ import partytown from '@astrojs/partytown';
 // English lives under /en/ (/en/, /en/guides/…).
 export default defineConfig({
 	site: 'https://smabo-smartphone-robot.github.io',
-	// Pages that moved: smabo-brain is no longer used (smabo-app runs the
-	// server), and brain-ros was renamed smabo-ros.
+	// Links from outside to these addresses still work.
 	redirects: {
 		'/guides/smabo-brain': '/guides/smabo-app/',
 		'/en/guides/smabo-brain': '/en/guides/smabo-app/',
@@ -77,7 +76,7 @@ export default defineConfig({
 				{ tag: 'script', attrs: { src: '/js/site.js', defer: true } },
 			],
 			// Grouped and ordered like the roadmap (roadmap.js). The design doc
-			// (/architecture/design/) is reached by URL only, as before, and so is
+			// (/architecture/design/) is reached by URL only, and so is
 			// the LLM guide (/guides/llm/) for now.
 			sidebar: [
 				{

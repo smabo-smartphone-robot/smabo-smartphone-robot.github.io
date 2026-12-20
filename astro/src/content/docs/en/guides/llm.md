@@ -107,7 +107,7 @@ Choose where speech is recognized under **Config** → **Phone (smabo-app)** →
 | --- | --- |
 | The phone (free) | Speech is recognized inside the phone |
 | An outside service | The audio is sent to the service, and the recognized text goes to the LLM. A paid service charges each time you talk, even while the LLM is off |
-| Send to an extension | The audio is sent on `/speech/audio`, and the text that comes back on `/speech/recognized` with the same id goes to the LLM |
+| Send to an extension | The audio is sent on `/speech/audio`, and the text that comes back on `/speech_to_text` with the same id goes to the LLM |
 
 ### Talk in text
 
