@@ -256,3 +256,9 @@ mobile-starlight-toc nav > ul > li:first-child { display: none; }
 	white-space: pre;
 	font-family: var(--sl-font);
 }
+
+/* the attack tables of the design doc: the status stays on one line */
+.attacks td:nth-child(2),
+.attacks th:nth-child(2) {
+  white-space: nowrap;
+}
