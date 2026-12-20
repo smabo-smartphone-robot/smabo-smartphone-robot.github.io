@@ -4,7 +4,7 @@ import { defineRouteMiddleware, type StarlightRouteData } from '@astrojs/starlig
 
 const BASE = '/architecture/design/';
 const PAGES: [string, [string, string][]][] = [
-	['全体', [['', 'はじめに'], ['communication', '通信のしくみ'], ['topics', 'トピック一覧'], ['messages', 'メッセージの形']]],
+	['全体', [['', 'はじめに'], ['communication', '通信のしくみ'], ['topics', 'トピック一覧'], ['messages', 'メッセージの形'], ['deployment', '動かす場所の構成'], ['limits', '制限と残っている課題']]],
 	['機能', [['robot-info', '関節・走行・センサー'], ['vision', '画像処理'], ['speech', '音声'], ['llm', 'LLM と MCP'], ['security', 'セキュリティ']]],
 	['部品', [['components', '各部品の中身'], ['smabo-ros', 'smabo-ros'], ['smabo-ros-tuning', 'smabo-ros の調整']]],
 	['ESP32', [['esp32', '構成'], ['esp32-flows', '動き'], ['esp32-protocol', '通信'], ['esp32-config', '設定'], ['esp32-hardware', 'ハードウェア']]],

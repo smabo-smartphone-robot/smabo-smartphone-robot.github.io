@@ -558,7 +558,7 @@ sequenceDiagram
     Note over atk,llm: 【今の smabo で防げない場合】
         loop 何度でも
             atk-&gt;&gt;srv: 発話
-            srv-&gt;&gt;llm: 呼び出し（回数や料金の上限はない）
+            srv-&gt;&gt;llm: 呼び出し（1 分に 10 回まで。合計の回数と料金の上限はない）
         end
     end
 </pre>

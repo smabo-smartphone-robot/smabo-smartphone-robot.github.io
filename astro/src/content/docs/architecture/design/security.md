@@ -109,7 +109,7 @@ flowchart LR
 |---|---|---|
 | [プロンプトインジェクション](/architecture/design/security-flows/#プロンプトインジェクション) | <span class="st st-part">一部対応</span> | 体を動かす・カメラ・位置は、最初は許可しない。許可したあとは、カメラに写った文字などの指示に LLM が従うことを防ぎきれない |
 | [過剰な権限（Excessive Agency）](/architecture/design/security-flows/#過剰な権限) | <span class="st st-ok">対応済み</span> | 許可はツールの層で確かめる。LLM の指示でも、走行とサーボには上限が、走行には障害物の手前での停止が効く |
-| [際限のない消費（Unbounded Consumption）](/architecture/design/security-flows/#際限のない消費) | <span class="st st-part">一部対応</span> | 1 回の発話でのツールの往復に上限（`max_steps`）がある。会話の回数や料金には上限がない |
+| [際限のない消費（Unbounded Consumption）](/architecture/design/security-flows/#際限のない消費) | <span class="st st-part">一部対応</span> | 1 回の発話でのツールの往復に上限（`max_steps`）がある。会話は 1 分に 10 回まで。1 日などの合計の回数と、料金には上限がない |
 | [ツールポイズニング](/architecture/design/security-flows/#ツールポイズニング) | <span class="st st-no">未対応</span> | 同じ Wi-Fi の機器は、どれでもツールを登録できる。説明文は LLM にそのまま渡る |
 | [API キーの盗み出し](/architecture/design/security-flows/#api-キーの盗み出し) | <span class="st st-part">一部対応</span> | 読み出しでは末尾 4 文字だけを返し、接続先を変えるとキーを消す。画面で入力するときの盗聴は防げない |
 | 学習データの汚染・モデルの盗用 | <span class="st st-na">対応不要</span> | smabo はモデルの学習も配布もしない |
