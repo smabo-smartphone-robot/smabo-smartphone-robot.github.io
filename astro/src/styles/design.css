@@ -106,6 +106,7 @@
 
 @media (max-width: 50rem) {
 	/* a table scrolls sideways rather than squeezing its text to a few letters a line */
+	.points ~ :is(table, details, .attacks) td:first-child { min-width: 7.5rem; }
 	.points ~ :is(table, details, .attacks) td:nth-child(2) { min-width: 9rem; }
 	.points ~ :is(table, details, .attacks) td:nth-child(n + 3):last-child { min-width: 12rem; }
 	.sl-markdown-content .tally { grid-template-columns: repeat(2, 1fr); }
