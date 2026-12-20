@@ -26,6 +26,8 @@ export default defineConfig({
 			title: 'smabo',
 			// Fail the build on broken links between pages and to headings.
 			plugins: [starlightLinksValidator()],
+			// The design document's own sidebar.
+			routeMiddleware: './src/designSidebar.ts',
 			favicon: '/favicon.ico',
 			// Page title with the guide's one-line summary under it.
 			components: {
@@ -48,6 +50,7 @@ export default defineConfig({
 				'./src/styles/smabo.css',
 				'./src/styles/roadmap.css',
 				'./src/styles/sysmap.css',
+				'./src/styles/design.css',
 			],
 			head: [
 				// Google Search Console ownership (carried over from the old site)

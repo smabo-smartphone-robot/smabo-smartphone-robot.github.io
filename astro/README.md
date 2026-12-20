@@ -9,11 +9,12 @@ smabo の製作ガイドと設計書のサイトです。[Astro Starlight](https
 | 日本語ガイド | `src/content/docs/guides/<id>.md` | `/guides/<id>/` |
 | 英語ガイド | `src/content/docs/en/guides/<id>.md` | `/en/guides/<id>/` |
 | トップページ | `src/content/docs/index.md`、`src/content/docs/en/index.md` | `/`、`/en/` |
-| 設計書 | `src/content/docs/architecture/design.md` | `/architecture/design/` |
+| 設計書 | `src/content/docs/architecture/design.mdx`（はじめに）と `architecture/design/<ページ>.md` | `/architecture/design/`、`/architecture/design/<ページ>/` |
 | 下書き（公開されません） | `drafts/`（準備中ガイド、`system.md`） | ― |
 | 組み立て動画ページのひな形 | `templates/assembly-viewer-template.html` | ― |
 
 - ガイド一覧（サイドバー）の並びとグループは `astro.config.mjs` の `sidebar` で設定します（ロードマップと同じ順）。
+- 設計書の目次（サイドバー）は `src/designSidebar.ts` で設定します。ページを足したら、ここにも足します。「はじめに」の動く図は `src/components/FlowPlayer.astro` です。
 - 画像・動画・配線図・組み立て動画は `public/` の `images/`、`video/`、`fritzing/`、`assembly_movie/` に置きます。
 - ロードマップ図・構成図の描画、起動手順ポップアップ、Mermaid の描画は `public/js/` のスクリプトが行います。
 

@@ -9,6 +9,38 @@
 
 (function () {
   if (!document.querySelector('pre.mermaid')) return;
+
+  // A button on each diagram shows it at full size over the page.
+  function enlargeable() {
+    const box = document.createElement('dialog');
+    box.className = 'diagram-box';
+    box.setAttribute('aria-label', '図の拡大');
+    box.innerHTML = '<button type="button">閉じる</button><div tabindex="0"></div>';
+    const view = box.querySelector('div');
+    box.querySelector('button').addEventListener('click', () => box.close());
+    box.addEventListener('click', (e) => e.target === box && box.close());
+    // the drawing itself is moved, not copied: its styles and arrowheads refer to ids
+    let home = null;
+    box.addEventListener('close', () => { home.append(view.firstChild); document.body.style.overflow = ''; });
+    document.body.append(box);
+    document.querySelectorAll('pre.mermaid').forEach((pre) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'diagram not-content';
+      pre.replaceWith(wrap);
+      const open = document.createElement('button');
+      open.type = 'button';
+      open.textContent = '拡大';
+      open.addEventListener('click', () => {
+        home = pre;
+        view.append(pre.querySelector('svg'));
+        document.body.style.overflow = 'hidden';
+        box.showModal();
+        view.scrollTo(0, 0);
+      });
+      wrap.append(open, pre);
+    });
+  }
+
   import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs')
     .then(({ default: mermaid }) => {
       mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'loose', fontFamily: 'inherit' });
@@ -25,7 +57,9 @@
         const w = b.width + PAD * 2;
         svg.setAttribute('viewBox', `${b.x - PAD} ${b.y - PAD} ${w} ${b.height + PAD * 2}`);
         svg.style.maxWidth = `${w}px`;
+        svg.style.setProperty('--drawn', `${w}px`); // design.css: never drawn much smaller than this
       });
+      enlargeable();
     })
     .catch((e) => console.error('Mermaid failed to load:', e));
 })();
