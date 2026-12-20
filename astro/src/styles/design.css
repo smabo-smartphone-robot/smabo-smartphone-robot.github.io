@@ -1,0 +1,168 @@
+/* The design document (/architecture/design/). */
+
+/* a page's main points, first */
+.sl-markdown-content .points {
+	border: 1px solid var(--sl-color-hairline);
+	border-inline-start: 4px solid var(--sl-color-accent);
+	border-radius: 10px;
+	padding: 1rem 1.25rem;
+	background: var(--sl-color-bg-nav);
+}
+.sl-markdown-content .points > p { margin: 0; color: var(--sl-color-text-accent); }
+.sl-markdown-content .points > ul { margin-top: 0.4rem; }
+
+/* the parts, as cards */
+.sl-markdown-content .parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 0.9rem; }
+.sl-markdown-content .parts > * { margin: 0; }
+.sl-markdown-content .parts p { display: contents; }
+.sl-markdown-content .parts a {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	column-gap: 0.75rem;
+	align-content: start;
+	padding: 1rem;
+	border: 1px solid var(--sl-color-hairline);
+	border-radius: 12px;
+	background: var(--sl-color-bg-nav);
+	color: var(--sl-color-text);
+	text-decoration: none;
+	line-height: 1.6;
+	transition: border-color 0.15s ease;
+}
+.sl-markdown-content .parts a:hover { border-color: var(--sl-color-accent); }
+.sl-markdown-content .parts span { grid-row: span 3; font-size: 1.7rem; }
+.sl-markdown-content .parts strong { color: var(--sl-color-white); }
+.sl-markdown-content .parts em { font-style: normal; font-size: 0.95rem; }
+.sl-markdown-content .parts small { color: var(--sl-color-gray-3); }
+
+/* security: states */
+.st {
+	display: inline-block;
+	padding: 0.05rem 0.6rem;
+	border-radius: 6px;
+	font-size: 0.85rem;
+	font-weight: 700;
+	white-space: nowrap;
+	color: var(--c);
+	background: color-mix(in srgb, var(--c) 16%, transparent);
+}
+.st-ok { --c: #1c7a3d; }
+.st-part { --c: #8a5a00; }
+.st-no { --c: #c02b2b; }
+.st-na { --c: #5b6372; }
+:root:not([data-theme="light"]) .st-ok { --c: #7fd69a; }
+:root:not([data-theme="light"]) .st-part { --c: #f2c063; }
+:root:not([data-theme="light"]) .st-no { --c: #ff9a94; }
+:root:not([data-theme="light"]) .st-na { --c: #b3bac8; }
+.sl-markdown-content .tally { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem; }
+.sl-markdown-content .tally > div {
+	margin: 0;
+	padding: 0.6rem;
+	text-align: center;
+	font-size: 0.9rem;
+	border-radius: 10px;
+	color: var(--c);
+	background: color-mix(in srgb, var(--c) 12%, transparent);
+}
+.sl-markdown-content .tally b { display: block; font-size: 1.8rem; line-height: 1.3; }
+
+/* long explanations, opened when wanted */
+.sl-markdown-content details { border: 1px solid var(--sl-color-hairline); border-radius: 10px; padding: 0.6rem 1rem; }
+.sl-markdown-content details > summary { cursor: pointer; font-weight: 600; }
+
+/* a diagram keeps a readable size and scrolls sideways (site.js adds the wrapper) */
+.sl-markdown-content pre.mermaid { overflow-x: auto; }
+.sl-markdown-content pre.mermaid svg { min-width: calc(var(--drawn, 0px) * 0.6); }
+.diagram > button {
+	display: block;
+	margin: 0 0 0.35rem auto;
+}
+.diagram > button, .diagram-box > button {
+	font: inherit;
+	font-size: 0.85rem;
+	padding: 0.2rem 0.8rem;
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 8px;
+	background: var(--sl-color-bg);
+	color: var(--sl-color-text);
+	cursor: pointer;
+}
+.diagram > button:hover, .diagram-box > button:hover { border-color: var(--sl-color-accent); }
+.diagram-box {
+	width: 96vw;
+	height: 94dvh;
+	max-width: none;
+	max-height: none;
+	margin: auto;
+	padding: 0.75rem;
+	border: 0;
+	border-radius: 14px;
+	background: var(--sl-color-bg);
+}
+.diagram-box[open] { display: flex; flex-direction: column; align-items: flex-end; gap: 0.6rem; }
+.diagram-box::backdrop { background: rgba(0, 0, 0, 0.6); }
+.diagram-box > div { flex: 1; min-height: 0; width: 100%; overflow: auto; background: #fff; color: #1d2129; border-radius: 10px; padding: 12px; font-family: var(--sl-font); line-height: 1.5; }
+.diagram-box svg { display: block; width: var(--drawn) !important; max-width: none !important; margin: auto; }
+
+@media (max-width: 50rem) {
+	/* a table scrolls sideways rather than squeezing its text to a few letters a line */
+	.points ~ :is(table, details, .attacks) td:nth-child(2) { min-width: 9rem; }
+	.points ~ :is(table, details, .attacks) td:nth-child(n + 3):last-child { min-width: 12rem; }
+	.sl-markdown-content .tally { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ---- the moving figure (FlowPlayer.astro) ---- */
+.flow {
+	--ws: #2f6fd6; --rest: #2b8a3e; --rtc: #b36b00; --in: #7a8190;
+	margin: 1.5rem 0;
+	padding: 1rem;
+	border: 1px solid var(--sl-color-hairline);
+	border-radius: 14px;
+	background: var(--sl-color-bg-nav);
+}
+:root:not([data-theme="light"]) .flow { --ws: #7aa9f5; --rest: #7fd69a; --rtc: #f2b84b; --in: #aab1bf; }
+.flow .k-ws { --k: var(--ws); }
+.flow .k-rest { --k: var(--rest); }
+.flow .k-rtc { --k: var(--rtc); }
+.flow .k-in { --k: var(--in); }
+.flow-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.flow button {
+	font: inherit;
+	font-size: 0.92rem;
+	padding: 0.4rem 0.85rem;
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 8px;
+	background: var(--sl-color-bg);
+	color: var(--sl-color-text);
+	cursor: pointer;
+}
+.flow button:hover { border-color: var(--sl-color-accent); }
+.flow button:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: 2px; }
+.flow button[aria-pressed="true"] { background: var(--sl-color-accent-low); border-color: var(--sl-color-accent); color: var(--sl-color-white); font-weight: 700; }
+.flow svg { display: block; width: 100%; max-width: 44rem; height: auto; margin: 0.75rem auto; }
+.flow svg text { text-anchor: middle; fill: var(--sl-color-white); font-family: var(--sl-font); }
+.flow-name { font-size: 19px; font-weight: 700; }
+.flow-icon { font-size: 22px; }
+.flow svg .flow-group { font-size: 16px; fill: var(--sl-color-gray-2); }
+.flow-phone { fill: var(--sl-color-accent-low); fill-opacity: 0.45; stroke: var(--sl-color-gray-4); stroke-width: 1.5; }
+.flow-edge { stroke: var(--sl-color-gray-5); stroke-width: 2; }
+.flow-edge.is-on { stroke: var(--k); stroke-width: 4; }
+.flow-node rect { fill: var(--sl-color-bg); stroke: var(--sl-color-gray-4); stroke-width: 1.8; }
+.flow-node.is-on rect { stroke: var(--sl-color-accent); stroke-width: 3.5; }
+.flow-dot { fill: var(--k); stroke: var(--sl-color-bg); stroke-width: 2.5; }
+.flow-dot.is-off { display: none; }
+.flow-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.flow-bar [data-do="play"] { min-width: 6.5rem; }
+.flow-key { display: inline-flex; align-items: center; margin-inline-start: auto; font-size: 0.82rem; color: var(--sl-color-gray-2); }
+.flow-key i { width: 1.3rem; height: 4px; border-radius: 2px; background: var(--k); margin: 0 0.35rem 0 0.8rem; }
+.flow-scene > p { margin: 1rem 0 0; font-weight: 700; }
+.flow-scene ol { margin: 0.75rem 0 0; padding: 0; list-style: none; counter-reset: n; }
+.flow-scene li { counter-increment: n; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.7rem; padding: 0.35rem 0.6rem; border-radius: 8px; line-height: 1.6; }
+.flow-scene li::before { content: counter(n); width: 1.2em; font-variant-numeric: tabular-nums; color: var(--sl-color-gray-3); }
+.flow-scene li b { font-size: 0.92rem; min-width: 11rem; }
+.flow-scene li span { flex: 1 1 14rem; overflow-wrap: anywhere; }
+.flow-scene li small { color: var(--sl-color-gray-3); }
+.flow-scene li.is-on { background: var(--sl-color-accent-low); color: var(--sl-color-white); }
+.flow-scene li.is-on small, .flow-scene li.is-on::before { color: inherit; }
+.flow.is-live .flow-scene:not(.is-on), .flow.is-live .flow-scene > p { display: none; }
+.flow:not(.is-live) :is(.flow-tabs, .flow-bar button) { display: none; }

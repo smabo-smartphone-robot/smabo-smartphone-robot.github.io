@@ -1,0 +1,191 @@
+---
+// The design document's first figure: pick a scene and watch where the data goes.
+// Without JavaScript (or with reduced motion) the scenes are plain step lists.
+type Step = { f: string; t: string; s: string; k?: 'ws' | 'rest' | 'rtc' | 'in' };
+const NODES = [
+	{ id: 'person', x: 62, y: 250, w: 92, h: 92, icon: '🙂', label: '人' },
+	{ id: 'web', x: 225, y: 64, w: 150, h: 72, icon: '🖥️', label: 'smabo-web' },
+	{ id: 'ros', x: 225, y: 436, w: 150, h: 72, icon: '🤖', label: 'smabo-ros' },
+	{ id: 'app', x: 430, y: 158, w: 160, h: 72, icon: '😊', label: '顔・センサー' },
+	{ id: 'srv', x: 430, y: 330, w: 160, h: 72, icon: '🔀', label: 'サーバー' },
+	{ id: 'llm', x: 645, y: 64, w: 130, h: 72, icon: '💬', label: 'LLM' },
+	{ id: 'esp', x: 645, y: 330, w: 130, h: 72, icon: '🔌', label: 'ESP32' },
+];
+const SCENES: { id: string; name: string; steps: Step[] }[] = [
+	{ id: 'drive', name: '走らせる', steps: [
+		{ f: 'person', t: 'web', s: 'ジョイスティックを動かす', k: 'in' },
+		{ f: 'web', t: 'srv', s: '走行の指令 /cmd_vel' },
+		{ f: 'srv', t: 'srv', s: '操作権を確かめる（操縦できるのは 1 人だけ）', k: 'in' },
+		{ f: 'srv', t: 'esp', s: '/cmd_vel を渡し、車輪が回る' },
+		{ f: 'esp', t: 'srv', s: '車輪の速度 /wheel_vels（エンコーダ付きのとき）' },
+		{ f: 'srv', t: 'web', s: '計算した位置 /odom を画面へ' },
+	] },
+	{ id: 'sense', name: 'センサーを見る', steps: [
+		{ f: 'esp', t: 'srv', s: 'LiDAR の距離 /scan' },
+		{ f: 'srv', t: 'web', s: '/scan を画面へ' },
+		{ f: 'app', t: 'srv', s: 'スマホの傾き /imu/data・位置 /gps/fix' },
+		{ f: 'srv', t: 'web', s: '/imu/data・/gps/fix を画面へ' },
+		{ f: 'app', t: 'web', s: 'カメラの映像は、サーバーを通さず直接', k: 'rtc' },
+	] },
+	{ id: 'talk', name: '声で話しかける', steps: [
+		{ f: 'person', t: 'app', s: '「右を向いて」', k: 'in' },
+		{ f: 'app', t: 'srv', s: '文字にして /speech_to_text' },
+		{ f: 'srv', t: 'llm', s: '会話と、使えるツールの一覧', k: 'rest' },
+		{ f: 'llm', t: 'srv', s: 'ツール turn を使うと答える', k: 'rest' },
+		{ f: 'srv', t: 'srv', s: '体を動かす許可があるかを確かめる', k: 'in' },
+		{ f: 'srv', t: 'esp', s: '/cmd_vel で、その場で回る' },
+		{ f: 'srv', t: 'llm', s: 'ツールの結果', k: 'rest' },
+		{ f: 'llm', t: 'srv', s: '返事の文', k: 'rest' },
+		{ f: 'srv', t: 'app', s: '/speech/say で読み上げる' },
+	] },
+	{ id: 'config', name: '設定を変える', steps: [
+		{ f: 'person', t: 'web', s: '値を変えて「保存」を押す', k: 'in' },
+		{ f: 'web', t: 'srv', s: 'POST /devices/esp32/config', k: 'rest' },
+		{ f: 'srv', t: 'esp', s: 'POST /config に中継する', k: 'rest' },
+		{ f: 'esp', t: 'srv', s: '{"ok": true}', k: 'rest' },
+		{ f: 'srv', t: 'web', s: '{"ok": true}', k: 'rest' },
+		{ f: 'esp', t: 'srv', s: '変わったことを知らせる /config' },
+		{ f: 'srv', t: 'web', s: '/config を画面へ。画面は設定を読み直す' },
+	] },
+	{ id: 'nav', name: '目的地まで走る', steps: [
+		{ f: 'person', t: 'ros', s: 'smabo-ros の画面で目的地を選ぶ', k: 'in' },
+		{ f: 'esp', t: 'srv', s: '距離 /scan・車輪の速度 /wheel_vels' },
+		{ f: 'srv', t: 'ros', s: '/scan・位置 /odom' },
+		{ f: 'ros', t: 'ros', s: 'Nav2 が道すじを決める', k: 'in' },
+		{ f: 'ros', t: 'srv', s: '走行の指令 /cmd_vel' },
+		{ f: 'srv', t: 'esp', s: '/cmd_vel を渡し、車輪が回る' },
+	] },
+];
+const at = (id: string) => NODES.find((n) => n.id === id)!;
+const name = (id: string) => at(id).label;
+// where the line between two boxes meets their edges
+function edge(a: string, b: string) {
+	const cut = (p: any, q: any) => {
+		const dx = q.x - p.x, dy = q.y - p.y;
+		const k = Math.min((p.w / 2 + 5) / Math.abs(dx || 1e-9), (p.h / 2 + 5) / Math.abs(dy || 1e-9));
+		return [p.x + dx * k, p.y + dy * k];
+	};
+	const [x1, y1] = cut(at(a), at(b)), [x2, y2] = cut(at(b), at(a));
+	return { x1, y1, x2, y2 };
+}
+const pairs = [...new Set(SCENES.flatMap((s) => s.steps).filter((s) => s.f !== s.t).map((s) => [s.f, s.t].sort().join(' ')))]
+	.map((p) => p.split(' '));
+const KIND = { ws: 'WebSocket', rest: 'HTTP', rtc: 'WebRTC', in: '' };
+---
+
+<figure class="flow not-content" data-flow>
+	<div class="flow-tabs" role="group" aria-label="場面">
+		{SCENES.map((s, i) => <button type="button" data-scene={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>{s.name}</button>)}
+	</div>
+	<svg viewBox="0 0 720 500" role="img" aria-label="部品とデータの通り道。順番は下の一覧と同じです。">
+		<rect class="flow-phone" x="338" y="84" width="184" height="306" rx="22" />
+		<text class="flow-group" x="430" y="110">スマホ（smabo-app）</text>
+		{pairs.map(([a, b]) => <line class="flow-edge" data-edge={`${a} ${b}`} {...edge(a, b)} />)}
+		{NODES.map((n) => (
+			<g class="flow-node" data-node={n.id}>
+				<rect x={n.x - n.w / 2} y={n.y - n.h / 2} width={n.w} height={n.h} rx={n.id === 'person' ? 46 : 12} />
+				<text class="flow-icon" x={n.x} y={n.y - 4}>{n.icon}</text>
+				<text class="flow-name" x={n.x} y={n.y + 23}>{n.label}</text>
+			</g>
+		))}
+		<circle class="flow-dot" r="9" cx="-20" cy="-20" />
+	</svg>
+	<div class="flow-bar">
+		<button type="button" data-do="prev" aria-label="前へ">◀</button>
+		<button type="button" data-do="play">▶ 再生</button>
+		<button type="button" data-do="next" aria-label="次へ">▶</button>
+		<span class="flow-key"><i class="k-ws"></i>WebSocket<i class="k-rest"></i>HTTP<i class="k-rtc"></i>WebRTC</span>
+	</div>
+	{SCENES.map((s, i) => (
+		<div class="flow-scene" data-steps={s.id} data-first={i === 0 ? '' : undefined}>
+			<p>{s.name}</p>
+			<ol>
+				{s.steps.map((p) => (
+					<li data-from={p.f} data-to={p.t} data-kind={p.k ?? 'ws'}>
+						<b>{p.f === p.t ? name(p.f) : `${name(p.f)} → ${name(p.t)}`}</b>
+						<span>{p.s}</span>
+						{KIND[p.k ?? 'ws'] && <small>{KIND[p.k ?? 'ws']}</small>}
+					</li>
+				))}
+			</ol>
+		</div>
+	))}
+</figure>
+
+<script>
+	for (const root of document.querySelectorAll<HTMLElement>('[data-flow]')) {
+		const $ = <T extends Element>(q: string) => root.querySelector<T>(q)!;
+		const all = <T extends Element>(q: string) => [...root.querySelectorAll<T>(q)];
+		const still = matchMedia('(prefers-reduced-motion: reduce)');
+		const dot = $<SVGCircleElement>('.flow-dot');
+		const play = $<HTMLButtonElement>('[data-do=play]');
+		const MOVE = 1100, REST = 900;
+		let scene = all<HTMLElement>('.flow-scene')[0], at = 0, playing = false, run = 0;
+		root.classList.add('is-live');
+
+		const steps = () => [...scene.querySelectorAll<HTMLElement>('li')];
+		const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+		const label = () => { play.textContent = playing ? '❚❚ 止める' : '▶ 再生'; };
+
+		/** Show step `i`; resolves when its dot has arrived. */
+		async function show(i: number) {
+			const me = ++run, list = steps();
+			at = i;
+			const li = list[i], from = li.dataset.from!, to = li.dataset.to!, kind = li.dataset.kind!;
+			for (const s of all<HTMLElement>('.flow-scene')) s.classList.toggle('is-on', s === scene);
+			list.forEach((l, k) => { l.classList.toggle('is-on', k === i); l.classList.toggle('is-done', k < i); });
+			li.toggleAttribute('aria-current', true);
+			list.forEach((l, k) => k !== i && l.removeAttribute('aria-current'));
+			for (const n of all<SVGGElement>('.flow-node')) n.classList.toggle('is-on', [from, to].includes(n.dataset.node!));
+			let line: SVGLineElement | null = null;
+			for (const e of all<SVGLineElement>('.flow-edge')) {
+				const on = e.dataset.edge === [from, to].sort().join(' ');
+				e.setAttribute('class', 'flow-edge' + (on ? ` is-on k-${kind}` : ''));
+				if (on) line = e;
+			}
+			dot.setAttribute('class', `flow-dot k-${kind}`);
+			if (!line) { dot.classList.add('is-off'); if (playing) await sleep(MOVE); return me === run; }
+			const v = (k: string) => Number(line!.getAttribute(k));
+			const back = line.dataset.edge!.split(' ')[0] !== from;
+			const [x1, y1, x2, y2] = back ? [v('x2'), v('y2'), v('x1'), v('y1')] : [v('x1'), v('y1'), v('x2'), v('y2')];
+			const put = (t: number) => { dot.setAttribute('cx', String(x1 + (x2 - x1) * t)); dot.setAttribute('cy', String(y1 + (y2 - y1) * t)); };
+			if (still.matches) { put(1); return true; }
+			const t0 = performance.now();
+			return new Promise<boolean>((done) => {
+				const tick = (now: number) => {
+					if (me !== run) return done(false);
+					const t = Math.min(1, Math.max(0, (now - t0) / MOVE));
+					put(t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2);
+					t < 1 ? requestAnimationFrame(tick) : done(true);
+				};
+				requestAnimationFrame(tick);
+			});
+		}
+		async function loop(from: number) {
+			playing = true; label();
+			for (let i = from; playing; i = (i + 1) % steps().length) {
+				if (!(await show(i))) return;
+				const me = run;
+				await sleep(i === steps().length - 1 ? REST * 2 : REST);
+				if (me !== run) return;
+			}
+		}
+		function stop() { playing = false; run++; label(); }
+
+		play.addEventListener('click', () => (playing ? stop() : loop(at)));
+		const go = (d: number) => { stop(); const n = steps().length; show((at + d + n) % n); };
+		$('[data-do=prev]').addEventListener('click', () => go(-1));
+		$('[data-do=next]').addEventListener('click', () => go(1));
+		for (const b of all<HTMLButtonElement>('[data-scene]')) b.addEventListener('click', () => {
+			const was = playing || !still.matches;
+			stop();
+			scene = all<HTMLElement>('.flow-scene').find((s) => s.dataset.steps === b.dataset.scene)!;
+			for (const o of all<HTMLButtonElement>('[data-scene]')) o.setAttribute('aria-pressed', String(o === b));
+			was && !still.matches ? loop(0) : show(0);
+		});
+		show(0);
+		if (!still.matches) new IntersectionObserver((es, o) => {
+			if (es.some((e) => e.isIntersecting)) { o.disconnect(); loop(0); }
+		}, { threshold: 0.5 }).observe($('svg'));
+	}
+</script>
