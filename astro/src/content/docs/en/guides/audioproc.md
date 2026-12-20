@@ -75,7 +75,7 @@ Turn on the **Voice** button at the bottom of smabo-app's screen.
 
 ![The Voice button at the bottom of smabo-app's screen](/images/app_voice_button_en.png)
 
-This time the phone recognizes speech and passes on the result, so in smabo-web's **Config** tab, under **Phone (smabo-app)** > **Voice**, turn on **Text recognised by smabo-app (/speech/recognized)** (this is the default).
+This time the phone recognizes speech and passes on the result, so in smabo-web's **Config** tab, under **Phone (smabo-app)** > **Voice**, turn on **Text recognised by smabo-app (/speech_to_text)** (this is the default).
 
 ![Phone (smabo-app) > Voice > Send outside in smabo-web's Config tab](/images/app_settings_speech_text_en.png)
 
