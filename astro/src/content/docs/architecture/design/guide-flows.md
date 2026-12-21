@@ -17,7 +17,6 @@ description: "製作ガイドの操作ごとに、裏で起きていることの
 [製作ガイド](/guides/smabo-app/)で紹介している処理ごとの流れです。ガイドの手順の順に並べています。
 
 - 「サーバー」は smabo-app の中で動くサーバー（`:9090`）、「smabo-app」は同じスマホの顔・センサー・画像処理の部分です。
-- 送信元 prefix（`/web`・`/app`・`/esp32`・`/ext`）は省き、外したあとのトピック名で書いています（[送信元 prefix 規約](/architecture/design/communication/#送信元-prefix)）。
 - smabo-esp32 の中の動きは [ESP32 の動き](/architecture/design/esp32-flows/#図の見方) にあります。
 
 | ガイド | シーケンス図 |

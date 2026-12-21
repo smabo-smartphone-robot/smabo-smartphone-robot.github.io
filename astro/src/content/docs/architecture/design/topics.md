@@ -23,7 +23,7 @@ description: "サーバーを通るデータの名前と、送る側・受け取
 | ext | サーバーにつなぐ外部のプログラム（例: smabo-ros） |
 | server | サーバー自身 |
 
-> 「ext（写し）」は、web や app が送った指令の写しが、外部のプログラムに `/observed/<送り手><トピック>`（例: `/observed/web/cmd_vel`）として届くものです（見るだけ）。
+> 「受け取る」は、その役割が読んでよいトピックです。読むには、つないだあとに `subscribe` で申し込みます。申し込んだ相手にだけ届き、自分が送ったものは自分には戻りません。
 
 ## 走行と関節
 
@@ -31,10 +31,10 @@ description: "サーバーを通るデータの名前と、送る側・受け取
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
-| `/cmd_vel` | 走行指令（速度と角速度） | web, app, ext | esp32, ext（写し /observed/…） |
+| `/cmd_vel` | 走行指令（速度と角速度） | web, app, ext | esp32, ext |
 | `/wheel_vels` | 左右の車輪の速度 | esp32 | web, server, ext |
 | `/odom` | 車輪の速度から積分した自己位置 | server | web, server, ext |
-| `/joint_trajectory` | サーボの軌道 | web, app, ext | esp32, ext（写し /observed/…） |
+| `/joint_trajectory` | サーボの軌道 | web, app, ext | esp32, ext |
 | `/joint_states` | サーボの角度 | esp32 | app, server, ext |
 
 <details>
@@ -44,7 +44,7 @@ description: "サーバーを通るデータの名前と、送る側・受け取
 |---|---|---|
 | `/cmd_vel` | `geometry_msgs/msg/Twist` | 走行指令（速度と角速度） |
 | `/wheel_vels` | `smabo_interfaces/msg/WheelVels` | 左右の車輪の速度。サーバーが /odom に積分し、web にもそのまま送る（車輪ごとの回転の確認用） |
-| `/odom` | `nav_msgs/msg/Odometry` | 車輪の速度から積分した自己位置。走らせる機器が自分で計算した位置を /esp32/odom として送れば、サーバーは計算せずに、それを配る |
+| `/odom` | `nav_msgs/msg/Odometry` | 車輪の速度から積分した自己位置。走らせる機器が自分で計算した位置を esp32 の接続で /odom として送れば、サーバーは計算せずに、それを配る |
 | `/joint_trajectory` | `trajectory_msgs/msg/JointTrajectory` | サーボの軌道 |
 | `/joint_states` | `sensor_msgs/msg/JointState` | サーボの角度 |
 
@@ -65,9 +65,9 @@ description: "サーバーを通るデータの名前と、送る側・受け取
 
 | トピック | 型 | 説明 |
 |---|---|---|
-| `/mobile_robot_info` | `smabo_interfaces/msg/MobileRobotInfo` | 走行の情報（今走れるか・動いた量を測れるか・速さの上限・車輪の間隔と半径・車体の大きさ）。走らせる側（LLM のツール・オドメトリの計算・smabo-web・smabo-ros）は、ESP32 の設定ではなくこれを読む。front・back・left・right は障害物の手前で止まるために使う（なければ smabo の大きさ）。サーバーが ESP32 の /config から作り、変わったときと、相手がつながったときに送る。走らせる機器が自分の情報を /esp32/mobile_robot_info として送れば、そちらを使う |
-| `/joint_info` | `smabo_interfaces/msg/JointInfo` | 関節の一覧と、わかるときはアームの形。関節を動かす側（LLM のツール・smabo-web・smabo-ros など）は、ESP32 の設定ではなくこれを読む。arms があると、サーバーが手先の位置を計算し、LLM が手先を動かせる。サーバーが ESP32 の /config から作り、変わったときと、相手がつながったときに送る。関節を動かす機器が自分の一覧を /esp32/joint_info として送れば、そちらを使う |
-| `/sensor_info` | `smabo_interfaces/msg/SensorInfo` | 距離を測るセンサーの取り付け位置。サーバーが ESP32 の /config の sensors と lidar から作り、変わったときと、相手がつながったときに送る。センサーを持つ機器が自分の一覧を /esp32/sensor_info として送れば、そちらを使う |
+| `/mobile_robot_info` | `smabo_interfaces/msg/MobileRobotInfo` | 走行の情報（今走れるか・動いた量を測れるか・速さの上限・車輪の間隔と半径・車体の大きさ）。走らせる側（LLM のツール・オドメトリの計算・smabo-web・smabo-ros）は、ESP32 の設定ではなくこれを読む。front・back・left・right は障害物の手前で止まるために使う（なければ smabo の大きさ）。サーバーが ESP32 の /config から作り、変わったときと、相手がつながったときに送る。走らせる機器が自分の情報を esp32 の接続で /mobile_robot_info として送れば、そちらを使う |
+| `/joint_info` | `smabo_interfaces/msg/JointInfo` | 関節の一覧と、わかるときはアームの形。関節を動かす側（LLM のツール・smabo-web・smabo-ros など）は、ESP32 の設定ではなくこれを読む。arms があると、サーバーが手先の位置を計算し、LLM が手先を動かせる。サーバーが ESP32 の /config から作り、変わったときと、相手がつながったときに送る。関節を動かす機器が自分の一覧を esp32 の接続で /joint_info として送れば、そちらを使う |
+| `/sensor_info` | `smabo_interfaces/msg/SensorInfo` | 距離を測るセンサーの取り付け位置。サーバーが ESP32 の /config の sensors と lidar から作り、変わったときと、相手がつながったときに送る。センサーを持つ機器が自分の一覧を esp32 の接続で /sensor_info として送れば、そちらを使う |
 
 </details>
 
@@ -100,10 +100,10 @@ description: "サーバーを通るデータの名前と、送る側・受け取
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
-| `/robot_face/expression` | 表情の切り替え | web, ext | app, ext（写し /observed/…） |
+| `/robot_face/expression` | 表情の切り替え | web, ext | app, ext |
 | `/robot_face/expression/result` | /robot_face/expression の結果 | app | web, ext |
-| `/robot_face/look_at` | 目で追う先 | web, ext | app, ext（写し /observed/…） |
-| `/speech/say` | 読み上げ | web, ext | app, ext（写し /observed/…） |
+| `/robot_face/look_at` | 目で追う先 | web, ext | app, ext |
+| `/speech/say` | 読み上げ | web, ext | app, ext |
 | `/speech/say/result` | /speech/say の結果 | app | web, ext |
 | `/speech/audio` | 録音した音声（WAV） | app | server, ext |
 | `/speech_to_text` | 音声認識の結果 | app, ext | web, ext |
@@ -239,7 +239,7 @@ description: "サーバーを通るデータの名前と、送る側・受け取
 
 ## 一次情報
 
-トピック・型・送り手・受け手は **smabo-protocol の `protocol.json`** が一次情報です（プロトコル 4）。型の中身（項目と説明）は `messages.json` にあります。
+トピック・型・送り手・受け手は **smabo-protocol の `protocol.json`** が一次情報です（プロトコル 5）。型の中身（項目と説明）は `messages.json` にあります。
 `gen.py` が各リポジトリ向けの写し（smabo-sim・smabo-esp32・smabo-ros は Python、smabo-web は TypeScript、smabo-app は Dart）を生成し、
 各リポジトリの CI が写しの古さを検出します。「server」はサーバー自身が作って送る、または受け取って使うトピックです。
 「ext」はサーバーにつなぐ外部のプログラム（例: smabo-ros）で、つながっていないとき、ext だけが受け取るトピックは捨てられます。

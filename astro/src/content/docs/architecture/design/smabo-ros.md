@@ -53,7 +53,7 @@ smabo-app のサーバー ⇄ ROS 2。
 
 - **サーバー → ROS 2**: 受けたトピックをそのままの名前（`/scan` など）で publish する。ESP32 とスマホの時刻は、ROS の時刻に換算して付け直す（`clock_sync.py`）。
 - **ROS 2 → サーバー**: `/cmd_vel`・`/joint_trajectory`・`/robot_face/expression`・`/robot_face/look_at`・`/speech/say` などを送る。
-- **指令の写し**: smabo-web と smabo-app の指令の写しは `/observed/web/…`・`/observed/app/…` に出す。
+- **読んだ指令**: サーバーから読んだロボットと app への指令（誰が送ったものでも）は、`/observed/cmd_vel` などに出す。元の名前で出すと、ROS 2 のノードがもう一度従ってしまうため（見るだけ）。
 - **アクションとサービス**: アクション `/smabo/say`・`/smabo/set_expression`（結果の返る指令）と、設定のサービス `/smabo/esp32/get_config` など（サーバーの `/devices/…` を通る）も持つ。
 - **ほかの機器**: 自分の ROS 2 ドライバーを持つ台車・アームは、2 つ目の接続で機器としてつなぐ（`device_link.py`）。
 - **ツール**: ROS 2 のノードが `/tools/list` に出したツールも、まとめてサーバーへ送る。

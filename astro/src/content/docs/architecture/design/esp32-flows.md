@@ -21,10 +21,8 @@ ESP32 と外部（smabo-web / smabo-ros 等）の WebSocket 通信はすべて�
 図中で外部アクターから `WSClient` への矢印は、実際にはサーバーによって中継されたものです。
 同じく smabo-web から `HTTP` への矢印は、サーバーの `/devices/esp32/…` が中継したものです。
 
-**送信元 prefix 規約**: ESP32 が物理的に送出するトピックは `/esp32/wheel_vels`・`/esp32/joint_states` などで、
-サーバーが prefix を剥がしてから配信します。ESP32 が受信する `/cmd_vel`・`/joint_trajectory` は、
-smabo-web が送った `/web/cmd_vel`・`/web/joint_trajectory` からサーバーが prefix を剥がしたものです。
-図中の `/cmd_vel` 等は**剥がされた後の canonical 名**で表記しています。
+**接続先のパス**: ESP32 はサーバーの `/esp32` のパスにつなぎ、サーバーはそれでロボットを動かす機器と見分けます。
+トピック名は送るときも受け取るときも同じで、smabo-web が送った `/cmd_vel` は、ESP32 にも `/cmd_vel` で届きます。
 
 ## 起動と接続
 
@@ -70,8 +68,8 @@ sequenceDiagram
         WSClient-&gt;&gt;Srv: TCP connect → HTTP GET / (Upgrade: websocket)
         Srv--&gt;&gt;WSClient: HTTP 101 Switching Protocols
         WSClient-&gt;&gt;BL: on_connect()
-        BL-&gt;&gt;Srv: advertise（/esp32/wheel_vels …）・subscribe（/cmd_vel …）
-        BL-&gt;&gt;Srv: publish /esp32/config・/esp32/config_url・/esp32/hello
+        BL-&gt;&gt;Srv: advertise（/wheel_vels …）・subscribe（/cmd_vel …）
+        BL-&gt;&gt;Srv: publish /config・/config_url・/hello
         Srv--&gt;&gt;BL: /server/info（プロトコル番号が違えば notice で smabo-web に警告）
         Note over WSClient,Srv: 以降 RFC 6455 フレームで双方向通信（client→server フレームはマスク必須）
     end
@@ -136,8 +134,8 @@ sequenceDiagram
         WheelPublisher-&gt;&gt;DiffDrive: update_speed(v_l, v_r, dt)
         DiffDrive-&gt;&gt;DiffDrive: 車輪ごとに duty = ff·目標 + kp·誤差 + I（I += ki·誤差·dt）
         WheelPublisher-&gt;&gt;Robot: publish("/wheel_vels", {left, right, dt})
-        Robot-&gt;&gt;Brain: {"op":"publish","topic":"/esp32/wheel_vels","msg":{...}}
-        Brain-&gt;&gt;Brain: /esp32 を剥がす → 積分 → /odom を生成・配信（/wheel_vels も web へ）
+        Robot-&gt;&gt;Brain: {"op":"publish","topic":"/wheel_vels","msg":{...}}
+        Brain-&gt;&gt;Brain: 積分 → /odom を生成・配信（/wheel_vels も web へ）
     end
 </pre>
 
@@ -182,7 +180,7 @@ sequenceDiagram
     Note over ROS: Nav2 がパス計画・速度計算
 
     loop Nav2 制御ループ
-        ESP32-&gt;&gt;ROS: publish /esp32/wheel_vels {left,right,dt}・/esp32/scan（サーバー経由。/odom はサーバーが積分）
+        ESP32-&gt;&gt;ROS: publish /wheel_vels {left,right,dt}・/scan（サーバー経由。/odom はサーバーが積分）
         ROS-&gt;&gt;ROS: odom_node が /odom の時刻を ROS の時刻に → /odom・tf（odom → base_link）
         Note over ROS: /odom・/scan で自己位置を更新（AMCL / SLAM）
         ROS-&gt;&gt;ESP32: /cmd_vel（Nav2 の速度指令）
@@ -292,8 +290,8 @@ sequenceDiagram
     loop 1/joint_states_rate 秒ごと (デフォルト 20 Hz)
         Robot-&gt;&gt;JointGroup: get_state()
         JointGroup--&gt;&gt;Robot: {"left_hand": 0.0, "right_hand": 0.0, "head_pan": 0.5, ...}（rad）
-        Robot-&gt;&gt;Brain: {"op":"publish","topic":"/esp32/joint_states",&lt;br/&gt;"msg":{"name":[...],"position":[...],...}}
-        Note over Robot,Brain: サーバーが /esp32 を剥がし /joint_states として配信
+        Robot-&gt;&gt;Brain: {"op":"publish","topic":"/joint_states",&lt;br/&gt;"msg":{"name":[...],"position":[...],...}}
+        Note over Robot,Brain: サーバーが /joint_states を配信
     end
 </pre>
 
@@ -318,7 +316,7 @@ sequenceDiagram
         alt 1 回転分そろった（生の角度が 0° を越えた）
             Ld06-&gt;&gt;Ld06: ranges を測った順（生の角度 0° から）に並べ、stamp = 1 周の始まり
             Ld06-&gt;&gt;Robot: publish("/scan", 組み立て済み JSON)
-            Robot-&gt;&gt;Brain: {"op":"publish","topic":"/esp32/scan",…}（送信キューでは最新だけ）
+            Robot-&gt;&gt;Brain: {"op":"publish","topic":"/scan",…}（送信キューでは最新だけ）
         end
     end
 </pre>
@@ -376,7 +374,7 @@ sequenceDiagram
     Robot-&gt;&gt;Robot: _reload_subsystems(["servos"])
     Robot-&gt;&gt;Robot: _teardown_servos()  ← タスクキャンセル・インスタンス解放
     Robot-&gt;&gt;Robot: enable_servos(True) ← 新設定で JointGroup + RandomMotion 再生成（last_angle から復帰）
-    Robot-&gt;&gt;Robot: sync_config_to_server() → publish /esp32/config
+    Robot-&gt;&gt;Robot: sync_config_to_server() → publish /config
     HTTP--&gt;&gt;Client: 200 {"ok": true}
 </pre>
 
@@ -427,6 +425,6 @@ sequenceDiagram
         Note over Robot: 駆動系はそのまま（走行中でも止まらない）
     end
     Robot-&gt;&gt;Config: update({"modes": ...})  ← 永続化
-    Robot-&gt;&gt;Robot: sync_config_to_server() → publish /esp32/config
+    Robot-&gt;&gt;Robot: sync_config_to_server() → publish /config
     HTTP--&gt;&gt;Client: 200 {"ok": true}
 </pre>

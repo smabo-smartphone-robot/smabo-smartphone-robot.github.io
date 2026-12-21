@@ -16,7 +16,7 @@ description: "ESP32 で動くプログラム（smabo-esp32）の、ファイル�
 ## 役割
 
 ESP32 上の MicroPython ファームウェア。サーボ（PCA9685）・DC モータ（TB6612FNG）・エンコーダ・
-LiDAR（LD06 / LD19）を制御 / 取得します。smabo-app のサーバーに WebSocket でつなぎ（`/esp32` prefix）、
+LiDAR（LD06 / LD19）を制御 / 取得します。smabo-app のサーバーに WebSocket でつなぎ（`ws://<スマホ>:9090/esp32`）、
 設定とモードは自身の REST API（`:80`）で受けます。
 
 ESP32 は smabo-app のサーバーへ WebSocket **クライアント**として接続し
@@ -102,7 +102,7 @@ flowchart TB
 - **部品をさわる所の分担**: ピンや I2C を直接さわるのは、ドライバー（`motor_tb6612.py`・`servo_pca9685.py`・`encoder_irq.py`）だけです。 速度制御・停止・軌道・角度の範囲は `dc_motors.py`・`servo_controller.py` が受け持つので、部品が変わっても同じです。
 - **部品を変える**: ドライバーは設定の `dc.driver`・`servos.driver`（関節ごとにも書ける）・`encoder.driver`・`lidar.driver` の名前で選び、 `drivers.py` が `motor_<名前>.py` のようなファイルだけを読み込みます。ひな形は `*_example.py` です。動かないドライバーがあっても、止めるのはその部品だけです。 モーターは片方でも動かなければ両方を止め、速度制御中にエンコーダが読めなくなったら走るのを止めます。
 - **角度を読めるサーボ**: ドライバーに `read()` があれば、`/joint_states` に実際の角度を出し、サーバーへ送る `/config` のその関節に `reads_position: true` を付けます。サーバーはこれを `/joint_info` の `reads_position` にして、指令した角度ではなく測った角度として扱います。
-- **サーバーとの通信の分担**: `WSClient` は WebSocket の接続・再接続・送信キューだけを持ち、 どのトピックをどの形で送るか（ハンドシェイク、prefix、notice）は `ServerLink` が持ちます。 トピック表は smabo-protocol から生成した `protocol_gen.py` を使います。
+- **サーバーとの通信の分担**: `WSClient` は WebSocket の接続・再接続・送信キューだけを持ち、 どのトピックをどの形で送るか（ハンドシェイク、notice）は `ServerLink` が持ちます。 トピック表は smabo-protocol から生成した `protocol_gen.py` を使います。
 - **オドメトリの分担**: ESP32 はエンコーダから算出したホイール速度（`/wheel_vels`）を送るだけで、 x/y/θ への積分と `nav_msgs/Odometry` の生成はサーバー（smabo-app）側で行います（IMU/GPS と融合できるようにするため）。
 - **サーバーの名前を探す**: サーバーの名前（`smabo-app.local`）は別スレッドで探します。 スマホが見つからないときは 1 回に約 12 秒かかりますが、その間も REST API などほかのタスクは止まりません。
 

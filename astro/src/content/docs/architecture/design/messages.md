@@ -32,8 +32,8 @@ smabo-esp32 が扱う `/cmd_vel`・`/joint_trajectory`・`/joint_states`・`/whe
 `/hello` — smabo_interfaces/Hello（各クライアント → サーバー） / `/server/info` — smabo_interfaces/ServerInfo（サーバー → 各クライアント）
 
 ```json
-{"protocol": 4, "client": "smabo-web", "version": "0.5.0"}
-{"protocol": 4, "server": "smabo-hub", "version": "0.3.0", "ext": false, "exts": [], "in_app": true}
+{"protocol": 5, "client": "smabo-web", "version": "0.5.0"}
+{"protocol": 5, "server": "smabo-hub", "version": "0.3.0", "ext": false, "exts": [], "in_app": true}
 ```
 
 > 互換性を決めるのは `protocol` だけで、`version` は表示用です。

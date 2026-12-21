@@ -111,7 +111,6 @@ flowchart TD
 |---|---|---|---|
 | `server.host` | string | `"192.168.1.100"` | サーバー（smabo-app を動かすスマホ）のホスト / IP。`configs/` のテンプレートでは `"smabo-app.local"` |
 | `server.port` | int | `9090` | サーバーの待ち受けポート |
-| `server.path` | string | `""` | WebSocket のパス（空なら `/`） |
 
 ### REST API
 
