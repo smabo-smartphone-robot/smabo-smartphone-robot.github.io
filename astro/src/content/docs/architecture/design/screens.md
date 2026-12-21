@@ -40,21 +40,7 @@ description: "smabo-app・smabo-web・smabo-ros・smabo-sim の画面の一覧�
 
 ## 画面の移り方
 
-<pre class="mermaid">
-flowchart TB
-    subgraph app["smabo-app"]
-        a1["A-01 顔"] --&gt;|"⚙ 設定"| a2["A-02 設定"]
-        a1 --&gt;|"顔の設定"| a3["A-03 顔の設定"]
-        a2 --&gt;|"smabo-web を開く"| a4["A-04 smabo-web"]
-    end
-    subgraph web["smabo-web（http://smabo-app.local:9090/）"]
-        w0["W-00 全体の枠"] --- tabs["W-01〜W-08 の各タブ&lt;br/&gt;（どのタブもどの枠にも出せる）"]
-    end
-    subgraph ros["smabo-ros（http://PC:9091/）"]
-        r1["R-01 Navigation"] &lt;--&gt; r2["R-02 Motion Plan"]
-    end
-    a4 -.-&gt;|"同じ画面"| w0
-</pre>
+![smabo-app は顔の画面から設定と顔の設定へ、設定から smabo-web へ移る。smabo-web は全体の枠の中に W-01〜W-08 のタブを出す。smabo-ros は Navigation と Motion Plan をタブで切り替える](/images/design/screen_map.drawio.svg)
 
 smabo-web はタブで移ります。ページは 1 つで、画面の移り変わりはありません。
 

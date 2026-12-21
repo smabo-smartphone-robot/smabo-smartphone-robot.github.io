@@ -76,6 +76,9 @@
 /* a diagram keeps a readable size and scrolls sideways (site.js adds the wrapper) */
 .sl-markdown-content pre.mermaid { overflow-x: auto; }
 .sl-markdown-content pre.mermaid svg { min-width: calc(var(--drawn, 0px) * 0.6); }
+.sl-markdown-content img[src$=".drawio.svg"] { display: block; width: 100%; max-width: 760px; min-width: 460px; margin-inline: auto; border-radius: 10px; }
+.diagram > .drawn { overflow-x: auto; }
+.diagram-box img { display: block; width: max(100%, 760px); max-width: 1200px; margin: auto; }
 .diagram > button {
 	display: block;
 	margin: 0 0 0.35rem auto;

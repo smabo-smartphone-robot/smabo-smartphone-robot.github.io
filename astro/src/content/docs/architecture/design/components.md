@@ -78,11 +78,7 @@ Bluetooth（Web Bluetooth、Improv）で ESP32 に Wi-Fi の設定を送るこ�
 ページを読み込み直しても、利用者が選んだ状態はブラウザの `localStorage` から戻します。
 測定値・接続状態・実行中かどうかなどの「その場の状態」は保存しません。
 
-<pre class="mermaid">
-flowchart LR
-    ui["利用者の操作&lt;br/&gt;（入力・選択・開閉）"] --&gt;|"usePersistentState"| ls[("localStorage&lt;br/&gt;smabo-ui:*")]
-    ls --&gt;|"読み込み時に型を確認して復元&lt;br/&gt;（壊れた値は既定値）"| ui
-</pre>
+![画面の入力・選択・開閉を usePersistentState で localStorage に保存し、開いたときに型を確かめて戻す。壊れた値は既定値にする](/images/design/web_state.drawio.svg)
 
 | 保存するもの | キー |
 |---|---|
@@ -103,48 +99,15 @@ smabo-web とサーバーはシミュレータと実機を区別しません。�
 `tests/test_firmware_parity.py` が隣にある smabo-esp32 のファイルを読み込み、既定値と駆動の出力（duty）が
 一致することを確認します（smabo-esp32 が無いときは skip）。
 
-<pre class="mermaid">
-flowchart LR
-    subgraph esp["smabo-esp32（実機）"]
-        dc["dc_motors.py"]
-        cf["config.py DEFAULTS"]
-        wp["wheel_publisher.py（trim）"]
-    end
-    subgraph sim["smabo-sim"]
-        fw["firmware.DriveFirmware"]
-        sc["config.DEFAULTS"]
-        rb["robot.py（/wheel_vels・/scan）"]
-    end
-    t{{"tests/test_firmware_parity.py"}}
-    dc -. "写し" .-&gt; fw
-    cf -. "写し" .-&gt; sc
-    wp -. "写し" .-&gt; rb
-    t --&gt;|"両方を読み込んで比べる"| esp
-    t --&gt; sim
-    sim --&gt;|"同じトピック・同じ REST"| srv["サーバー（smabo-app / dart run smabo_hub）"]
-</pre>
+![smabo-esp32 の dc_motors.py・config.py・wheel_publisher.py の写しが smabo-sim の firmware・config・robot.py。tests/test_firmware_parity.py が両方を読み込んで比べる。smabo-sim は実機と同じトピックと REST でサーバーとつながる](/images/design/sim_copies.drawio.svg)
 
 ## smabo-protocol
 
-トピック表（[トピック一覧](/architecture/design/topics/#一次情報)）の一次情報 `protocol.json`、型の中身を書く `messages.json` と、各リポジトリ向けの写しを作る
+トピック表（[トピックとメッセージ](/architecture/design/topics/#一次情報)）の一次情報 `protocol.json`、型の中身を書く `messages.json` と、各リポジトリ向けの写しを作る
 `gen.py` を持ちます。トピックを足すときは `protocol.json`（新しい型なら `messages.json` も）を直して `gen.py` を実行し、
 生成された写しを各リポジトリに入れます。
 
-<pre class="mermaid">
-flowchart LR
-    pj[("protocol.json&lt;br/&gt;トピック・型・送り手・受け手")] --&gt; gen["gen.py"]
-    mj[("messages.json&lt;br/&gt;型の中身")] --&gt; gen
-    gen --&gt; b["smabo-ros&lt;br/&gt;smabo_ros_bridge/protocol_gen.py"]
-    gen --&gt; s["smabo-sim&lt;br/&gt;（Python）"]
-    gen --&gt; e["smabo-esp32&lt;br/&gt;protocol_gen.py"]
-    gen --&gt; w["smabo-web&lt;br/&gt;（TypeScript）"]
-    gen --&gt; a["smabo-app&lt;br/&gt;protocol.g.dart"]
-    b --&gt; ci{{"各リポジトリの CI&lt;br/&gt;写しが古ければ失敗"}}
-    s --&gt; ci
-    e --&gt; ci
-    w --&gt; ci
-    a --&gt; ci
-</pre>
+![protocol.json と messages.json から、gen.py が smabo-ros・smabo-sim・smabo-esp32・smabo-web・smabo-app の写しを作る。写しが古ければ、各リポジトリの CI が失敗する](/images/design/protocol_gen.drawio.svg)
 
 ## ほかの部品
 

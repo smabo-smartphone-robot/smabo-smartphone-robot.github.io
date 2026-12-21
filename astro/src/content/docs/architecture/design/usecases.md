@@ -28,22 +28,7 @@ description: "誰が smabo を使って何をするかと、そのときの流�
 
 ## 全体の図
 
-<pre class="mermaid">
-flowchart LR
-    op(["操作する人"])
-    talk(["話しかける人"])
-    prog(["つなぐプログラム"])
-    dev(["作り手"])
-    g1["&lt;b&gt;動かす・見る&lt;/b&gt;&lt;br/&gt;UC-01 走らせる&lt;br/&gt;UC-02 アーム・首・ハンド&lt;br/&gt;UC-03 表情と発話&lt;br/&gt;UC-04 センサーと映像&lt;br/&gt;UC-05 画像処理で追う"]
-    g2["&lt;b&gt;話す&lt;/b&gt;&lt;br/&gt;UC-06 声で話しかける&lt;br/&gt;UC-07 文字で LLM に頼む"]
-    g3["&lt;b&gt;smabo-ros（任意）&lt;/b&gt;&lt;br/&gt;UC-08 地図と目的地&lt;br/&gt;UC-09 アームの計画"]
-    g4["&lt;b&gt;設定&lt;/b&gt;&lt;br/&gt;UC-10 設定を変える"]
-    g5["&lt;b&gt;開発&lt;/b&gt;&lt;br/&gt;UC-11 実機なしで試す&lt;br/&gt;UC-12 機器やセンサーを足す"]
-    op --- g1 &amp; g2 &amp; g3 &amp; g4
-    talk --- g2
-    prog --- g2 &amp; g3
-    dev --- g5
-</pre>
+![操作する人は、動かす・見る、話す、smabo-ros、設定を使う。話しかける人は話すを使う。つなぐプログラムは話すと smabo-ros を使う。作り手は開発を使う](/images/design/usecases.drawio.svg)
 
 線は、人とユースケースのまとまりの間に引いています。ユースケースごとのアクターは、下の一覧にあります。
 

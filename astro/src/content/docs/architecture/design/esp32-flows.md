@@ -152,17 +152,7 @@ sequenceDiagram
 | 使わないもの | 速度制御中は `min_duty`・`start_duty`・キックは使わない |
 | 左右差の補正（`dc.trim`） | 直進で左右に寄るのを補正する。速度制御中は実測の左右の速度に掛ける（`v_l × (1 + trim)`、`v_r × (1 − trim)`）。左が速く測られると制御は左を遅くするので、右に寄るなら正。開ループでは duty に掛ける（`v_l × (1 − trim)`、`v_r × (1 + trim)`） |
 
-<pre class="mermaid">
-flowchart LR
-    cmd["/cmd_vel"] --&gt; tgt["目標の車輪速度&lt;br/&gt;v_l*, v_r*"]
-    tgt --&gt; pi["PI 制御&lt;br/&gt;duty = ff·目標 + kp·誤差 + I"]
-    pi --&gt; mot["TB6612FNG → モータ"]
-    mot --&gt; enc["エンコーダ"]
-    enc --&gt; meas["実測 v_l, v_r"]
-    meas --&gt; trim["trim を掛ける&lt;br/&gt;v_l(1+trim), v_r(1−trim)"]
-    trim --&gt;|"誤差 = 目標 − 実測"| pi
-    meas --&gt;|"/wheel_vels"| srv["サーバー → /odom"]
-</pre>
+![/cmd_vel から目標の車輪速度を求め、PI 制御でモーターを回す。エンコーダで測った速度に trim を掛けて PI 制御に戻し、測った速度は /wheel_vels としてサーバーへも送る](/images/design/wheel_control.drawio.svg)
 
 ### ナビゲーション連携（Nav2 + cmd_vel / odom）
 
@@ -328,14 +318,7 @@ sequenceDiagram
 > `angle_increment` を負にしてロボットの角度（反時計回りが正）に合わせます。SLAM はこの時刻で回転中のスキャンの
 > ねじれを補正します（[LiDAR スキャンの時刻](/architecture/design/smabo-ros-tuning/#lidar-スキャンの時刻と回転中の歪み補正)）。
 
-<pre class="mermaid">
-flowchart LR
-    subgraph rev["1 周（scan_time ≈ 0.1 秒）"]
-        r0["ranges[0]&lt;br/&gt;生 0°・t = stamp"] --&gt; r1["ranges[1]&lt;br/&gt;生 1°・+Δt"] --&gt; rd["…"] --&gt; r359["ranges[359]&lt;br/&gt;生 359°・+359Δt"]
-    end
-    r0 -.-&gt; a0["ロボットの角度&lt;br/&gt;angle_min = angle_offset"]
-    r1 -.-&gt; a1["angle_min + angle_increment&lt;br/&gt;（時計回りなら −1°）"]
-</pre>
+![ranges の 0 番目は生の 0 度で時刻は stamp、1 番目は 1 度で Δt 後、359 番目は 359Δt 後。0 番目のロボットから見た角度は angle_min、次は angle_increment を足した角度](/images/design/lidar_scan.drawio.svg)
 
 ## 設定とモード
 

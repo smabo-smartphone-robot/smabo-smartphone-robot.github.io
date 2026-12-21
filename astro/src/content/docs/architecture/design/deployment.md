@@ -15,33 +15,9 @@ description: "どのプログラムが、どの機器のどのポートで動く
 
 ## 全体の配置
 
-実線はいつも使うもの、点線は使うときだけ足すものです。
+点線の枠は、使うときだけ足すものです。
 
-<pre class="mermaid">
-flowchart TB
-    subgraph lan["同じ Wi-Fi"]
-        subgraph phone["スマホ（Android / iOS）"]
-            app["smabo-app&lt;br/&gt;サーバー :9090&lt;br/&gt;スマホの設定 :8081"]
-        end
-        subgraph robot["ロボット"]
-            esp["smabo-esp32&lt;br/&gt;設定 :80"]
-        end
-        subgraph dev["PC・スマホのブラウザ"]
-            web["smabo-web"]
-        end
-        subgraph pc["PC（任意）"]
-            ros["smabo-ros&lt;br/&gt;rosbridge :9090&lt;br/&gt;操作画面 :9091"]
-        end
-    end
-    subgraph out["任意"]
-        llm["LLM のサービス&lt;br/&gt;（クラウドか PC）"]
-    end
-    web --&gt;|"HTTP・WebSocket"| app
-    esp --&gt;|"WebSocket"| app
-    app --&gt;|"設定の HTTP"| esp
-    ros -.-&gt;|"WebSocket"| app
-    app -.-&gt;|"HTTP"| llm
-</pre>
+![同じ Wi-Fi に、スマホの smabo-app（サーバー 9090、スマホの設定 8081）、ロボットの smabo-esp32（設定 80）、ブラウザの smabo-web、PC の smabo-ros（任意。rosbridge 9090、操作画面 9091）を置く。LLM のサービス（任意）はクラウドか PC](/images/design/deployment.drawio.svg)
 
 ## 使い方ごとに要るもの
 

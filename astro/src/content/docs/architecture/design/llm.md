@@ -18,23 +18,7 @@ description: "LLM と会話し、LLM の判断でロボットを動かすしく�
 LLM を使うための部品は、サーバー（`smabo_hub` の `llm/`）にあります。スマホの中のサーバーでも、PC で `dart run smabo_hub` したサーバーでも同じです。
 LLM が決めるのは「何をするか」だけで、動かし方・速さの上限・止める条件は、サーバーと ESP32 が持ちます。
 
-<pre class="mermaid">
-flowchart LR
-    voice["声&lt;br/&gt;（音声認識の結果）"] --&gt; agent
-    text["文字&lt;br/&gt;/llm/chat・/llm/prompt"] --&gt; agent
-    subgraph hub["サーバー（smabo_hub の llm/）"]
-        agent["会話ホスト&lt;br/&gt;agent.dart"]
-        mcp["MCP サーバー&lt;br/&gt;mcp.dart（/mcp）"]
-        tools["ツールの層&lt;br/&gt;tools.dart"]
-        agent --&gt; tools
-        mcp --&gt; tools
-    end
-    agent &lt;--&gt;|"HTTP"| llm["LLM のサービス"]
-    host["MCP に対応した外のアプリ"] --&gt; mcp
-    tools --&gt; app["smabo-app&lt;br/&gt;発話・表情・写真"]
-    tools --&gt; dev["ロボットを動かす機器&lt;br/&gt;走行・サーボ"]
-    tools --&gt; ext["外部のプログラム&lt;br/&gt;（登録したツール）"]
-</pre>
+![声と文字は会話ホスト（agent.dart）へ、外の AI アプリは MCP サーバー（mcp.dart）へ届き、どちらもツールの層（tools.dart）を通して smabo-app・ロボットを動かす機器・外部のプログラムを使う。会話ホストは LLM のサービスと HTTP で話す](/images/design/llm_structure.drawio.svg)
 
 | 部品 | ファイル | 役割 |
 |---|---|---|

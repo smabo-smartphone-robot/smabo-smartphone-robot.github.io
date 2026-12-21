@@ -17,23 +17,7 @@ description: "部品がどうつながり、指令とデータがどこを通る
 
 ## 全体の形
 
-<pre class="mermaid">
-graph TB
-    app{{"smabo-app（サーバー・顔・センサ）　ws://スマホ:9090"}}
-    web["smabo-web（制御UI）"]
-    esp32["smabo-esp32（アクチュエータ／センサ）"]
-    mcp["MCP に対応した外のアプリ（任意）"]
-    ros["外部のプログラム（例: smabo-ros、任意）"]
-    llm["LLM のサービス（任意）"]
-
-    web &lt;--&gt; |"WS"| app
-    esp32 &lt;--&gt; |"WS"| app
-    web -.-&gt; |"HTTP /devices/&lt;名前&gt;/…"| app
-    mcp -.-&gt; |"HTTP /mcp"| app
-    ros &lt;--&gt; |"WS"| app
-    app -.-&gt; |"REST /config /mode（中継）"| esp32
-    app -.-&gt; |"HTTP（会話・音声認識）"| llm
-</pre>
+![スマホの smabo-app がサーバーになり、全員がそこにつながる。smabo-web と外部のプログラム（任意）は WebSocket、外の AI アプリ（任意）は HTTP の /mcp、smabo-esp32 は WebSocket。smabo-web からの設定は HTTP で、サーバーが smabo-esp32 に渡す。LLM のサービス（任意）へは HTTP](/images/design/overall.drawio.svg)
 
 smabo は、スマホの **smabo-app** がサーバーを兼ね、ほかのコンポーネントが WebSocket クライアントとして
 つなぐ**ハブ&スポーク構成**です。各コンポーネントはサーバー（スマホ）の宛先だけを知っていればよく、
@@ -303,7 +287,7 @@ sequenceDiagram
  "msg": {"left": 0.1, "right": 0.1, "dt": 0.05}}
 ```
 
-トピックごとの送り手と受け手は[トピック一覧](/architecture/design/topics/)、項目の意味は[メッセージの形](/architecture/design/messages/)にあります。
+トピックごとの送り手と受け手、項目の意味は、[トピックとメッセージ](/architecture/design/topics/)にあります。
 
 ### 決まっていることと、自由なこと
 
@@ -316,7 +300,7 @@ smabo が使っている名前は、すでに決まった約束なので、そ�
 |---|---|---|
 | つなぐ先 | `ws://<スマホ>:9090` | つながらない |
 | メッセージの形 | `op`・`topic`・`msg` の JSON | サーバーが捨てる |
-| smabo のトピック | 名前・型・単位を[トピック一覧](/architecture/design/topics/)と[メッセージの形](/architecture/design/messages/)に合わせる | 相手が読めない。違う動きをすることもある |
+| smabo のトピック | 名前・型・単位を[トピックとメッセージ](/architecture/design/topics/)に合わせる | 相手が読めない。違う動きをすることもある |
 | プロトコル番号 | サーバーと同じ番号 | 警告が出る。動く保証がない |
 | 名前 | [名前の決まり](#名前の決まり)に合わせる | 設定が別の機器に届く、設定画面が使えない |
 
@@ -375,7 +359,7 @@ flowchart TD
 </pre>
 
 - `/cmd_vel` などの指令も同じように配るので、どのプログラムも、誰が送った指令でも読める（操作権で止められた指令は届かない）。
-- smabo のプログラムが使うトピックは、[トピック一覧](/architecture/design/topics/)にある。ほかのトピックも配る。
+- smabo のプログラムが使うトピックは、[トピックとメッセージ](/architecture/design/topics/#一覧)にある。ほかのトピックも配る。
 
 この形は、MQTT のブローカーが、申し込んだ相手に配るのと同じ考え方です。
 
@@ -405,13 +389,7 @@ flowchart TD
 
 サーバーが計算に使う `/wheel_vels`・`/odom`・`/joint_states`・`/scan`・`/range` は、機器が送ったものだけです。ほかのプログラムが送ったときは、申し込んだ相手に配るだけです。機器が切れると、その機器の情報は消えます。
 
-<pre class="mermaid">
-flowchart LR
-    e1["smabo-esp32&lt;br/&gt;/mobile_robot_info を送った"] --&gt;|"/wheel_vels"| b{{"サーバー"}}
-    p1["自作のプログラム&lt;br/&gt;（何も知らせていない）"] --&gt;|"/scan"| b
-    b --&gt;|"/odom（計算に使う）"| w["申し込んだ全員"]
-    b --&gt;|"/scan（配るだけ）"| w
-</pre>
+![smabo-esp32 は /mobile_robot_info を送ったので、サーバーはその /wheel_vels から /odom を計算して配る。何も知らせていない自作のプログラムの /scan は、そのまま配るだけ](/images/design/robot_data.drawio.svg)
 
 ### 機器が複数あるとき
 
@@ -434,15 +412,7 @@ flowchart LR
 
 LLM のツールは、人の操作で止まります。体を動かすツール（[LLM と MCP](/architecture/design/llm/#しくみ)）の実行中に、ブラウザから走行かサーボの指令（停止を含む）が来ると、そのツールを止めます。
 
-<pre class="mermaid">
-stateDiagram-v2
-    [*] --&gt; 空き
-    空き --&gt; Aが操縦中 : A が走行かアームの指令を送る
-    Aが操縦中 --&gt; Aが操縦中 : A の指令は通る、B の指令は捨てる（停止は通す）
-    Aが操縦中 --&gt; Bが操縦中 : B が操作を引き継ぐ（claim）、ロボットを停止
-    Aが操縦中 --&gt; 空き : release・タブを閉じる・切断、ロボットを停止
-    Bが操縦中 --&gt; 空き : release・タブを閉じる・切断、ロボットを停止
-</pre>
+![空きのときに走行かアームの指令を送った画面が操縦中になる。ほかの画面が操作を引き継ぐか、手放すと、ロボットを止めてから移る。操縦中でない画面の指令は捨てるが、停止は通す](/images/design/control_right.drawio.svg)
 
 ## 設定の中継
 

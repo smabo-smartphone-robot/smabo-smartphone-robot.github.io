@@ -38,28 +38,7 @@ smabo は、**信頼できる人だけが使う Wi-Fi** の中で動かす前提
 
 境目を越えるところで、何を確かめるかの図です。
 
-<pre class="mermaid">
-flowchart LR
-    subgraph inet["インターネット"]
-        evil["ほかのサイトのページ"]
-        llm["LLM のサービス"]
-    end
-    subgraph lan["家の Wi-Fi（信頼する範囲）"]
-        web["smabo-web のページ"]
-        prog["プログラム・MCP のアプリ"]
-        subgraph phone["スマホ"]
-            srv{{"サーバー"}}
-            key[("API キー&lt;br/&gt;Keystore・Keychain で暗号化")]
-        end
-        esp["ESP32"]
-    end
-    evil --&gt;|"Origin・Host を確かめて 403"| srv
-    web --&gt;|"通す（認証なし）"| srv
-    prog --&gt;|"通す（認証なし）"| srv
-    srv --&gt;|"https（設定のアドレスによる）"| llm
-    srv &lt;--&gt;|"暗号化なし"| esp
-    key --- srv
-</pre>
+![家の Wi-Fi の中の smabo-web・プログラムは認証なしで通し、サーバーと ESP32 の間は暗号化しない。インターネットのほかのサイトのページは、Origin と Host を確かめて 403 で断る。LLM のサービスへは https（設定のアドレスによる）。API キーはスマホの Keystore・Keychain で暗号化する](/images/design/trust_boundary.drawio.svg)
 
 ## Web と API への攻撃
 
