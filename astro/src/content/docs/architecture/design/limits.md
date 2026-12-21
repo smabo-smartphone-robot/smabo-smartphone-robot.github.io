@@ -22,7 +22,7 @@ description: "smabo でできないこと、避け方、まだ確かめていな
 | `smabo-app.local` の名前が使えない Wi-Fi がある | ESP32 やブラウザがスマホを見つけられない | スマホの IP アドレスを直接指定する |
 | Bluetooth での Wi-Fi 設定は Chrome か Edge だけ | ほかのブラウザでは設定できない。ページも `https://` か `http://localhost` で開く必要がある | `config.json` に書いて USB で送る |
 
-対応する OS は、Android 6.0（API 23）以上と iOS 13 以上です。
+対応する OS は、Android 7.0（API 24）以上と iOS 13 以上です。
 
 ## 機能の制限
 

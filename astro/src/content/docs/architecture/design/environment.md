@@ -17,7 +17,7 @@ description: "smabo を動かすのに要る機器と版、作るのに使う道
 
 | 機器 | 要るもの | 使う部品 |
 |---|---|---|
-| スマホ | Android 6.0（API 23）以上、または iOS 13 以上。カメラ・マイク・IMU・GPS を使う | smabo-app |
+| スマホ | Android 7.0（API 24）以上、または iOS 13 以上。カメラ・マイク・IMU・GPS を使う | smabo-app |
 | マイコン | ESP32。MicroPython v1.22 以降 | smabo-esp32 |
 | ブラウザ | PC かスマホのブラウザ。Bluetooth での Wi-Fi の設定は Chrome か Edge | smabo-web |
 | PC（任意） | Docker。ROS 2 Jazzy のイメージで動かす | smabo-ros |
