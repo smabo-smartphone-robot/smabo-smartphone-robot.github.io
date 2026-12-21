@@ -21,15 +21,7 @@ description: "ロボットを動かす機器やセンサーが変わっても、
 代わりに、機器が自分で送り、サーバーがまとめて配る 2 つの情報を読みます。
 この情報が届く前と後で何が変わるかは、[ロボットの機器](/architecture/design/communication/#ロボットの機器)の図にあります。
 
-<pre class="mermaid">
-flowchart LR
-    esp["smabo-esp32&lt;br/&gt;設定から作る（robot_info.py）"] --&gt;|"/joint_info・/mobile_robot_info"| hub{{"サーバー&lt;br/&gt;まとめる（robot.dart）"}}
-    own["ほかの機器"] --&gt;|"/joint_info・/mobile_robot_info"| hub
-    hub --&gt; j["/joint_info&lt;br/&gt;関節の一覧"]
-    hub --&gt; b["/mobile_robot_info&lt;br/&gt;移動ロボットの情報"]
-    j --&gt; u["LLM のツール・smabo-web・画像処理の追従・外部のプログラム"]
-    b --&gt; v["LLM のツール・オドメトリ・smabo-web・外部のプログラム"]
-</pre>
+![smabo-esp32 やほかの機器が /joint_info と /mobile_robot_info を送り、サーバーがまとめて配る。関節の一覧は LLM のツール・smabo-web・画像処理の追従・外部のプログラム、走行の情報は LLM のツール・オドメトリ・smabo-web・外部のプログラムが使う](/images/design/robot_info_flow.drawio.svg)
 
 | 情報 | 中身 | ESP32 での作り方 |
 |---|---|---|
@@ -49,15 +41,7 @@ ESP32 以外のプログラムが機器になるときは、`/cmd_vel` が 0.5 �
 障害物の手前で止まる判断は、サーバーの `obstacles.dart` が行います。センサーの種類は知らず、どの値も「ロボットのまわりの床の上の点」に直してから見ます。
 そのため、`/range` を送るだけで、どのセンサーも使えます。
 
-<pre class="mermaid">
-flowchart LR
-    li["LiDAR"] --&gt;|"/scan"| ob{{"obstacles.dart&lt;br/&gt;進む先の空き"}}
-    us["自分で足したセンサー&lt;br/&gt;sensor_〇〇.py"] --&gt;|"/range"| ob
-    pc["ほかの機器&lt;br/&gt;（Raspberry Pi など）"] --&gt;|"/range・/sensor_info"| ob
-    cfg["smabo-esp32&lt;br/&gt;設定の sensors・lidar"] --&gt;|"/sensor_info（取り付け位置）"| ob
-    ob --&gt; mv["move&lt;br/&gt;近づくと遅くし、10 cm 手前で止まる"]
-    ob --&gt; gd["get_distances"]
-</pre>
+![LiDAR の /scan、自分で足したセンサーの /range、ほかの機器の /range と /sensor_info、smabo-esp32 の /sensor_info を obstacles.dart がまとめ、進む先の空きを調べる。move は近づくと遅くして 10 cm 手前で止まり、get_distances は距離を答える](/images/design/obstacles.drawio.svg)
 
 | 決まり | 値 |
 |---|---|

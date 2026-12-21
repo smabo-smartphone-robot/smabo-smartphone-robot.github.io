@@ -9,7 +9,7 @@ const bare = (url: URL) => url.pathname.replace(/^\/en(?=\/)/, '').replace(/\/?$
 export const isDesignPage = (url: URL) => bare(url).startsWith(BASE);
 
 const PAGES: [string, [string, string][]][] = [
-	['全体', [['', 'はじめに'], ['communication', '通信のしくみ'], ['topics', 'トピック一覧'], ['messages', 'メッセージの形'], ['deployment', '動かす場所の構成'], ['limits', '制限と残っている課題']]],
+	['全体', [['', 'はじめに'], ['communication', '通信のしくみ'], ['topics', 'トピックとメッセージ'], ['deployment', '動かす場所の構成'], ['limits', '制限と残っている課題']]],
 	['要件', [['usecases', 'ユースケース'], ['functional', '機能要件'], ['non-functional', '非機能要件'], ['environment', '環境要件と技術選定']]],
 	['機能', [['robot-info', '関節・走行・センサー'], ['vision', '画像処理'], ['speech', '音声'], ['llm', 'LLM と MCP'], ['security', 'セキュリティ']]],
 	['部品', [['components', '各部品の中身'], ['smabo-ros', 'smabo-ros'], ['smabo-ros-tuning', 'smabo-ros の調整'], ['external-programs', '外部のプログラムの作り方']]],

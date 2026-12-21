@@ -4,42 +4,57 @@
 //    only the steps the link lists in data-steps (comma-separated h2 ids).
 //    Without JS the link is a normal page link.
 //  - Top page: content blocks fade and rise into view as you scroll.
-//  - Mermaid diagrams (design doc): Mermaid is loaded from a CDN only on
-//    pages that have a `pre.mermaid` block.
+//  - Figures (design doc): a button shows each one at full size. Mermaid is
+//    loaded from a CDN only on pages that have a `pre.mermaid` block.
 
 (function () {
-  if (!document.querySelector('pre.mermaid')) return;
+  // drawn with draw.io (tools/design-figures) / written as Mermaid
+  const drawn = [...document.querySelectorAll('.sl-markdown-content img[src$=".drawio.svg"]')].map((img) => {
+    const fig = document.createElement('div');
+    fig.className = 'drawn';
+    img.replaceWith(fig);
+    fig.append(img);
+    return fig;
+  });
+  const written = document.querySelectorAll('pre.mermaid');
 
-  // A button on each diagram shows it at full size over the page.
-  function enlargeable() {
-    const box = document.createElement('dialog');
-    box.className = 'diagram-box';
-    box.setAttribute('aria-label', '図の拡大');
-    box.innerHTML = '<button type="button">閉じる</button><div tabindex="0"></div>';
-    const view = box.querySelector('div');
-    box.querySelector('button').addEventListener('click', () => box.close());
-    box.addEventListener('click', (e) => e.target === box && box.close());
-    // the drawing itself is moved, not copied: its styles and arrowheads refer to ids
-    let home = null;
-    box.addEventListener('close', () => { home.append(view.firstChild); document.body.style.overflow = ''; });
-    document.body.append(box);
-    document.querySelectorAll('pre.mermaid').forEach((pre) => {
+  // A button on each figure shows it at full size over the page.
+  let box, view, home;
+  function enlargeable(figures) {
+    if (!box) makeBox();
+    figures.forEach((fig) => {
       const wrap = document.createElement('div');
       wrap.className = 'diagram not-content';
-      pre.replaceWith(wrap);
+      fig.replaceWith(wrap);
       const open = document.createElement('button');
       open.type = 'button';
       open.textContent = '拡大';
       open.addEventListener('click', () => {
-        home = pre;
-        view.append(pre.querySelector('svg'));
+        home = fig;
+        view.append(fig.querySelector('svg, img'));
         document.body.style.overflow = 'hidden';
         box.showModal();
         view.scrollTo(0, 0);
       });
-      wrap.append(open, pre);
+      wrap.append(open, fig);
     });
   }
+
+  function makeBox() {
+    box = document.createElement('dialog');
+    box.className = 'diagram-box';
+    box.setAttribute('aria-label', '図の拡大');
+    box.innerHTML = '<button type="button">閉じる</button><div tabindex="0"></div>';
+    view = box.querySelector('div');
+    box.querySelector('button').addEventListener('click', () => box.close());
+    box.addEventListener('click', (e) => e.target === box && box.close());
+    // the drawing itself is moved, not copied: its styles and arrowheads refer to ids
+    box.addEventListener('close', () => { home.append(view.firstChild); document.body.style.overflow = ''; });
+    document.body.append(box);
+  }
+
+  if (drawn.length) enlargeable(drawn);
+  if (!written.length) return;
 
   import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs')
     .then(({ default: mermaid }) => {
@@ -59,7 +74,7 @@
         svg.style.maxWidth = `${w}px`;
         svg.style.setProperty('--drawn', `${w}px`); // design.css: never drawn much smaller than this
       });
-      enlargeable();
+      enlargeable(written);
     })
     .catch((e) => console.error('Mermaid failed to load:', e));
 })();

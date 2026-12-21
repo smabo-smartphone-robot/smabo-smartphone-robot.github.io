@@ -23,14 +23,7 @@ smabo のトピックを ROS 2 のトピックに変換します（[カチャカ
 ブラウザで `http://<PC のアドレス>:9091/` を開いて使います。
 トピックは ROS 2 でもそのままの名前（`/scan` など）で、smabo-ros の操作画面も rosbridge にそのままの名前で送ります。
 
-<pre class="mermaid">
-flowchart LR
-    app{{"smabo-app のサーバー"}} &lt;--&gt;|"WS"| hb["hub_bridge&lt;br/&gt;（smabo_ros_bridge）"]
-    hb --&gt;|"/scan などを publish&lt;br/&gt;（時刻を ROS の時刻に直す）"| g["ROS 2 グラフ&lt;br/&gt;odom_node・Nav2・MoveIt2 …"]
-    g --&gt;|"/cmd_vel・/joint_trajectory など"| hb
-    app -. "WebRTC 映像" .-&gt; cam["webrtc_camera_node&lt;br/&gt;/camera/image_raw"]
-    ui["smabo-ros の操作画面&lt;br/&gt;Navigation / Motion Plan（ui_server :9091）"] &lt;--&gt;|"rosbridge :9090"| g
-</pre>
+![hub_bridge がサーバーと WebSocket でつながり、ROS 2 へ /scan などを渡し、/cmd_vel や /joint_trajectory を受け取る。カメラの映像は WebRTC で webrtc_camera_node に届く。操作画面は rosbridge 9090 で ROS 2 とつながる](/images/design/ros_overview.drawio.svg)
 
 ## ノード
 
@@ -77,39 +70,7 @@ core の `robot_manager` は、
 そのモデルを選んで、1 つのモデルで両方を動かせます。起動したときは `SMABO_ROBOT` のモデルで、そのモデルにある機能が
 すぐ動きます。どちらか一方のコンテナだけ（`docker compose up core nav`）でも動きます。
 
-<pre class="mermaid">
-flowchart TB
-    cfg["操作画面&lt;br/&gt;（開始・停止のサービス）"]
-    subgraph bringup["core コンテナ（bringup.launch.py・いつも）"]
-        hb2["hub_bridge"]
-        rb["rosbridge :9090"]
-        uis["ui_server :9091"]
-        od["odom_node"]
-        rsp["robot_state_publisher&lt;br/&gt;robot_model_server"]
-        cam2["webrtc_camera_node"]
-        sm["robot_manager"]
-    end
-    subgraph navc["nav コンテナ（いつも）"]
-        nr["stack_runner"]
-        nav["nav.launch.py"]
-    end
-    subgraph planc["plan コンテナ（いつも）"]
-        pr["stack_runner"]
-        plan["plan.launch.py"]
-    end
-    cfg -.-&gt; sm
-    sm -.-&gt;|"URDF"| rsp
-    sm -.-&gt;|"/robot/state"| nr
-    sm -.-&gt;|"/robot/state"| pr
-    nr --&gt;|"開始されたら（子プロセス）"| nav
-    pr --&gt;|"開始されたら（子プロセス）"| plan
-    nav --&gt; nav2["Nav2&lt;br/&gt;planner・controller・bt_navigator"]
-    nav --&gt; nm["nav_manager"]
-    nm --&gt;|"mapping（子プロセス）"| carto["Cartographer"]
-    nm --&gt;|"navigation（子プロセス）"| amcl["map_server + AMCL"]
-    plan --&gt; mg["move_group（MoveIt2）"]
-    plan --&gt; stb["servo_trajectory_bridge"]
-</pre>
+![操作画面からの開始・停止を core コンテナの robot_manager が受け、/robot/state で nav と plan のコンテナの stack_runner に伝える。nav では Nav2 と nav_manager（Cartographer か map_server と AMCL）、plan では move_group と servo_trajectory_bridge が動く](/images/design/ros_containers.drawio.svg)
 
 コンテナは同じホストネットワークで ROS 2（DDS）を話します。
 nav コンテナの中の SLAM と AMCL の切り替えは `nav_manager` が子プロセス（`child_process.py` の
@@ -129,29 +90,7 @@ smabo-ros は機能を開始するときに取り込みます（`robot_limits.py
 Navigation タブは、地図を作る **SLAM** と、保存した地図の上で動く **Navigation** の 2 つのサブタブに分かれます。
 どちらも smabo-ros の nav コンテナ（Nav2）を使い、3D ビューは共通です。
 
-<pre class="mermaid">
-flowchart TB
-    subgraph nav["Navigation タブ"]
-        direction TB
-        sub{"サブタブ"}
-        subgraph slam["SLAM"]
-            s1["Start SLAM ⇄ Stop（1 つのボタン）"]
-            s2["マップ名 + Save&lt;br/&gt;保存できたら SLAM を止める"]
-        end
-        subgraph navi["Navigation"]
-            n1["保存済みの地図を選ぶ"]
-            n2["Start Navigation ⇄ Stop"]
-        end
-        subgraph view["3D ビュー（共通）"]
-            v1["Pose Estimate・Nav2 Goal・Cancel goal&lt;br/&gt;（Navigation で地図ナビ中だけ）"]
-            v2["Display（レイヤーの表示切り替え、右上）"]
-            v3["ポインタの座標（map / odom / base_link）"]
-        end
-        sub --&gt; slam
-        sub --&gt; navi
-    end
-    slam -. "もう片方が動いていれば&lt;br/&gt;止めてよいか確認" .- navi
-</pre>
+![Navigation タブは、SLAM（開始・停止、地図の保存）と Navigation（地図を選ぶ、開始・停止）に分かれ、もう片方が動いていれば止めてよいか確かめる。下の 3D ビューは共通](/images/design/nav_tab.drawio.svg)
 
 | 部分 | 動き |
 |---|---|
@@ -169,24 +108,7 @@ nav コンテナの `stack_runner` は、「Nav2 を開始」されると Nav2 �
 その後の開始・切り替え・停止は `nav_manager`（サービス `/nav/…`）が担い、Nav2 は動かしたままです。
 地図が無ければ何も止めずに `no such map` を返します。
 
-<pre class="mermaid">
-stateDiagram-v2
-    direction LR
-    [*] --&gt; 停止 : nav コンテナの起動
-    停止 --&gt; mapping : /nav/start_mapping
-    停止 --&gt; navigation : /nav/start_navigation
-    mapping --&gt; navigation : /nav/start_navigation（同じ地図なら位置を引き継ぐ）
-    navigation --&gt; mapping : /nav/start_mapping
-    mapping --&gt; mapping : /nav/save_map（地図を保存）
-    mapping --&gt; 停止 : /nav/stop
-    navigation --&gt; 停止 : /nav/stop
-    state mapping {
-        [*] --&gt; Cartographer
-    }
-    state navigation {
-        [*] --&gt; map_server_AMCL
-    }
-</pre>
+![停止・mapping・navigation のどれか 1 つになる。/nav/start_mapping で mapping、/nav/start_navigation で navigation へ移り、/nav/stop で停止に戻る。mapping から navigation へは、同じ地図なら位置を引き継ぐ](/images/design/nav_state.drawio.svg)
 
 smabo-ros の操作画面の SLAM タブで保存したときの流れ:
 

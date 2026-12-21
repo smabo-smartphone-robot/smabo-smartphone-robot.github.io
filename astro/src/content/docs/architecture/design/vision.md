@@ -149,4 +149,4 @@ smabo-web → smabo-app は `/vision/config/set`、今の設定の知らせは `
 
 **型の選定（なぜ設定は String + JSON か）**：検出結果のような**データプレーンは標準型**（`vision_msgs/Detection2DArray`・`geometry_msgs/PoseStamped`）で相互運用性を確保する一方、**設定だけは `std_msgs/String`＋JSON** にしています（項目の決まった指令や結果は専用の型です）。設定は mode/color/target_joints/behaviors/drive と異種・入れ子・追加が多く、これに合う標準 ROS メッセージ型が無いこと、1 トピックに集約でき型変更なしでフィールド追加できること、rosbridge/Web から扱いやすいことが理由です。
 
-検出結果の JSON の例は、[メッセージの形](/architecture/design/messages/#visiondetections)にあります。
+検出結果の JSON の例は、[トピックとメッセージ](/architecture/design/topics/#visiondetections)にあります。

@@ -59,21 +59,7 @@ ESP32 は、サーバーが起動する前に電源を入れても、つなが�
 
 ### アプリの中で動くもの
 
-<pre class="mermaid">
-flowchart LR
-    subgraph app["smabo-app（1 つのプロセス）"]
-        ui["顔の画面・設定の画面"]
-        client["アプリのクライアント"]
-        hub["サーバー smabo_hub&lt;br/&gt;:9090"]
-        cfg["スマホの設定 API&lt;br/&gt;:8081"]
-        llm["LLM の会話ホスト&lt;br/&gt;MCP（/mcp）"]
-        vision["画像処理・音声"]
-    end
-    client --&gt; hub
-    ui --- client
-    vision --- client
-    hub --- llm
-</pre>
+![smabo-app の 1 つのプロセスの中で、顔の画面・設定の画面と、画像処理・音声が、アプリのクライアントを通してサーバー smabo_hub（9090）につながる。サーバーは LLM の会話ホストと MCP を持つ。スマホの設定 API は 8081](/images/design/app_process.drawio.svg)
 
 アプリを閉じたり、スマホがスリープしたりすると、サーバーも止まります。そのとき ESP32 は 0.5 秒で車輪を止め、3 秒ごとにつなぎ直します。
 

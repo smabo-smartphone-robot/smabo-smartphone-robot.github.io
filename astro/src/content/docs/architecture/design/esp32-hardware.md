@@ -23,16 +23,7 @@ ESP32 LEDC PWM ←→  DCモータドライバ（TB6612FNG）    @ 1 kHz
 > PCA9685 の PWM 周波数は 16ch 共通のため、サーボ(50 Hz)とモータ(1 kHz)を
 > 同一デバイスに混在させると両立しません。
 
-<pre class="mermaid">
-flowchart LR
-    esp["ESP32"] --&gt;|"I2C"| pca["PCA9685（16ch 共通 50 Hz）"]
-    pca --&gt; s1["首・ハンド・アームのサーボ"]
-    esp --&gt;|"LEDC PWM 1 kHz&lt;br/&gt;+ 方向ピン・STBY"| tb["TB6612FNG"]
-    tb --&gt; m1["左モータ"]
-    tb --&gt; m2["右モータ"]
-    e1["左右のエンコーダ（A/B 相）"] --&gt;|"GPIO 割り込み"| esp
-    lidar["LD06 / LD19"] --&gt;|"UART TX → RX"| esp
-</pre>
+![ESP32 は I2C で PCA9685 につなぎ、首・ハンド・アームのサーボを動かす。モーターは LEDC の PWM と方向ピンで TB6612FNG につなぐ。エンコーダは GPIO 割り込み、LiDAR は UART で読む](/images/design/esp32_parts.drawio.svg)
 
 ## エンコーダピンの注意
 

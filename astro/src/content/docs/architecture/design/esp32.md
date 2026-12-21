@@ -67,33 +67,7 @@ smabo-esp32/
 
 モジュールのつながり（矢印は「呼び出す・使う」）:
 
-<pre class="mermaid">
-flowchart TB
-    main["main.py"] --&gt; wifi["wifi_manager"]
-    main --&gt; improv["improv（BLE）"]
-    main --&gt; ws["ws_client"]
-    main --&gt; http["http_server"]
-    main --&gt; robot["robot"]
-    main --&gt; cfg["config"]
-    main --&gt; sbank["servo_bank"]
-    ws --&gt; bl["server_link"]
-    bl --&gt; pg["protocol_gen"]
-    bl --&gt; ri["robot_info"]
-    http --&gt; robot
-    robot --&gt; sv["servo_controller"]
-    robot --&gt; rm["random_motion"]
-    robot --&gt; dcm["dc_motors"]
-    robot --&gt; wp["wheel_publisher"]
-    robot --&gt; li["lidar_ld06"]
-    sv --&gt; sbank
-    sbank --&gt; sdrv["servo_pca9685"]
-    sdrv --&gt; pca["pca9685"]
-    dcm --&gt; mdrv["motor_tb6612"]
-    wp --&gt; enc["encoder_irq"]
-    wp --&gt; dcm
-    li --&gt; fp["fastpath"]
-    ws --&gt; fp
-</pre>
+![main.py が wifi_manager・improv・config・ws_client・http_server・servo_bank・robot を使い、robot が server_link・servo_controller・random_motion・dc_motors・wheel_publisher・lidar_ld06 を動かす。その下に部品ごとのドライバーがある](/images/design/esp32_modules.drawio.svg)
 
 > `fastpath.py` は MicroPython 専用です。呼び出し側は起動時に native 版と Python 版の結果を一度比べ、
 > 一致しなければ Python 版を使います（CPython のテストでは常に Python 版）。
@@ -114,20 +88,7 @@ flowchart TB
 起動後に asyncio 上で動作するタスクの一覧です。サブシステムのタスクは `Robot._tasks` で名前管理され、
 モード変更や設定変更のときに個別にキャンセル・再生成されます。
 
-<pre class="mermaid">
-flowchart LR
-    subgraph modes["modes（POST /mode）"]
-        ms["servos"]
-        md["dc_drive"]
-        me["encoder_drive"]
-        ml["lidar"]
-    end
-    ms --&gt; t1["servo_follower・servo_persist&lt;br/&gt;random_*・joint_states"]
-    md --&gt; t2["drive_wd"]
-    me --&gt; t2
-    me --&gt; t3["odom（/wheel_vels・速度制御）"]
-    ml --&gt; t4["scan（/scan）"]
-</pre>
+![servos で servo_follower・servo_persist・random_*・joint_states、dc_drive で drive_wd、encoder_drive で drive_wd と odom、lidar で scan のタスクが動く](/images/design/esp32_tasks.drawio.svg)
 
 | タスク名 | コルーチン | 役割 | 起動条件 |
 |---|---|---|---|

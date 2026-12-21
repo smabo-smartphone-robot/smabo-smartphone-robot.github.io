@@ -2,6 +2,7 @@
 
 設計書などに載せる「smabo の姿を使った説明の図」の作り方と、そのルールです。
 印刷する部品の画像は [`tools/print-images`](../print-images/README.md) で作ります。
+構成やつながりの図は [`tools/design-figures`](../design-figures/README.md) の決まりで描きます。
 
 ## ルール
 
