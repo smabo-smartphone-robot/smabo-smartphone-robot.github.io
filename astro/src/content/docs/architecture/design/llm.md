@@ -122,7 +122,7 @@ LLM が何を頼んでも、次の決まりはサーバーが守ります。
 
 ## 外部のプログラムのツール
 
-`/ext` でつないだプログラムは、自分のツールを登録できます。ツールの定義（`smabo_interfaces/Tool`）の中身は、MCP のツールの定義と同じです。
+外部のプログラム（`/ros` などでつないだもの）は、自分のツールを登録できます。ツールの定義（`smabo_interfaces/Tool`）の中身は、MCP のツールの定義と同じです。
 
 <pre class="mermaid">
 sequenceDiagram
@@ -147,6 +147,7 @@ sequenceDiagram
 一覧の `id` は省けます。そのときは、結果の `id` も空です。
 
 `moves` が `true` のツール（書かなければ `true`）は、体を動かすツールとして扱い、`allow_motion` がオンの間だけ使えます。
+自分で作るときは、[テンプレート](/architecture/design/external-programs/#例-2-llm-のツールを足す)を使えます。
 smabo-ros は、Nav2・MoveIt2 の動作中に `where_am_i`・`remember_place`・`go_to_place`・`go_to_position`・`move_arm_to_pose` を登録します。
 
 ## 設定と API キー

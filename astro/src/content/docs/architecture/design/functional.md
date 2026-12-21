@@ -21,7 +21,7 @@ description: "smabo ができることを、分野ごとに番号を付けて並
 | ID | 機能 | 部品 | くわしい説明 |
 |---|---|---|---|
 | FR-01 | スマホの中でサーバーを動かし、全部の部品をつなぐ（`:9090`、rosbridge v2.0 互換） | smabo-app | [通信のしくみ](/architecture/design/communication/) |
-| FR-02 | つないだパス（`/web`・`/app`・`/esp32`・`/ext`）で誰が送ったかを見分け、決まった相手にだけ届ける | smabo-app | [接続先のパス](/architecture/design/communication/#接続先のパス) |
+| FR-02 | つないだパスで誰が送ったかを見分け、受け取りを申し込んだ相手に届ける | smabo-app | [接続先のパス](/architecture/design/communication/#接続先のパス) |
 | FR-03 | `smabo-app.local` の名前で、サーバーを見つけられるようにする（mDNS） | smabo-app | [動かす場所の構成](/architecture/design/deployment/) |
 | FR-04 | 操縦できるブラウザを 1 つに決め、引き継げるようにする（操作権） | smabo-app | [操作権](/architecture/design/communication/#操作権同時に操縦できるのは-1-つのブラウザだけ) |
 | FR-05 | 機器の設定（REST）を、サーバーの `/devices/…` から中継する | smabo-app | [設定の中継](/architecture/design/communication/#設定の中継) |

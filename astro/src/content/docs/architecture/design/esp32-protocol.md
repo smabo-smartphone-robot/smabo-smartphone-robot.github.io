@@ -101,7 +101,7 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 型: `smabo_interfaces/ServerInfo`
 
 ```json
-{"op": "publish", "topic": "/server/info", "msg": {"protocol": 5, "server": "smabo-hub", "version": "0.3.0", …}}
+{"op": "publish", "topic": "/server/info", "msg": {"protocol": 6, "server": "smabo-hub", "version": "0.3.0", …}}
 ```
 
 > プロトコル番号が ESP32 の `protocol_gen.PROTOCOL_VERSION` と違うとき、ESP32 は notice で警告します（同じ警告は 1 回だけ）。
@@ -225,7 +225,7 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 ### `/hello` — `smabo_interfaces/Hello` / `/pong` — `std_msgs/String`
 
 ```json
-{"op": "publish", "topic": "/hello", "msg": {"protocol": 5, "client": "smabo-esp32", "version": "0.2.0"}}
+{"op": "publish", "topic": "/hello", "msg": {"protocol": 6, "client": "smabo-esp32", "version": "0.2.0"}}
 {"op": "publish", "topic": "/pong", "msg": {"data": "<受け取った /ping のトークン>"}}
 ```
 

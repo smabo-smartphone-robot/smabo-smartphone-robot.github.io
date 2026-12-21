@@ -48,6 +48,7 @@ LLM との会話には LLM のサービスを、ナビゲーションと動作�
 | どんなデータが流れているか | [トピック一覧](/architecture/design/topics/)・[メッセージの形](/architecture/design/messages/) |
 | 2 人が同時に操作したらどうなるか | [操作権](/architecture/design/communication/#操作権同時に操縦できるのは-1-つのブラウザだけ) |
 | 別のモーターや機器、センサーを使いたい | [関節・走行・センサーの共通の情報](/architecture/design/robot-info/) |
+| 自分のプログラムをつなぎたい | [外部のプログラムの作り方](/architecture/design/external-programs/) |
 | 声や LLM で動かすしくみ | [音声](/architecture/design/speech/)・[LLM と MCP](/architecture/design/llm/) |
 | どんな攻撃を防いでいるか | [セキュリティ](/architecture/design/security/) |
 | ESP32 のプログラムを直したい | [ESP32 の構成](/architecture/design/esp32/) |
@@ -69,7 +70,7 @@ LLM との会話には LLM のサービスを、ナビゲーションと動作�
 | 機器 | ロボットを動かすもの。ふつうは ESP32 |
 | 外部のプログラム | サーバーに足してつなぐプログラム。例は smabo-ros |
 | トピック | データの種類ごとの名前（例: 走行の指令は `/cmd_vel`） |
-| 接続先のパス | つなぐ側の役割を示す、サーバーのアドレスのパス（`/web`・`/app`・`/esp32`・`/ext`） |
+| 接続先のパス | つなぐ側が誰かを示す、サーバーのアドレスのパス（`/web`・`/app`・`/esp32` と、外部のプログラムが自由に付ける `/ros` など） |
 | 操作権 | ロボットを操縦できる、ただ 1 つのブラウザの権利 |
 | デッドマン | 指令が途絶えたら、ESP32 が自分で車輪を止めるしくみ |
 
@@ -78,7 +79,7 @@ LLM との会話には LLM のサービスを、ナビゲーションと動作�
 | 項目 | 内容 |
 |---|---|
 | 対象 | smabo-app・smabo-web・smabo-esp32・smabo-ros・smabo-sim・smabo-protocol |
-| 通信プロトコル | rosbridge v2.0 互換の WebSocket JSON（プロトコル 5） |
+| 通信プロトコル | rosbridge v2.0 互換の WebSocket JSON（プロトコル 6） |
 | 設定 | 各機器の REST API。smabo-web からは、サーバーの `/devices/…` を通る |
 | 認証 | なし（家などの LAN の中で使う前提。ペアリングやパスワードはない） |
 | 更新日 | 2026-12-21 |
