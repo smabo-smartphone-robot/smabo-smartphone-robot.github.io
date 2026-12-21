@@ -130,12 +130,12 @@ sequenceDiagram
     participant srv as サーバー（ツールの層）
     participant llm as LLM（会話ホスト・外のアプリ）
 
-    ext-&gt;&gt;srv: /ext/tools/list （id、ツールの定義の一覧）
+    ext-&gt;&gt;srv: /tools/list （id、ツールの定義の一覧）
     srv-&gt;&gt;ext: /tools/status（同じ id、受け付けた名前・断った理由）
     llm-&gt;&gt;srv: ツールを呼ぶ
     srv-&gt;&gt;ext: /tools/call（id・name・args）
     alt 終わった
-        ext-&gt;&gt;srv: /ext/tools/result（同じ id）
+        ext-&gt;&gt;srv: /tools/result（同じ id）
         srv--&gt;&gt;llm: 結果
     else 途中でやめる（停止・時間切れ・人の操作）
         srv-&gt;&gt;ext: /tools/cancel（id・reason）

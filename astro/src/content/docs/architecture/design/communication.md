@@ -7,7 +7,7 @@ description: "部品がどうつながり、指令とデータがどこを通る
 
 **要点**
 
-- つなぐ先はスマホのサーバー（`ws://<スマホ>:9090/`）の 1 か所だけ。
+- つなぐ先はスマホのサーバー（`ws://<スマホ>:9090`）の 1 か所だけ。パス（`/web`・`/app`・`/esp32`・`/ext`）が、つなぐ側の役割になる。
 - データは WebSocket、設定は REST（HTTP）、カメラの映像は WebRTC で送る。
 - サーバーは「誰が送ったか」を見て、決まった相手にだけ届ける。
 - 操縦できるブラウザは 1 つだけ。停止は誰からでも通る。
@@ -18,18 +18,18 @@ description: "部品がどうつながり、指令とデータがどこを通る
 
 <pre class="mermaid">
 graph TB
-    app{{"smabo-app（サーバー・顔・センサ）　ws://スマホ:9090/"}}
+    app{{"smabo-app（サーバー・顔・センサ）　ws://スマホ:9090"}}
     web["smabo-web（制御UI）"]
     esp32["smabo-esp32（アクチュエータ／センサ）"]
     mcp["MCP に対応した外のアプリ（任意）"]
     ros["外部のプログラム（例: smabo-ros、任意）"]
     llm["LLM のサービス（任意）"]
 
-    web &lt;--&gt; |"WS（/web prefix）"| app
-    esp32 &lt;--&gt; |"WS（/esp32 prefix）"| app
+    web &lt;--&gt; |"WS（/web）"| app
+    esp32 &lt;--&gt; |"WS（/esp32）"| app
     web -.-&gt; |"HTTP /devices/esp32/… /devices/app/…"| app
     mcp -.-&gt; |"HTTP /mcp"| app
-    ros &lt;--&gt; |"WS（/ext prefix）"| app
+    ros &lt;--&gt; |"WS（/ext）"| app
     app -.-&gt; |"REST /config /mode（中継）"| esp32
     app -.-&gt; |"HTTP（会話・音声認識）"| llm
 </pre>
@@ -52,58 +52,65 @@ smabo-ros は、サーバーにつなぐ外部のプログラムの 1 つの例�
 |---|---|
 | プロトコル | RFC 6455 WebSocket、UTF-8 JSON（rosbridge v2.0 互換）、1 メッセージ = 1 フレーム |
 | 待受 | smabo-app のサーバーが `:9090` の **`/` 1 か所**で待ち受ける。同じポートの HTTP で smabo-web の画面と `/devices/…`、音声認識の設定（`/speech/config`）、ツールに許可すること（`/tools/config`）、LLM の設定と会話（`/llm/…`）、MCP サーバー（`/mcp`）も配る。mDNS で `smabo-app.local` として見つかる |
-| 接続手順 | 接続 → 送るトピックを `advertise`、読むトピックを `subscribe` → 送信元 prefix 付きで `publish` → `/hello` を 1 回送る（[接続と役割の判別](#つなぐときの流れ)） |
+| 接続手順 | 役割のパス（`/web`・`/app`・`/esp32`・`/ext`）に接続 → 送るトピックを `advertise`、読むトピックを `subscribe` → `/hello` を 1 回送る → `publish`（[接続と役割の判別](#つなぐときの流れ)） |
 | 設定系 | ESP32（`:80`）とスマホ（`:8081`）がそれぞれ REST API を持つ。smabo-web はサーバーの `/devices/esp32/…`・`/devices/app/…` へ送り、サーバーが機器へ**中継**する |
 | 認証 | なし（信頼済み LAN 内利用前提）。同じ Wi-Fi にいる機器なら、どれでもつながる |
 | 接続元の確認 | ブラウザのページは、LAN の中で開いたもの（`Origin` が LAN のアドレスか名前）だけを受け付ける。ほかのサイトのページや、`Host` が LAN の名前でない接続（DNS リバインディング）は 403。WebSocket・REST・MCP のすべてと、ESP32・スマホ・smabo-ros の REST・rosbridge に共通（[セキュリティ](/architecture/design/security/#前提と表の見方)） |
 
 ## つなぐときの流れ
 
-すべてのクライアントが同じ `ws://<スマホ>:9090/` につなぐので、サーバーは最初のフレームから
-クライアントの役割（web / app / esp32 / ext）を判別します。送信元 prefix 付きの `publish` / `advertise`
-（`/web/…`・`/app/…`・`/esp32/…`・`/ext/…`）か、その役割だけが読むトピックの `subscribe` が手掛かりです。
+各クライアントは、自分の役割のパスでサーバーにつなぎます。サーバーは、つないだパスで役割を決め、つながっている間は変えません。
+
+| 役割 | つなぐ先 | 例 |
+|---|---|---|
+| web | `ws://<スマホ>:9090/web` | smabo-web |
+| app | `ws://<スマホ>:9090/app` | smabo-app の顔・センサー・画像処理（同じスマホの中から） |
+| esp32 | `ws://<スマホ>:9090/esp32` | smabo-esp32、smabo-sim、ロボットを動かすほかのプログラム |
+| ext | `ws://<スマホ>:9090/ext` | smabo-ros などの外部のプログラム |
+
+ほかのパスへの接続は 404 で断ります。
 
 接続直後の流れは次のとおりです。
 
-1. 送るトピックを `advertise`、読むトピックを `subscribe` する（トピックと型は smabo-protocol の表どおり）。
-2. `/hello` を 1 回 publish する：`{"protocol": N, "client": 名前, "version": x.y.z}`。1 つの外部のプログラムが `/ext` と `/esp32` の 2 つの接続を使うときは、両方に同じ `program`（重ならない文字列）を付ける。機器として送ったデータは、自分の `/ext` の接続には戻らない。
+1. 送るトピックを `advertise`、読むトピックを `subscribe` する（トピックと型は smabo-protocol の表どおり）。サーバーは、申し込んだトピックだけを送ります。その役割が読めないトピックは、申し込んでも届きません。
+2. `/hello` を 1 回 publish する：`{"protocol": N, "client": 名前, "version": x.y.z}`。1 つの外部のプログラムが ext と esp32 の 2 つの接続を使うときは、両方に同じ `program`（重ならない文字列）を付ける。機器として送ったデータは、自分の ext の接続には戻らない。
 3. サーバーは `/server/info` を返す。外部のプログラム（ext）がつながった・切れたときにも送る。プロトコル番号が違えば、サーバーと各クライアントの両方が警告する（smabo-web には `hello` の notice で表示）。
 
-`/esp32` の役割は「ロボットを動かす機器」で、複数つなげます（例: 台車は ESP32、アームは別のプログラム）。
+esp32 の役割は「ロボットを動かす機器」で、複数つなげます（例: 台車は ESP32、アームは別のプログラム）。
 
 サーバーは 5 秒ごとに WebSocket の ping を送るので、電源を切った ESP32 もおよそ 10 秒で切断として検知します。
 
 <pre class="mermaid">
 flowchart TD
-    c["クライアントが ws://スマホ:9090/ に接続"] --&gt; f["届いたフレームの送信元 prefix&lt;br/&gt;または その役割だけが読む subscribe"]
-    f -- "/web/…" --&gt; w["web"]
-    f -- "/app/…" --&gt; ap["app"]
-    f -- "/esp32/…" --&gt; e["esp32"]
-    f -- "/ext/…" --&gt; x["ext"]
+    c["クライアントが ws://スマホ:9090/&lt;役割&gt; に接続"] --&gt; f{"パス"}
+    f -- "/web" --&gt; w["web"]
+    f -- "/app" --&gt; ap["app"]
+    f -- "/esp32" --&gt; e["esp32"]
+    f -- "/ext" --&gt; x["ext"]
+    f -- "それ以外" --&gt; n["404 で断る"]
     w --&gt; h["/hello を受けて /server/info を返す&lt;br/&gt;（プロトコル番号を照合）"]
     ap --&gt; h
     e --&gt; h
     x --&gt; h
 </pre>
 
-## 送信元 prefix
+## 接続先のパス
 
-各クライアントは publish するトピックに**送信元 prefix** を付けて送ります
-（smabo-app → `/app`、smabo-web → `/web`、smabo-esp32 → `/esp32`、smabo-ros などの外部のプログラム → `/ext`）。
-サーバーはこの prefix を**剥がしてから** canonical なトピック名で宛先へ配信します
-（例: web が送る `/web/cmd_vel` → `/cmd_vel`、esp32 が送る `/esp32/wheel_vels` → `/wheel_vels` と、積分した `/odom`）。
-受信側は常に prefix 無しの canonical 名で受け取ります。
-`advertise` / `subscribe` / `control` / `notice` など publish 以外の op には prefix は付きません。
+サーバーは、送り手を「どのパスでつないだ接続から届いたか」で見分けます。トピック名は、送るときも受け取るときも同じです
+（例: smabo-web が `/cmd_vel` を送ると、ESP32 は `/cmd_vel` を受け取る）。
+
+役割は接続のときに一度だけ決まるので、つないだあとに、送るトピックの名前で別の役割になりすますことはできません
+（例: web の接続から `/wheel_vels` を送っても、ESP32 のデータとしては扱わない）。
 
 <pre class="mermaid">
 flowchart LR
-    subgraph send["送り手（prefix 付き）"]
-        w1["smabo-web&lt;br/&gt;/web/cmd_vel"]
-        e1["smabo-esp32&lt;br/&gt;/esp32/wheel_vels"]
-        a1["smabo-app&lt;br/&gt;/app/imu/data"]
+    subgraph send["送り手（つなぐパス）"]
+        w1["smabo-web（/web）&lt;br/&gt;/cmd_vel"]
+        e1["smabo-esp32（/esp32）&lt;br/&gt;/wheel_vels"]
+        a1["smabo-app（/app）&lt;br/&gt;/imu/data"]
     end
-    b{{"サーバー（smabo-app）&lt;br/&gt;prefix を剥がす"}}
-    subgraph recv["受け手（canonical 名）"]
+    b{{"サーバー（smabo-app）&lt;br/&gt;送り手の役割で確かめ、&lt;br/&gt;申し込んだ相手に配る"}}
+    subgraph recv["受け手"]
         e2["smabo-esp32&lt;br/&gt;/cmd_vel"]
         w2["smabo-web&lt;br/&gt;/wheel_vels・/odom・/imu/data"]
     end
@@ -116,7 +123,12 @@ flowchart LR
 
 ## サーバーの振り分け
 
-サーバーは受け取った publish の送信元 prefix を外し、役割ごとに次の宛先へ配信します（`smabo_hub` の `hub.dart`）。
+サーバーは、送ることと受け取ることを分けて扱います（`smabo_hub` の `hub.dart`）。
+
+- **送る**: 受け取った publish を、送り手の役割の表で確かめます。表にないトピックは捨てます。走行の指令などは、操作権・人の操作の優先・障害物の手前で止まる決まりを通してから、次の表の行き先の役割へ渡します。
+- **受け取る**: 行き先の役割の接続のうち、そのトピックを `subscribe` で申し込んだ接続だけに届けます。送り手自身には戻しません。
+
+この形は、MQTT のブローカーが利用者ごとの許可の表（ACL）で読み書きを決め、申し込んだ相手に配るのと同じ考え方です。
 
 ### smabo-web から
 
@@ -158,10 +170,10 @@ flowchart LR
 
 | トピック | 行き先 |
 |---|---|
-| `/cmd_vel`・`/joint_trajectory` | **esp32 へ**（人が走らせている間の `/cmd_vel` は捨てる） |
+| `/cmd_vel`・`/joint_trajectory` | **esp32 へ**（人が同じ指令を送っている間とその後の 1 秒は捨てる） |
 | `/tools/list`・`/tools/result`・`/llm/prompt` | **サーバー**が受け取る |
 | `/robot_face/expression`・`/robot_face/look_at`・`/speech/say`・`/webrtc/answer` | **app へ** |
-| それ以外 | **web へ** |
+| ext の表にないトピック | 捨てる |
 
 ### サーバーから
 
@@ -174,9 +186,9 @@ flowchart LR
 | `/tools/call`・`/tools/cancel`・`/tools/status` | **ext へ** |
 | `/llm/response` | **web と ext へ** |
 
-### 指令の写し
+### ext が読む指令
 
-web と app が送った指令（`/cmd_vel`・`/joint_trajectory`・`/robot_face/expression`・`/robot_face/look_at`・`/speech/say`）は、ext がつながっていれば写しを `/observed/web/…`・`/observed/app/…` として ext にも送ります（操作権で止められた指令は送りません）。
+ロボットと app への指令（`/cmd_vel`・`/joint_trajectory`・`/robot_face/expression`・`/robot_face/look_at`・`/speech/say`）は、ext も同じトピック名で申し込んで読めます。誰が送ったものでも、ロボットや app に届けたものを届けます（操作権で止められた指令は届けません）。ext が自分で送った指令は、自分には戻りません。
 
 スマホの設定で「外部に送らない」と選んだもの（例: `/speech_to_text`）は、ext が読むトピックでも ext には渡しません。
 
@@ -194,7 +206,7 @@ web と app が送った指令（`/cmd_vel`・`/joint_trajectory`・`/robot_face
 
 操作権はブラウザどうしの決まりです。外部のプログラムと LLM に対しては、人の操作を優先します。
 
-- ブラウザから 0 以外の `/cmd_vel` が来ている間とその後の 1 秒は、外部のプログラムの 0 以外の `/cmd_vel` を捨てる。停止（0）はいつでも通す。
+- ブラウザから走行（0 以外の `/cmd_vel`）かサーボ（`/joint_trajectory`）の指令が来ている間とその後の 1 秒は、外部のプログラムの同じ種類の指令を捨てる（走行とサーボは別々に数える）。停止（0 の `/cmd_vel`）はいつでも通す。
 - 体を動かすツール（[LLM と MCP](/architecture/design/llm/#しくみ)）の実行中に、ブラウザから走行かサーボの指令（停止を含む）が来ると、そのツールを止める。
 
 <pre class="mermaid">
@@ -265,24 +277,25 @@ sequenceDiagram
 
     Note over app,esp32: ⓪ 接続（各クライアント共通）
     esp32-&gt;&gt;app: advertise / subscribe（protocol の表どおり）
-    esp32-&gt;&gt;app: publish /esp32/hello {"protocol":4,…}
-    app-&gt;&gt;esp32: /server/info {"protocol":4,…}
+    esp32-&gt;&gt;app: ws://スマホ:9090/esp32 に接続
+    esp32-&gt;&gt;app: publish /hello {"protocol":5,…}
+    app-&gt;&gt;esp32: /server/info {"protocol":5,…}
 
     Note over app,esp32: ① スマホセンサ（app → web）
     app-&gt;&gt;web: /imu/data・/gps/fix を配信
     Note over app,web: カメラ映像は WebRTC（app → web、シグナリングは /webrtc/*）
 
     Note over app,esp32: ② 顔・発話の制御（web → app）
-    web-&gt;&gt;app: publish /web/robot_face/look_at（/robot_face/expression・/speech/say は id 付き）
+    web-&gt;&gt;app: publish /robot_face/look_at（/robot_face/expression・/speech/say は id 付き）
     Note over app: 顔に反映・読み上げ
     app-&gt;&gt;web: /speech/say/result・/robot_face/expression/result（同じ id）
 
     Note over app,esp32: ③ 走行・サーボ（web → esp32）
-    web-&gt;&gt;app: publish /web/cmd_vel・/web/joint_trajectory
+    web-&gt;&gt;app: publish /cmd_vel・/joint_trajectory
     Note over app: 操作権の確認（持ち主以外の指令は捨てる。停止は通す）
-    app-&gt;&gt;esp32: /web を剥がし /cmd_vel・/joint_trajectory を配信
+    app-&gt;&gt;esp32: /cmd_vel・/joint_trajectory を配信
 
     Note over app,esp32: ④ ロボット状態（esp32 → web）
-    esp32-&gt;&gt;app: publish /esp32/wheel_vels・/esp32/joint_states・/esp32/scan
+    esp32-&gt;&gt;app: publish /wheel_vels・/joint_states・/scan
     app-&gt;&gt;web: /wheel_vels を積分した /odom と、/wheel_vels・/scan を配信
 </pre>

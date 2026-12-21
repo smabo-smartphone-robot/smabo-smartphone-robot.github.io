@@ -55,7 +55,7 @@ cd ~/smabo-ros
 ```
 
 ```bash
-SMABO_HUB_URL=ws://smabo-app.local:9090/ docker compose up
+SMABO_HUB_URL=ws://smabo-app.local:9090 docker compose up
 ```
 
 ## smabo-rosの操作画面を開く

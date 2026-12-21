@@ -23,7 +23,7 @@ description: "ロボットを動かす機器やセンサーが変わっても、
 <pre class="mermaid">
 flowchart LR
     esp["smabo-esp32&lt;br/&gt;/config"] --&gt;|"サーバーが作る"| hub{{"サーバー&lt;br/&gt;joints.dart・mobile_robot.dart"}}
-    own["ほかの機器&lt;br/&gt;/esp32/joint_info・/esp32/mobile_robot_info"] --&gt;|"そのまま使う"| hub
+    own["ほかの機器&lt;br/&gt;esp32 の接続で /joint_info・/mobile_robot_info"] --&gt;|"そのまま使う"| hub
     hub --&gt; j["/joint_info&lt;br/&gt;関節の一覧"]
     hub --&gt; b["/mobile_robot_info&lt;br/&gt;移動ロボットの情報"]
     j --&gt; u["LLM のツール・smabo-web・画像処理の追従・外部のプログラム"]
@@ -32,8 +32,8 @@ flowchart LR
 
 | 情報 | 中身 | 作り方 |
 |---|---|---|
-| `/joint_info` | 関節の名前・種類（回転 / 直動）・範囲・速さの上限・有効か・実際の角度を読めるか。任意でアームの形（`arms`） | ESP32 の `/config` の `servos` から。機器が `/esp32/joint_info` を送れば、それを使う |
-| `/mobile_robot_info` | 走れるか・動いた量を測れるか・速さの上限・車輪の間隔と半径・`/odom` の frame 名と共分散 | ESP32 の `/config` の `dc`・`encoder` から。機器が `/esp32/mobile_robot_info` を送れば、それを使う |
+| `/joint_info` | 関節の名前・種類（回転 / 直動）・範囲・速さの上限・有効か・実際の角度を読めるか。任意でアームの形（`arms`） | ESP32 の `/config` の `servos` から。機器が esp32 の接続で `/joint_info` を送れば、それを使う |
+| `/mobile_robot_info` | 走れるか・動いた量を測れるか・速さの上限・車輪の間隔と半径・`/odom` の frame 名と共分散 | ESP32 の `/config` の `dc`・`encoder` から。機器が esp32 の接続で `/mobile_robot_info` を送れば、それを使う |
 
 - サーバーは、内容が変わったときと、相手がつながったときに送ります。機器が複数あるときは、関節の一覧を 1 つにまとめます。切れた機器の分は消えます。
 - 単位は `/joint_trajectory`・`/joint_states` と同じ rad・m・秒です。チャンネルやパルス幅のような部品ごとの値は ESP32 の設定に残り、見るのは設定画面だけです。
@@ -51,7 +51,7 @@ ESP32 以外のプログラムが機器になるときは、`/cmd_vel` が 0.5 �
 flowchart LR
     li["LiDAR"] --&gt;|"/scan"| ob{{"obstacles.dart&lt;br/&gt;進む先の空き"}}
     us["自分で足したセンサー&lt;br/&gt;sensor_〇〇.py"] --&gt;|"/range"| ob
-    pc["ほかの機器&lt;br/&gt;（Raspberry Pi など）"] --&gt;|"/esp32/range・/esp32/sensor_info"| ob
+    pc["ほかの機器&lt;br/&gt;（Raspberry Pi など）"] --&gt;|"esp32 の接続で /range・/sensor_info"| ob
     cfg["ESP32 の /config&lt;br/&gt;sensors・lidar"] --&gt;|"取り付け位置"| ob
     ob --&gt; mv["move&lt;br/&gt;近づくと遅くし、10 cm 手前で止まる"]
     ob --&gt; gd["get_distances"]

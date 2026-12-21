@@ -1,0 +1,72 @@
+---
+// The design document's sidebar can be hidden on wide screens, as Wikipedia does
+// with its contents: "非表示" beside the sidebar's heading hides it, and a button
+// before the page title brings it back. Phones keep Starlight's own menu button.
+// The choice is kept for the next page and the next visit.
+---
+
+<div class="nav-head print:hidden">
+	<span class="nav-head__label">目次</span>
+	<button type="button" class="nav-hide" data-design-nav="close" aria-controls="starlight__sidebar" aria-label="目次を隠す">
+		非表示
+	</button>
+</div>
+
+<script is:inline>
+	// Inline, before the sidebar is drawn: a hidden sidebar must not flash open.
+	(() => {
+		const KEY = 'smabo-design-nav';
+		const root = document.documentElement;
+		try { root.toggleAttribute('data-design-nav-closed', localStorage.getItem(KEY) === 'closed'); } catch { /* storage is blocked */ }
+		document.addEventListener('click', (event) => {
+			const button = event.target instanceof Element && event.target.closest('[data-design-nav]');
+			if (!button) return;
+			const closed = button.dataset.designNav === 'close';
+			root.toggleAttribute('data-design-nav-closed', closed);
+			try { localStorage.setItem(KEY, closed ? 'closed' : 'open'); } catch { /* works for this page */ }
+			// keep the keyboard where the reader is: on the button that undoes it
+			document.querySelector(`[data-design-nav="${closed ? 'open' : 'close'}"]`)?.focus();
+		});
+	})();
+</script>
+
+<style>
+	.nav-head {
+		display: none;
+	}
+	@media (min-width: 50rem) {
+		.nav-head {
+			display: flex;
+			align-items: center;
+			gap: 0.6rem;
+			padding-bottom: 0.6rem;
+			margin-bottom: 0.4rem;
+			border-bottom: 1px solid var(--sl-color-hairline-light);
+		}
+		.nav-head__label {
+			font-weight: 600;
+			color: var(--sl-color-white);
+		}
+		.nav-hide {
+			padding: 0.1rem 0.5rem;
+			border: 1px solid var(--sl-color-gray-5);
+			border-radius: 4px;
+			background: transparent;
+			color: var(--sl-color-gray-2);
+			font-size: var(--sl-text-xs);
+			cursor: pointer;
+		}
+		.nav-hide:hover {
+			color: var(--sl-color-white);
+			border-color: var(--sl-color-gray-3);
+		}
+		:global([data-design-nav-closed] .sidebar-pane) {
+			display: none;
+		}
+		/* the page takes the freed space; the header keeps its place */
+		:global([data-design-nav-closed] .main-frame) {
+			--sl-content-inline-start: 0rem;
+			--sl-content-width: 60rem;
+		}
+	}
+</style>

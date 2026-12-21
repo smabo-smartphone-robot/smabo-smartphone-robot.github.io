@@ -14,7 +14,7 @@ smabo の製作ガイドと設計書のサイトです。[Astro Starlight](https
 | 組み立て動画ページのひな形 | `templates/assembly-viewer-template.html` | ― |
 
 - ガイド一覧（サイドバー）の並びとグループは `astro.config.mjs` の `sidebar` で設定します（ロードマップと同じ順）。
-- 設計書の目次（サイドバー）は `src/designSidebar.ts` で設定します。ページを足したら、ここにも足します。「はじめに」の動く図は `src/components/FlowPlayer.astro` です。
+- 設計書の目次（サイドバー）は `src/designSidebar.ts` で設定します。ページを足したら、ここにも足します。目次の「非表示」ボタンは `src/components/DesignNavToggle.astro`（`Sidebar.astro` から使います。閉じた後に開くボタンは `PageTitle.astro`）、「はじめに」の動く図は `src/components/FlowPlayer.astro` です。
 - 画像・動画・配線図・組み立て動画は `public/` の `images/`、`video/`、`fritzing/`、`assembly_movie/` に置きます。
 - ロードマップ図・構成図の描画、起動手順ポップアップ、Mermaid の描画は `public/js/` のスクリプトが行います。
 

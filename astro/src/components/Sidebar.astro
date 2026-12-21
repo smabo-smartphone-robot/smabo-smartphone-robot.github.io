@@ -1,0 +1,9 @@
+---
+// Starlight's sidebar; on the design document's pages, with a heading that can hide it.
+import Default from '@astrojs/starlight/components/Sidebar.astro';
+import { isDesignPage } from '../designSidebar';
+import DesignNavToggle from './DesignNavToggle.astro';
+---
+
+{isDesignPage(Astro.url) && <DesignNavToggle />}
+<Default />

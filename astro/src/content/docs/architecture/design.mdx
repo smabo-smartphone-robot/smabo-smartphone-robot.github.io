@@ -51,6 +51,11 @@ LLM との会話には LLM のサービスを、ナビゲーションと動作�
 | 声や LLM で動かすしくみ | [音声](/architecture/design/speech/)・[LLM と MCP](/architecture/design/llm/) |
 | どんな攻撃を防いでいるか | [セキュリティ](/architecture/design/security/) |
 | ESP32 のプログラムを直したい | [ESP32 の構成](/architecture/design/esp32/) |
+| 誰が何に使うか、何ができるべきか | [ユースケース](/architecture/design/usecases/)・[機能要件](/architecture/design/functional/)・[非機能要件](/architecture/design/non-functional/) |
+| 動かすのに要る機器と版、選んだ技術 | [環境要件と技術選定](/architecture/design/environment/) |
+| 画面の一覧と中身 | [画面仕様](/architecture/design/screens/) |
+| 起動の順番と、動いているプロセス | [システム起動構成](/architecture/design/startup/) |
+| テスト・書き方・検査の決まり | [テスト方針](/architecture/design/testing/)・[コーディング規約](/architecture/design/coding/)・[静的解析](/architecture/design/static-analysis/) |
 | どの機器で何が動き、どのポートを使うか | [動かす場所の構成](/architecture/design/deployment/) |
 | できないこと、残っている課題 | [制限と残っている課題](/architecture/design/limits/) |
 | 設定の項目と既定値 | [ESP32 の設定](/architecture/design/esp32-config/) |
@@ -64,7 +69,7 @@ LLM との会話には LLM のサービスを、ナビゲーションと動作�
 | 機器 | ロボットを動かすもの。ふつうは ESP32 |
 | 外部のプログラム | サーバーに足してつなぐプログラム。例は smabo-ros |
 | トピック | データの種類ごとの名前（例: 走行の指令は `/cmd_vel`） |
-| 送信元 prefix | 誰が送ったかを示す、トピックの先頭の名前（`/web`・`/app`・`/esp32`・`/ext`） |
+| 接続先のパス | つなぐ側の役割を示す、サーバーのアドレスのパス（`/web`・`/app`・`/esp32`・`/ext`） |
 | 操作権 | ロボットを操縦できる、ただ 1 つのブラウザの権利 |
 | デッドマン | 指令が途絶えたら、ESP32 が自分で車輪を止めるしくみ |
 
@@ -73,7 +78,7 @@ LLM との会話には LLM のサービスを、ナビゲーションと動作�
 | 項目 | 内容 |
 |---|---|
 | 対象 | smabo-app・smabo-web・smabo-esp32・smabo-ros・smabo-sim・smabo-protocol |
-| 通信プロトコル | rosbridge v2.0 互換の WebSocket JSON（プロトコル 4） |
+| 通信プロトコル | rosbridge v2.0 互換の WebSocket JSON（プロトコル 5） |
 | 設定 | 各機器の REST API。smabo-web からは、サーバーの `/devices/…` を通る |
 | 認証 | なし（家などの LAN の中で使う前提。ペアリングやパスワードはない） |
-| 更新日 | 2026-12-20 |
+| 更新日 | 2026-12-21 |

@@ -18,7 +18,7 @@ description: "ESP32 が受け取る・送るメッセージと、設定の REST 
 | 項目 | 値 |
 |---|---|
 | WebSocket | RFC 6455（テキストフレーム）。ESP32 が **クライアント**としてサーバー（smabo-app）へ接続 |
-| 接続先 | `ws://<server-host>:<port>/`（`server.host` / `server.port`、既定ポート `9090`、`server.path` 既定 `/`） |
+| 接続先 | `ws://<server-host>:<port>/esp32`（`server.host` / `server.port`、既定ポート `9090`。パス `/esp32` は、ロボットを動かす機器の役割） |
 | フォーマット | UTF-8 JSON、1 メッセージ = 1 フレーム |
 | 認証 | なし（信頼済み LAN 内利用前提） |
 | REST API | `http://<ESP32 の IP>:<http.port>/`（既定 80）。設定とモード（[REST API](#rest-api設定とモード)） |
@@ -26,10 +26,8 @@ description: "ESP32 が受け取る・送るメッセージと、設定の REST 
 > 以下「サーバー → ESP32」「ESP32 → サーバー」の publish は、smabo-web などとの論理的な送受信を
 > サーバーが中継したものです（物理的な接続先は常にサーバー）。
 >
-> **送信元 prefix**: ESP32 が送出する publish は `ServerLink.publish()` で `/esp32` prefix が付きます
-> （物理フレームは `/esp32/wheel_vels` 等）。サーバーがこの prefix を剥がし、canonical 名で配信します。
-> ESP32 が受信する `/cmd_vel`・`/joint_trajectory` は、smabo-web 等が `/web` prefix 付きで送ったものを
-> サーバーが剥がした後の canonical 名です。
+> **接続先のパス**: サーバーは、ESP32 が `/esp32` のパスでつないだことから、ロボットを動かす機器と見分けます。
+> トピック名は、送るときも受け取るときも同じです（ESP32 が送る `/wheel_vels` は、smabo-web にも `/wheel_vels` で届く）。
 
 ## サーバー → ESP32（受信）
 
@@ -103,7 +101,7 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 型: `smabo_interfaces/ServerInfo`
 
 ```json
-{"op": "publish", "topic": "/server/info", "msg": {"protocol": 4, "server": "smabo-hub", "version": "0.3.0", …}}
+{"op": "publish", "topic": "/server/info", "msg": {"protocol": 5, "server": "smabo-hub", "version": "0.3.0", …}}
 ```
 
 > プロトコル番号が ESP32 の `protocol_gen.PROTOCOL_VERSION` と違うとき、ESP32 は notice で警告します（同じ警告は 1 回だけ）。
@@ -114,7 +112,7 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 `/config`・`/config_url`・`/hello` を送ります。
 
 ```json
-{"op": "advertise", "topic": "/esp32/wheel_vels", "type": "smabo_interfaces/msg/WheelVels"}
+{"op": "advertise", "topic": "/wheel_vels", "type": "smabo_interfaces/msg/WheelVels"}
 {"op": "subscribe", "topic": "/cmd_vel", "type": "geometry_msgs/msg/Twist"}
 ```
 
@@ -123,7 +121,7 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 ```json
 {
   "op": "publish",
-  "topic": "/esp32/joint_states",
+  "topic": "/joint_states",
   "msg": {
     "header": {"stamp": {"sec": 1234, "nanosec": 0}, "frame_id": ""},
     "name":     ["left_hand", "right_hand", "head_pan",
@@ -143,7 +141,7 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 ```json
 {
   "op": "publish",
-  "topic": "/esp32/wheel_vels",
+  "topic": "/wheel_vels",
   "msg": {
     "left":  0.182,
     "right": 0.205,
@@ -167,7 +165,7 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 ```json
 {
   "op": "publish",
-  "topic": "/esp32/scan",
+  "topic": "/scan",
   "msg": {
     "header": {"stamp": {"sec": 0, "nanosec": 0}, "frame_id": "laser"},
     "angle_min": 0.0,
@@ -192,7 +190,7 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 ```json
 {
   "op": "publish",
-  "topic": "/esp32/range",
+  "topic": "/range",
   "msg": {
     "header": {"stamp": {"sec": 0, "nanosec": 0}, "frame_id": "front"},
     "radiation_type": 0,
@@ -210,7 +208,7 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 ### `/config` — `std_msgs/String`
 
 ```json
-{"op": "publish", "topic": "/esp32/config", "msg": {"data": "{…Wi-Fi を除く全設定…}"}}
+{"op": "publish", "topic": "/config", "msg": {"data": "{…Wi-Fi を除く全設定…}"}}
 ```
 
 > サーバーへの接続のたびと、REST で設定・モードが変わるたびに送ります。サーバーはオドメトリ（車輪寸法・共分散・frame 名）に使い、
@@ -219,7 +217,7 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 ### `/config_url` — `std_msgs/String`
 
 ```json
-{"op": "publish", "topic": "/esp32/config_url", "msg": {"data": "http://192.168.1.50"}}
+{"op": "publish", "topic": "/config_url", "msg": {"data": "http://192.168.1.50"}}
 ```
 
 > 接続直後と 5 秒ごと。ポートが 80 以外のときは `http://ip:port`。Wi-Fi 未接続のときは送りません。
@@ -227,8 +225,8 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 ### `/hello` — `smabo_interfaces/Hello` / `/pong` — `std_msgs/String`
 
 ```json
-{"op": "publish", "topic": "/esp32/hello", "msg": {"protocol": 4, "client": "smabo-esp32", "version": "0.2.0"}}
-{"op": "publish", "topic": "/esp32/pong", "msg": {"data": "<受け取った /ping のトークン>"}}
+{"op": "publish", "topic": "/hello", "msg": {"protocol": 5, "client": "smabo-esp32", "version": "0.2.0"}}
+{"op": "publish", "topic": "/pong", "msg": {"data": "<受け取った /ping のトークン>"}}
 ```
 
 ### `notice` — お知らせ（smabo-web に表示）

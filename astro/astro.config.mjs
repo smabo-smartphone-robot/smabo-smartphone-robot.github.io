@@ -32,6 +32,7 @@ export default defineConfig({
 			// Page title with the guide's one-line summary under it.
 			components: {
 				PageTitle: './src/components/PageTitle.astro',
+				Sidebar: './src/components/Sidebar.astro',
 				// Keeps the language switch and GitHub link in the header on phones too.
 				Header: './src/components/Header.astro',
 			},

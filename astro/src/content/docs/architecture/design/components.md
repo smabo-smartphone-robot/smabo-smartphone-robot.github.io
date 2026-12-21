@@ -17,10 +17,10 @@ description: "smabo-app・smabo-web・smabo-sim・smabo-protocol の役割と中
 
 | コンポーネント | 役割 | 実装 | サーバーとの接続 |
 |---|---|---|---|
-| smabo-app | **サーバー**、smabo の「顔（目）」、スマホセンサ（IMU / GPS / カメラ）、音声認識・発話、画像処理、オドメトリ積分、LLM との会話と MCP サーバー、smabo-web の配信 | Flutter（スマートフォン）。サーバーは純粋な Dart のパッケージ `smabo_hub` | **サーバー**（`ws://<スマホ>:9090/`）。アプリ自身も `/app` prefix のクライアントとしてつなぐ。設定の REST は `:8081` |
-| smabo-web | 制御 UI・テレメトリ可視化・設定 | React / TypeScript（ブラウザ） | WS クライアント（`/web` prefix）＋ サーバーの HTTP API（`/devices/…`・`/llm/…`）。外部端末は、サーバーが知らせる一覧だけを扱う |
-| smabo-esp32 | アクチュエータ制御・センサ取得 | MicroPython（ESP32） | WS クライアント（`/esp32` prefix）＋ 設定の REST（`:80`） |
-| smabo-ros | ROS 2 との橋渡し（Nav2 / MoveIt2）。任意 | ROS 2 Jazzy（Docker、PC） | WS クライアント（`/ext` prefix、`smabo_ros_bridge`）。自分の画面（Navigation / Motion Plan、`:9091`）と、その画面用の rosbridge（`:9090`）も開く |
+| smabo-app | **サーバー**、smabo の「顔（目）」、スマホセンサ（IMU / GPS / カメラ）、音声認識・発話、画像処理、オドメトリ積分、LLM との会話と MCP サーバー、smabo-web の配信 | Flutter（スマートフォン）。サーバーは純粋な Dart のパッケージ `smabo_hub` | **サーバー**（`ws://<スマホ>:9090`）。アプリ自身も `/app` prefix のクライアントとしてつなぐ。設定の REST は `:8081` |
+| smabo-web | 制御 UI・テレメトリ可視化・設定 | React / TypeScript（ブラウザ） | WS クライアント（`/web` につなぐ）＋ サーバーの HTTP API（`/devices/…`・`/llm/…`）。外部端末は、サーバーが知らせる一覧だけを扱う |
+| smabo-esp32 | アクチュエータ制御・センサ取得 | MicroPython（ESP32） | WS クライアント（`/esp32` につなぐ）＋ 設定の REST（`:80`） |
+| smabo-ros | ROS 2 との橋渡し（Nav2 / MoveIt2）。任意 | ROS 2 Jazzy（Docker、PC） | WS クライアント（`/ext` につなぐ、`smabo_ros_bridge`）。自分の画面（Navigation / Motion Plan、`:9091`）と、その画面用の rosbridge（`:9090`）も開く |
 | smabo-sim | 実機なしで ESP32 とスマホの代わりをするシミュレータ | Python | ESP32・スマホと同じ（WS クライアント＋ REST） |
 | smabo-protocol | トピック表（誰が何を送り、何を受け取るか）の一次情報 | JSON ＋ 生成スクリプト | ―（各リポジトリに写しを生成） |
 
@@ -29,7 +29,7 @@ description: "smabo-app・smabo-web・smabo-sim・smabo-protocol の役割と中
 smabo の「顔（目）」を表示し、スマートフォンの IMU / GPS / カメラをセンサとして提供します。
 あわせて、全コンポーネントがつなぐ**サーバー**（`smabo_hub`、`:9090`）を動かし、同じポートで smabo-web の画面を配ります。
 オドメトリの積分、音声認識（端末の認識）、画像処理（[画像処理](/architecture/design/vision/#全体像)）、LLM との会話とツールの実行（[LLM と MCP](/architecture/design/llm/#しくみ)）もスマホの中で行います。
-アプリ自身も `localhost:9090` に `/app` prefix のクライアントとしてつなぎ、センサを publish、
+アプリ自身も `ws://localhost:9090/app` にクライアントとしてつなぎ、センサを publish、
 `/robot_face/look_at`・`/robot_face/expression`・`/speech/say` を受けて目や発話を制御します。
 設定は端末の REST API（`:8081`、`GET/POST /config`、表情は `/face/…`）で読み書きします。
 
@@ -58,7 +58,7 @@ SLAM での使い道は [スマホ IMU の評価](/architecture/design/smabo-ros
 
 ブラウザ上の制御 UI（React / TypeScript）。タブは Face / Sensors / Drive / Servo / Vision /
 LLM / Config / Log です。smabo-app が配るので、ブラウザでスマホのアドレスを開くだけで使えます。
-サーバーに WebSocket でつなぎ（`/web` prefix）、ESP32・スマホの config / mode はサーバーの `/devices/…` を通して各機器の **REST** へ送ります。
+サーバーに WebSocket でつなぎ（`/web`）、ESP32・スマホの config / mode はサーバーの `/devices/…` を通して各機器の **REST** へ送ります。
 Config タブの ESP32 のサーボ・走行・LiDAR の値は、「保存」を押したときにまとめて送ります。機能のオン・オフと、サーボの有効・無効はすぐに反映します。
 Servo タブと画像処理の追従先は、ESP32 の設定ではなく関節の一覧 `/joint_info` を使います。LLM タブでは、文字での会話と、声での会話の記録を扱います。
 smabo-web は smabo 本体（smabo-app・smabo-esp32）の画面で、ROS のことは扱いません。接続の確認の「外部端末」に、

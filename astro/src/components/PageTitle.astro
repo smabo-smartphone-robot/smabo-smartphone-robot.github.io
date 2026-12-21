@@ -1,11 +1,23 @@
 ---
 // Page title plus the guide's one-line summary under it (the current site
-// shows the summary in the page header).
+// shows the summary in the page header). On the design document's pages, a
+// button before the title brings back a hidden sidebar.
 import Default from '@astrojs/starlight/components/PageTitle.astro';
+import { isDesignPage } from '../designSidebar';
 const { description } = Astro.locals.starlightRoute.entry.data;
+const design = isDesignPage(Astro.url);
 ---
 
-<Default />
+{design ? (
+	<div class="title-row">
+		<button type="button" class="nav-open print:hidden" data-design-nav="open" aria-controls="starlight__sidebar" title="目次を表示" aria-label="目次を表示">
+			<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+				<path d="M4 6h16M4 12h16M4 18h10" />
+			</svg>
+		</button>
+		<Default />
+	</div>
+) : <Default />}
 {description && <p class="smabo-lede">{description}</p>}
 
 <style>
@@ -14,5 +26,40 @@ const { description } = Astro.locals.starlightRoute.entry.data;
 		color: var(--sl-color-gray-2);
 		font-size: var(--sl-text-lg);
 		line-height: 1.7;
+	}
+	.title-row {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+	}
+	.nav-open {
+		display: none;
+	}
+	@media (min-width: 50rem) {
+		:global([data-design-nav-closed]) .nav-open {
+			display: grid;
+			place-items: center;
+			flex: none;
+			/* level with the title, which has a top margin of 1rem */
+			margin-top: 1rem;
+			width: 2.25rem;
+			height: 2.25rem;
+			padding: 0;
+			border: 1px solid var(--sl-color-gray-5);
+			border-radius: 6px;
+			background: transparent;
+			color: var(--sl-color-gray-2);
+			cursor: pointer;
+		}
+		.nav-open:hover {
+			color: var(--sl-color-white);
+			border-color: var(--sl-color-gray-3);
+		}
+		.nav-open svg {
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 2;
+			stroke-linecap: round;
+		}
 	}
 </style>
