@@ -133,7 +133,7 @@ class Program:
 | 書くもの | 内容 |
 |---|---|
 | `name`・`version` | smabo-web の「接続」に出る名前と版 |
-| `subscribe` | 受け取るトピック（[トピック一覧](/architecture/design/topics/)） |
+| `subscribe` | 受け取るトピック（[トピックとメッセージ](/architecture/design/topics/#一覧)） |
 | `on_message` | 届いたときにすること |
 | `run` | 自分から送ること。**つなぎ直すたびに、もう一度呼ばれる** |
 
@@ -289,7 +289,7 @@ if __name__ == "__main__":
 ### 独自のトピック
 
 smabo にないトピックを、自分で決めて使えます。登録は要らず、申し込んだプログラムに届きます。
-名前は、[トピック一覧](/architecture/design/topics/)にあるものと重ならないようにします。
+名前は、[トピックとメッセージ](/architecture/design/topics/#一覧)にあるものと重ならないようにします。
 
 ```python
 await self.send("/my_robot/battery", {"percent": 80})   # 送る側

@@ -58,6 +58,6 @@ smabo-app が端末内の音声認識（speech_to_text）でウェイクワー�
 
 ## 関連するページ
 
-- JSON の例: [メッセージの形](/architecture/design/messages/#顔と声)
+- JSON の例: [トピックとメッセージ](/architecture/design/topics/#顔と声)
 - 場面ごとのシーケンス図: [ガイドの流れ（音声処理）](/architecture/design/guide-flows-basic/#音声処理)
 - 文字を LLM がどう使うか: [LLM と MCP](/architecture/design/llm/)

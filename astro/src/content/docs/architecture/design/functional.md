@@ -50,7 +50,7 @@ description: "smabo ができることを、分野ごとに番号を付けて並
 | ID | 機能 | 部品 | くわしい説明 |
 |---|---|---|---|
 | FR-15 | スマホの画面に目を出し、まばたきと視線を動かす | smabo-app | [各部品の中身](/architecture/design/components/#smabo-app) |
-| FR-16 | 表情を変え、結果を同じ id で返す | smabo-app | [メッセージの形](/architecture/design/messages/) |
+| FR-16 | 表情を変え、結果を同じ id で返す | smabo-app | [トピックとメッセージ](/architecture/design/topics/#robot_faceexpression) |
 | FR-17 | 表情を作り、編集する | smabo-app・smabo-web | [smabo の顔](/guides/smabo_face/) |
 | FR-18 | 文章を読み上げ、結果を同じ id で返す | smabo-app | [音声](/architecture/design/speech/) |
 | FR-19 | 話した言葉を文字にする（スマホ・LLM のサービス・機能拡張から選ぶ） | smabo-app | [音声](/architecture/design/speech/) |
@@ -59,7 +59,7 @@ description: "smabo ができることを、分野ごとに番号を付けて並
 
 | ID | 機能 | 部品 | くわしい説明 |
 |---|---|---|---|
-| FR-20 | スマホの IMU・GPS を送る | smabo-app | [トピック一覧](/architecture/design/topics/) |
+| FR-20 | スマホの IMU・GPS を送る | smabo-app | [トピックとメッセージ](/architecture/design/topics/#センサー) |
 | FR-21 | スマホのカメラの映像を、WebRTC でブラウザに送る | smabo-app・smabo-web | [ガイドの流れ: 基礎](/architecture/design/guide-flows-basic/) |
 | FR-22 | LiDAR の 1 周分を送る（`/scan`） | smabo-esp32 | [ESP32 の通信](/architecture/design/esp32-protocol/) |
 | FR-23 | 距離センサーの値と位置を送る（`/range`・`/sensor_info`） | smabo-esp32 | [関節・走行・センサー](/architecture/design/robot-info/) |
