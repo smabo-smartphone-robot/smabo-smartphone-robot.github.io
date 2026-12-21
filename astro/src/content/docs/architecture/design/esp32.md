@@ -16,11 +16,11 @@ description: "ESP32 で動くプログラム（smabo-esp32）の、ファイル�
 ## 役割
 
 ESP32 上の MicroPython ファームウェア。サーボ（PCA9685）・DC モータ（TB6612FNG）・エンコーダ・
-LiDAR（LD06 / LD19）を制御 / 取得します。smabo-app のサーバーに WebSocket でつなぎ（`ws://<スマホ>:9090/esp32`）、
+LiDAR（LD06 / LD19）を制御 / 取得します。smabo-app のサーバーに WebSocket でつなぎ（`ws://<スマホ>:9090`）、
 設定とモードは自身の REST API（`:80`）で受けます。
 
 ESP32 は smabo-app のサーバーへ WebSocket **クライアント**として接続し
-（`ws://<server-host>:<port>/`、既定 `smabo-app.local:9090`）、アクチュエータ制御とセンサ取得を担います。
+（`ws://<server-host>:<port>`、既定 `smabo-app.local:9090`）、アクチュエータ制御とセンサ取得を担います。
 制御指令は smabo-web → サーバー経由で届き、ホイール速度・関節角・LiDAR はサーバーへ送ります。
 設定とモードは、ESP32 自身の REST API（`:80`）で受けます。
 
@@ -34,6 +34,7 @@ smabo-esp32/
 ├── improv.py            # Bluetooth LE での Wi-Fi 設定（Improv Wi-Fi）。Wi-Fi につながらないときだけ
 ├── ws_client.py         # RFC 6455 WebSocket クライアント（サーバーへ接続・自動再接続・送信キュー）
 ├── server_link.py       # サーバーとのメッセージ（ハンドシェイク・publish・notice・/server/info の確認）
+├── robot_info.py        # 設定 → 関節・走行・距離センサーの共通の情報（/joint_info など）
 ├── protocol_gen.py      # トピック表とプロトコル番号（smabo-protocol の gen.py が生成。手で編集しない）
 ├── http_server.py       # 設定とモードの REST API（GET/POST /config、POST /mode、GET /status）
 ├── robot.py             # オーケストレータ（サブシステムとモードの管理・受信の振り分け）
@@ -77,6 +78,7 @@ flowchart TB
     main --&gt; sbank["servo_bank"]
     ws --&gt; bl["server_link"]
     bl --&gt; pg["protocol_gen"]
+    bl --&gt; ri["robot_info"]
     http --&gt; robot
     robot --&gt; sv["servo_controller"]
     robot --&gt; rm["random_motion"]
@@ -92,7 +94,7 @@ flowchart TB
     li --&gt; fp["fastpath"]
     ws --&gt; fp
 </pre>
->
+
 > `fastpath.py` は MicroPython 専用です。呼び出し側は起動時に native 版と Python 版の結果を一度比べ、
 > 一致しなければ Python 版を使います（CPython のテストでは常に Python 版）。
 
@@ -101,8 +103,9 @@ flowchart TB
 - **共通化ポイント**: 首・ハンド・アームを含む全サーボを `servo_group`（`JointGroup` の単一インスタンス）で管理します。 ランダム動作のグループ分けは `RandomMotion` が担い、`JointGroup` 自体はグループを意識しません。
 - **部品をさわる所の分担**: ピンや I2C を直接さわるのは、ドライバー（`motor_tb6612.py`・`servo_pca9685.py`・`encoder_irq.py`）だけです。 速度制御・停止・軌道・角度の範囲は `dc_motors.py`・`servo_controller.py` が受け持つので、部品が変わっても同じです。
 - **部品を変える**: ドライバーは設定の `dc.driver`・`servos.driver`（関節ごとにも書ける）・`encoder.driver`・`lidar.driver` の名前で選び、 `drivers.py` が `motor_<名前>.py` のようなファイルだけを読み込みます。ひな形は `*_example.py` です。動かないドライバーがあっても、止めるのはその部品だけです。 モーターは片方でも動かなければ両方を止め、速度制御中にエンコーダが読めなくなったら走るのを止めます。
-- **角度を読めるサーボ**: ドライバーに `read()` があれば、`/joint_states` に実際の角度を出し、サーバーへ送る `/config` のその関節に `reads_position: true` を付けます。サーバーはこれを `/joint_info` の `reads_position` にして、指令した角度ではなく測った角度として扱います。
+- **角度を読めるサーボ**: ドライバーに `read()` があれば、`/joint_states` に実際の角度を出し、`/joint_info` のその関節に `reads_position: true` を付けます。サーバーは、指令した角度ではなく測った角度として扱います。
 - **サーバーとの通信の分担**: `WSClient` は WebSocket の接続・再接続・送信キューだけを持ち、 どのトピックをどの形で送るか（ハンドシェイク、notice）は `ServerLink` が持ちます。 トピック表は smabo-protocol から生成した `protocol_gen.py` を使います。
+- **共通の情報**: 関節・走行・距離センサーの情報は、設定から `robot_info.py` が共通の形（rad・m・秒）で作ります。サーバーやほかのプログラムは、ESP32 の設定の形を知りません。
 - **オドメトリの分担**: ESP32 はエンコーダから算出したホイール速度（`/wheel_vels`）を送るだけで、 x/y/θ への積分と `nav_msgs/Odometry` の生成はサーバー（smabo-app）側で行います（IMU/GPS と融合できるようにするため）。
 - **サーバーの名前を探す**: サーバーの名前（`smabo-app.local`）は別スレッドで探します。 スマホが見つからないときは 1 回に約 12 秒かかりますが、その間も REST API などほかのタスクは止まりません。
 
@@ -143,7 +146,6 @@ flowchart LR
 |---|---|
 | `WSClient.run()` | サーバーへの接続と再接続（送信用の `_send_loop` も接続ごとに動く） |
 | `ConfigHTTPServer.run()` | 設定の REST API（`http.port`、既定 80） |
-| `Robot.announce_config_url_task()` | `/config_url` を 5 秒ごとに送信 |
 | `Config.autosave_task()` | 変更された設定のデバウンス保存（2 秒） |
 | `wifi_manager.keepalive_task()` | Wi-Fi 再接続監視 |
 | `improv`（BLE） | 起動時に Wi-Fi につながらなかったときだけ、Bluetooth で Wi-Fi 設定を受け付ける |
@@ -169,23 +171,21 @@ classDiagram
     class WSClient {
         +host : str
         +port : int
-        +path : str
         +on_message : callable
         +on_connect : callable
         +run() async
         +restart()
-        +broadcast(text, key)
+        +broadcast(text, key, must)
         -_send_loop() async
         -_read_loop() async
     }
 
     class ServerLink {
         +ws : WSClient
-        +handshake(config, config_url)
-        +publish(topic, msg)
+        +handshake(config)
+        +publish(topic, msg, must)
         +notice(message)
         +send_config(config)
-        +send_config_url(url)
         +check_server_info(msg) str
         +parse(text)$ tuple
     }

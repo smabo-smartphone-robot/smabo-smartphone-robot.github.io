@@ -21,23 +21,26 @@ description: "トピックで送る JSON の例と、各項目の意味です。
 
 rosbridge v2.0 互換の JSON です（`{"op":"publish","topic":...,"msg": <下記>}` の `msg` 部分）。
 項目の決まったメッセージは、ROS の標準の型か smabo 専用の型（`smabo_interfaces`。一次情報は smabo-protocol の `messages.json`）で送ります。省いた項目は、型の既定値と同じです。
-`std_msgs/String` の中に JSON や文字を入れるのは、機器やファームウェアごとに項目が違う設定の写し（`/config`・`/phone/config`・`/vision/config`）、アドレス（`/config_url`・`/phone/config_url`）、往復の確認（`/ping`・`/pong`）だけです。
+`std_msgs/String` の中に JSON や文字を入れるのは、機器やファームウェアごとに項目が違う設定（`/config`・`/phone/config`・`/vision/config`・`/vision/config/set`）、往復の確認（`/ping`・`/pong`）だけです。
 すべての `header` は `{"stamp":{"sec":<int>,"nanosec":<int>}, "frame_id":<string>}` 形式です。
 smabo-esp32 が扱う `/cmd_vel`・`/joint_trajectory`・`/joint_states`・`/wheel_vels`・`/scan`・`/config` の定義は[ESP32 の通信](/architecture/design/esp32-protocol/)を参照してください。
 
 ## 接続
 
-### /hello・/server/info
+### /hello・/server/info・/server/clients
 
-`/hello` — smabo_interfaces/Hello（各クライアント → サーバー） / `/server/info` — smabo_interfaces/ServerInfo（サーバー → 各クライアント）
+`/hello` — smabo_interfaces/Hello（各クライアント → サーバー） / `/server/info` — smabo_interfaces/ServerInfo（サーバー → 各クライアント） / `/server/clients` — smabo_interfaces/ServerClients（サーバー → 申し込んだ相手）
 
 ```json
-{"protocol": 6, "client": "smabo-esp32", "version": "0.2.0"}
-{"protocol": 6, "server": "smabo-hub", "version": "0.3.0", "ext": false, "exts": [], "in_app": true}
+{"client": "smabo-esp32", "version": "0.3.0", "protocol": 7, "http_port": 80}
+{"protocol": 7, "server": "smabo-hub", "version": "0.4.0", "in_app": true}
+{"clients": [{"name": "smabo-esp32", "version": "0.3.0", "protocol": 7, "addr": "192.168.1.50", "http_port": 80,
+              "since": 1797866603, "robot": true, "publishes": ["/wheel_vels", …], "reads": ["/cmd_vel", …]}]}
 ```
 
 > 互換性を決めるのは `protocol` だけで、`version` は表示用です。
-> `ext` は外部のプログラム（例: smabo-ros）がつながっているか、`exts` はその一覧（つないだパスの名前、アドレス、名前と版、つないだ時刻、送ったトピック、受け取っているトピック）、`in_app` はサーバーが smabo-app の中で動いているか（PC で `dart run` したときは false）を表します。
+> `in_app` は、サーバーが smabo-app の中で動いているか（PC で `dart run` したときは false）を表します。
+> `http_port` は設定の REST API の番号（0 か省略なら、ない）、`robot` はロボットの機器として扱っているかを表します。
 
 ### /ping・/pong
 
@@ -101,14 +104,14 @@ smabo-esp32 が扱う `/cmd_vel`・`/joint_trajectory`・`/joint_states`・`/whe
 }
 ```
 
-> `covariance`（各 36 要素）と frame 名は、サーバーが移動ロボットの情報 `/mobile_robot_info` の `odom_frame`・`base_frame`・`covariance`（ESP32 では `/config` の `encoder.*` から作る）から付与します（`smabo_hub` の `odometry.dart`）。走らせる機器が自分の `/odom` を送るときは、計算せずにそれを配ります。smabo-ros の中では、`odom_node` がこの `/odom` の時刻を ROS の時刻に付け直し、`/odom` と tf を出します。
+> `covariance`（各 36 要素）と frame 名は、サーバーが移動ロボットの情報 `/mobile_robot_info` の `odom_frame`・`base_frame`・`covariance`（ESP32 では設定の `encoder.*` から作る）から付与します（`smabo_hub` の `odometry.dart`）。走らせる機器が自分の `/odom` を送るときは、計算せずにそれを配ります。smabo-ros の中では、`odom_node` がこの `/odom` の時刻を ROS の時刻に付け直し、`/odom` と tf を出します。
 > 画像処理や音声認識と同じく、スマホの設定（オドメトリ）で「オドメトリを計算する」をオフにしたり、外部に送るものを「オドメトリ (/odom)」から「車輪の速さ (/wheel_vels)」に変えたりできます。そのときは smabo-ros を `odom_source:=ros` で起動すると、`odom_node` が `/wheel_vels` と `/mobile_robot_info`（車輪の間隔など）から同じ計算をします（2 つの計算が同じ結果になることは、smabo-protocol の `odometry_cases.json` で確かめています）。
 
 ## ロボットの情報
 
 ### /joint_info・/mobile_robot_info
 
-`/joint_info` — smabo_interfaces/JointInfo（サーバー → smabo-web・smabo-app・外部のプログラム、関節の一覧） / `/mobile_robot_info` — smabo_interfaces/MobileRobotInfo（サーバー → smabo-web・外部のプログラム、移動ロボットの情報）
+`/joint_info` — smabo_interfaces/JointInfo（機器 → サーバー → 申し込んだ相手、関節の一覧） / `/mobile_robot_info` — smabo_interfaces/MobileRobotInfo（機器 → サーバー → 申し込んだ相手、移動ロボットの情報）
 
 例（中身の意味は[トピック一覧](/architecture/design/topics/#一次情報)、使い方は[関節と移動ロボットの共通の情報](/architecture/design/robot-info/#しくみ)）:
 
@@ -186,15 +189,15 @@ smabo-esp32 が扱う `/cmd_vel`・`/joint_trajectory`・`/joint_states`・`/whe
 
 ### /speech/audio
 
-`/speech/audio` — smabo_interfaces/SpeechAudio（smabo-app → smabo-ros、wake 後に録音した発話音声。任意）
+`/speech/audio` — smabo_interfaces/SpeechAudio（smabo-app → サーバー・外部のプログラム、ウェイクワードのあとに録音した音声）
 
 ```json
 {"data": "<base64 エンコードした 16kHz モノラル WAV>"}
-{"id": "stt-1a2b-1", "data": "<同じ>"}
+{"id": "stt-1a2b-1", "data": "<同じ>", "language": "ja_JP"}
 ```
 
 > `data` は `uint8[]`（rosbridge では base64 文字列）。中身は自己記述的な WAV（ヘッダに
-> フォーマット / サンプルレート / チャンネルを持つ）です。`id` は、サーバーが文字を待っているときだけ付きます
+> フォーマット / サンプルレート / チャンネルを持つ）、`language` は聞き取る言語です。`id` は、サーバーが文字を待っているときだけ付きます
 > （音声認識をする場所に「機能拡張に送る」を選んだとき）。外部のプログラムは同じ `id` で `/speech_to_text` に返します。
 
 ## カメラと画像処理

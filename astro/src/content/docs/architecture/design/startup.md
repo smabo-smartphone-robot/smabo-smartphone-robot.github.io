@@ -29,15 +29,14 @@ sequenceDiagram
     Note over esp: 電源を入れる
     esp-&gt;&gt;esp: 設定を読む → Wi-Fi → サーボのドライバー
     loop つながるまで 3 秒ごと
-        esp-&gt;&gt;app: WebSocket でつなぐ（/esp32）
+        esp-&gt;&gt;app: WebSocket でつなぐ
     end
-    esp-&gt;&gt;app: /hello、送るトピックと読むトピック
-    esp-&gt;&gt;app: /config_url（5 秒ごと）
+    esp-&gt;&gt;app: 送るトピックと読むトピック、/hello、関節・走行・センサーの情報
     web-&gt;&gt;app: http://smabo-app.local:9090/ を開く（画面を受け取る）
-    web-&gt;&gt;app: WebSocket でつなぐ（/web）、/hello
+    web-&gt;&gt;app: WebSocket でつなぐ、/hello
     Note over ros: docker compose up
     loop つながるまで 2 秒ごと
-        ros-&gt;&gt;app: hub_bridge が WebSocket でつなぐ（/ros）
+        ros-&gt;&gt;app: hub_bridge が WebSocket でつなぐ
     end
     ros-&gt;&gt;app: /hello
 </pre>
@@ -54,7 +53,7 @@ ESP32 は、サーバーが起動する前に電源を入れても、つなが�
 | 2 | 読み上げ（TTS）と画像処理の準備 |
 | 3 | サーバー（`smabo_hub`）を起動する。WebSocket と smabo-web の画面を `:9090` で配り、`smabo-app.local` の名前を出す |
 | 4 | 音声認識の準備と、認識した文字の送り先を決める |
-| 5 | アプリ自身が `/app` としてサーバーにつなぐ |
+| 5 | アプリ自身がサーバーにつなぐ |
 | 6 | スマホの設定 API（`:8081`）を起動する |
 | 7 | 声の準備と、既定でオンのセンサーを送り始める |
 
@@ -64,7 +63,7 @@ ESP32 は、サーバーが起動する前に電源を入れても、つなが�
 flowchart LR
     subgraph app["smabo-app（1 つのプロセス）"]
         ui["顔の画面・設定の画面"]
-        client["アプリのクライアント&lt;br/&gt;（/app）"]
+        client["アプリのクライアント"]
         hub["サーバー smabo_hub&lt;br/&gt;:9090"]
         cfg["スマホの設定 API&lt;br/&gt;:8081"]
         llm["LLM の会話ホスト&lt;br/&gt;MCP（/mcp）"]
@@ -89,7 +88,7 @@ flowchart LR
 | 3 | サーボのドライバー（PCA9685 など、設定にあるもの）を起動する |
 | 4 | サーバーへつなぐ WebSocket のクライアントを作る（`server.host`・`server.port`） |
 | 5 | ロボットの本体（`Robot`）を作り、設定で有効な機能（走行・サーボ・LiDAR など）を始める |
-| 6 | 設定の REST API（`:80`）、`/config_url` の通知、設定の保存、Wi-Fi の見張りを始める |
+| 6 | 設定の REST API（`:80`）、設定の保存、Wi-Fi の見張りを始める |
 | 7 | 以後はイベントループで動き続ける |
 
 起動したあとに動くタスクの一覧は[ESP32 の構成](/architecture/design/esp32/)にあります。ピンや Wi-Fi などの設定を変えると、約 500 ms 後に自分で再起動します。
@@ -97,7 +96,7 @@ flowchart LR
 ## smabo-web
 
 smabo-web はサーバーではなく、ブラウザで動く画面です。smabo-app のサーバーが、同梱した画面を `:9090` で配ります。
-開くと、サーバーに `/web` としてつなぎ、ESP32 とスマホの設定は、それぞれが知らせる `/config_url` を見てから読みます。
+開くと、サーバーにつなぎ、つながっているものの一覧（`/server/clients`）に ESP32 とスマホがあれば、それぞれの設定を読みます。
 
 ## smabo-ros
 

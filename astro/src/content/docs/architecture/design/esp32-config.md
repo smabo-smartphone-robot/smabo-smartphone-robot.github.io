@@ -42,7 +42,7 @@ flowchart TD
 | `dc.cmd_timeout` | 次の watchdog チェック (100 ms 以内) |
 | `dc.max_linear` などの走行パラメータ・速度制御のゲイン | 次の `/cmd_vel`・次の速度制御ステップ |
 | `encoder.publish_rate` | 次の `/wheel_vels` 送信後 |
-| `encoder.covariance.*`・frame 名 | ESP32 では使わない（サーバーが `/config` から読む） |
+| `encoder.covariance.*`・frame 名 | ESP32 では使わない（`/mobile_robot_info` で送り、サーバーが使う） |
 
 ### サブシステム再起動
 
@@ -262,7 +262,7 @@ hands グループ: ["left_hand","right_hand"] — 2.0〜5.0 秒ごとに同時�
 | `encoder.covariance.twist_vv` | float | `0.001` | 線速度分散 ((m/s)²) |
 | `encoder.covariance.twist_ww` | float | `0.001` | 角速度分散 ((rad/s)²) |
 
-> `encoder.odom_frame` 以降は ESP32 では使わず、サーバーが `/config` から読んで `/odom` に使います。
+> `encoder.odom_frame` 以降は ESP32 では使わず、`/mobile_robot_info` で送ってサーバーが `/odom` に使います。
 
 ### LiDAR
 

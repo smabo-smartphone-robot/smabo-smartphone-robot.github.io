@@ -27,7 +27,7 @@ sequenceDiagram
         hb-&gt;&gt;ros: ROS 2 の同じ名前のトピックに publish
     and 指令
         ros-&gt;&gt;hb: /cmd_vel・/joint_trajectory・/robot_face/look_at など
-        hb-&gt;&gt;srv: /ros の接続で送る
+        hb-&gt;&gt;srv: 同じ名前のトピックで送る
         srv-&gt;&gt;esp: /cmd_vel・/joint_trajectory
         srv-&gt;&gt;app: /robot_face/look_at など
     end
@@ -47,7 +47,7 @@ sequenceDiagram
     participant esp as smabo-esp32
 
     user-&gt;&gt;web: 「dc_drive」と「encoder」、「lidar」を有効化
-    web-&gt;&gt;srv: POST /devices/esp32/mode {"encoder_drive": true, "lidar": true, …}
+    web-&gt;&gt;srv: POST /devices/smabo-esp32/mode {"encoder_drive": true, "lidar": true, …}
     srv-&gt;&gt;esp: POST /mode（中継）
     Note over esp: 保存し、エンコーダーと LiDAR の読み取りを始める
     esp--&gt;&gt;web: {"ok": true}（サーバー経由）
@@ -155,13 +155,13 @@ sequenceDiagram
     participant esp as smabo-esp32
 
     user-&gt;&gt;web: 「arm_joint_1」〜「arm_joint_4」を有効化し、「manual」で「保存」
-    web-&gt;&gt;srv: POST /devices/esp32/config {"servos": {"joints": …}}
+    web-&gt;&gt;srv: POST /devices/smabo-esp32/config {"servos": {"joints": …}}
     srv-&gt;&gt;esp: POST /config（中継）
     Note over esp: 保存し、新しい設定でサーボを作り直す
     esp--&gt;&gt;web: {"ok": true}（サーバー経由）
     esp-&gt;&gt;srv: /config（変わったことの知らせ）
     srv-&gt;&gt;web: /config・/joint_info
-    web-&gt;&gt;srv: GET /devices/esp32/config で読み直す
+    web-&gt;&gt;srv: GET /devices/smabo-esp32/config で読み直す
 </pre>
 
 ### MoveIt の開始

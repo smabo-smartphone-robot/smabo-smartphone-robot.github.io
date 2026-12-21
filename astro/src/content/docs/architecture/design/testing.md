@@ -32,18 +32,19 @@ flowchart LR
 
 | リポジトリ | 道具 | 数 | 主に確かめること |
 |---|---|---|---|
-| smabo-app | `flutter test` | 58 | 指令と結果、顔の描画、設定、音声の振り分け、画像処理、翻訳 |
-| smabo_hub（smabo-app の中） | `dart test` | 159 | 中継と振り分け、操作権、オドメトリ、関節と移動ロボット、障害物、LLM と MCP、接続元の確認 |
+| smabo-app | `flutter test` | 59 | 指令と結果、顔の描画、設定、音声の振り分け、画像処理、翻訳 |
+| smabo_hub（smabo-app の中） | `dart test` | 161 | 中継と振り分け、操作権、オドメトリ、関節と移動ロボット、障害物、LLM と MCP、接続元の確認 |
 | smabo-web | Vitest | 94 | サーバーからのメッセージの扱い、変換、設定のマージ、翻訳 |
-| smabo-esp32 | pytest（PC の Python） | 109 | 設定、モーターとデッドマン、ドライバー、エンコーダ、Bluetooth での Wi-Fi の設定、LiDAR、センサー、サーボ、接続 |
-| smabo-sim | pytest | 134 | ESP32 とスマホのまね（実機の ESP32 との一致を含む）、REST API、ワールド、MuJoCo |
-| smabo-ros | colcon test（pytest） | 97 | ブリッジの振り分け、時刻の換算、オドメトリ、ロボットの構成 |
-| smabo-ros の画面 | Vitest | 38 | ROS の型の変換、TF、ロボットのモデル |
+| smabo-esp32 | pytest（PC の Python） | 134 | 設定、モーターとデッドマン、ドライバー、エンコーダ、Bluetooth での Wi-Fi の設定、LiDAR、センサー、サーボ、接続 |
+| smabo-sim | pytest | 132 | ESP32 とスマホのまね（実機の ESP32 との一致を含む）、REST API、ワールド、MuJoCo |
+| smabo-ros | colcon test（pytest） | 124 | ブリッジの振り分け、時刻の換算、オドメトリ、ロボットの構成 |
+| smabo-ros の画面 | Vitest | 33 | ROS の型の変換、TF、ロボットのモデル |
+| smabo-extension-template | pytest | 5 | 接続とつなぎ直し、番号の違いの警告、3 つの例 |
 
-数は 2026-12-21 時点の main ブランチのテストの数です。
+数は 2026-12-22 時点のテストの数です。
 
 - **ハードウェアなしで動かす**: smabo-esp32 は、`tests/conftest.py` で MicroPython の `machine` などをまねて、PC の Python で動かします。
-- **期待値をファイルにする**: オドメトリのように部品をまたいで同じ答えが要るものは、入力と答えの組を JSON に書いて使います（例: smabo-ros の `odometry_cases.json`）。
+- **期待値をファイルにする**: オドメトリのように部品をまたいで同じ答えが要るものは、入力と答えの組を JSON に書いて使います（smabo-protocol の `odometry_cases.json`。サーバーと smabo-ros のテストが同じものを使う）。
 
 ## CI
 
@@ -56,6 +57,7 @@ flowchart LR
 | smabo-esp32 | pytest・全部のファイルのコンパイル |
 | smabo-sim | pytest |
 | smabo-ros | ROS 2 Jazzy でのビルドと `colcon test`、Python・XML・シェルの検査、画面のテストとビルド |
+| smabo-extension-template | pytest |
 | smabo-protocol | 各リポジトリの生成ファイルが `protocol.json` と合っているか（`gen.py --check`） |
 | サイト | ビルドとリンクの検査、公開 |
 

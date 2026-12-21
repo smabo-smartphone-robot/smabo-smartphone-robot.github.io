@@ -77,7 +77,7 @@ flowchart LR
 | [安全でないデシリアライゼーション](/architecture/design/security-flows/#安全でないデシリアライゼーション) | <span class="st st-ok">対応済み</span> | 受け取るのは JSON と、`yaml.safe_load` で読む YAML だけ |
 | [XSS（クロスサイトスクリプティング）](/architecture/design/security-flows/#xss) | <span class="st st-ok">対応済み</span> | smabo-web と smabo-ros の画面は React で文字として表示し、HTML として差し込まない |
 | [クリックジャッキング](/architecture/design/security-flows/#クリックジャッキング) | <span class="st st-part">一部対応</span> | サーバーが配る画面は `X-Frame-Options: SAMEORIGIN`。smabo-ros の画面（`:9091`）にはない |
-| [SSRF（サーバーサイドリクエストフォージェリ）](/architecture/design/security-flows/#ssrf) | <span class="st st-part">一部対応</span> | 中継の行き先は ESP32 とスマホだけ。LLM と音声認識のアドレスは、同じ Wi-Fi の機器が自由に変えられる |
+| [SSRF（サーバーサイドリクエストフォージェリ）](/architecture/design/security-flows/#ssrf) | <span class="st st-part">一部対応</span> | 設定の中継の行き先は、サーバーにつないでいる相手自身のアドレスだけ。LLM と音声認識のアドレスは、同じ Wi-Fi の機器が自由に変えられる |
 | SQL インジェクション | <span class="st st-na">対応不要</span> | データベースを使っていない |
 | ブルートフォース・パスワードリスト攻撃 | <span class="st st-na">対応不要</span> | ログインもパスワードもない（下の「不正アクセス」を参照） |
 | セッションハイジャック・セッション固定 | <span class="st st-na">対応不要</span> | ログインの状態も Cookie も持たない |
@@ -91,7 +91,7 @@ flowchart LR
 | 攻撃 | 状態 | 内容 |
 |---|---|---|
 | [不正アクセス（認証なし）](/architecture/design/security-flows/#不正アクセス) | <span class="st st-no">未対応</span> | 同じ Wi-Fi の機器は、どれでも操作・設定の変更・LLM の利用ができる |
-| [なりすまし（スプーフィング）](/architecture/design/security-flows/#なりすまし) | <span class="st st-no">未対応</span> | `/hello` の役割と mDNS の名前は、本物かを確かめていない |
+| [なりすまし（スプーフィング）](/architecture/design/security-flows/#なりすまし) | <span class="st st-no">未対応</span> | `/hello` の名前、`/joint_info` などの機器の情報、mDNS の名前は、本物かを確かめていない |
 | [盗聴（スニッフィング）](/architecture/design/security-flows/#盗聴) | <span class="st st-no">未対応</span> | `http`・`ws` で暗号化していない。画面で入力した API キーも、Wi-Fi の中をそのまま流れる。サーバーからクラウドの LLM へは、設定のアドレスが `https` なら暗号化される |
 | [中間者攻撃（MITM）・リプレイ攻撃](/architecture/design/security-flows/#中間者攻撃リプレイ攻撃) | <span class="st st-no">未対応</span> | 通信が途中で書き換えられたり、送り直されたりしたことを見分けられない |
 | [DoS（サービス拒否）・DDoS](/architecture/design/security-flows/#dosddos) | <span class="st st-no">未対応</span> | サーバーと ESP32 に、接続数・大きさ・回数の上限がない。指令が途絶えたときは、ウォッチドッグが車輪を止める |
