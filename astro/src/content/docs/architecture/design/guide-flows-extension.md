@@ -27,7 +27,7 @@ sequenceDiagram
         hb-&gt;&gt;ros: ROS 2 の同じ名前のトピックに publish
     and 指令
         ros-&gt;&gt;hb: /cmd_vel・/joint_trajectory・/robot_face/look_at など
-        hb-&gt;&gt;srv: /ext を付けて送る
+        hb-&gt;&gt;srv: /ros の接続で送る
         srv-&gt;&gt;esp: /cmd_vel・/joint_trajectory
         srv-&gt;&gt;app: /robot_face/look_at など
     end
@@ -139,7 +139,7 @@ sequenceDiagram
     nav--&gt;&gt;ui: アクションの結果
 </pre>
 
-人が smabo-web で走らせている間とその後の 1 秒は、サーバーが Nav2 の `/cmd_vel` を捨てます（[操作権](/architecture/design/communication/#操作権同時に操縦できるのは-1-つのブラウザだけ)）。
+Nav2 と手動の操作に優先順位はなく、同時に送ると両方が届きます。ナビゲーション中は、手動で動かさないでください（[操作権](/architecture/design/communication/#操作権同時に操縦できるのは-1-つのブラウザだけ)）。
 
 ## 動作計画
 

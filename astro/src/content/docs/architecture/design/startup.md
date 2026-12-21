@@ -37,7 +37,7 @@ sequenceDiagram
     web-&gt;&gt;app: WebSocket でつなぐ（/web）、/hello
     Note over ros: docker compose up
     loop つながるまで 2 秒ごと
-        ros-&gt;&gt;app: hub_bridge が WebSocket でつなぐ（/ext）
+        ros-&gt;&gt;app: hub_bridge が WebSocket でつなぐ（/ros）
     end
     ros-&gt;&gt;app: /hello
 </pre>

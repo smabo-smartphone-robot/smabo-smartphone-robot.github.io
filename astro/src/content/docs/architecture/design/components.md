@@ -20,7 +20,7 @@ description: "smabo-app・smabo-web・smabo-sim・smabo-protocol の役割と中
 | smabo-app | **サーバー**、smabo の「顔（目）」、スマホセンサ（IMU / GPS / カメラ）、音声認識・発話、画像処理、オドメトリ積分、LLM との会話と MCP サーバー、smabo-web の配信 | Flutter（スマートフォン）。サーバーは純粋な Dart のパッケージ `smabo_hub` | **サーバー**（`ws://<スマホ>:9090`）。アプリ自身も `/app` prefix のクライアントとしてつなぐ。設定の REST は `:8081` |
 | smabo-web | 制御 UI・テレメトリ可視化・設定 | React / TypeScript（ブラウザ） | WS クライアント（`/web` につなぐ）＋ サーバーの HTTP API（`/devices/…`・`/llm/…`）。外部端末は、サーバーが知らせる一覧だけを扱う |
 | smabo-esp32 | アクチュエータ制御・センサ取得 | MicroPython（ESP32） | WS クライアント（`/esp32` につなぐ）＋ 設定の REST（`:80`） |
-| smabo-ros | ROS 2 との橋渡し（Nav2 / MoveIt2）。任意 | ROS 2 Jazzy（Docker、PC） | WS クライアント（`/ext` につなぐ、`smabo_ros_bridge`）。自分の画面（Navigation / Motion Plan、`:9091`）と、その画面用の rosbridge（`:9090`）も開く |
+| smabo-ros | ROS 2 との橋渡し（Nav2 / MoveIt2）。任意 | ROS 2 Jazzy（Docker、PC） | WS クライアント（`/ros` につなぐ、`smabo_ros_bridge`）。自分の画面（Navigation / Motion Plan、`:9091`）と、その画面用の rosbridge（`:9090`）も開く |
 | smabo-sim | 実機なしで ESP32 とスマホの代わりをするシミュレータ | Python | ESP32・スマホと同じ（WS クライアント＋ REST） |
 | smabo-protocol | トピック表（誰が何を送り、何を受け取るか）の一次情報 | JSON ＋ 生成スクリプト | ―（各リポジトリに写しを生成） |
 

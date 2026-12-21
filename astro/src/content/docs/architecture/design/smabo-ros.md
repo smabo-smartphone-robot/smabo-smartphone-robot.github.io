@@ -16,7 +16,7 @@ description: "ROS 2 の Nav2 と MoveIt2 を、smabo につなぐ部品です。
 ## 全体像
 
 ROS 2 が必要な機能（Nav2・MoveIt2）のための、任意のコンポーネントです（ROS 2 Jazzy、Docker、PC）。
-`smabo_ros_bridge` の `hub_bridge` が smabo-app のサーバーに `/ext` のクライアントとしてつなぎ、
+`smabo_ros_bridge` の `hub_bridge` が smabo-app のサーバーの `/ros` につなぎ、
 smabo のトピックを ROS 2 のトピックに変換します（[カチャカ](https://github.com/pf-robotics/kachaka-api)の ROS 2 ブリッジと同じ考え方）。
 ナビゲーションと動作計画は、smabo-ros が自分で配る画面（Navigation / Motion Plan、リポジトリの `web/`）で操作します。
 `ui_server` が画面を `:9091` で配り、画面は同じ PC の rosbridge_suite（`:9090`）につなぎます。
@@ -25,7 +25,7 @@ smabo のトピックを ROS 2 のトピックに変換します（[カチャカ
 
 <pre class="mermaid">
 flowchart LR
-    app{{"smabo-app のサーバー"}} &lt;--&gt;|"WS（/ext）"| hb["hub_bridge&lt;br/&gt;（smabo_ros_bridge）"]
+    app{{"smabo-app のサーバー"}} &lt;--&gt;|"WS（/ros）"| hb["hub_bridge&lt;br/&gt;（smabo_ros_bridge）"]
     hb --&gt;|"/scan などを publish&lt;br/&gt;（時刻を ROS の時刻に直す）"| g["ROS 2 グラフ&lt;br/&gt;odom_node・Nav2・MoveIt2 …"]
     g --&gt;|"/cmd_vel・/joint_trajectory など"| hb
     app -. "WebRTC 映像" .-&gt; cam["webrtc_camera_node&lt;br/&gt;/camera/image_raw"]

@@ -20,7 +20,7 @@ description: "サーバーを通るデータの名前と、送る側・受け取
 | web | smabo-web（ブラウザ） |
 | app | smabo-app の顔・センサー・画像処理 |
 | esp32 | ESP32 などの機器 |
-| ext | サーバーにつなぐ外部のプログラム（例: smabo-ros） |
+| 外部 | スマホの外で動くプログラム（例: smabo-ros）。表は、よく使うもの（smabo-ros が使うもの）。ほかのトピックも使える |
 | server | サーバー自身 |
 
 > 「受け取る」は、その役割が読んでよいトピックです。読むには、つないだあとに `subscribe` で申し込みます。申し込んだ相手にだけ届き、自分が送ったものは自分には戻りません。
@@ -31,11 +31,11 @@ description: "サーバーを通るデータの名前と、送る側・受け取
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
-| `/cmd_vel` | 走行指令（速度と角速度） | web, app, ext | esp32, ext |
-| `/wheel_vels` | 左右の車輪の速度 | esp32 | web, server, ext |
-| `/odom` | 車輪の速度から積分した自己位置 | server | web, server, ext |
-| `/joint_trajectory` | サーボの軌道 | web, app, ext | esp32, ext |
-| `/joint_states` | サーボの角度 | esp32 | app, server, ext |
+| `/cmd_vel` | 走行指令（速度と角速度） | web, app, 外部 | esp32, 外部 |
+| `/wheel_vels` | 左右の車輪の速度 | esp32 | web, server, 外部 |
+| `/odom` | 車輪の速度から積分した自己位置 | server | web, server, 外部 |
+| `/joint_trajectory` | サーボの軌道 | web, app, 外部 | esp32, 外部 |
+| `/joint_states` | サーボの角度 | esp32 | app, server, 外部 |
 
 <details>
 <summary>型とくわしい説明</summary>
@@ -56,9 +56,9 @@ description: "サーバーを通るデータの名前と、送る側・受け取
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
-| `/mobile_robot_info` | 走行の情報（今走れるか・動いた量を測れるか・速さの上限・車輪の間隔と半径・車体の大きさ） | server | web, server, ext |
-| `/joint_info` | 関節の一覧と、わかるときはアームの形 | server | web, app, server, ext |
-| `/sensor_info` | 距離を測るセンサーの取り付け位置 | server | web, server, ext |
+| `/mobile_robot_info` | 走行の情報（今走れるか・動いた量を測れるか・速さの上限・車輪の間隔と半径・車体の大きさ） | server | web, server, 外部 |
+| `/joint_info` | 関節の一覧と、わかるときはアームの形 | server | web, app, server, 外部 |
+| `/sensor_info` | 距離を測るセンサーの取り付け位置 | server | web, server, 外部 |
 
 <details>
 <summary>型とくわしい説明</summary>
@@ -77,10 +77,10 @@ description: "サーバーを通るデータの名前と、送る側・受け取
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
-| `/scan` | LiDAR の距離 | esp32 | web, server, ext |
-| `/range` | 距離センサー 1 つの値 | esp32 | web, server, ext |
-| `/imu/data` | スマホの IMU | app | web, ext |
-| `/gps/fix` | スマホの GPS | app | web, ext |
+| `/scan` | LiDAR の距離 | esp32 | web, server, 外部 |
+| `/range` | 距離センサー 1 つの値 | esp32 | web, server, 外部 |
+| `/imu/data` | スマホの IMU | app | web, 外部 |
+| `/gps/fix` | スマホの GPS | app | web, 外部 |
 
 <details>
 <summary>型とくわしい説明</summary>
@@ -100,13 +100,13 @@ description: "サーバーを通るデータの名前と、送る側・受け取
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
-| `/robot_face/expression` | 表情の切り替え | web, ext | app, ext |
-| `/robot_face/expression/result` | /robot_face/expression の結果 | app | web, ext |
-| `/robot_face/look_at` | 目で追う先 | web, ext | app, ext |
-| `/speech/say` | 読み上げ | web, ext | app, ext |
-| `/speech/say/result` | /speech/say の結果 | app | web, ext |
-| `/speech/audio` | 録音した音声（WAV） | app | server, ext |
-| `/speech_to_text` | 音声認識の結果 | app, ext | web, ext |
+| `/robot_face/expression` | 表情の切り替え | web, 外部 | app, 外部 |
+| `/robot_face/expression/result` | /robot_face/expression の結果 | app | web, 外部 |
+| `/robot_face/look_at` | 目で追う先 | web, 外部 | app, 外部 |
+| `/speech/say` | 読み上げ | web, 外部 | app, 外部 |
+| `/speech/say/result` | /speech/say の結果 | app | web, 外部 |
+| `/speech/audio` | 録音した音声（WAV） | app | server, 外部 |
+| `/speech_to_text` | 音声認識の結果 | app, 外部 | web, 外部 |
 
 <details>
 <summary>型とくわしい説明</summary>
@@ -129,18 +129,18 @@ description: "サーバーを通るデータの名前と、送る側・受け取
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
-| `/vision/config` | 画像処理の設定（JSON） | web, app | web, app, server, ext |
-| `/vision/detections` | 画像処理の検出結果 | app | web, ext |
-| `/vision/markers` | カメラに写っている AR マーカー番号・QR の内容 | app | web, ext |
+| `/vision/config` | 画像処理の設定（JSON） | web, app | web, app, server, 外部 |
+| `/vision/detections` | 画像処理の検出結果 | app | web, 外部 |
+| `/vision/markers` | カメラに写っている AR マーカー番号・QR の内容 | app | web, 外部 |
 | `/camera/snapshot` | スマホのカメラの写真を 1 枚求める | server | app |
 | `/camera/snapshot/result` | /camera/snapshot の結果 | app | server |
 | `/webrtc/preview` | プレビュー映像の開始・停止（web → カメラの送り手） | web | app, server |
 | `/webrtc/preview/offer` | WebRTC のシグナリング（カメラの送り手 = app → web） | app | web |
 | `/webrtc/preview/answer` | WebRTC のシグナリング（web → カメラの送り手） | web | app, server |
 | `/webrtc/preview/ice_candidate` | WebRTC のシグナリング（web → カメラの送り手） | web | app, server |
-| `/webrtc/offer` | WebRTC のシグナリング（app → 外部のプログラム） | app | server, ext |
-| `/webrtc/answer` | WebRTC のシグナリング（外部のプログラム → app） | server, ext | app |
-| `/webrtc/ice_candidate` | WebRTC のシグナリング（app → 外部のプログラム） | app | server, ext |
+| `/webrtc/offer` | WebRTC のシグナリング（app → 外部のプログラム） | app | server, 外部 |
+| `/webrtc/answer` | WebRTC のシグナリング（外部のプログラム → app） | server, 外部 | app |
+| `/webrtc/ice_candidate` | WebRTC のシグナリング（app → 外部のプログラム） | app | server, 外部 |
 
 <details>
 <summary>型とくわしい説明</summary>
@@ -168,13 +168,13 @@ description: "サーバーを通るデータの名前と、送る側・受け取
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
-| `/llm/prompt` | LLM の会話ホストに、声を通さずに文字で話しかける | ext | server |
-| `/llm/response` | 会話ホストの答え | server | web, ext |
-| `/tools/list` | 外部のプログラムが LLM 用のツールを登録する | ext | server |
-| `/tools/status` | /tools/list の結果 | server | ext |
-| `/tools/call` | 登録したツールの呼び出し | server | ext |
-| `/tools/result` | /tools/call の結果 | ext | server |
-| `/tools/cancel` | 実行中のツールをやめてほしい | server | ext |
+| `/llm/prompt` | LLM の会話ホストに、声を通さずに文字で話しかける | 外部 | server |
+| `/llm/response` | 会話ホストの答え | server | web, 外部 |
+| `/tools/list` | 外部のプログラムが LLM 用のツールを登録する | 外部 | server |
+| `/tools/status` | /tools/list の結果 | server | 外部 |
+| `/tools/call` | 登録したツールの呼び出し | server | 外部 |
+| `/tools/result` | /tools/call の結果 | 外部 | server |
+| `/tools/cancel` | 実行中のツールをやめてほしい | server | 外部 |
 
 <details>
 <summary>型とくわしい説明</summary>
@@ -197,9 +197,9 @@ description: "サーバーを通るデータの名前と、送る側・受け取
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
-| `/config` | ESP32 の設定の写し（Wi-Fi を除く JSON） | esp32 | web, app, server, ext |
+| `/config` | ESP32 の設定の写し（Wi-Fi を除く JSON） | esp32 | web, app, server, 外部 |
 | `/config_url` | ESP32 の設定 REST API の場所（http://ip:port） | esp32 | web |
-| `/phone/config` | スマホの設定の全体（JSON） | app | web, ext |
+| `/phone/config` | スマホの設定の全体（JSON） | app | web, 外部 |
 | `/phone/config_url` | スマホの設定 REST API の場所 | app | web |
 
 <details>
@@ -220,8 +220,8 @@ description: "サーバーを通るデータの名前と、送る側・受け取
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
-| `/hello` | クライアントのプロトコル番号と版 | web, app, esp32, ext | server |
-| `/server/info` | サーバー（smabo-app）のプロトコル番号と版、つながっている外部のプログラムの有無と一覧 | server | web, app, esp32, ext |
+| `/hello` | クライアントのプロトコル番号と版 | web, app, esp32, 外部 | server |
+| `/server/info` | サーバー（smabo-app）のプロトコル番号と版、つながっている外部のプログラムの有無と一覧 | server | web, app, esp32, 外部 |
 | `/ping` | WebSocket の往復確認（web → ESP32） | web | esp32 |
 | `/pong` | /ping の応答（ESP32 → web） | esp32 | web |
 
@@ -230,8 +230,8 @@ description: "サーバーを通るデータの名前と、送る側・受け取
 
 | トピック | 型 | 説明 |
 |---|---|---|
-| `/hello` | `smabo_interfaces/msg/Hello` | クライアントのプロトコル番号と版。接続のたびに 1 回。1 つの外部のプログラムが /ext と /esp32 の 2 つの接続を使うときは、両方に同じ program（重ならない文字列）を付ける。すると、機器として送ったデータは、自分の /ext の接続には戻らない |
-| `/server/info` | `smabo_interfaces/msg/ServerInfo` | サーバー（smabo-app）のプロトコル番号と版、つながっている外部のプログラムの有無と一覧。接続時と /hello の後、外部のプログラムがつながった・切れたとき |
+| `/hello` | `smabo_interfaces/msg/Hello` | クライアントのプロトコル番号と版。接続のたびに 1 回。1 つの外部のプログラムが、自分の名前（/ros など）と esp32 の 2 つの接続を使うときは、両方に同じ program（重ならない文字列）を付ける。すると、機器として送ったデータは、自分のもう 1 つの接続には戻らない |
+| `/server/info` | `smabo_interfaces/msg/ServerInfo` | サーバー（smabo-app）のプロトコル番号と版、つながっている外部のプログラムの有無と一覧（つないだパスの名前と、送った・受け取っているトピックも）。接続時と /hello の後、外部のプログラムがつながった・切れたとき、使うトピックが増えたとき |
 | `/ping` | `std_msgs/msg/String` | WebSocket の往復確認（web → ESP32） |
 | `/pong` | `std_msgs/msg/String` | /ping の応答（ESP32 → web） |
 
@@ -239,7 +239,7 @@ description: "サーバーを通るデータの名前と、送る側・受け取
 
 ## 一次情報
 
-トピック・型・送り手・受け手は **smabo-protocol の `protocol.json`** が一次情報です（プロトコル 5）。型の中身（項目と説明）は `messages.json` にあります。
+トピック・型・送り手・受け手は **smabo-protocol の `protocol.json`** が一次情報です（プロトコル 6）。型の中身（項目と説明）は `messages.json` にあります。
 `gen.py` が各リポジトリ向けの写し（smabo-sim・smabo-esp32・smabo-ros は Python、smabo-web は TypeScript、smabo-app は Dart）を生成し、
 各リポジトリの CI が写しの古さを検出します。「server」はサーバー自身が作って送る、または受け取って使うトピックです。
-「ext」はサーバーにつなぐ外部のプログラム（例: smabo-ros）で、つながっていないとき、ext だけが受け取るトピックは捨てられます。
+「外部」はサーバーにつなぐ外部のプログラム（例: smabo-ros）です。受け取ると申し込んだ相手がいないトピックは、捨てられます。

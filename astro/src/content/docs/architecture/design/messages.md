@@ -32,12 +32,12 @@ smabo-esp32 が扱う `/cmd_vel`・`/joint_trajectory`・`/joint_states`・`/whe
 `/hello` — smabo_interfaces/Hello（各クライアント → サーバー） / `/server/info` — smabo_interfaces/ServerInfo（サーバー → 各クライアント）
 
 ```json
-{"protocol": 5, "client": "smabo-web", "version": "0.5.0"}
-{"protocol": 5, "server": "smabo-hub", "version": "0.3.0", "ext": false, "exts": [], "in_app": true}
+{"protocol": 6, "client": "smabo-esp32", "version": "0.2.0"}
+{"protocol": 6, "server": "smabo-hub", "version": "0.3.0", "ext": false, "exts": [], "in_app": true}
 ```
 
 > 互換性を決めるのは `protocol` だけで、`version` は表示用です。
-> `ext` は外部のプログラム（例: smabo-ros）がつながっているか、`exts` はその一覧、`in_app` はサーバーが smabo-app の中で動いているか（PC で `dart run` したときは false）を表します。
+> `ext` は外部のプログラム（例: smabo-ros）がつながっているか、`exts` はその一覧（つないだパスの名前、アドレス、名前と版、つないだ時刻、送ったトピック、受け取っているトピック）、`in_app` はサーバーが smabo-app の中で動いているか（PC で `dart run` したときは false）を表します。
 
 ### /ping・/pong
 
@@ -213,9 +213,9 @@ WebSocket を経由します。
 | `/webrtc/preview` | web → app | プレビューの開始・停止（`enabled`・`peer`） |
 | `/webrtc/preview/offer` | app → web | プレビュー用のオファー SDP |
 | `/webrtc/preview/answer`・`/webrtc/preview/ice_candidate` | web → app | プレビューのアンサー SDP と web の ICE 候補 |
-| `/webrtc/offer` | app → ext | smabo-ros 向けのオファー SDP（`type`・`sdp`） |
-| `/webrtc/answer` | ext → app | アンサー SDP（smabo-ros の ICE 候補を SDP に同梱、non-trickle） |
-| `/webrtc/ice_candidate` | app → ext | app の ICE 候補 |
+| `/webrtc/offer` | app → 外部 | smabo-ros 向けのオファー SDP（`type`・`sdp`） |
+| `/webrtc/answer` | 外部 → app | アンサー SDP（smabo-ros の ICE 候補を SDP に同梱、non-trickle） |
+| `/webrtc/ice_candidate` | app → 外部 | app の ICE 候補 |
 
 > smabo-web がプレビューを ON にしている間だけ、smabo-app は web へ映像を送ります。検出枠は smabo-web が
 > `/vision/detections` から重ねて描きます。smabo-ros へは、ブリッジがつながっていて、スマホの設定（カメラ）の
