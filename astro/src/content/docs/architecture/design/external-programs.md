@@ -7,7 +7,7 @@ PC などで動く自分のプログラムを、smabo のサーバーにつな�
 smabo-app の設定もビルドし直しも要りません。好きな名前のパスにつなぎ、使うトピックを申し込むだけです。
 
 - **どの言語でもよい。** WebSocket と JSON が使えればつながる。このページの例は Python。
-- **ROS 2 は要らない。** ROS 2 のノードから使うときは [smabo-ros](/architecture/design/smabo-ros/) がある。
+- **ROS 2 は要らない。** [smabo-ros](/architecture/design/smabo-ros/) は、同じしくみで ROS 2 につなぐ実装例の 1 つ。
 
 ## つなぎ方を選ぶ
 
@@ -50,11 +50,13 @@ sequenceDiagram
 
 ## テンプレート
 
-接続・申し込み・番号の確認・つなぎ直しをまとめたものです。`smabo_program.py` として保存し、下の例と同じフォルダに置きます。
+このページのコードは、[smabo-extension-template](https://github.com/smabo-smartphone-robot/smabo-extension-template) にあります。「Use this template」から自分のリポジトリを作り、`my_program.py` から書き始めます。
+
+接続・申し込み・番号の確認・つなぎ直しは、`smabo_program.py` にまとめてあります。
 動かすには Python 3.11 以上と、`websockets` が要ります。
 
 ```bash
-pip install websockets
+pip install -r requirements.txt
 ```
 
 ```python
@@ -62,12 +64,15 @@ pip install websockets
 """smabo のサーバーにつなぐプログラムのひな形。"""
 import asyncio
 import json
+import os
 import traceback
 
 import websockets
 
-SERVER = "ws://smabo-app.local:9090"  # 見つからないときは、スマホの IP アドレスにする
-PROTOCOL = 6                          # smabo-protocol の番号
+# 見つからないときは、環境変数 SMABO_SERVER を ws://<スマホの IP アドレス>:9090 にする
+SERVER = os.environ.get("SMABO_SERVER", "ws://smabo-app.local:9090")
+PROTOCOL = 6  # smabo-protocol の番号
+RETRY_S = 3  # 切れたら、この秒数だけ待ってつなぎ直す
 
 
 class Program:
@@ -120,7 +125,7 @@ class Program:
                     await self._connected()
             except (OSError, websockets.WebSocketException) as e:
                 print("つながりません:", e)
-            await asyncio.sleep(3)  # 切れたら、つなぎ直す
+            await asyncio.sleep(RETRY_S)
 ```
 
 自分のプログラムで書くのは、次の 4 つです。
@@ -160,9 +165,9 @@ class GoForward(Program):
     async def run(self):
         if self.started:  # つなぎ直したときに、もう一度走らせない
             return
-        self.started = True
         while self.position is None:  # 最初の位置を待つ
             await asyncio.sleep(0.1)
+        self.started = True
         start = self.position
         try:
             while math.dist(start, self.position) < 0.3:
@@ -173,7 +178,8 @@ class GoForward(Program):
             await self.drive(0.0)  # 途中で終わるときも止める
 
 
-asyncio.run(GoForward().main())
+if __name__ == "__main__":
+    asyncio.run(GoForward().main())
 ```
 
 - `/cmd_vel` は送り続ける。途切れると、ESP32 が `dc.cmd_timeout`（既定 0.5 秒）で車輪を止める。
@@ -227,7 +233,8 @@ class TemperatureTool(Program):
         await self.send("/tools/result", {"id": call["id"], **result})
 
 
-asyncio.run(TemperatureTool().main())
+if __name__ == "__main__":
+    asyncio.run(TemperatureTool().main())
 ```
 
 - つなぐたびに `/tools/list` を送る。切れると、サーバーはそのプログラムのツールを消す。
@@ -271,7 +278,8 @@ class SpeechToText(Program):
         await self.send("/speech_to_text", {"id": msg["id"], **result})
 
 
-asyncio.run(SpeechToText().main())
+if __name__ == "__main__":
+    asyncio.run(SpeechToText().main())
 ```
 
 - `/speech/audio` には、`id` と `data`（16 kHz・モノラルの WAV を base64 にしたもの）が入る。
@@ -310,14 +318,14 @@ subscribe = ["/my_robot/battery"]                        # 受け取る側
 
 ## 実機がないとき
 
-PC でサーバーとシミュレータを動かすと、スマホも ESP32 もなしで試せます。テンプレートの `SERVER` は `ws://localhost:9090` にします。
+PC でサーバーとシミュレータを動かすと、スマホも ESP32 もなしで試せます。環境変数 `SMABO_SERVER` を `ws://localhost:9090` にして、テンプレートのプログラムを動かします。
 起動のしかたは、[smabo-sim の README](https://github.com/smabo-smartphone-robot/smabo-sim) を参照してください。
 
 ## うまくいかないとき
 
 | 起きること | 見るところ |
 |---|---|
-| つながらない | スマホと同じ Wi-Fi か。`smabo-app.local` の代わりに、スマホの IP アドレスで試す |
+| つながらない | スマホと同じ Wi-Fi か。環境変数 `SMABO_SERVER` を `ws://<スマホの IP アドレス>:9090` にして試す |
 | 404 で断られる | 名前に使えない文字が入っていないか |
 | 403 で断られる | LAN の外で開いた Web ページからつないでいないか |
 | トピックが届かない | `subscribe` に入れたか。相手が送っているか（smabo-web の「接続」に、送ったトピックが出る） |
