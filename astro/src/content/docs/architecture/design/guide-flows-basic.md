@@ -25,7 +25,7 @@ sequenceDiagram
     web-&gt;&gt;srv: GET /（HTTP）
     srv--&gt;&gt;web: smabo-web の画面
     web-&gt;&gt;srv: WebSocket で接続、/hello
-    srv--&gt;&gt;web: /server/info（プロトコル番号・つながっている外部端末）
+    srv--&gt;&gt;web: /server/info（プロトコル番号）・/server/clients（つながっているもの）
     Note over web: 「smabo-app に接続中」と表示
 </pre>
 
@@ -38,9 +38,9 @@ sequenceDiagram
     participant app as smabo-app（顔・センサー）
     participant web as smabo-web
 
-    esp-&gt;&gt;srv: WebSocket で接続、/config・/config_url・/hello
+    esp-&gt;&gt;srv: WebSocket で接続、/hello・/joint_info・/mobile_robot_info・/sensor_info・/config
     srv--&gt;&gt;esp: /server/info
-    srv-&gt;&gt;web: 機器がつながったことを知らせる
+    srv-&gt;&gt;web: /server/clients（smabo-esp32 が加わる）
     Note over app: 画面の上部に「ESP32 接続中」と表示
 </pre>
 
@@ -56,7 +56,7 @@ sequenceDiagram
     participant esp as smabo-esp32
 
     user-&gt;&gt;web: 「Ping」をクリック
-    web-&gt;&gt;srv: GET /devices/esp32/config
+    web-&gt;&gt;srv: GET /devices/smabo-esp32/config
     srv-&gt;&gt;esp: GET /config（中継）
     esp--&gt;&gt;srv: 200 設定
     srv--&gt;&gt;web: 200 設定
@@ -78,8 +78,8 @@ sequenceDiagram
     user-&gt;&gt;ros: docker compose up
     ros-&gt;&gt;srv: hub_bridge が WebSocket で接続、/hello
     srv--&gt;&gt;ros: /server/info・/mobile_robot_info・/joint_info
-    srv-&gt;&gt;web: /server/info（外部端末の一覧に smabo-ros-bridge）
-    Note over web: 「接続の確認」の「外部端末」に表示
+    srv-&gt;&gt;web: /server/clients（smabo-ros-bridge が加わる）
+    Note over web: 「接続の確認」の「つながっているもの」に表示
     user-&gt;&gt;ui: ブラウザで http://localhost:9091/ を開く
     ui-&gt;&gt;ros: 画面を読み込み（ui_server :9091）
     ui-&gt;&gt;ros: rosbridge（:9090）に WebSocket で接続
@@ -100,11 +100,11 @@ sequenceDiagram
     participant srv as サーバー（smabo-app 内）
     participant app as smabo-app（顔・センサー）
 
-    web-&gt;&gt;srv: GET /devices/app/face/schema・/face/expressions
+    web-&gt;&gt;srv: GET /devices/smabo-app/face/schema・/face/expressions
     srv-&gt;&gt;app: 中継
     app--&gt;&gt;web: 設定できる項目と、表情の一覧（サーバー経由）
     user-&gt;&gt;web: 目の大きさ・種類・背景色などを変更
-    web-&gt;&gt;srv: POST /devices/app/face/expressions/〈id〉（変えた項目だけ）
+    web-&gt;&gt;srv: POST /devices/smabo-app/face/expressions/〈id〉（変えた項目だけ）
     srv-&gt;&gt;app: 中継
     Note over app: 保存して、顔に反映
     app--&gt;&gt;web: {"ok": true, "ignored": […]}（サーバー経由）
@@ -308,8 +308,8 @@ sequenceDiagram
 
     user-&gt;&gt;app: 「カメラ」を ON
     user-&gt;&gt;web: 「検出」を有効化し、モードと Min size を選ぶ
-    web-&gt;&gt;srv: /vision/config（変えた項目だけ）
-    srv-&gt;&gt;app: /vision/config
+    web-&gt;&gt;srv: /vision/config/set（変えた項目だけ）
+    srv-&gt;&gt;app: /vision/config/set
     app-&gt;&gt;srv: /vision/config（反映したあとの設定）
     srv-&gt;&gt;web: /vision/config
     loop capture_fps ごと（最大 10 回/秒）
@@ -336,8 +336,8 @@ sequenceDiagram
 
     user-&gt;&gt;app: 顔のモードを「追従」に変更
     user-&gt;&gt;web: 「動作」で目の制御を有効化
-    web-&gt;&gt;srv: /vision/config
-    srv-&gt;&gt;app: /vision/config
+    web-&gt;&gt;srv: /vision/config/set
+    srv-&gt;&gt;app: /vision/config/set
     loop 検出のたび
         Note over app: 一番大きい物体の位置を、見る方向に直す
         Note over app: 目をその方向へ向ける（アプリの中で完結。/robot_face/look_at は送らない）

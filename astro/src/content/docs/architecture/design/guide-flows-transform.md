@@ -9,7 +9,7 @@ description: "スマホと ESP32 で使うガイドのシーケンス図です�
 
 ### 書き込みから接続まで
 
-接続の確認は[共通の起動手順](/architecture/design/guide-flows-basic/#共通の起動手順)、起動の中身は [4-1](/architecture/design/esp32-flows/#起動シーケンス)・[4-2](/architecture/design/esp32-flows/#サーバーへの接続ハンドシェイク) を参照してください。
+接続の確認は[共通の起動手順](/architecture/design/guide-flows-basic/#共通の起動手順)、起動の中身は [起動シーケンス](/architecture/design/esp32-flows/#起動シーケンス)・[サーバーへの接続](/architecture/design/esp32-flows/#サーバーへの接続ハンドシェイク) を参照してください。
 
 <pre class="mermaid">
 sequenceDiagram
@@ -24,10 +24,10 @@ sequenceDiagram
     loop つながるまで（3 秒ごと）
         esp-&gt;&gt;srv: WebSocket で接続（config.json の server.host。見本では smabo-app.local）
     end
-    esp-&gt;&gt;srv: /config・/config_url・/hello
+    esp-&gt;&gt;srv: /hello・/joint_info・/mobile_robot_info・/sensor_info・/config
     srv--&gt;&gt;esp: /server/info
     srv-&gt;&gt;web: /config・/joint_info・/mobile_robot_info
-    web-&gt;&gt;srv: GET /devices/esp32/config
+    web-&gt;&gt;srv: GET /devices/smabo-esp32/config
     srv-&gt;&gt;esp: GET /config
     esp--&gt;&gt;web: 設定（サーバー経由）
     Note over web: 「設定」タブに表示
@@ -47,13 +47,13 @@ sequenceDiagram
     participant esp as smabo-esp32
 
     user-&gt;&gt;web: 「right_hand」の「inverse」を有効にして「保存」。左右を有効化
-    web-&gt;&gt;srv: POST /devices/esp32/config {"servos": {"joints": …}}
+    web-&gt;&gt;srv: POST /devices/smabo-esp32/config {"servos": {"joints": …}}
     srv-&gt;&gt;esp: POST /config（中継）
     Note over esp: 保存し、新しい設定でサーボを作り直す
     esp--&gt;&gt;web: {"ok": true}（サーバー経由）
     esp-&gt;&gt;srv: /config（変わったことの知らせ）
     srv-&gt;&gt;web: /config・/joint_info
-    web-&gt;&gt;srv: GET /devices/esp32/config で読み直す
+    web-&gt;&gt;srv: GET /devices/smabo-esp32/config で読み直す
 </pre>
 
 ### コントローラー制御
@@ -89,7 +89,7 @@ sequenceDiagram
     participant esp as smabo-esp32
 
     user-&gt;&gt;web: 「mode」を「random」、「group」を選んで「保存」
-    web-&gt;&gt;srv: POST /devices/esp32/config （left_hand・right_hand を random、group は hands）
+    web-&gt;&gt;srv: POST /devices/smabo-esp32/config （left_hand・right_hand を random、group は hands）
     srv-&gt;&gt;esp: POST /config（中継）
     esp--&gt;&gt;web: {"ok": true}（サーバー経由）
     loop グループごとの間隔（ランダム）
@@ -98,7 +98,7 @@ sequenceDiagram
     Note over web,esp: 動かすのは ESP32 だけ（/joint_trajectory は流れない）
 </pre>
 
-詳しくは [4-7](/architecture/design/esp32-flows/#ランダム動作グループ独立タイマー) を参照してください。
+詳しくは [ランダム動作](/architecture/design/esp32-flows/#ランダム動作グループ独立タイマー) を参照してください。
 
 ## 首振り
 
@@ -114,13 +114,13 @@ sequenceDiagram
     participant esp as smabo-esp32
 
     user-&gt;&gt;web: 「head_pan」を有効化
-    web-&gt;&gt;srv: POST /devices/esp32/config {"servos": {"joints": {"head_pan": {"enabled": true}}}}
+    web-&gt;&gt;srv: POST /devices/smabo-esp32/config {"servos": {"joints": {"head_pan": {"enabled": true}}}}
     srv-&gt;&gt;esp: POST /config（中継）
     Note over esp: 保存し、新しい設定でサーボを作り直す
     esp--&gt;&gt;web: {"ok": true}（サーバー経由）
     esp-&gt;&gt;srv: /config（変わったことの知らせ）
     srv-&gt;&gt;web: /config・/joint_info
-    web-&gt;&gt;srv: GET /devices/esp32/config で読み直す
+    web-&gt;&gt;srv: GET /devices/smabo-esp32/config で読み直す
 </pre>
 
 ### コントローラー制御
@@ -156,7 +156,7 @@ sequenceDiagram
     participant esp as smabo-esp32
 
     user-&gt;&gt;web: 「mode」を「random」、「group」を選んで「保存」
-    web-&gt;&gt;srv: POST /devices/esp32/config （head_pan を random、group は neck）
+    web-&gt;&gt;srv: POST /devices/smabo-esp32/config （head_pan を random、group は neck）
     srv-&gt;&gt;esp: POST /config（中継）
     esp--&gt;&gt;web: {"ok": true}（サーバー経由）
     loop グループごとの間隔（ランダム）
@@ -178,8 +178,8 @@ sequenceDiagram
     participant esp as smabo-esp32
 
     user-&gt;&gt;web: 「検出」と「Servo follow」を有効化し、パンの関節と向きを選ぶ
-    web-&gt;&gt;srv: /vision/config
-    srv-&gt;&gt;app: /vision/config
+    web-&gt;&gt;srv: /vision/config/set
+    srv-&gt;&gt;app: /vision/config/set
     loop 検出のたび
         esp-&gt;&gt;srv: /joint_states（今の角度）
         srv-&gt;&gt;app: /joint_states
@@ -204,7 +204,7 @@ sequenceDiagram
     participant esp as smabo-esp32
 
     user-&gt;&gt;web: 「dc_drive」を有効化
-    web-&gt;&gt;srv: POST /devices/esp32/mode {"dc_drive": true, …}
+    web-&gt;&gt;srv: POST /devices/smabo-esp32/mode {"dc_drive": true, …}
     srv-&gt;&gt;esp: POST /mode（中継）
     Note over esp: 保存し、モーターを使えるようにする
     esp--&gt;&gt;web: {"ok": true}（サーバー経由）
@@ -245,8 +245,8 @@ sequenceDiagram
     participant esp as smabo-esp32
 
     user-&gt;&gt;web: 「検出」と「Drive follow」を有効化
-    web-&gt;&gt;srv: /vision/config
-    srv-&gt;&gt;app: /vision/config
+    web-&gt;&gt;srv: /vision/config/set
+    srv-&gt;&gt;app: /vision/config/set
     loop 検出のたび
         alt 物体が見えている
             Note over app: 左右のずれから旋回、大きさと Target size の差から前後の速さを計算
@@ -273,13 +273,13 @@ sequenceDiagram
     participant esp as smabo-esp32
 
     user-&gt;&gt;web: 「arm_joint_1」〜「arm_joint_4」を有効化
-    web-&gt;&gt;srv: POST /devices/esp32/config {"servos": {"joints": …}}
+    web-&gt;&gt;srv: POST /devices/smabo-esp32/config {"servos": {"joints": …}}
     srv-&gt;&gt;esp: POST /config（中継）
     Note over esp: 保存し、新しい設定でサーボを作り直す
     esp--&gt;&gt;web: {"ok": true}（サーバー経由）
     esp-&gt;&gt;srv: /config（変わったことの知らせ）
     srv-&gt;&gt;web: /config・/joint_info
-    web-&gt;&gt;srv: GET /devices/esp32/config で読み直す
+    web-&gt;&gt;srv: GET /devices/smabo-esp32/config で読み直す
 </pre>
 
 ### コントローラー制御
@@ -321,7 +321,7 @@ sequenceDiagram
     participant esp as smabo-esp32
 
     user-&gt;&gt;web: 「dc_drive」の中の「encoder」を有効化
-    web-&gt;&gt;srv: POST /devices/esp32/mode {"encoder_drive": true, "dc_drive": false, …}
+    web-&gt;&gt;srv: POST /devices/smabo-esp32/mode {"encoder_drive": true, "dc_drive": false, …}
     srv-&gt;&gt;esp: POST /mode（中継）
     Note over esp: 保存し、エンコーダーと車輪の速度制御を始める
     esp--&gt;&gt;web: {"ok": true}（サーバー経由）

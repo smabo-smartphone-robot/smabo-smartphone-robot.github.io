@@ -70,6 +70,6 @@ http://localhost:9091/
 
 ## smabo-app <-> 外部端末（smabo-ros）の接続確認
 
-smabo-webの「接続の確認」を開き、「外部端末」に`smabo-ros-bridge`が表示されればOKです。
+smabo-webの「接続の確認」を開き、「つながっているもの」に`smabo-ros-bridge`が表示されればOKです。
 
-![smabo-webの「接続の確認」の「外部端末」に、smabo-ros-bridgeが表示された状態](/images/web_ext_connected.png)
+![smabo-webの「接続の確認」の「つながっているもの」に、smabo-ros-bridgeが表示された状態](/images/web_ext_connected.png)

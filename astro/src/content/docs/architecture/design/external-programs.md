@@ -4,20 +4,20 @@ description: "smabo に自分のプログラムをつなぐ手順と、そのま
 ---
 
 PC などで動く自分のプログラムを、smabo のサーバーにつなぐ方法です。
-smabo-app の設定もビルドし直しも要りません。好きな名前のパスにつなぎ、使うトピックを申し込むだけです。
+smabo-app の設定もビルドし直しも要りません。サーバーにつなぎ、使うトピックを申し込むだけです。
 
 - **どの言語でもよい。** WebSocket と JSON が使えればつながる。このページの例は Python。
 - **ROS 2 は要らない。** [smabo-ros](/architecture/design/smabo-ros/) は、同じしくみで ROS 2 につなぐ実装例の 1 つ。
 
 ## つなぎ方を選ぶ
 
-| 作りたいもの | つなぐパス | 見るところ |
+| 作りたいもの | つなぐ先 | 見るところ |
 |---|---|---|
-| センサーの値を読む、ロボットを動かす | `/<好きな名前>` | [走らせる](#例-1-走らせる) |
-| LLM から使えるツールを足す | `/<好きな名前>` | [LLM のツールを足す](#例-2-llm-のツールを足す) |
-| 音声認識を自分のものに替える | `/<好きな名前>` | [音声認識をする](#例-3-音声認識をする) |
-| 自分のプログラムどうしでやり取りする | `/<好きな名前>` | [独自のトピック](#独自のトピック) |
-| ESP32 の代わりに車輪や関節を動かす、距離センサーを足す | `/esp32` | [関節・走行・センサー](/architecture/design/robot-info/) |
+| センサーの値を読む、ロボットを動かす | `ws://<スマホ>:9090` | [走らせる](#例-1-走らせる) |
+| LLM から使えるツールを足す | `ws://<スマホ>:9090` | [LLM のツールを足す](#例-2-llm-のツールを足す) |
+| 音声認識を自分のものに替える | `ws://<スマホ>:9090` | [音声認識をする](#例-3-音声認識をする) |
+| 自分のプログラムどうしでやり取りする | `ws://<スマホ>:9090` | [独自のトピック](#独自のトピック) |
+| ESP32 の代わりに車輪や関節を動かす、距離センサーを足す | `ws://<スマホ>:9090` | [関節・走行・センサー](/architecture/design/robot-info/) |
 | MCP に対応したアプリから、ロボットのツールを使う | `http://<スマホ>:9090/mcp` | [LLM と MCP](/architecture/design/llm/) |
 
 ## つながるまでの流れ
@@ -27,11 +27,11 @@ sequenceDiagram
     participant p as 自分のプログラム
     participant srv as サーバー（smabo-app）
 
-    p-&gt;&gt;srv: ws://スマホ:9090/my-program に接続
-    p-&gt;&gt;srv: subscribe（受け取るトピックごとに 1 回）
-    p-&gt;&gt;srv: /hello（プロトコルの番号・名前・版）
+    p-&gt;&gt;srv: ws://スマホ:9090 に接続
     srv-&gt;&gt;p: /server/info（サーバーの番号と版）
     Note over p: 番号が違えば警告する
+    p-&gt;&gt;srv: subscribe（受け取るトピックごとに 1 回）
+    p-&gt;&gt;srv: /hello（名前・版・プロトコルの番号）
     loop つながっている間
         srv-&gt;&gt;p: 申し込んだトピック
         p-&gt;&gt;srv: publish（指令や結果）
@@ -46,7 +46,7 @@ sequenceDiagram
 {"op": "publish", "topic": "/speech/say", "msg": {"id": "1", "text": "こんにちは"}}
 ```
 
-`/hello` を送ると、smabo-web の「接続」に名前と版が出ます。名前に使える文字と、使えないトピックは、[外部のプログラム](/architecture/design/communication/#外部のプログラム)を参照してください。
+`/hello` を送ると、smabo-web の「接続」に名前と版が出ます。使えないトピックは、[自分で作ったプログラム](/architecture/design/communication/#自分で作ったプログラム)を参照してください。
 
 ## テンプレート
 
@@ -71,12 +71,12 @@ import websockets
 
 # 見つからないときは、環境変数 SMABO_SERVER を ws://<スマホの IP アドレス>:9090 にする
 SERVER = os.environ.get("SMABO_SERVER", "ws://smabo-app.local:9090")
-PROTOCOL = 6  # smabo-protocol の番号
+PROTOCOL = 7  # smabo-protocol の番号
 RETRY_S = 3  # 切れたら、この秒数だけ待ってつなぎ直す
 
 
 class Program:
-    name = "my-program"  # つなぐパス。英数字・-・_ の 32 文字まで
+    name = "my-program"  # smabo-web の「接続」に出る名前
     version = "0.1.0"
     subscribe = []       # 受け取るトピック
 
@@ -109,7 +109,7 @@ class Program:
     async def _connected(self):
         for topic in {*self.subscribe, "/server/info"}:
             await self.ws.send(json.dumps({"op": "subscribe", "topic": topic}))
-        await self.send("/hello", {"protocol": PROTOCOL, "client": self.name, "version": self.version})
+        await self.send("/hello", {"client": self.name, "version": self.version, "protocol": PROTOCOL})
         print("つながりました")
         run = asyncio.create_task(self._run())
         try:
@@ -121,7 +121,7 @@ class Program:
     async def main(self, server=SERVER):
         while True:
             try:
-                async with websockets.connect(f"{server}/{self.name}", max_size=2**24) as self.ws:
+                async with websockets.connect(server, max_size=2**24) as self.ws:
                     await self._connected()
             except (OSError, websockets.WebSocketException) as e:
                 print("つながりません:", e)
@@ -132,7 +132,7 @@ class Program:
 
 | 書くもの | 内容 |
 |---|---|
-| `name`・`version` | つなぐパスと、smabo-web に出る名前と版 |
+| `name`・`version` | smabo-web の「接続」に出る名前と版 |
 | `subscribe` | 受け取るトピック（[トピック一覧](/architecture/design/topics/)） |
 | `on_message` | 届いたときにすること |
 | `run` | 自分から送ること。**つなぎ直すたびに、もう一度呼ばれる** |
@@ -288,7 +288,7 @@ if __name__ == "__main__":
 
 ### 独自のトピック
 
-トピックの名前は自由に決められます。登録は要らず、申し込んだ外部のプログラムに届きます。
+トピックの名前は自由に決められます。登録は要らず、申し込んだプログラムに届きます。
 
 ```python
 await self.send("/my_robot/battery", {"percent": 80})   # 送る側
@@ -303,7 +303,7 @@ subscribe = ["/my_robot/battery"]                        # 受け取る側
 
 | やりたいこと | smabo 側の変更 |
 |---|---|
-| 新しい名前でつなぐ、今あるトピックを使う、独自のトピックを送り合う | 要らない |
+| 新しいプログラムをつなぐ、今あるトピックを使う、独自のトピックを送り合う | 要らない |
 | LLM のツールを足す | 要らない |
 | ESP32 に足したセンサーの値を、外部のプログラムで受け取る | smabo-esp32 だけ |
 | 独自のトピックを、smabo-web の画面に出す・smabo-app で使う | smabo-protocol にトピックを足し、smabo-web・smabo-app を直してビルドし直す |
@@ -314,6 +314,7 @@ subscribe = ["/my_robot/battery"]                        # 受け取る側
 - **切れたときのことを決めておく。** つなぎ直したあとに、同じ動きをもう一度始めない（例 1 の `started`）。
 - **受け取る処理を止めない。** 時間のかかる処理は別のタスクに分ける。分けないと、取り消しや停止の知らせに気づけない。
 - **同じ Wi-Fi の中で使う。** 認証はない（[セキュリティ](/architecture/design/security/)）。
+- **人が操縦する画面を作るときは、`{"op":"control","action":"join"}` を送る。** 送らないと操作権の対象にならず、ほかのブラウザと同時に操縦できてしまう。
 - ブラウザのページからつなぐときは、LAN の中で開いたページだけが使える。
 
 ## 実機がないとき
@@ -326,7 +327,6 @@ PC でサーバーとシミュレータを動かすと、スマホも ESP32 も�
 | 起きること | 見るところ |
 |---|---|
 | つながらない | スマホと同じ Wi-Fi か。環境変数 `SMABO_SERVER` を `ws://<スマホの IP アドレス>:9090` にして試す |
-| 404 で断られる | 名前に使えない文字が入っていないか |
 | 403 で断られる | LAN の外で開いた Web ページからつないでいないか |
 | トピックが届かない | `subscribe` に入れたか。相手が送っているか（smabo-web の「接続」に、送ったトピックが出る） |
 | 送っても動かない | smabo-web の設定で、走行やサーボの機能がオンか |

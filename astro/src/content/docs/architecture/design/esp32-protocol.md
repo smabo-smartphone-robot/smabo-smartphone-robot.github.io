@@ -8,7 +8,7 @@ description: "ESP32 が受け取る・送るメッセージと、設定の REST 
 **要点**
 
 - 指令は WebSocket で受け、設定とモードは REST で受ける。
-- 受け取るのは走行・サーボ・確認用の 4 つ。送るのは角度・車輪の速度・距離・設定の写しなど。
+- 受け取るのは走行・サーボ・確認用の 4 つ。送るのは角度・車輪の速度・距離・今の設定など。
 - 距離の「反射なし」「何もない」は `null`。
 
 </div>
@@ -18,7 +18,7 @@ description: "ESP32 が受け取る・送るメッセージと、設定の REST 
 | 項目 | 値 |
 |---|---|
 | WebSocket | RFC 6455（テキストフレーム）。ESP32 が **クライアント**としてサーバー（smabo-app）へ接続 |
-| 接続先 | `ws://<server-host>:<port>/esp32`（`server.host` / `server.port`、既定ポート `9090`。パス `/esp32` は、ロボットを動かす機器の役割） |
+| 接続先 | `ws://<server-host>:<port>`（`server.host` / `server.port`、既定ポート `9090`） |
 | フォーマット | UTF-8 JSON、1 メッセージ = 1 フレーム |
 | 認証 | なし（信頼済み LAN 内利用前提） |
 | REST API | `http://<ESP32 の IP>:<http.port>/`（既定 80）。設定とモード（[REST API](#rest-api設定とモード)） |
@@ -26,7 +26,7 @@ description: "ESP32 が受け取る・送るメッセージと、設定の REST 
 > 以下「サーバー → ESP32」「ESP32 → サーバー」の publish は、smabo-web などとの論理的な送受信を
 > サーバーが中継したものです（物理的な接続先は常にサーバー）。
 >
-> **接続先のパス**: サーバーは、ESP32 が `/esp32` のパスでつないだことから、ロボットを動かす機器と見分けます。
+> サーバーは、ESP32 が送る `/joint_info`・`/mobile_robot_info`・`/sensor_info` から、ロボットの機器と見分けます。
 > トピック名は、送るときも受け取るときも同じです（ESP32 が送る `/wheel_vels` は、smabo-web にも `/wheel_vels` で届く）。
 
 ## サーバー → ESP32（受信）
@@ -101,7 +101,7 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 型: `smabo_interfaces/ServerInfo`
 
 ```json
-{"op": "publish", "topic": "/server/info", "msg": {"protocol": 6, "server": "smabo-hub", "version": "0.3.0", …}}
+{"op": "publish", "topic": "/server/info", "msg": {"protocol": 7, "server": "smabo-hub", "version": "0.4.0", "in_app": true}}
 ```
 
 > プロトコル番号が ESP32 の `protocol_gen.PROTOCOL_VERSION` と違うとき、ESP32 は notice で警告します（同じ警告は 1 回だけ）。
@@ -109,7 +109,7 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 ## ESP32 → サーバー（送信）
 
 **接続直後**（`ServerLink.handshake`）: 送るトピックを `advertise`、読むトピックを `subscribe` してから、
-`/config`・`/config_url`・`/hello` を送ります。
+`/hello`、`/joint_info`・`/mobile_robot_info`・`/sensor_info`、`/config` の順に送ります。
 
 ```json
 {"op": "advertise", "topic": "/wheel_vels", "type": "smabo_interfaces/msg/WheelVels"}
@@ -205,27 +205,30 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 > 設定の `sensors` にあるセンサーごとに、`rate`（既定 10 Hz）で送ります。`header.frame_id` は設定に書いた名前です。
 > 範囲内に何もないときは `range` が `null` に、当たっているときは 0 になります。センサーが答えないときは送りません。
 
+### `/joint_info`・`/mobile_robot_info`・`/sensor_info`
+
+型: `smabo_interfaces/JointInfo`・`smabo_interfaces/MobileRobotInfo`・`smabo_interfaces/SensorInfo`
+
+```json
+{"op": "publish", "topic": "/mobile_robot_info", "msg": {"enabled": true, "measured": true, "max_linear": 0.3, "wheel_separation": 0.13, …}}
+```
+
+> サーバーへの接続のたびと、REST で設定・モードが変わるたびに送ります。設定から共通の形を作るのは `robot_info.py` です。
+> 何が入るかは[関節・走行・センサーの共通の情報](/architecture/design/robot-info/)にあります。
+
 ### `/config` — `std_msgs/String`
 
 ```json
 {"op": "publish", "topic": "/config", "msg": {"data": "{…Wi-Fi を除く全設定…}"}}
 ```
 
-> サーバーへの接続のたびと、REST で設定・モードが変わるたびに送ります。サーバーはオドメトリ（車輪寸法・共分散・frame 名）に使い、
-> smabo-web は変更の知らせとして受け取ります。外部のプログラム（smabo-ros）も受け取るため、Wi-Fi は含めません。
-
-### `/config_url` — `std_msgs/String`
-
-```json
-{"op": "publish", "topic": "/config_url", "msg": {"data": "http://192.168.1.50"}}
-```
-
-> 接続直後と 5 秒ごと。ポートが 80 以外のときは `http://ip:port`。Wi-Fi 未接続のときは送りません。
+> 上の 3 つと同じときに送ります。smabo-web の設定画面が、変更の知らせとして受け取ります。サーバーは読みません。
+> どのプログラムも受け取れるため、Wi-Fi は含めません。
 
 ### `/hello` — `smabo_interfaces/Hello` / `/pong` — `std_msgs/String`
 
 ```json
-{"op": "publish", "topic": "/hello", "msg": {"protocol": 6, "client": "smabo-esp32", "version": "0.2.0"}}
+{"op": "publish", "topic": "/hello", "msg": {"client": "smabo-esp32", "version": "0.3.0", "protocol": 7, "http_port": 80}}
 {"op": "publish", "topic": "/pong", "msg": {"data": "<受け取った /ping のトークン>"}}
 ```
 
@@ -239,7 +242,7 @@ ESP32 が処理するのは `publish` だけで、ほかの op は無視しま�
 
 ## REST API（設定とモード）
 
-`http_server.py` の `ConfigHTTPServer` です。smabo-web はサーバー（smabo-app）の `/devices/esp32/…` 経由で呼びます。
+`http_server.py` の `ConfigHTTPServer` です。smabo-web はサーバー（smabo-app）の `/devices/smabo-esp32/…` 経由で呼びます。
 
 | メソッド・パス | 本文 | 応答 | 内容 |
 |---|---|---|---|

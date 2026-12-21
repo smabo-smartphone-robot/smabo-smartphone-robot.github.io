@@ -321,9 +321,9 @@ sequenceDiagram
     end
     rect rgb(232, 245, 233)
     Note over atk,other: 【今の smabo】
-        atk-&gt;&gt;srv: GET /devices/（ESP32 とスマホ以外の名前）
-        Note over srv: 行き先は esp32 と app だけ
-        srv--&gt;&gt;atk: 404
+        atk-&gt;&gt;srv: GET /devices/（つながっていない名前）
+        Note over srv: 行き先は、今つながっている相手自身の&lt;br/&gt;アドレスだけ。リクエストでは指定できない
+        srv--&gt;&gt;atk: 504
     end
     rect rgb(255, 244, 220)
     Note over atk,other: 【今の smabo で防げない場合（LLM・音声認識のアドレス）】
@@ -369,8 +369,8 @@ sequenceDiagram
 
     rect rgb(253, 236, 234)
     Note over atk,srv: 【今の smabo】
-        atk-&gt;&gt;srv: /hello（ESP32 だと名乗る）
-        Note over srv: 本物かを確かめずに、ESP32 として扱う
+        atk-&gt;&gt;srv: /hello・/mobile_robot_info（ESP32 だと名乗る）
+        Note over srv: 本物かを確かめずに、ロボットの機器として扱う
         atk-&gt;&gt;srv: 偽の /scan・/joint_states
         Note over atk,esp: mDNS で smabo-app.local を&lt;br/&gt;名乗ると、ESP32 が攻撃者に&lt;br/&gt;つなぐこともある
     end
@@ -756,11 +756,3 @@ sequenceDiagram
         esp--&gt;&gt;atk: Wi-Fi の名前とパスワード（暗号化していない）
     end
 </pre>
-
----
-
-> **以下 §1〜§8 は smabo-esp32（ファームウェア）の詳細**です。
-> ESP32 は smabo-app のサーバーへ WebSocket **クライアント**として接続し
-> （`ws://<server-host>:<port>/`、既定 `smabo-app.local:9090`）、アクチュエータ制御とセンサ取得を担います。
-> 制御指令は smabo-web → サーバー経由で届き、ホイール速度・関節角・LiDAR はサーバーへ送ります。
-> 設定とモードは、ESP32 自身の REST API（`:80`）で受けます。

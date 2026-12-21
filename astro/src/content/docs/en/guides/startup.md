@@ -70,6 +70,6 @@ http://localhost:9091/
 
 ## smabo-app <-> Outside device (smabo-ros) Connection Check
 
-Open smabo-web's connection check. If `smabo-ros-bridge` is listed under "Outside programs", the connection is working.
+Open smabo-web's connection check. If `smabo-ros-bridge` is listed under "Everyone connected", the connection is working.
 
-!['smabo-ros-bridge' under 'Outside programs' in smabo-web's connection check](/images/web_ext_connected_en.png)
+!['smabo-ros-bridge' under 'Everyone connected' in smabo-web's connection check](/images/web_ext_connected_en.png)

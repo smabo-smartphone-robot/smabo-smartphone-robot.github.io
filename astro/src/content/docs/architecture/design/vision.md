@@ -9,7 +9,7 @@ description: "カメラに写ったものを見つけ、目・首・車輪で追
 
 - 見つける（検出）と、動く（追従）を分けている。同じ検出結果を、目・首・車輪で使い回す。
 - 処理は全部スマホの中で行う。
-- 設定は `/vision/config` の 1 つにまとめ、変えたい項目だけ送ればよい。
+- 設定は 1 つの JSON にまとめ、変えたい項目だけを `/vision/config/set` で送ればよい。
 
 </div>
 
@@ -33,7 +33,7 @@ sequenceDiagram
     participant web as smabo-web
     participant esp32 as smabo-esp32
 
-    web-&gt;&gt;app: /vision/config（mode/color/speak/behaviors/capture_fps …）
+    web-&gt;&gt;app: /vision/config/set（mode/color/speak/behaviors/capture_fps …）
     Note over app: カメラの静止画を取り出し、isolate で検出（aruco/color/face/qr）
     app-&gt;&gt;web: /vision/detections（Detection2DArray）・/vision/markers（String）
     Note over app: 最大面積の検出 → 方向に変換 → 各 policy
@@ -91,13 +91,13 @@ PID の積分と微分はフレームをまたいで保持し、`lost_tolerance`
 | gaze policy | detections → 顔の視線（アプリの中） |
 | neck policy | detections → `/joint_trajectory`（関節角度はサーバーが届ける `/joint_states`、どの関節があるかは関節の一覧 `/joint_info` を使う） |
 | drive policy | detections → `/cmd_vel`（台車で追従） |
-| 制御 | `/vision/config` をサーバーが smabo-app へ届ける |
+| 制御 | `/vision/config/set` を受けて設定を変え、`/vision/config` で今の設定を知らせる |
 
 > 検出の前に、幅 640 px を超えるフレームは縮小します。検出中に次の静止画の時刻が来たら、その回は飛ばします。
 
 ## 制御メッセージ（/vision/config）
 
-smabo-web → smabo-app。`std_msgs/String` の `data` に設定 JSON（文字列）を入れます。**部分指定**でよく、smabo-app は現在値に **deep-merge**（`target_joints` / `behaviors` / `drive` はキー単位でマージ、スカラは置換）して保持します。更新後は smabo-app が**正規化済みスナップショットを全 UI に配信**し、サーバーは最後の値を控えて、新しく接続した UI に接続直後に送ります。
+smabo-web → smabo-app は `/vision/config/set`、今の設定の知らせは `/vision/config` です。`std_msgs/String` の `data` に設定 JSON（文字列）を入れます。**部分指定**でよく、smabo-app は現在値に **deep-merge**（`target_joints` / `behaviors` / `drive` はキー単位でマージ、スカラは置換）して保持します。更新後は smabo-app が**正規化済みスナップショットを `/vision/config` で配信**し、サーバーは最後の値を控えて、あとから申し込んだ相手にも送ります。
 
 ```json
 {
@@ -145,7 +145,7 @@ smabo-web → smabo-app。`std_msgs/String` の `data` に設定 JSON（文字�
 
 **起動時初期値と保存**：smabo-app は画像処理の設定を端末に保存します（`shared_preferences` の `smabo_vision_config`）。
 
-- 起動時に読み込み、`/vision/config` で変わるたびに保存します。保存が無ければ組み込み既定（`mode=off`・検出無効・`behaviors.look_at=true`・首は `head_pan` のみ・tilt なし）で起動します。
+- 起動時に読み込み、`/vision/config/set` で変わるたびに保存します。保存が無ければ組み込み既定（`mode=off`・検出無効・`behaviors.look_at=true`・首は `head_pan` のみ・tilt なし）で起動します。
 
 **型の選定（なぜ設定は String + JSON か）**：検出結果のような**データプレーンは標準型**（`vision_msgs/Detection2DArray`・`geometry_msgs/PoseStamped`）で相互運用性を確保する一方、**設定だけは `std_msgs/String`＋JSON** にしています（項目の決まった指令や結果は専用の型です）。設定は mode/color/target_joints/behaviors/drive と異種・入れ子・追加が多く、これに合う標準 ROS メッセージ型が無いこと、1 トピックに集約でき型変更なしでフィールド追加できること、rosbridge/Web から扱いやすいことが理由です。
 

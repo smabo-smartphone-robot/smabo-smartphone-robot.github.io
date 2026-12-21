@@ -19,9 +19,9 @@ description: "起動・走行・サーボ・センサーの、ESP32 の中での
 `HTTP` は設定の REST API（`http_server.py`）です。
 ESP32 と外部（smabo-web / smabo-ros 等）の WebSocket 通信はすべてサーバー（smabo-app）を経由します。
 図中で外部アクターから `WSClient` への矢印は、実際にはサーバーによって中継されたものです。
-同じく smabo-web から `HTTP` への矢印は、サーバーの `/devices/esp32/…` が中継したものです。
+同じく smabo-web から `HTTP` への矢印は、サーバーの `/devices/smabo-esp32/…` が中継したものです。
 
-**接続先のパス**: ESP32 はサーバーの `/esp32` のパスにつなぎ、サーバーはそれでロボットを動かす機器と見分けます。
+**ロボットの機器**: ESP32 は、つないだあとに `/joint_info`・`/mobile_robot_info`・`/sensor_info` を送り、サーバーはそれでロボットの機器と見分けます。
 トピック名は送るときも受け取るときも同じで、smabo-web が送った `/cmd_vel` は、ESP32 にも `/cmd_vel` で届きます。
 
 ## 起動と接続
@@ -43,14 +43,14 @@ sequenceDiagram
     main-&gt;&gt;WiFi: connect(cfg)
     WiFi--&gt;&gt;main: WLAN オブジェクト
     main-&gt;&gt;PCA: Servos(cfg)（未接続ならサーボ機能なし）
-    main-&gt;&gt;WSClient: WSClient(server.host, server.port, "/", on_message, on_connect)
+    main-&gt;&gt;WSClient: WSClient(server.host, server.port, on_message, on_connect)
     main-&gt;&gt;Robot: Robot(cfg, servos, ws)
     main-&gt;&gt;main: improv.start()（Wi-Fi 未接続のときだけ BLE で設定を受け付ける）
     main-&gt;&gt;WSClient: create_task(ws.run())  ← サーバーへ接続（自動再接続）
     main-&gt;&gt;HTTP: create_task(ConfigHTTPServer(robot, http.port).run())
     main-&gt;&gt;Robot: robot.start()
     Robot-&gt;&gt;Robot: apply_modes(cfg.modes)
-    main-&gt;&gt;main: create_task: announce_config_url / autosave / wifi keepalive
+    main-&gt;&gt;main: create_task: autosave / wifi keepalive
     Note over main: イベントループ開始 (sleep forever)
 </pre>
 
@@ -69,14 +69,14 @@ sequenceDiagram
         Srv--&gt;&gt;WSClient: HTTP 101 Switching Protocols
         WSClient-&gt;&gt;BL: on_connect()
         BL-&gt;&gt;Srv: advertise（/wheel_vels …）・subscribe（/cmd_vel …）
-        BL-&gt;&gt;Srv: publish /config・/config_url・/hello
+        BL-&gt;&gt;Srv: publish /hello・/joint_info・/mobile_robot_info・/sensor_info・/config
         Srv--&gt;&gt;BL: /server/info（プロトコル番号が違えば notice で smabo-web に警告）
         Note over WSClient,Srv: 以降 RFC 6455 フレームで双方向通信（client→server フレームはマスク必須）
     end
 </pre>
 
 > 送信は 1 本のキューを 1 つの送信タスクが書き出します。回線が遅いときは、待ちが 6144 バイトを超えた
-> 新しいフレームを捨てます。`/scan` は「最新だけ」で、まだ送られていない古い `/scan` は新しいものに置き換わります。
+> 新しいフレームを捨てます。ただし、つないだときの知らせ（`/hello`・`/joint_info` など）と `/config` は 1 回しか送らないので、捨てません。`/scan` は「最新だけ」で、まだ送られていない古い `/scan` は新しいものに置き換わります。
 
 ## 走る
 
@@ -167,7 +167,7 @@ flowchart LR
 ### ナビゲーション連携（Nav2 + cmd_vel / odom）
 
 ESP32 はホイール速度（`/wheel_vels`）と LiDAR（`/scan`）を送り、サーバー（smabo-app）と `hub_bridge` を通って smabo-ros に届きます。`/wheel_vels` を積分して `nav_msgs/Odometry`（`/odom`）を作るのはサーバーです
-（covariance と frame 名も、サーバーが ESP32 の `/config` から付与します）。smabo-ros の `odom_node` は、その `/odom` の時刻を
+（covariance と frame 名も、サーバーが ESP32 の `/mobile_robot_info` から付与します）。smabo-ros の `odom_node` は、その `/odom` の時刻を
 ROS の時刻に付け直し、`/odom` と `odom → base_link` の tf を出します。
 
 <pre class="mermaid">

@@ -32,7 +32,7 @@ ROS2通信を使うことで、以降のガイドで登場する「ナビゲー�
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
        data-flows='[{"from":"app","to":"ros","transport":"ws","lines":["センサ値"]},{"from":"app","to":"ros","transport":"webrtc","lines":["画像"]},{"from":"ros","to":"app","transport":"ws","lines":["制御値"]},{"from":"app","to":"esp32","transport":"ws","lines":["制御値"]},{"from":"esp32","to":"app","transport":"ws","lines":["センサ値"]}]' data-active="ros"
-       aria-label="smabo システム構成図（smabo-ros は smabo-app のサーバーにつなぐ外部端末の 1 つ）"></svg>
+       aria-label="smabo システム構成図（smabo-ros は smabo-app のサーバーにつなぐ外部のプログラムの 1 つ）"></svg>
 </div>
 
 <br>

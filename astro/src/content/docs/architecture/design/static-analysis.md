@@ -27,7 +27,7 @@ description: "プログラムを動かさずに確かめていることと、そ
 | smabo-ros | `python -m compileall` | Python と launch ファイルが構文として正しいか | ― | CI |
 | smabo-ros | XML の読み込み | `package.xml` と URDF が XML として正しいか | ― | CI |
 | smabo-ros | `bash -n` | シェルスクリプトが構文として正しいか | ― | CI |
-| smabo-protocol | `gen.py --check` | 各リポジトリの生成ファイル（`protocol_gen.*` など）が `protocol.json` と合っているか | `protocol.json` | CI（ほかのリポジトリを並べて取り込む） |
+| smabo-protocol | `gen.py --check` | 各リポジトリの生成ファイル（`protocol_gen.*` など）が `protocol.json`・`messages.json` と合っているか | `protocol.json`・`messages.json` | CI（ほかのリポジトリを並べて取り込む） |
 | サイト | starlight-links-validator | 設計書とガイドの中のリンク先があるか | `astro.config.mjs` | ビルドのたび |
 
 ## 設定の中身

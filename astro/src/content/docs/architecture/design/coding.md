@@ -20,7 +20,7 @@ description: "全部のリポジトリで守る書き方と、言語ごとの決
 | コードとコメント | 英語で書く |
 | 画面の文字 | 英語の文をキーにして `tr('…')` で囲み、日本語は訳の辞書（smabo-app の `i18n.dart`、smabo-web の `i18n/ja.ts`）に書く。辞書にない文は英語のまま出る |
 | README | 日本語の `README.md` と英語の `README_en.md` の 2 つを持つ |
-| トピック名と型 | smabo-protocol の `protocol.json` だけに書く。各リポジトリの `protocol_gen.*` は `gen.py` が作るので、手で直さない（先頭に「GENERATED … Do not edit」と書いてある） |
+| トピック名と型 | smabo-protocol の `protocol.json`（型の中身は `messages.json`）だけに書く。各リポジトリの `protocol_gen.*` は `gen.py` が作るので、手で直さない（先頭に「GENERATED … Do not edit」と書いてある） |
 | 秘密の情報 | 署名の鍵（`*.keystore`・`key.properties`）と Wi-Fi の設定はコミットしない（`.gitignore`） |
 | 単位 | ROS の決まりに合わせる。角度はラジアン、長さは m、速さは m/s・rad/s（画面では度で見せることがある） |
 | 指令と結果 | 結果の返る指令には `id` を付け、結果は同じ `id` で返す（[メッセージの形](/architecture/design/messages/)） |
