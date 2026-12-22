@@ -52,6 +52,8 @@ smabo-app のサーバー ⇄ ROS 2。
 - **ツール**: ROS 2 のノードが `/tools/list` に出したツールも、まとめてサーバーへ送る。
 - **切れたとき**: `retry_s`（既定 2 秒）ごとにつなぎ直す。
 
+![smabo-web の /cmd_vel はサーバーから smabo-esp32 に届いて走る。hub_bridge もそれを読むが、元の名前の ROS 2 の /cmd_vel に出すと、Nav2 の指令と見分けがつかず、台車のドライバーなどがもう一度走らせてしまう。/observed/cmd_vel に出せば見るだけで、どのノードも従わない](/images/design/ros_observed.drawio.svg)
+
 ## コンテナと、機能の開始・停止
 
 smabo-ros は **core**・**nav**（Nav2）・**plan**（MoveIt2）の 3 つのコンテナに分かれ、どれも起動したままです。

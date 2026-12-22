@@ -114,14 +114,22 @@ VIEWS=dict(
    pts=dict(l=(-.021,.064,-.049),r=(-.021,-.064,-.049),c=(-.021,.078,-.019),e=(-.021,.078,-.049))),
  joint=dict(cam=(.36,.74,.30),at=(.006,0,.112),lens=82,show=('arm','sides'),pts=dict(arc=arc,j1=(.01,.030,.105),j2=(.01,.030,.1415),j3=p3)),
  sensor=dict(cam=(.40,.30,.52),at=(.022,.012,.055),lens=82,show=('wheels','sides','lidar'),
-   pts=dict(o=(0,0,.141),x=(.105,0,.141),y=(0,.095,.141))))
+   pts=dict(o=(0,0,.141),x=(.105,0,.141),y=(0,.095,.141))),
+ top=dict(cam=(0,0,1),at=(0,0,0),rot=(0,0,-math.pi/2),ortho=.24,show=('wheels','sides','lidar'),
+   pts=dict(o=(0,0,.15),x=(.1,0,.15),y=(0,.1,.15),wl=(-.021,.064,.15),wr=(-.021,-.064,.15),c=(.041,0,.15))),
+ armside=dict(cam=(0,-1,.125),at=(0,0,.125),ortho=.32,show=('arm','sides'),
+   pts=dict(o=(0,-.06,0),j1=(.01,-.06,.105),j2=(.01,-.06,.1415),j3=tuple(R2@Vector((.01,-.06,.193))),tip=tuple(R2@R3@Vector((.0225,-.06,.26045))),
+     j2a=tuple(R2@Vector((.01,-.06,.1415))))))
+SEL=os.environ.get('VIEWS'); VIEWS={k:v for k,v in VIEWS.items() if not SEL or k in SEL.split(',')}
 out={}
 for name,v in VIEWS.items():
-    cam.location=v['cam']; cam.rotation_euler=(Vector(v['at'])-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.lens=v['lens']
+    cam.location=v['cam']; cam.rotation_euler=v.get('rot') or (Vector(v['at'])-cam.location).to_track_quat('-Z','Y').to_euler(); cam.data.type='ORTHO' if 'ortho' in v else 'PERSP'
+    if 'ortho' in v: cam.data.ortho_scale=v['ortho']
+    else: cam.data.lens=v['lens']
     for g,obs in G.items():
         for o in obs: o.hide_render=g not in v['show']
     bpy.context.view_layer.update()
     def pr(p): c=w2c(sc,cam,Vector(p)); return (c.x,1-c.y)
     out[name]={k:[pr(q) for q in p] if isinstance(p,list) else pr(p) for k,p in v['pts'].items()}
     sc.render.filepath=f'{OUT}/{name}.png'; bpy.ops.render.render(write_still=True)
-json.dump(out,open(OUT+'/pts.json','w'))
+json.dump(out,open(OUT+'/'+os.environ.get('PTS','pts.json'),'w'))
