@@ -58,7 +58,12 @@
 
   import('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs')
     .then(({ default: mermaid }) => {
-      mermaid.initialize({ startOnLoad: false, theme: 'neutral', securityLevel: 'loose', fontFamily: 'inherit' });
+      const dark = document.documentElement.dataset.theme === 'dark';
+      // colours of the site (look C): purple lines, light purple boxes
+      const themeVariables = dark
+        ? { primaryColor: '#25214d', primaryBorderColor: '#9d94ff', primaryTextColor: '#ececf1', textColor: '#ececf1', lineColor: '#b3adf7', secondaryColor: '#22232a', tertiaryColor: '#17181c', actorBkg: '#25214d', actorBorder: '#9d94ff', actorTextColor: '#ececf1', actorLineColor: '#a49df5', signalColor: '#9d94ff', signalTextColor: '#ececf1', labelBoxBkgColor: '#25214d', labelBoxBorderColor: '#9d94ff', labelTextColor: '#ececf1', loopTextColor: '#ececf1', noteBkgColor: '#22232a', noteBorderColor: '#4a4580', noteTextColor: '#ececf1', clusterBkg: '#1d1e24', clusterBorder: '#3a3a45', edgeLabelBackground: '#17181c' }
+        : { primaryColor: '#eeecfd', primaryBorderColor: '#5b4fe0', primaryTextColor: '#17181c', textColor: '#17181c', lineColor: '#8a83e8', secondaryColor: '#f6f6f7', tertiaryColor: '#ffffff', actorBkg: '#eeecfd', actorBorder: '#5b4fe0', actorTextColor: '#17181c', actorLineColor: '#b9b4f0', signalColor: '#5b4fe0', signalTextColor: '#17181c', labelBoxBkgColor: '#eeecfd', labelBoxBorderColor: '#5b4fe0', noteBkgColor: '#f6f6f7', noteBorderColor: '#d6d3f7', noteTextColor: '#17181c', clusterBkg: '#fafafa', clusterBorder: '#e4e4e7', edgeLabelBackground: '#ffffff' };
+      mermaid.initialize({ startOnLoad: false, theme: 'base', themeVariables, securityLevel: 'loose', fontFamily: 'inherit' });
       return mermaid.run({ querySelector: 'pre.mermaid' });
     })
     .then(() => {

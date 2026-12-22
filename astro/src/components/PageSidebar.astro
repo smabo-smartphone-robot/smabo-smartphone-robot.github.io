@@ -1,0 +1,18 @@
+---
+// The right column. On the design document it holds this page's contents, which
+// show once the boxed contents at the top of the page has scrolled away
+// (pages without the box show it from the start). Elsewhere, Starlight's own.
+import Default from '@astrojs/starlight/components/PageSidebar.astro';
+import MobileTableOfContents from '@astrojs/starlight/components/MobileTableOfContents.astro';
+import { isDesignPage } from '../designSidebar';
+import PageToc from './PageToc.astro';
+const design = isDesignPage(Astro.url) && Astro.locals.starlightRoute.toc;
+---
+{design ? (
+	<>
+		<div class="lg:sl-hidden"><MobileTableOfContents /></div>
+		<div class="right-sidebar-panel sl-hidden lg:sl-block">
+			<div class="sl-container"><PageToc variant="side" /></div>
+		</div>
+	</>
+) : <Default />}

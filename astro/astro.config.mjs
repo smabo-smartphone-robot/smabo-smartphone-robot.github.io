@@ -34,7 +34,9 @@ export default defineConfig({
 			// Page title with the guide's one-line summary under it.
 			components: {
 				PageTitle: './src/components/PageTitle.astro',
+				Pagination: './src/components/Pagination.astro',
 				Sidebar: './src/components/Sidebar.astro',
+				PageSidebar: './src/components/PageSidebar.astro',
 				// Keeps the language switch and GitHub link in the header on phones too.
 				Header: './src/components/Header.astro',
 			},
@@ -54,6 +56,8 @@ export default defineConfig({
 				'./src/styles/roadmap.css',
 				'./src/styles/sysmap.css',
 				'./src/styles/design.css',
+				'./src/styles/design-ui.css',
+				'./src/styles/look.css',
 			],
 			head: [
 				// Google Search Console ownership (carried over from the old site)
@@ -80,6 +84,7 @@ export default defineConfig({
 				{ tag: 'script', attrs: { src: '/js/sysmap.js', defer: true } },
 				// 起動手順 popup and the top page's scroll reveal.
 				{ tag: 'script', attrs: { src: '/js/site.js', defer: true } },
+				{ tag: 'script', attrs: { src: '/js/design-ui.js', defer: true } },
 			],
 			// Grouped and ordered like the roadmap (roadmap.js). The design doc
 			// (/architecture/design/) is reached by URL only, and so is

@@ -1,0 +1,19 @@
+/* look C: 開発者ドキュメント風 — 白と灰色、細い線、角は小さめ、色は紫 1 色 */
+:root[data-theme="light"]{--sl-color-bg:#ffffff;--sl-color-bg-nav:#ffffffee;--sl-color-bg-sidebar:#fafafa;--sl-color-accent:#5b4fe0;--sl-color-accent-low:#eeecfd;--sl-color-accent-high:#3a2fb5;--sl-color-hairline:#ececec;--sl-color-hairline-light:#f3f3f3;--card:#fff;--shadow:none}
+:root:not([data-theme="light"]){--sl-color-accent:#9d94ff;--sl-color-accent-low:#25214d;--sl-color-accent-high:#d9d5ff;--card:#17181c;--shadow:none}
+header.header{box-shadow:none}
+.search-container button,site-search button{border-radius:10px!important;min-width:22rem}
+nav.sidebar a{border-radius:8px}
+nav.sidebar a[aria-current="page"]{background:var(--sl-color-accent-low)!important;color:var(--sl-color-accent-high)!important;font-weight:600}
+h1#_top{font-size:2.15rem;letter-spacing:-.025em}
+.sl-markdown-content h2{font-size:1.45rem}
+.sl-markdown-content h2::before{display:none}
+.sl-markdown-content table{border:1px solid var(--sl-color-hairline)!important;border-radius:10px;font-size:.94rem}
+.sl-markdown-content th{background:var(--sl-color-bg-sidebar)!important;color:var(--sl-color-gray-2)}
+.sl-markdown-content .points{border-radius:10px!important;border:1px solid var(--sl-color-hairline)!important}
+.dtabs a{border-radius:8px}
+.dtabs a[aria-current="page"]{background:var(--sl-color-accent-low);color:var(--sl-color-accent-high)}
+
+:root[data-theme="light"],:root{--shell-r:14px;--shell-pad:4px;--shell-bg:#f6f6f7;--ring:#ececee;--core-bg:#fff;--core-hi:none;--lift:0 1px 2px rgba(0,0,0,.04)}
+:root:not([data-theme="light"]){--shell-bg:rgba(255,255,255,.03);--ring:rgba(255,255,255,.09);--core-bg:#17181c;--lift:none}
+.paths-icon{border-radius:10px}

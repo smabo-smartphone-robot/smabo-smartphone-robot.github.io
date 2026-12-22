@@ -5,6 +5,8 @@
 import config from 'virtual:starlight/user-config';
 import { Icon } from '@astrojs/starlight/components';
 import Default from '@astrojs/starlight/components/Header.astro';
+import DesignTabs from './DesignTabs.astro';
+import { isDesignPage } from '../designSidebar';
 
 const current = Astro.locals.starlightRoute.locale; // undefined for the root locale
 const codes = Object.keys(config.locales ?? {}).filter((code) => code !== 'root');
@@ -38,6 +40,7 @@ const social = config.social ?? [];
 			</a>
 		))}
 	</div>
+	{isDesignPage(Astro.url) && <DesignTabs />}
 </div>
 
 <style>

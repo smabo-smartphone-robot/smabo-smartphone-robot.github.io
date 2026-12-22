@@ -1,0 +1,42 @@
+---
+// This page's contents (h2 and h3). On the design document it shows twice:
+// boxed at the top of the page (`box`), and in the right column once that box
+// has scrolled away (`side`), as Wikipedia does.
+type Item = { depth: number; slug: string; text: string; children: Item[] };
+interface Props { variant: 'box' | 'side' | 'bar' }
+const { variant } = Astro.props;
+const items = ((Astro.locals.starlightRoute.toc?.items ?? []) as Item[]).flatMap((i) => (i.slug === '_top' ? i.children : [i]));
+---
+{items.length > 0 && variant === 'bar' && (
+	<details class="ptoc-bar print:hidden" data-ptoc="bar">
+		<summary><span class="ptoc-bar-l">目次</span><span class="ptoc-bar-now">{items[0].text}</span><svg class="ptoc-bar-c" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></summary>
+		<nav class="ptoc ptoc--bar" aria-label="目次">
+			<ol>
+			{items.map((i, n) => (
+				<li>
+					<a href={`#${i.slug}`} data-slug={i.slug}><span class="ptoc-n">{n + 1}</span>{i.text}</a>
+					{i.children.length > 0 && (
+						<ol>{i.children.map((c, m) => <li><a href={`#${c.slug}`} data-slug={c.slug}><span class="ptoc-n">{n + 1}.{m + 1}</span>{c.text}</a></li>)}</ol>
+					)}
+				</li>
+			))}
+		</ol>
+		</nav>
+		<i class="ptoc-bar-p" aria-hidden="true"><b></b></i>
+	</details>
+)}
+{items.length > 0 && variant !== 'bar' && (
+	<nav class={`ptoc ptoc--${variant}`} aria-label="目次" data-ptoc={variant}>
+		<p class="ptoc-h"><span class="ptoc-k">目次</span></p>
+		<ol>
+			{items.map((i, n) => (
+				<li>
+					<a href={`#${i.slug}`} data-slug={i.slug}><span class="ptoc-n">{n + 1}</span>{i.text}</a>
+					{i.children.length > 0 && (
+						<ol>{i.children.map((c, m) => <li><a href={`#${c.slug}`} data-slug={c.slug}><span class="ptoc-n">{n + 1}.{m + 1}</span>{c.text}</a></li>)}</ol>
+					)}
+				</li>
+			))}
+		</ol>
+	</nav>
+)}
