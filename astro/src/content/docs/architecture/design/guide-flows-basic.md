@@ -394,6 +394,12 @@ sequenceDiagram
 
 対象のガイド： [ベースパーツの作成](/guides/base/)。部品の作成と組み立てだけなので、通信の処理はありません。
 
+@fig-robot-baseは、このガイドを終えたときのsmaboです。
+
+![ベースパーツの完成形。白い本体の前に、青い目を映したスマホが付いている](/images/design/robots/base.png)
+
+: ベースパーツの完成形：本体の箱の前にスマホを付ける {#fig-robot-base}
+
 ## LLM
 
 対象のガイド： [LLM](/guides/llm/)

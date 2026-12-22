@@ -10,18 +10,19 @@ export const isDesignPage = (url: URL) => bare(url).startsWith(BASE);
 
 const PAGES: [string, [string, string][]][] = [
 	['1. はじめに', [['', 'はじめに']]],
-	['2. 要件', [['usecases', 'ユースケース'], ['functional', '機能要件'], ['non-functional', '非機能要件'], ['environment', '環境要件と技術選定'], ['standards', '規格との関係']]],
-	['3. 全体の構成', [['components', '部品の役割'], ['deployment', '動かす場所の構成'], ['startup', 'システム起動構成']]],
-	['4. 通信', [['communication', '通信のしくみ'], ['connect', 'つなぐときの流れ'], ['routing', '振り分けと操作権'], ['config-relay', '設定の中継'], ['topics', 'トピックとメッセージ']]],
-	['5. 機能', [['robot-info', '関節・走行・センサー'], ['vision', '画像処理'], ['speech', '音声'], ['llm', 'LLMとMCP'], ['security', 'セキュリティー']]],
-	['6. 画面', [['screens', '画面仕様']]],
-	['7. 外部のプログラム', [['external-programs', '外部のプログラムの作り方'], ['smabo-ros', 'smabo-ros'], ['smabo-ros-tuning', 'smabo-rosの調整']]],
-	['8. 部品の中', [['app', 'smabo-app'], ['web', 'smabo-web'], ['sim', 'smabo-sim']]],
-	['9. ESP32の中', [['esp32', '構成'], ['esp32-flows', '動き'], ['esp32-protocol', '通信'], ['esp32-config', '設定'], ['esp32-hardware', 'ハードウェア']]],
-	['10. 開発の決まり', [['testing', 'テスト方針'], ['coding', 'コーディング規約'], ['static-analysis', '静的解析']]],
-	['11. シーケンス図集', [['guide-flows', 'ガイドの流れ（一覧）'], ['guide-flows-basic', 'ガイド: 基礎'], ['guide-flows-transform', 'ガイド: 変形'], ['guide-flows-extension', 'ガイド: 機能拡張'], ['security-flows', '攻撃ごとの流れ']]],
-	['12. 判断と課題', [['decisions', '設計の判断'], ['limits', '制限と残っている課題']]],
-	['13. その他', [['about-this-doc', 'この設計書の作り方']]],
+	['2. 要件', [['requirements-overview', '概要'], ['usecases', 'ユースケース'], ['functional', '機能要件'], ['non-functional', '非機能要件'], ['environment', '環境要件'], ['standards', '規格との関係']]],
+	['3. 全体の構成', [['structure-overview', '概要'], ['components', 'コンポーネントの役割'], ['deployment', '動かす場所の構成'], ['startup', 'システム起動構成']]],
+	['4. 通信', [['communication-overview', '概要'], ['communication', '通信のしくみ'], ['connect', 'つなぐときの流れ'], ['routing', '振り分けと操作権'], ['config-relay', '設定の中継'], ['topics', 'トピックとメッセージ']]],
+	['5. セキュリティー', [['security-overview', '概要'], ['security', 'セキュリティー']]],
+	['6. 機能', [['features-overview', '概要'], ['robot-info', '関節・走行・センサー'], ['vision', '画像処理'], ['speech', '音声'], ['llm', 'LLMとMCP']]],
+	['7. 画面', [['screens-overview', '概要'], ['screens', '画面仕様']]],
+	['8. 外部のプログラム', [['extension-overview', '概要'], ['external-programs', '外部のプログラムの作り方']]],
+	['9. コンポーネントの中', [['inside-overview', '概要'], ['app', 'smabo-app'], ['web', 'smabo-web'], ['sim', 'smabo-sim'], ['smabo-ros', 'smabo-ros']]],
+	['10. ESP32の中', [['esp32-overview', '概要'], ['esp32', '構成'], ['esp32-flows', '動き'], ['esp32-protocol', '通信'], ['esp32-config', '設定'], ['esp32-hardware', 'ハードウェア']]],
+	['11. 開発の決まり', [['development-overview', '概要'], ['testing', 'テスト方針'], ['coding', 'コーディング規約'], ['static-analysis', '静的解析']]],
+	['12. シーケンス図集', [['flows-overview', '概要'], ['guide-flows', 'ガイドの流れ（一覧）'], ['guide-flows-basic', 'ガイド: 基礎'], ['guide-flows-transform', 'ガイド: 変形'], ['guide-flows-extension', 'ガイド: 機能拡張'], ['security-flows', '攻撃ごとの流れ']]],
+	['13. 判断と課題', [['decisions-overview', '概要'], ['decisions', '設計の判断'], ['tech-choices', '技術選定'], ['limits', '制限と残っている課題']]],
+	['14. その他', [['principles', '設計の考え方'], ['about-this-doc', 'この設計書の作り方'], ['smabo-ros-tuning', 'smabo-rosの調整'], ['algorithms', '付録：アルゴリズムと計算式']]],
 ];
 
 type Entry = StarlightRouteData['sidebar'][number];

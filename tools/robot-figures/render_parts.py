@@ -117,6 +117,7 @@ VIEWS=dict(
    pts=dict(o=(0,0,.141),x=(.105,0,.141),y=(0,.095,.141))),
  top=dict(cam=(0,0,1),at=(0,0,0),rot=(0,0,-math.pi/2),ortho=.24,show=('wheels','sides','lidar'),
    pts=dict(o=(0,0,.15),x=(.1,0,.15),y=(0,.1,.15),wl=(-.021,.064,.15),wr=(-.021,-.064,.15),c=(.041,0,.15))),
+ overview=dict(cam=(.52,.42,.34),at=(.01,0,.075),lens=62,show=('wheels','sides','lidar'),pts=dict(o=(0,0,0))),
  armside=dict(cam=(0,-1,.125),at=(0,0,.125),ortho=.32,show=('arm','sides'),
    pts=dict(o=(0,-.06,0),j1=(.01,-.06,.105),j2=(.01,-.06,.1415),j3=tuple(R2@Vector((.01,-.06,.193))),tip=tuple(R2@R3@Vector((.0225,-.06,.26045))),
      j2a=tuple(R2@Vector((.01,-.06,.1415))))))

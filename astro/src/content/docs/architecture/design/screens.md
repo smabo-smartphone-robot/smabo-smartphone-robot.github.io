@@ -7,7 +7,7 @@ description: "smabo-app・smabo-web・smabo-ros・smabo-simの画面の一覧、
 
 **要旨**
 
-- 画面は4つの部品にある。スマホの顔（smabo-app）、操作と設定（smabo-web）、ナビゲーションと動作計画（smabo-ros）、シミュレーター（smabo-sim）。
+- 画面は4つのコンポーネントにある。スマホの顔（smabo-app）、操作と設定（smabo-web）、ナビゲーションと動作計画（smabo-ros）、シミュレーター（smabo-sim）。
 - 設定はsmabo-webに集めている。smabo-appの設定画面には、接続・言語・ログだけを置く。
 - 操縦できるのは1つのブラウザーだけ。ほかのブラウザーは見るだけになる。
 
@@ -26,7 +26,7 @@ description: "smabo-app・smabo-web・smabo-ros・smabo-simの画面の一覧、
 
 @tbl-k54に、画面一覧をまとめます。
 
-| ID | 部品 | 画面 | 中身 |
+| ID | コンポーネント | 画面 | 中身 |
 |---|---|---|---|
 | A-01 | smabo-app | 顔 | 目を全画面に出す。上に接続の状態、下にセンサーの切り替えと設定ボタン |
 | A-02 | smabo-app | 設定 | 接続の状態、接続先、smabo-webを開く、言語、ログ |
@@ -200,7 +200,7 @@ smabo-appのサーバーからsmabo-webを開きます。中身はW-00〜W-08と
 
 | 番号 | 部品 | 種類 | 操作したとき・中身 | 使うもの |
 |---|---|---|---|---|
-| 1 | 接続の確認 | ボタン | つながっているものの一覧（名前・版・アドレス・つながった時刻・トピック）を開く | `/server/clients` |
+| 1 | 接続の確認 | ボタン | つながっているものの一覧（[項目](/architecture/design/topics/#serverclients)）を開く | `/server/clients` |
 | 2 | サーバーのアドレス | 入力 | smabo-appのhost:port。既定は、開いたページのアドレス | — |
 | 3 | 接続・切断 | ボタン | サーバーにつなぐ・切る | WebSocket |
 | 4 | メッセージの数 | 表示 | 1秒あたりに届いたメッセージの数 | — |

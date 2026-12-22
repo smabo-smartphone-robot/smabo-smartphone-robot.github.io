@@ -28,8 +28,8 @@ description: "smaboが合わせている規格・仕様と、合わせていな�
 
 | 規格・仕様 | 状態 | 使っているところ |
 |---|---|---|
-| [rosbridge v2.0プロトコル](https://github.com/RobotWebTools/rosbridge_suite/blob/ros2/ROSBRIDGE_PROTOCOL.md) | 合わせている | サーバーと全部品の間のメッセージ（`op` の `subscribe`・`publish` など）。[通信の決まり](/architecture/design/communication/#通信の決まり) |
-| [WebSocket（RFC 6455）](https://www.rfc-editor.org/rfc/rfc6455) | 合わせている | 部品とサーバーの間の通信路 |
+| [rosbridge v2.0プロトコル](https://github.com/RobotWebTools/rosbridge_suite/blob/ros2/ROSBRIDGE_PROTOCOL.md) | 合わせている | サーバーと全コンポーネントの間のメッセージ（`op` の `subscribe`・`publish` など）。[通信の決まり](/architecture/design/communication/#通信の決まり) |
+| [WebSocket（RFC 6455）](https://www.rfc-editor.org/rfc/rfc6455) | 合わせている | コンポーネントとサーバーの間の通信路 |
 | [JSON（RFC 8259）](https://www.rfc-editor.org/rfc/rfc8259) | 合わせている | メッセージと設定の形 |
 | HTTP（REST） | 合わせている | 機器の設定（`GET/POST /config` など）と、サーバーの中継（`/devices/…`）。[設定の中継](/architecture/design/config-relay/) |
 | [mDNS（RFC 6762）](https://www.rfc-editor.org/rfc/rfc6762) | 合わせている | スマホを `smabo-app.local` の名前で見つける |

@@ -1,0 +1,17 @@
+---
+// The pages of a chapter, as cards, at the end of the chapter's overview page.
+// Titles come from the design navigation, the one-line summaries from each
+// page's description, so a page added to the chapter shows up here by itself.
+import { getCollection } from 'astro:content';
+import { SECTIONS, href } from '../designNav';
+const { slug } = Astro.props as { slug: string };
+const pages = SECTIONS.flatMap((s) => s.chapters).find(([, ps]) => ps.some(([k]) => k === slug))?.[1] ?? [];
+const docs = await getCollection('docs');
+const about = (k: string) => docs.find((d) => d.id.replace(/\.mdx?$/, '') === `architecture/design/${k}`)?.data.description ?? '';
+---
+
+<div class="ccards ccards-links">
+	{pages.filter(([k]) => k !== slug).map(([k, t]) => (
+		<a class="ccard" href={href(k)}><span class="ccard-t"><strong>{t}</strong><span class="ccard-d">{about(k)}</span></span></a>
+	))}
+</div>

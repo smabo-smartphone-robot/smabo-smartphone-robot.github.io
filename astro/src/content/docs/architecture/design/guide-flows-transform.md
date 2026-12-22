@@ -39,6 +39,12 @@ sequenceDiagram
 
 対象のガイド： [ハンド](/guides/hand/)
 
+@fig-robot-handは、このガイドを終えたときのsmaboです。配線と、中に隠れるサーボ・電池ボックスは描いていません。
+
+![ハンドの完成形。白い本体の前に、青い目を映したスマホが付いている](/images/design/robots/hand.png)
+
+: ハンドの完成形：本体の左右に、サーボで動く手が付く {#fig-robot-hand}
+
 ### サーボ設定
 
 @fig-g71に、ハンドのサーボ設定を示します。
@@ -115,6 +121,12 @@ sequenceDiagram
 ## 首振り
 
 対象のガイド： [首振り](/guides/neck/)
+
+@fig-robot-neckは、このガイドを終えたときのsmaboです。配線と、中に隠れるサーボ・電池ボックスは描いていません。
+
+![首振りの完成形。白い本体の前に、青い目を映したスマホが付いている](/images/design/robots/neck.png)
+
+: 首振りの完成形：本体の下に、首を回すサーボの台が付く {#fig-robot-neck}
 
 ### サーボ設定
 
@@ -218,6 +230,12 @@ sequenceDiagram
 
 対象のガイド： [移動ロボット](/guides/mobile/)
 
+@fig-robot-mobileは、このガイドを終えたときのsmaboです。配線と、中に隠れるサーボ・電池ボックスは描いていません。
+
+![移動ロボットの完成形。白い本体の前に、青い目を映したスマホが付いている](/images/design/robots/mobile.png)
+
+: 移動ロボットの完成形：本体の下に、TTモーターと車輪が付く {#fig-robot-mobile}
+
 ### DCモーターの有効化
 
 @fig-n30に、DCモーターの有効化を示します。
@@ -297,6 +315,12 @@ sequenceDiagram
 
 対象のガイド： [ロボットアーム](/guides/arm/)
 
+@fig-robot-armは、このガイドを終えたときのsmaboです。配線と、中に隠れるサーボ・電池ボックスは描いていません。
+
+![ロボットアームの完成形。白い本体の前に、青い目を映したスマホが付いている](/images/design/robots/arm.png)
+
+: ロボットアームの完成形：本体の上に、サーボでつないだアームが付く {#fig-robot-arm}
+
 ### サーボ設定
 
 @fig-c60に、ロボットアームのサーボ設定を示します。
@@ -348,6 +372,12 @@ sequenceDiagram
 ## エンコーダー付
 
 対象のガイド： [エンコーダー付](/guides/encmobile/)
+
+@fig-robot-encmobileは、このガイドを終えたときのsmaboです。配線と、中に隠れるサーボ・電池ボックスは描いていません。
+
+![エンコーダー付の完成形。白い本体の前に、青い目を映したスマホが付いている](/images/design/robots/encmobile.png)
+
+: エンコーダー付の完成形：本体の下に、エンコーダー付きのモーターと車輪が付く {#fig-robot-encmobile}
 
 ### エンコーダー走行の有効化
 

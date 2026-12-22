@@ -6,26 +6,27 @@ export type Chapter = [string, [string, string][]];
 export type Section = { key: string; label: string; sub: string; chapters: Chapter[] };
 
 export const SECTIONS: Section[] = [
-	{ key: 'know', label: '知る', sub: '何のためにあり、どんな部品でできているか', chapters: [
+	{ key: 'know', label: '知る', sub: '何のためにあり、どんなコンポーネントでできているか', chapters: [
 		['1. はじめに', [['', 'はじめに']]],
-		['2. 要件', [['usecases', 'ユースケース'], ['functional', '機能要件'], ['non-functional', '非機能要件'], ['environment', '環境要件と技術選定'], ['standards', '規格との関係']]],
-		['3. 全体の構成', [['components', '部品の役割'], ['deployment', '動かす場所の構成'], ['startup', 'システム起動構成']]],
+		['2. 要件', [['requirements-overview', '概要'], ['usecases', 'ユースケース'], ['functional', '機能要件'], ['non-functional', '非機能要件'], ['environment', '環境要件'], ['standards', '規格との関係']]],
+		['3. 全体の構成', [['structure-overview', '概要'], ['components', 'コンポーネントの役割'], ['deployment', '動かす場所の構成'], ['startup', 'システム起動構成']]],
 	] },
-	{ key: 'how', label: 'しくみ', sub: '部品どうしの約束と、機能の動き方', chapters: [
-		['4. 通信', [['communication', '通信のしくみ'], ['connect', 'つなぐときの流れ'], ['routing', '振り分けと操作権'], ['config-relay', '設定の中継'], ['topics', 'トピックとメッセージ']]],
-		['5. 機能', [['robot-info', '関節・走行・センサー'], ['vision', '画像処理'], ['speech', '音声'], ['llm', 'LLM と MCP'], ['security', 'セキュリティ']]],
-		['6. 画面', [['screens', '画面仕様']]],
-		['7. 外部のプログラム', [['external-programs', '外部のプログラムの作り方'], ['smabo-ros', 'smabo-ros'], ['smabo-ros-tuning', 'smabo-ros の調整']]],
+	{ key: 'how', label: 'しくみ', sub: 'コンポーネントどうしの約束と、機能の動き方', chapters: [
+		['4. 通信', [['communication-overview', '概要'], ['communication', '通信のしくみ'], ['connect', 'つなぐときの流れ'], ['routing', '振り分けと操作権'], ['config-relay', '設定の中継'], ['topics', 'トピックとメッセージ']]],
+		['5. セキュリティー', [['security-overview', '概要'], ['security', 'セキュリティー']]],
+		['6. 機能', [['features-overview', '概要'], ['robot-info', '関節・走行・センサー'], ['vision', '画像処理'], ['speech', '音声'], ['llm', 'LLMとMCP']]],
+		['7. 画面', [['screens-overview', '概要'], ['screens', '画面仕様']]],
+		['8. 外部のプログラム', [['extension-overview', '概要'], ['external-programs', '外部のプログラムの作り方']]],
 	] },
-	{ key: 'inside', label: '部品の中', sub: '1 つの部品の中だけで変えられる作り', chapters: [
-		['8. 部品の中', [['app', 'smabo-app'], ['web', 'smabo-web'], ['sim', 'smabo-sim']]],
-		['9. ESP32 の中', [['esp32', '構成'], ['esp32-flows', '動き'], ['esp32-protocol', '通信'], ['esp32-config', '設定'], ['esp32-hardware', 'ハードウェア']]],
+	{ key: 'inside', label: '中身', sub: '1 つのコンポーネントの中だけで変えられる作り', chapters: [
+		['9. コンポーネントの中', [['inside-overview', '概要'], ['app', 'smabo-app'], ['web', 'smabo-web'], ['sim', 'smabo-sim'], ['smabo-ros', 'smabo-ros']]],
+		['10. ESP32 の中', [['esp32-overview', '概要'], ['esp32', '構成'], ['esp32-flows', '動き'], ['esp32-protocol', '通信'], ['esp32-config', '設定'], ['esp32-hardware', 'ハードウェア']]],
 	] },
 	{ key: 'ref', label: '資料', sub: '決まり・図集・判断の記録', chapters: [
-		['10. 開発の決まり', [['testing', 'テスト方針'], ['coding', 'コーディング規約'], ['static-analysis', '静的解析']]],
-		['11. シーケンス図集', [['guide-flows', 'ガイドの流れ（一覧）'], ['guide-flows-basic', 'ガイド: 基礎'], ['guide-flows-transform', 'ガイド: 変形'], ['guide-flows-extension', 'ガイド: 機能拡張'], ['security-flows', '攻撃ごとの流れ']]],
-		['12. 判断と課題', [['decisions', '設計の判断'], ['limits', '制限と残っている課題']]],
-		['13. その他', [['about-this-doc', 'この設計書の作り方']]],
+		['11. 開発の決まり', [['development-overview', '概要'], ['testing', 'テスト方針'], ['coding', 'コーディング規約'], ['static-analysis', '静的解析']]],
+		['12. シーケンス図集', [['flows-overview', '概要'], ['guide-flows', 'ガイドの流れ（一覧）'], ['guide-flows-basic', 'ガイド: 基礎'], ['guide-flows-transform', 'ガイド: 変形'], ['guide-flows-extension', 'ガイド: 機能拡張'], ['security-flows', '攻撃ごとの流れ']]],
+		['13. 判断と課題', [['decisions-overview', '概要'], ['decisions', '設計の判断'], ['tech-choices', '技術選定'], ['limits', '制限と残っている課題']]],
+		['14. その他', [['principles', '設計の考え方'], ['about-this-doc', 'この設計書の作り方'], ['smabo-ros-tuning', 'smabo-rosの調整'], ['algorithms', '付録：アルゴリズムと計算式']]],
 	] },
 ];
 
@@ -57,14 +58,23 @@ export const WHERE: Record<string, NodeKey[] | 'all'> = {
 	components: 'all', deployment: 'all', startup: 'all',
 	communication: 'all', connect: ['web', 'app', 'esp32', 'ext'], routing: ['web', 'app', 'esp32', 'ext'],
 	'config-relay': ['web', 'app', 'esp32'], topics: 'all',
-	'robot-info': ['app', 'esp32'], vision: ['app', 'web'], speech: ['app'], llm: ['app', 'llm', 'mcp'], security: 'all',
+	'robot-info': ['app', 'esp32', 'web', 'ext'], vision: ['app', 'web'], speech: ['app', 'web', 'ext'], llm: ['app', 'llm', 'mcp', 'web', 'ext'], security: 'all',
 	screens: ['web', 'app', 'ext', 'sim'],
 	'external-programs': ['app', 'ext'], 'smabo-ros': ['ext'], 'smabo-ros-tuning': ['ext'],
 	app: ['app'], web: ['web'], sim: ['sim', 'app'],
 	esp32: ['esp32'], 'esp32-flows': ['esp32'], 'esp32-protocol': ['esp32', 'app'], 'esp32-config': ['esp32'], 'esp32-hardware': ['esp32'],
 	testing: 'all', coding: 'all', 'static-analysis': 'all',
 	'guide-flows': 'all', 'guide-flows-basic': 'all', 'guide-flows-transform': ['app', 'esp32', 'web'], 'guide-flows-extension': ['app', 'ext', 'esp32'], 'security-flows': 'all',
-	decisions: 'all', limits: 'all',
+	decisions: 'all', 'tech-choices': 'all', limits: 'all',
+	'requirements-overview': 'all', 'structure-overview': 'all', 'communication-overview': 'all', 'security-overview': 'all', 'features-overview': ['app', 'esp32', 'web', 'ext', 'llm', 'mcp'], 'screens-overview': ['web', 'app', 'ext', 'sim'], 'extension-overview': ['app', 'ext'], 'inside-overview': ['app', 'web', 'sim', 'ext'], 'esp32-overview': ['esp32'], 'development-overview': 'all', 'flows-overview': 'all', 'decisions-overview': 'all',
+};
+/** A component's own first page, and the feature pages (chapter 5) that touch it. */
+const OWN: Record<string, NodeKey> = { app: 'app', web: 'web', sim: 'sim', esp32: 'esp32', 'smabo-ros': 'ext' };
+export const features = (slug: string): [string, string][] => {
+	const key = OWN[slug];
+	if (!key) return [];
+	const pages = SECTIONS.flatMap((s) => s.chapters).find(([c]) => /^\d+\. 機能$/.test(c))?.[1] ?? [];
+	return pages.filter(([k]) => !k.endsWith('-overview') && lit(k).includes(key));
 };
 export const lit = (slug: string): NodeKey[] => {
 	const w = WHERE[slug];
@@ -74,7 +84,7 @@ export const lit = (slug: string): NodeKey[] => {
 // ── reading paths on the top page ──
 export const PATHS: { key: string; icon: string; label: string; who: string; steps: [string, string][] }[] = [
 	{ key: 'know', icon: '🤖', label: 'smabo を知りたい', who: '初めて読む人', steps: [
-		['usecases', '誰が何に使うか'], ['components', 'どんな部品でできているか'], ['communication', '部品がどうつながるか'], ['screens', 'どんな画面があるか'], ['decisions', 'なぜこの作りにしたか'],
+		['usecases', '誰が何に使うか'], ['components', 'どんなコンポーネントでできているか'], ['communication', 'コンポーネントがどうつながるか'], ['screens', 'どんな画面があるか'], ['decisions', 'なぜこの作りにしたか'],
 	] },
 	{ key: 'use', icon: '🎮', label: '動かしたい', who: 'smabo を使う人', steps: [
 		['environment', '要る機器と版'], ['deployment', 'どこで何が動くか'], ['startup', '起動の順番'], ['screens', '画面の使い方'], ['robot-info', '走行・アーム・センサー'], ['llm', 'LLM と話す'],
@@ -82,7 +92,7 @@ export const PATHS: { key: string; icon: string; label: string; who: string; ste
 	{ key: 'connect', icon: '🔌', label: 'プログラムをつなぎたい', who: '外部のプログラムを作る人', steps: [
 		['communication', 'つなぎ先とプロトコル'], ['connect', 'つないでから流れ始めるまで'], ['routing', '誰に配られ、どの指令が通るか'], ['topics', 'トピックとメッセージの一覧'], ['external-programs', '作り方とテンプレート'], ['smabo-ros', '実例: smabo-ros'],
 	] },
-	{ key: 'fix', icon: '🛠️', label: '部品を直したい', who: 'smabo の部品を直す人', steps: [
-		['components', '部品の役割と境目'], ['app', 'smabo-app の中'], ['web', 'smabo-web の中'], ['esp32', 'ESP32 の中'], ['testing', 'テストのしかた'], ['coding', '書き方の決まり'],
+	{ key: 'fix', icon: '🛠️', label: 'コンポーネントを直したい', who: 'smabo のコンポーネントを直す人', steps: [
+		['components', 'コンポーネントの役割と境目'], ['app', 'smabo-app の中'], ['web', 'smabo-web の中'], ['esp32', 'ESP32 の中'], ['testing', 'テストのしかた'], ['coding', '書き方の決まり'],
 	] },
 ];

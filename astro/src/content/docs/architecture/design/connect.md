@@ -1,6 +1,6 @@
 ---
 title: "つなぐときの流れ"
-description: "部品がサーバーにつないでから、データが流れ始めるまでの流れと、名前の決まりです。"
+description: "コンポーネントがサーバーにつないでから、データが流れ始めるまでの流れと、名前の決まりです。"
 ---
 
 <div class="points">
@@ -153,7 +153,7 @@ sequenceDiagram
     Note over esp,web: ⑦ 止まる（ジョイスティックを離す）
     web-&gt;&gt;srv: /cmd_vel（速度0）
     srv-&gt;&gt;esp: /cmd_vel（速度0）
-    Note over esp: 止まる&lt;br/&gt;（指令が0.5秒&lt;br/&gt;途切れても止まる）
+    Note over esp: 止まる&lt;br/&gt;（指令が&lt;br/&gt;dc.cmd_timeoutの間&lt;br/&gt;途切れても止まる）
     Note over esp,web: ⑧ ESP32の電源を切る
     Note over srv: 5秒ごとのpingに&lt;br/&gt;返事がなく、約10秒で&lt;br/&gt;切断とみなす
     Note over srv: 予告・申し込み・&lt;br/&gt;機器の情報を忘れる
@@ -313,4 +313,4 @@ smaboが使っている名前は、すでに決まった約束なので、それ
 
 : 名前の決まり {#tbl-h28}
 
-サーバーは、つながっているものの一覧を `/server/clients` で配ります（名前・版・アドレス・つないだ時刻・送ったトピックと受け取っているトピック・ロボットの機器か）。
+サーバーは、つながっているものの一覧を `/server/clients` で配ります（項目は[/server/clients](/architecture/design/topics/#serverclients)）。

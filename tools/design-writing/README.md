@@ -71,6 +71,7 @@
 - 本文では、図や表より前に `@tbl-名前`・`@fig-名前` で指す。ビルドで「表 1」「図 1」のリンクになる。
 - 表の題は表の上、図の題は図の下に出る（ビルドが並べ替える）。
 - 「下の図」「上記」のように位置で指さない。
+- 図・表・カードの並びのあとは、次の段落との間を1行分あける。Markdown に空行を足すのではなく、見た目で付ける（`astro/src/styles/design-ui.css` の `.design-body`）。次が見出しのときは、見出しの間の広さのまま。
 - 題がない・どこからも指していない・指すのが後、のどれかに当たると、ビルドが止まる（`astro/src/plugins/remark-figrefs.mjs`）。
 
 ### 根拠
@@ -99,4 +100,5 @@ textlint（`astro/.textlintrc.json`）と、この設計書だけの決まり（
 - 説明・参照・手順を混ぜない: [Diátaxis](https://nix.dev/contributing/documentation/diataxis)
 - 文・記号・箇条書きの決まり: [公用文作成の考え方（文化審議会, 2022）](https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/93731901_01.pdf)・[JTF 日本語標準スタイルガイド](https://www.ospn.jp/osc2013-spring/pdf/osc2013spring_jtf_style_guide.pdf)・[textlint-rule-preset-ja-technical-writing](https://github.com/textlint-ja/textlint-rule-preset-ja-technical-writing)
 - 図と表の番号: [Penn State: Style for Students Online](https://courses.ems.psu.edu/styleforstudents/node/1946)・[NC State: Tables and Figures](https://grad.ncsu.edu/students/etd/etd-guide/tables-figures)
+- 図・表のあとの1行分の間: [NDSU: Non-text Items](https://www.ndsu.edu/cfwriters/disquisitions/dqkb/non-text-items)・[University of Utah: Spacing Requirements](https://gradschool.utah.edu/thesis/handbook/spacing-requirements.php)・[UNLV: Formatting Guidelines](https://www.unlv.edu/sites/default/files/media/document/2026-04/TD_Font_Spacing_Language_Accessibility_and_Formatting_Guidelines_Spring_2026.pdf)
 - 決まりごとの根拠の一覧は、設計書の「この設計書の作り方」にある。

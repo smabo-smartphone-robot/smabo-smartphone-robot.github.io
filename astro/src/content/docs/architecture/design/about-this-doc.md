@@ -7,7 +7,7 @@ description: "この設計書の章の分け方・ページの形・書き方・
 
 **要旨**
 
-- 章は、読む人と、その人が知りたいことで分けている。前の章ほど全体、後ろの章ほど部品の中。
+- 章は、読む人と、その人が知りたいことで分けている。前の章ほど全体、後ろの章ほどコンポーネントの中。
 - どのページも、最初に「要旨」を置き、見出しと箇条書きで拾い読みできるようにする。
 - 線の多い図はdraw.io、流れの図はMermaidで描く。
 
@@ -15,6 +15,65 @@ description: "この設計書の章の分け方・ページの形・書き方・
 
 このページは、設計書を直す人のための説明です。
 章やページを足すときは、ここの決まりに合わせます。
+
+## 章の並び
+
+前の章ほど全体の話で、後ろの章ほどコンポーネントの中の話です。
+
+- **1〜3章**（知る）: 何のためにあり、何でできているか。全員が最初に読む。
+- **4〜8章**（しくみ）: コンポーネントどうしや使う人との約束（基本設計にあたる）。変えると、相手の側も直す。
+- **9・10章**（中身）: 1つのコンポーネントの中だけで変えられる作り（詳細設計にあたる）。
+- **11〜14章**（資料）: 決まり、流れの図集、判断の記録、付録。必要なときに引く。
+
+2〜13章の最初のページは、その章の概要です。章で扱うことと、章のページのカードを載せます。
+
+この並びにした理由は、[章の分け方](#章の分け方)にあります。
+
+@tbl-m77に、章ごとの中身と読む人をまとめます。
+
+| 章 | 中身 | 主に読む人 |
+|---|---|---|
+| 2. 要件 | 誰が何に使い、何ができるべきか。動かすのに要る機器と版、規格 | 全員 |
+| 3. 全体の構成 | コンポーネントの役割、置き場所、起動の順番 | 全員 |
+| 4. 通信 | つなぎ方、振り分けと操作権、設定の中継、トピックの一覧 | コンポーネントや外部のプログラムを作る人 |
+| 5. セキュリティー | どんな攻撃を考え、どこまで防いでいるか | 全員 |
+| 6. 機能 | 関節・走行・センサー、画像処理、音声、LLM | 使う人、コンポーネントを作る人 |
+| 7. 画面 | 画面ごとの中身 | 使う人、画面を直す人 |
+| 8. 外部のプログラム | 作り方 | 外部のプログラムを作る人 |
+| 9・10. コンポーネントの中 | smabo-app・smabo-web・smabo-sim・smabo-ros・ESP32のファイルと計算 | そのコンポーネントを直す人 |
+| 11. 開発の決まり | テスト・書き方・検査 | コンポーネントを直す人 |
+| 12. シーケンス図集 | ガイドの操作ごと、攻撃ごとの流れ | 流れを細かく追いたい人 |
+| 13. 判断と課題 | なぜその方式を選んだか、選んだ技術。できないこと、まだ確かめていないこと | 全員 |
+| 14. その他 | 設計の考え方。この設計書の作り方と、その理由。smabo-rosの調整。付録 | 全員、設計書を直す人 |
+
+: 章ごとの中身と読む人 {#tbl-m77}
+
+## 読みたいことから探す
+
+@tbl-c73に、知りたいことごとのページをまとめます。
+
+| 知りたいこと | ページ |
+|---|---|
+| コンポーネントどうしが、どうつながって話すか | [通信のしくみ](/architecture/design/communication/) |
+| どんなデータが流れているか | [トピックとメッセージ](/architecture/design/topics/) |
+| 2人が同時に操作したらどうなるか | [操作権](/architecture/design/routing/#操作権同時に操縦できるのは1つのブラウザーだけ) |
+| 別のモーターや機器、センサーを使いたい | [関節・走行・センサーの共通の情報](/architecture/design/robot-info/) |
+| 自分のプログラムをつなぎたい | [外部のプログラムの作り方](/architecture/design/external-programs/) |
+| 声やLLMで動かすしくみ | [音声](/architecture/design/speech/)・[LLMとMCP](/architecture/design/llm/) |
+| どんな攻撃を防いでいるか | [セキュリティー](/architecture/design/security/) |
+| ESP32のプログラムを直したい | [ESP32の構成](/architecture/design/esp32/) |
+| 誰が何に使うか、何ができるべきか | [ユースケース](/architecture/design/usecases/)・[機能要件](/architecture/design/functional/)・[非機能要件](/architecture/design/non-functional/) |
+| 動かすのに要る機器と版 | [環境要件](/architecture/design/environment/) |
+| 選んだ技術と、その理由 | [技術選定](/architecture/design/tech-choices/) |
+| 画面の一覧と中身 | [画面仕様](/architecture/design/screens/) |
+| 起動の順番と、動いているプロセス | [システム起動構成](/architecture/design/startup/) |
+| テスト・書き方・検査の決まり | [テスト方針](/architecture/design/testing/)・[コーディング規約](/architecture/design/coding/)・[静的解析](/architecture/design/static-analysis/) |
+| どの機器で何が動き、どのポートを使うか | [動かす場所の構成](/architecture/design/deployment/) |
+| できないこと、残っている課題 | [制限と残っている課題](/architecture/design/limits/) |
+| 設定の項目と既定値 | [ESP32の設定](/architecture/design/esp32-config/) |
+| ガイドの操作の裏で、何が起きているか | [ガイドの流れ](/architecture/design/guide-flows/) |
+
+: 知りたいことごとのページ {#tbl-c73}
 
 ## 根拠の書き方
 
@@ -47,10 +106,15 @@ description: "この設計書の章の分け方・ページの形・書き方・
 | 決めたこと | 理由 | 根拠 |
 |---|---|---|
 | 読む人と、知りたいことで章を分ける | 設計の文書は、読む人（関係者）ごとの関心に合わせて、見方（ビュー）を分けて書くのが国際規格の考え方です（[ISO/IEC/IEEE 42010](https://www.iso.org/standard/74393.html)・IEEE 1016）。開発者が文書を役に立つと感じるかは、形式より、探している情報の種類で決まるという調査もあります（[Ernst & Robillard, 2023](https://arxiv.org/abs/2305.17286)） | 規格 |
-| 前の章ほど全体、後ろの章ほど部品の中 | 2〜7章は部品どうしの約束（基本設計にあたる）、8・9章は1つの部品の中だけで変えられる作り（詳細設計にあたる）です。約束を変えると相手の側も直すので、先に読めるようにしています | 独自 |
+| 目的と要件、全体、約束、中身、資料の順に並べる | 前の章ほど全体の話で、後ろの章ほどコンポーネントの中の話です。読む人は、知りたいことがわかった所で読むのをやめられます。4〜8章はコンポーネントどうしの約束（基本設計にあたる）、9・10章は1つのコンポーネントの中だけで変えられる作り（詳細設計にあたる）です。約束を変えると相手の側も直すので、先に読めるようにしています | 例（[arc42](https://arc42.org/overview)は、導入と目標・制約から始め、全体の構成、中の構成、横断的な概念、判断、課題、用語集の順に並べる。[Googleのデザインドック](https://www.industrialempathy.com/posts/design-docs-at-google/)も、背景と目標から始め、概要から詳細へ進む） |
+| 最初のページに、全体の構成・コンポーネント・用語集をまとめる | 初めて読む人が、1ページで全体をつかめるようにします | 例（arc42の1節「導入と目標」と3節「コンテキスト」、Googleのデザインドックの「概要」は、どれも文書の最初に置く） |
+| 要件と、選んだ技術を分ける | 要件は「守らなければならないこと」、技術は「設計で選んだこと」です。混ぜると、変えてよいものと変えられないものの区別がつきにくくなります。選んだ技術は、判断の記録と同じ章に置きます | 例（arc42は2節「制約」と4節「解決の方針」を分ける（[2節](https://docs.arc42.org/section-2/)・[4節](https://docs.arc42.org/section-4/)）。Googleのデザインドックも、目標と非目標（要件）を、設計の本文と分ける） |
+| セキュリティーは、機能とは別の章に置く | セキュリティーは1つの機能ではなく、全部のコンポーネントと通信にかかわります。全部にかかわる話がほかにないうちは、章の名前もセキュリティーにします | 例（arc42は8節「横断的な概念」（[説明](https://docs.arc42.org/section-8/)）、Googleのデザインドックは「横断的な関心事（cross-cutting concerns）」として、機能とは別に書く） |
+| コンポーネントの中の作りは、1つの章にまとめる | どのコンポーネントの中の作りも、同じ章で探せるようにします。smabo-rosも、外部のプログラムの章ではなく、ここに置きます | 参考（arc42の5節は、全体の構成の下に、各部分の中の構成を同じ形で重ねて書く（[説明](https://docs.arc42.org/section-5/)）。出典は1つだけ） |
 | 説明・一覧・手順を同じページに混ぜない | 使い方の手順はガイドに、しくみの説明は設計書に、一覧（トピック・画面）はそれぞれのページに分けます（[Diátaxis](https://diataxis.fr/)） | 例（Diátaxis。Canonicalが製品の文書に採用している。[Canonical](https://ubuntu.com/blog/diataxis-a-new-foundation-for-canonical-documentation)） |
 | 1ページに1つの話題 | 長いページは、目次（右側）があっても探しにくくなります。話題が2つになったら、ページを分けます | 独自 |
 | なぜその方式かを、別のページにまとめる | 判断の理由は、しくみの説明に混ぜると見落とされます。決めたこと・ほかの案・理由を、同じ形で1か所に書きます（[設計の判断](/architecture/design/decisions/)。形は [NygardのADR](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)） | 例（ADR。AWS（[説明](https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/welcome.html)）・Microsoft Azure（[説明](https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record)）の手引きも同じ形を勧めている） |
+| 章の最初に、概要のページを置く | はじめにからは章の概要へつなぎ、概要から各ページへ案内します。ページを足したり名前を変えたりしても、はじめにを直さずに済みます。1ページだけの章にも、あとでページが増えるときのために、同じ形で置きます。中身の寄せ集めの14. その他には置きません | 例（[Docusaurus](https://docusaurus.io/docs/sidebar/items)は、章（カテゴリー）ごとに、中のページをカードで並べた入口のページを持てる。[MediaWikiの説明書の作り方](https://www.mediawiki.org/wiki/Documentation/Patterns/Landing_page)は、入口のページは広く浅くし、詳しいページへは段階を追って案内するよう勧める） |
 
 : 章の分け方 {#tbl-j22}
 
@@ -140,9 +204,9 @@ description: "この設計書の章の分け方・ページの形・書き方・
 
 : 箇条書きの決まり {#tbl-r03}
 
-### 図と表の番号
+### 図と表
 
-図と表には、ページごとに番号と題を付けます（@tbl-r04）。
+図と表には、ページごとに番号と題を付けます。図・表・カードのあとは、1行分あけます（@tbl-r04）。
 
 | 決めたこと | 根拠 |
 |---|---|
@@ -151,8 +215,11 @@ description: "この設計書の章の分け方・ページの形・書き方・
 | 図と表は、出てくる前に本文で番号を挙げて指す | 例（APAの論文の書き方（[Purdue OWL: APA](https://owl.purdue.edu/owl/research_and_citation/apa_style/apa_formatting_and_style_guide/apa_tables_and_figures.html)）・NC Stateの手引き） |
 | 「図」「表」と番号の間で改行しない | 参考（LaTeXで `Figure~\ref{…}` と書き、改行しない空白でつなぐ慣習。[LaTeX/Labels and Cross-referencing](https://en.wikibooks.org/wiki/LaTeX/Labels_and_Cross-referencing)。出典は1つだけ） |
 | 「下の図」「上記」のように、位置で指さない | 例（APAの論文の書き方（[Monash University: APA 7th](https://guides.lib.monash.edu/apa-7/tables-and-figures)）・[Google](https://developers.google.com/style/accessibility)・[Microsoft](https://learn.microsoft.com/en-us/style-guide/accessibility/writing-all-abilities)の書き方の手引きが、位置の言葉で指さないよう勧めている）。公用文作成の考え方は「下記」の活用を勧めているが、この設計書は番号で指すので使わない |
+| 図・表のあとは、次の段落との間を1行分あける | 例（[NDSU](https://www.ndsu.edu/cfwriters/disquisitions/dqkb/non-text-items)の手引きは、図や表と本文・見出しの間を1行あけるよう勧めている。[ユタ大学](https://gradschool.utah.edu/thesis/handbook/spacing-requirements.php)の手引きは、行の間隔より狭くしないとしている） |
+| カードの並びのあとも、同じく1行分あける | 独自（図・表と同じく、まとまりの終わりを見て分かるようにするため） |
+| 1行分の間は、空行を足すのではなく、見た目の決まりで付ける | 参考（[UNLV](https://www.unlv.edu/sites/default/files/media/document/2026-04/TD_Font_Spacing_Language_Accessibility_and_Formatting_Guidelines_Spring_2026.pdf)の手引きは、空行は読み上げソフトが1つずつ読むため、段落の間隔の設定で空けるよう勧めている。出典は1つだけ） |
 
-: 図と表の番号の決まり {#tbl-r04}
+: 図と表の決まり {#tbl-r04}
 
 番号は自分では書きません。
 次のように書くと、ビルドのときに番号が付き、指している所が番号のリンクになります。

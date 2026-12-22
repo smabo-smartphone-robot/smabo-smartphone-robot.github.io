@@ -192,7 +192,7 @@ if __name__ == "__main__":
     asyncio.run(GoForward().main())
 ```
 
-- `/cmd_vel` は送り続ける。途切れると、ESP32が `dc.cmd_timeout`（既定0.5秒）で車輪を止める。
+- `/cmd_vel` は送り続ける。途切れると、ESP32が[`dc.cmd_timeout`](/architecture/design/esp32-config/)で車輪を止める。
 - 終わるときと、途中で止めるときは、速度0を送る。
 - 障害物では止まらない。止めたいときは、`/scan` か `/range` も受け取って自分で判断する。
 

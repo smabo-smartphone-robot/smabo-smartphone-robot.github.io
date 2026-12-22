@@ -1,6 +1,6 @@
 ---
 title: "smabo-ros"
-description: "ROS 2のNav2とMoveIt2を、smaboにつなぐ部品です。"
+description: "ROS 2のNav2とMoveIt2を、smaboにつなぐコンポーネントです。"
 ---
 
 <div class="points">
@@ -15,7 +15,7 @@ description: "ROS 2のNav2とMoveIt2を、smaboにつなぐ部品です。"
 
 ## 全体像
 
-ROS 2が必要な機能（Nav2・MoveIt2）のための、任意のコンポーネントです（ROS 2 Jazzy、Docker、PC）。
+役割とつなぎ方は、[コンポーネントの役割](/architecture/design/components/)にあります。このページでは、中の作りを書きます。
 
 - **サーバーとのつなぎ**: `smabo_ros_bridge` の `hub_bridge` がsmabo-appのサーバーにつなぐ。smaboのトピックをROS 2のトピックに変換します（[カチャカ](https://github.com/pf-robotics/kachaka-api)のROS 2ブリッジと同じ考え方）。
 - **トピックの名前**: ROS 2でもそのままの名前（`/scan` など）。smabo-rosの操作画面も、rosbridgeにそのままの名前で送る。

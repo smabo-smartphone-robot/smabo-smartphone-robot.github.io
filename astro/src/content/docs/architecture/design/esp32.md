@@ -15,12 +15,9 @@ description: "ESP32で動くプログラム（smabo-esp32）の、ファイル�
 
 ## 役割
 
-ESP32上のMicroPythonファームウェア。サーボ（PCA9685）・DCモーター（TB6612FNG）・エンコーダー・
-LiDAR（LD06 / LD19）を制御 / 取得します。smabo-appのサーバーにWebSocketでつなぎ（`ws://<スマホ>:9090`）、
-設定とモードは自身のREST API（`:80`）で受けます。
+役割とつなぎ方は、[コンポーネントの役割](/architecture/design/components/)にあります。このページでは、中の作りを書きます。
 
-ESP32はsmabo-appのサーバーへWebSocket **クライアント**として接続し、アクチュエーター制御とセンサー取得を担います。
-
+- **動かす機器**: サーボ（PCA9685）・DCモーター（TB6612FNG）・エンコーダー・LiDAR（LD06 / LD19）
 - **つなぐ先**: `ws://<server-host>:<port>`（既定 `smabo-app.local:9090`）
 - **受け取るもの**: 制御指令（smabo-web → サーバー経由）
 - **送るもの**: ホイール速度・関節角・LiDAR

@@ -11,7 +11,7 @@ description: "実機の代わりをするシミュレーターの、中の作り
 
 </div>
 
-実機なしでESP32とスマホの代わりをするシミュレーターです。
+役割とつなぎ方は、[コンポーネントの役割](/architecture/design/components/)にあります。このページでは、中の作りを書きます。
 
 - **実機と同じもの**: サーバーへの接続、トピック、REST API（`GET/POST /config`、`POST /mode`、`GET /status`。ポート80が使えないときは8080）。そのため、smabo-webとサーバーはシミュレーターと実機を区別しません。
 - **スマホなしで試すとき**: PCの `dart run smabo_hub` につなぐ。

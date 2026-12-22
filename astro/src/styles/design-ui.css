@@ -275,3 +275,36 @@ nav.sidebar a[data-n].seen::after{content:"✓";margin-left:auto;font-size:.75re
 .diagram::after{content:none!important}
 :root[lang^="en"] .diagram::after{content:"Fig. " counter(fig)!important}
 .tbl-cap{margin:.45rem 0 0!important;font:600 .72rem var(--sl-font-mono);letter-spacing:.04em;color:var(--sl-color-accent)}
+
+/* component cards on the first page: what it is on the left, its picture on the right */
+.sl-markdown-content .ccards{display:grid;gap:12px;margin-top:1rem}
+.sl-markdown-content .ccards>*{margin:0}
+.sl-markdown-content .ccards p{display:contents}
+.sl-markdown-content .ccard{display:grid;grid-template-columns:1fr 11rem;align-items:center;gap:1.1rem;padding:1rem 1rem 1rem 1.3rem;border-radius:20px;background:var(--core-bg);box-shadow:0 0 0 1px var(--ring),var(--lift);color:var(--sl-color-text);text-decoration:none!important;transition:transform .55s var(--ease)}
+.sl-markdown-content .ccard:hover{transform:translateY(-2px)}
+.sl-markdown-content .ccard:not(:has(img)){grid-template-columns:1fr}
+.ccard-t{display:flex;flex-direction:column;gap:.2rem}
+.ccard-t strong{font-size:1.1rem;color:var(--sl-color-white)}
+.ccard-k{font:600 .72rem var(--sl-font-mono);letter-spacing:.08em;color:var(--sl-color-accent)}
+.ccard-d{color:var(--sl-color-gray-2);font-size:.92rem;line-height:1.7}
+.sl-markdown-content .ccard img{width:100%;height:7rem;object-fit:cover;border-radius:12px;margin:0!important;box-shadow:0 0 0 1px var(--ring)}
+@media (max-width:32rem){.sl-markdown-content .ccard{grid-template-columns:1fr 7rem}.sl-markdown-content .ccard img{height:5rem}}
+/* dark: the page and the card are nearly the same colour, so give the card a lighter face and a visible edge */
+:root:not([data-theme="light"]) .sl-markdown-content .ccard{background:var(--sl-color-gray-6);box-shadow:0 0 0 1px var(--sl-color-gray-5)}
+:root:not([data-theme="light"]) .sl-markdown-content .ccard:hover{box-shadow:0 0 0 1px var(--sl-color-gray-4)}
+
+/* link cards on the first page: the pages a paragraph leads to, two or more to a row */
+.sl-markdown-content .ccards-links{grid-template-columns:repeat(auto-fill,minmax(13rem,1fr));gap:10px}
+.sl-markdown-content .ccards-links .ccard{padding:.75rem 1rem;border-radius:14px}
+
+/* design doc: one empty line after a figure, a table or a group of cards, so each block reads as its own unit */
+.design-body .sl-markdown-content :is(.figcap-fig,.diagram,pre.mermaid,table,.ccards,p:has(>img:only-child),.mview)+:not(.figcap-fig,.level-h2,h2){margin-top:calc(var(--sl-content-gap-y) + 1.75em)}
+
+/* robot pictures (RobotView.astro): on white in both themes, with a button for the 3D view */
+.sl-markdown-content .mview{position:relative;background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--ring);padding:.5rem;max-width:30rem}
+.sl-markdown-content .mview img{display:block;width:100%;height:auto}
+.sl-markdown-content .mview img[hidden]{display:none}
+.sl-markdown-content .mview model-viewer{display:block;width:100%;height:auto;aspect-ratio:5/4;background:#fff;--poster-color:#fff}
+.sl-markdown-content .mview-btn{position:absolute;right:.6rem;bottom:.6rem;margin:0!important;border-radius:999px;border:1px solid #d5d8de;background:#fff;color:#1f2430;font-size:.78rem;padding:.2rem .85rem;cursor:pointer;transition:background .3s cubic-bezier(.32,.72,0,1),color .3s cubic-bezier(.32,.72,0,1)}
+.sl-markdown-content .mview-btn:hover{background:var(--sl-color-accent);color:#fff;border-color:var(--sl-color-accent)}
+.sl-markdown-content .mview-btn:disabled{opacity:.6;cursor:progress}

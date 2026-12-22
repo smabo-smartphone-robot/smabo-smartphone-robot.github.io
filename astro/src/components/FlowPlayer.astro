@@ -77,7 +77,7 @@ const KIND = { ws: 'WebSocket', rest: 'HTTP', rtc: 'WebRTC', in: '' };
 	<div class="flow-tabs" role="group" aria-label="場面">
 		{SCENES.map((s, i) => <button type="button" data-scene={s.id} aria-pressed={i === 0 ? 'true' : 'false'}>{s.name}</button>)}
 	</div>
-	<svg viewBox="0 0 720 500" role="img" aria-label="部品とデータの通り道。順番は下の一覧と同じです。">
+	<svg viewBox="0 0 720 500" role="img" aria-label="コンポーネントとデータの通り道。順番は下の一覧と同じです。">
 		<rect class="flow-phone" x="338" y="84" width="184" height="306" rx="22" />
 		<text class="flow-group" x="430" y="110">スマホ（smabo-app）</text>
 		{pairs.map(([a, b]) => <line class="flow-edge" data-edge={`${a} ${b}`} {...edge(a, b)} />)}

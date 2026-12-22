@@ -10,7 +10,7 @@ const all = lit && lit.length === NODES.length;
 ---
 <figure class:list={['smap', 'shell', { 'smap--mini': mini }]}>
 	{mini && <figcaption>{all ? 'smabo 全体の話' : 'この話の場所'}</figcaption>}
-	<svg viewBox="0 0 640 256" role="img" aria-label={'smabo の部品の地図' + (lit && !all ? '。このページは ' + NODES.filter((n) => on(n.key)).map((n) => n.name).join('・') + ' の話' : '')}>
+	<svg viewBox="0 0 640 256" role="img" aria-label={'smabo のコンポーネントの地図' + (lit && !all ? '。このページは ' + NODES.filter((n) => on(n.key)).map((n) => n.name).join('・') + ' の話' : '')}>
 		{EDGES.map(([a, b]) => { const [x1, y1] = c(a); const [x2, y2] = c(b); return <line class:list={['smap-edge', { on: on(a) && on(b) }]} x1={x1} y1={y1} x2={x2} y2={y2} />; })}
 		{NODES.map((n) => (
 			<a href={href(n.to)} class:list={['smap-node', `k-${n.kind}`, { on: on(n.key), opt: n.opt, here: here === n.to }]}>
@@ -20,5 +20,5 @@ const all = lit && lit.length === NODES.length;
 			</a>
 		))}
 	</svg>
-	{!mini && <figcaption class="smap-key">押すと、その部品のページへ移ります。点線は、使うときだけ足すもの。</figcaption>}
+	{!mini && <figcaption class="smap-key">押すと、そのコンポーネントのページへ移ります。点線は、使うときだけ足すもの。</figcaption>}
 </figure>

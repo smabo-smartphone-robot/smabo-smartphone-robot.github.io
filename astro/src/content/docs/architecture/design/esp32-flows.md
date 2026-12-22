@@ -8,7 +8,7 @@ description: "起動・走行・サーボ・センサーの、ESP32の中での�
 **要旨**
 
 - 起動すると、Wi-Fi → サーバー → 各機能の順に始まる。
-- 走行の指令が0.5秒（`dc.cmd_timeout`）途絶えると、自分で車輪を止める。
+- 走行の指令が[`dc.cmd_timeout`](/architecture/design/esp32-config/)の間途絶えると、自分で車輪を止める。
 - ピンの変更だけは、保存してから再起動する。
 
 </div>
@@ -22,7 +22,7 @@ description: "起動・走行・サーボ・センサーの、ESP32の中での�
   図中で外部アクターから `WSClient` への矢印は、実際にはサーバーが中継したもの。
 - smabo-webから `HTTP` への矢印も、サーバーの `/devices/smabo-esp32/…` が中継したもの。
 
-**ロボットの機器**: ESP32は、つないだあとに `/joint_info`・`/mobile_robot_info`・`/sensor_info` を送り、サーバーはそれでロボットの機器と見分けます。
+**ロボットの機器**: ESP32は、つないだあとに `/joint_info`・`/mobile_robot_info`・`/sensor_info` を送ります（サーバーでの扱いは[ロボットの機器](/architecture/design/routing/#ロボットの機器)）。
 トピック名は送るときと受け取るときで同じで、smabo-webが送った `/cmd_vel` は、ESP32にも `/cmd_vel` で届きます。
 
 ## 起動と接続
@@ -102,11 +102,11 @@ sequenceDiagram
     WSClient-&gt;&gt;Robot: on_message(client, text)
     Robot-&gt;&gt;Robot: _on_publish("/cmd_vel", msg)
     Robot-&gt;&gt;DiffDrive: set_cmd_vel(0.2, 0.3)
-    DiffDrive-&gt;&gt;DiffDrive: 差動運動学v_l = v − ω·sep/2、v_r = v + ω·sep/2
+    DiffDrive-&gt;&gt;DiffDrive: 差動二輪の運動学で、左右の車輪の速さv_l・v_rにする
     alt速度制御（encoder_driveかつdc.speed_control）
         DiffDrive-&gt;&gt;DiffDrive: 目標の車輪速度を更新（止まっていた車輪・逆転する車輪はすぐ動かし始める）
     else開ループ（dc_drive）
-        DiffDrive-&gt;&gt;DiffDrive: v_l / v_rを _full_duty_speed() でdutyに正規化（min_duty・start_dutyを適用）
+        DiffDrive-&gt;&gt;DiffDrive: v_l / v_rをdutyに直す（min_duty・start_dutyを適用）
         DiffDrive-&gt;&gt;DiffDrive: left.drive(duty_l)、right.drive(duty_r)
     end
     Note over DiffDrive: _last_cmd_msを更新
@@ -121,9 +121,7 @@ sequenceDiagram
 
 : 走行制御 (cmd_vel) {#fig-h37}
 
-> `_full_duty_speed()` は duty 1.0 に対応する車輪速度（`max_linear + max_angular × wheel_separation / 2`）です。
-> 開ループの duty 変換と、速度制御のフィードフォワードの両方がこの値を使います。
-> 速度制御の 1 ステップは[車輪の速度制御](#ホイール速度送信ループwheel_velsと車輪の速度制御)を参照してください。
+> 車輪の速さからdutyへの直し方と、速度制御の1ステップは、[計算のしかた](/architecture/design/algorithms/#車輪の速さとduty)にあります。
 
 ### ホイール速度送信ループ（/wheel_vels）と車輪の速度制御
 
@@ -143,7 +141,7 @@ sequenceDiagram
         WheelPublisher-&gt;&gt;Encoder: enc_right.read_and_reset()
         WheelPublisher-&gt;&gt;WheelPublisher: count → 距離 → 速度 (m/s)、実dtを計測
         WheelPublisher-&gt;&gt;DiffDrive: update_speed(v_l, v_r, dt)
-        DiffDrive-&gt;&gt;DiffDrive: 車輪ごとにduty = ff·目標 + kp·誤差 + I（I += ki·誤差·dt）
+        DiffDrive-&gt;&gt;DiffDrive: 車輪ごとにPI制御でdutyを決める
         WheelPublisher-&gt;&gt;Robot: publish("/wheel_vels", {left, right, dt})
         Robot-&gt;&gt;Brain: {"op":"publish","topic":"/wheel_vels","msg":{...}}
         Brain-&gt;&gt;Brain: 積分 → /odomを生成・配信（/wheel_velsもwebへ）
@@ -152,20 +150,7 @@ sequenceDiagram
 
 : ホイール速度を送るループ {#fig-e81}
 
-@tbl-f98に、車輪の速度制御（`encoder_drive` かつ `dc.speed_control`）をまとめます。
-
-| 項目 | 内容 |
-|---|---|
-| フィードフォワード | `ff = 1 / _full_duty_speed()`（開ループと同じ対応）。積分は摩擦と電池電圧の分だけを補う |
-| 積分の上限 | `dc.speed_i_max`。エンコーダーが壊れても車輪が全開にならない |
-| 積分の下限 | フィードフォワードを打ち消すほどには貯めない（逆向きに貯めて動き出しが遅れるのを防ぐ） |
-| 出力の下限 | 目標と逆向きには回さず、0にもしない（最小0.01）。ブレーキとキックの繰り返しを防ぐ |
-| 動き出し | 止まっていた車輪・逆転する車輪は、次の実測を待たずにフィードフォワード＋前回学んだ摩擦分のdutyで回し始める |
-| 停止 | 目標がほぼ0（1e-4 m/s未満）の車輪はブレーキ。そのときの積分値を摩擦として覚えておく |
-| 使わないもの | 速度制御中は `min_duty`・`start_duty`・キックは使わない |
-| 左右差の補正（`dc.trim`） | 直進で左右に寄るのを補正する。速度制御中は実測の左右の速度に掛ける（`v_l × (1 + trim)`、`v_r × (1 − trim)`）。左が速く測られると制御は左を遅くするので、右に寄るなら正。開ループではdutyに掛ける（`v_l × (1 − trim)`、`v_r × (1 + trim)`） |
-
-: 車輪の速度制御（`encoder_drive` かつ `dc.speed_control`）{#tbl-f98}
+車輪の速度制御（`encoder_drive` かつ `dc.speed_control`）は、フィードフォワード付きのPI制御です（[計算のしかた](/architecture/design/algorithms/#車輪の速度制御pi制御)）。
 
 @fig-j55に、車輪の速度制御を示します。
 

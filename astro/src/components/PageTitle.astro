@@ -4,7 +4,7 @@
 // button before the title brings back a hidden sidebar.
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 import { isDesignPage } from '../designSidebar';
-import { lit, BASE, SECTIONS, sectionOf, NODES } from '../designNav';
+import { lit, BASE, SECTIONS, sectionOf, NODES, features, href } from '../designNav';
 import PageToc from './PageToc.astro';
 const { description } = Astro.locals.starlightRoute.entry.data;
 const design = isDesignPage(Astro.url);
@@ -18,6 +18,7 @@ const body = (Astro.locals.starlightRoute.entry as { body?: string }).body ?? ''
 const minutes = Math.max(1, Math.round(body.replace(/<[^>]+>|[|#*`\-\s]/g, '').length / 600));
 const parts = where.length === NODES.length ? ['smabo 全体'] : NODES.filter((n) => where.includes(n.key)).map((n) => n.name);
 const head = design && slug !== '';
+const feats = design ? features(slug) : [];
 ---
 
 {head ? (
@@ -41,9 +42,10 @@ const head = design && slug !== '';
 	</div>
 ) : <Default />}
 {description && <p class="smabo-lede">{description}</p>}
-{head && parts.length > 0 && <p class="phead-parts"><span class="phead-pl">関わる部品</span>{parts.map((p) => <span class="phead-pill">{p}</span>)}</p>}
+{head && parts.length > 0 && <p class="phead-parts"><span class="phead-pl">関わるコンポーネント</span>{parts.map((p) => <span class="phead-pill">{p}</span>)}</p>}
+{head && feats.length > 0 && <p class="phead-parts"><span class="phead-pl">関わる機能</span>{feats.map(([k, t]) => <a class="phead-pill phead-link" href={href(k)}>{t}</a>)}</p>}
 {head && <PageToc variant="box" />}
-{head && <PageToc variant="bar" />}
+{design && <PageToc variant="bar" />}
 
 <style>
 	.phead { align-items: flex-end; gap: 0.9rem; }
@@ -52,6 +54,9 @@ const head = design && slug !== '';
 	.phead-t :global(h1) { margin-top: 0.15rem !important; }
 	.phead-k { font: 600 0.72rem var(--sl-font-mono); letter-spacing: 0.12em; color: var(--sl-color-accent); }
 	.phead-parts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-top: 0.9rem; }
+	.phead-parts + .phead-parts { margin-top: 0.4rem; }
+	.phead-link { text-decoration: none; color: var(--sl-color-accent); }
+	.phead-link:hover { color: var(--sl-color-white); }
 	.phead-pl { font-size: 0.75rem; color: var(--sl-color-gray-3); margin-right: 0.25rem; }
 	.phead-pill { font-size: 0.78rem; padding: 0.1rem 0.65rem; border-radius: 999px; background: var(--shell-bg, #f6f6f7); box-shadow: 0 0 0 1px var(--ring, #ececee); color: var(--sl-color-gray-2); }
 	@media (max-width: 32rem) { .phead-num { font-size: 2.8rem; } }

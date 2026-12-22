@@ -1,129 +1,159 @@
 ---
 title: "smaboの設計書"
-description: "smaboがどう動くかを、全体の形から部品の中身まで順に説明します。"
+description: "smaboがどう動くかを、全体の形からコンポーネントの中身まで順に説明します。"
 ---
 
-import FlowPlayer from '../../../components/FlowPlayer.astro';
-import PurposePaths from '../../../components/PurposePaths.astro';
-import SmaboMap from '../../../components/SmaboMap.astro';
+import PageToc from '../../../components/PageToc.astro';
 
 <div class="dhero shell">
 <div class="dhero-text">
 <p class="dhero-kicker"><span class="eyebrow">smaboの設計書</span></p>
 <p class="dhero-title">スマホが頭脳の、小さなロボット</p>
-<p class="dhero-sub">スマホのsmabo-appの中でサーバーが動き、ほかの部品は全部そこにつながります。この設計書は、その作りを全体から部品の中まで説明します。</p>
+<p class="dhero-sub">スマホのsmabo-appの中でサーバーが動き、ほかのコンポーネントは全部そこにつながります。この設計書は、その作りを全体からコンポーネントの中まで説明します。</p>
 </div>
 <img src="/images/arm_complete.webp" alt="アームを付けたsmabo。スマホの画面に目が映っている" />
 </div>
 
-## 何をしに来ましたか
+<PageToc variant="box" />
 
-目的を選ぶと、読む順にページが並びます。
+## 全体の構成
 
-<PurposePaths />
+smaboは、スマホを頭脳にした小さなロボットです。スマホの **smabo-app** の中で**サーバー**が動き、ほかのコンポーネントは全部そこにWebSocketでつながります。
+指令とデータは必ずサーバーを通るので、コンポーネントはサーバーの場所だけを知っていれば動きます（カメラの映像だけは、WebRTCでスマホから画面へ直接送ります）。
 
-## 全体の地図
+やり取りの決まりは、rosbridge v2.0互換のJSONです。データはトピック（データの種類ごとの名前）に分け、サーバーは、届いたトピックを申し込んだ全員に配ります。
+トピックと型はsmabo-protocolの1か所に書き、名前と型はROS 2でよく使われるものに合わせます。
+設定だけは各機器のREST APIで読み書きし、smabo-webからの読み書きはサーバーが中継します。
 
-<SmaboMap />
-
-smaboは、スマホを頭脳にした小さなロボットです。スマホの **smabo-app** の中で**サーバー**が動き、ほかの部品は全部そこにつながります。
-指令とデータは必ずサーバーを通るので、部品はサーバーの場所だけを知っていれば動きます（カメラの映像だけは、スマホから画面へ直接送ります）。
-
-## 動きを見る
-
-見たい場面を選ぶと、データが通る順に動きます。
-
-<FlowPlayer />
-
-基本の機能（走行・アーム・表情・発話・センサーの表示・設定・カメラ・音声認識・画像処理）は、smabo-appとsmabo-esp32だけで動きます。
-LLMとの会話にはLLMのサービスを、ナビゲーションと動作計画にはPCのsmabo-rosを足します。
-
-## 部品
-
-<div class="parts">
-<a href="/architecture/design/app/"><span>📱</span><strong>smabo-app</strong><em>サーバー、顔、スマホのセンサー、画像処理、LLM</em><small>Flutter・Dart</small></a>
-<a href="/architecture/design/web/"><span>🖥️</span><strong>smabo-web</strong><em>操作と設定の画面。スマホから配られる</em><small>React・TypeScript</small></a>
-<a href="/architecture/design/esp32/"><span>🔌</span><strong>smabo-esp32</strong><em>モーターとサーボを動かし、LiDARなどを読む</em><small>MicroPython</small></a>
-<a href="/architecture/design/smabo-ros/"><span>🤖</span><strong>smabo-ros</strong><em>ナビゲーションと動作計画を足す（任意）</em><small>ROS 2 Jazzy</small></a>
-<a href="/architecture/design/sim/"><span>🧪</span><strong>smabo-sim</strong><em>実機の代わりをするシミュレーター</em><small>Python</small></a>
-<a href="/architecture/design/components/#smabo-protocol"><span>📋</span><strong>smabo-protocol</strong><em>トピックと型の一次情報</em><small>JSON</small></a>
+<div class="ccards ccards-links">
+<a class="ccard" href="/architecture/design/communication-overview/"><span class="ccard-t"><strong>4. 通信</strong><span class="ccard-k">章の概要</span></span></a>
 </div>
 
-## 設計の考え方
+@fig-o11に、コンポーネントと、それぞれが動く場所を示します。
 
-@tbl-k46に、決めたことと理由をまとめます。
+![smaboの絵。スマホにsmabo-app、ロボットの中のESP32にsmabo-esp32が入る。smabo-webはPCかタブレットのブラウザー、smabo-ros（任意）はPCかSBCで動く](/images/design/overall_look.drawio.svg)
 
-| 決めたこと | 理由 |
-|---|---|
-| サーバーはスマホの中に置く | PCがなくても、スマホとESP32だけで動く |
-| 部品は、サーバーとだけつながる | 相手の場所を知らなくてよく、部品を1つずつ足したり外したりできる |
-| 安全の決まりは、サーバーとESP32が持つ | 人・画面・LLM・外部のプログラムの、どこから指令が来ても同じように効く |
-| 動かす側は、ESP32の設定を直接読まない | ESP32がほかの機器に変わっても、上の仕組みはそのまま使える（[共通の情報](/architecture/design/robot-info/)） |
-| smabo-rosは、外部のプログラムの1つの例として扱う | ほかのプログラムも同じ方法でつなげる |
-| トピックと型は1か所に書き、各リポジトリーの写しは生成する | 部品ごとの食い違いを、CIで見つけられる |
-| 信頼できる人だけが使うWi-Fiの中で使う | 認証はない。ほかのサイトのページからの接続は断る（[セキュリティー](/architecture/design/security/)） |
+: コンポーネントと、動く場所 \{#fig-o11\}
 
-: 決めたことと理由 \{#tbl-k46\}
+@fig-o12に、コンポーネントを3つのまとまりに分けて示します。
 
-ほかの案と比べて選んだ理由は、[設計の判断](/architecture/design/decisions/)にあります。
+![smabo本体はsmabo-appとsmabo-esp32。外部ツールのsmabo-webと、機能拡張のsmabo-ros（任意）は、smabo-appとつながる。LLMのサービス（任意）へは、smabo-appからつなぐ](/images/design/overall_blocks.drawio.svg)
 
-## 章の並び
+: 本体・外部ツール・機能拡張 \{#fig-o12\}
 
-前の章ほど全体の話で、後ろの章ほど部品の中の話です。
+- **smabo本体**: smabo-appとsmabo-esp32。これだけで基本機能が動く。
+- **外部ツール**: smabo-web。画面はスマホの中のサーバーが配るので、ブラウザーで開くだけで使える。
+- **機能拡張**: smabo-rosなど。使うときだけ足す。
 
-- **2〜7章**: 部品どうしや使う人との約束（基本設計にあたる）。変えると、相手の側も直す。
-- **8・9章**: 1つの部品の中だけで変えられる作り（詳細設計にあたる）。
+それぞれの役割・動く場所・起動の順番は、3章の全体の構成にあります。
 
-@tbl-m77に、章ごとの中身と読む人をまとめます。
+<div class="ccards ccards-links">
+<a class="ccard" href="/architecture/design/structure-overview/"><span class="ccard-t"><strong>3. 全体の構成</strong><span class="ccard-k">章の概要</span></span></a>
+</div>
 
-| 章 | 中身 | 主に読む人 |
-|---|---|---|
-| 2. 要件 | 誰が何に使い、何ができるべきか。使う技術と規格 | 全員 |
-| 3. 全体の構成 | 部品の役割、置き場所、起動の順番 | 全員 |
-| 4. 通信 | つなぎ方、振り分けと操作権、設定の中継、トピックの一覧 | 部品や外部のプログラムを作る人 |
-| 5. 機能 | 関節・走行・センサー、画像処理、音声、LLM、セキュリティー | 使う人、部品を作る人 |
-| 6. 画面 | 画面ごとの中身 | 使う人、画面を直す人 |
-| 7. 外部のプログラム | 作り方と、例のsmabo-ros（中の作りも） | 外部のプログラムを作る人 |
-| 8・9. 部品の中 | smabo-app・smabo-web・smabo-sim・ESP32のファイルと計算 | その部品を直す人 |
-| 10. 開発の決まり | テスト・書き方・検査 | 部品を直す人 |
-| 11. シーケンス図集 | ガイドの操作ごと、攻撃ごとの流れ | 流れを細かく追いたい人 |
-| 12. 判断と課題 | なぜその方式を選んだか。できないこと、まだ確かめていないこと | 全員 |
-| 13. その他 | この設計書の作り方と、その理由 | 設計書を直す人 |
+全部のコンポーネントを、同じWi-Fiにつなぎます。認証はないので、信頼できる人だけが使うWi-Fiの中で使います。
+この形にした理由は、判断と課題の章にあります。
 
-: 章ごとの中身と読む人 \{#tbl-m77\}
+<div class="ccards ccards-links">
+<a class="ccard" href="/architecture/design/security-overview/"><span class="ccard-t"><strong>5. セキュリティー</strong><span class="ccard-k">章の概要</span></span></a>
+<a class="ccard" href="/architecture/design/decisions-overview/"><span class="ccard-t"><strong>13. 判断と課題</strong><span class="ccard-k">章の概要</span></span></a>
+</div>
 
-## 読みたいことから探す
+## コンポーネント
 
-@tbl-c73に、知りたいことごとのページをまとめます。
+全体の構成の各コンポーネントを、3つのまとまりごとに示します。
+中の作りは、コンポーネントの中とESP32の中の章にあります。
 
-| 知りたいこと | ページ |
-|---|---|
-| 部品どうしが、どうつながって話すか | [通信のしくみ](/architecture/design/communication/) |
-| どんなデータが流れているか | [トピックとメッセージ](/architecture/design/topics/) |
-| 2人が同時に操作したらどうなるか | [操作権](/architecture/design/routing/#操作権同時に操縦できるのは1つのブラウザーだけ) |
-| 別のモーターや機器、センサーを使いたい | [関節・走行・センサーの共通の情報](/architecture/design/robot-info/) |
-| 自分のプログラムをつなぎたい | [外部のプログラムの作り方](/architecture/design/external-programs/) |
-| 声やLLMで動かすしくみ | [音声](/architecture/design/speech/)・[LLMとMCP](/architecture/design/llm/) |
-| どんな攻撃を防いでいるか | [セキュリティー](/architecture/design/security/) |
-| ESP32のプログラムを直したい | [ESP32の構成](/architecture/design/esp32/) |
-| 誰が何に使うか、何ができるべきか | [ユースケース](/architecture/design/usecases/)・[機能要件](/architecture/design/functional/)・[非機能要件](/architecture/design/non-functional/) |
-| 動かすのに要る機器と版、選んだ技術 | [環境要件と技術選定](/architecture/design/environment/) |
-| 画面の一覧と中身 | [画面仕様](/architecture/design/screens/) |
-| 起動の順番と、動いているプロセス | [システム起動構成](/architecture/design/startup/) |
-| テスト・書き方・検査の決まり | [テスト方針](/architecture/design/testing/)・[コーディング規約](/architecture/design/coding/)・[静的解析](/architecture/design/static-analysis/) |
-| どの機器で何が動き、どのポートを使うか | [動かす場所の構成](/architecture/design/deployment/) |
-| できないこと、残っている課題 | [制限と残っている課題](/architecture/design/limits/) |
-| 設定の項目と既定値 | [ESP32の設定](/architecture/design/esp32-config/) |
-| ガイドの操作の裏で、何が起きているか | [ガイドの流れ](/architecture/design/guide-flows/) |
+<div class="ccards ccards-links">
+<a class="ccard" href="/architecture/design/inside-overview/"><span class="ccard-t"><strong>9. コンポーネントの中</strong><span class="ccard-k">章の概要</span></span></a>
+<a class="ccard" href="/architecture/design/esp32-overview/"><span class="ccard-t"><strong>10. ESP32の中</strong><span class="ccard-k">章の概要</span></span></a>
+</div>
 
-: 知りたいことごとのページ \{#tbl-c73\}
+### smabo本体（基本機能）
 
-## 言葉
+smaboの基本機能は、smabo-appとsmabo-esp32でできています（@fig-o13）。
+
+![smabo本体のsmabo-appとsmabo-esp32を強調した図。smabo-appはサーバー・顔・スマホのセンサー・LLMのクライアント・画像処理・音声、smabo-esp32はモーターとサーボを動かし、センサーを読む](/images/design/overall_basic.drawio.svg)
+
+: 基本機能を受け持つコンポーネント \{#fig-o13\}
+
+基本の機能（走行・アーム・表情・発話・センサーの表示・設定・カメラ・音声認識・画像処理）は、smabo-appとsmabo-esp32だけで動きます。
+LLMとの会話には、LLMのサービスを足します。
+
+smabo-esp32は、動かせるもの・測れるものをサーバーに知らせます。ESP32以外の機器も、同じ形でつなげます。
+安全の決まり（速さの上限や止める条件）は、サーバーとESP32が持ちます。走行の指令が途切れたら、ESP32が自分で車輪を止めます。
+
+<div class="ccards ccards-links">
+<a class="ccard" href="/architecture/design/features-overview/"><span class="ccard-t"><strong>6. 機能</strong><span class="ccard-k">章の概要</span></span></a>
+<a class="ccard" href="/architecture/design/requirements-overview/"><span class="ccard-t"><strong>2. 要件</strong><span class="ccard-k">章の概要</span></span></a>
+</div>
+
+<div class="ccards">
+<a class="ccard" href="/architecture/design/app/"><span class="ccard-t"><strong>smabo-app</strong><span class="ccard-k">smabo本体・スマホ</span></span><img src="/images/design/screens/app_face.png" alt="smabo-appの顔の画面。目が2つ映っている" loading="lazy" /></a>
+<a class="ccard" href="/architecture/design/esp32/"><span class="ccard-t"><strong>smabo-esp32</strong><span class="ccard-k">smabo本体・ESP32</span></span><img src="/images/esp32_assembly_points.jpg" alt="ロボットの中のESP32・PCA9685・TB6612FNG" loading="lazy" /></a>
+</div>
+
+### 外部ツール
+
+smabo-webを使うと、smaboの設定の変更と、センサーの値の表示や手で動かすなどの基本的な操作を、ブラウザーからできます（@fig-o14）。
+smabo-webの画面は、スマホの中のサーバーが配ります。
+
+![外部ツールのsmabo-webを強調した図。smabo-webは設定・センサーの表示・手で動かすを受け持ち、smabo-appとつながる](/images/design/overall_tool.drawio.svg)
+
+: 外部ツールのsmabo-web \{#fig-o14\}
+
+操縦できるのは、1つの画面だけです。ほかの画面は、引き継ぐまで見るだけになります。画面での操作ごとの流れは、シーケンス図集で追えます。
+
+<div class="ccards ccards-links">
+<a class="ccard" href="/architecture/design/screens-overview/"><span class="ccard-t"><strong>7. 画面</strong><span class="ccard-k">章の概要</span></span></a>
+<a class="ccard" href="/architecture/design/flows-overview/"><span class="ccard-t"><strong>12. シーケンス図集</strong><span class="ccard-k">章の概要</span></span></a>
+</div>
+
+<div class="ccards">
+<a class="ccard" href="/architecture/design/web/"><span class="ccard-t"><strong>smabo-web</strong><span class="ccard-k">外部ツール・ブラウザー</span></span><img src="/images/design/screens/web_drive.png" alt="smabo-webの走行の画面" loading="lazy" /></a>
+</div>
+
+### 機能拡張
+
+smaboは、トピックのやり取りを通じて、機能を足せます（@fig-o15）。
+例はsmabo-rosで、ナビゲーション（Nav2）と動作計画（MoveIt 2）を足します。ほかのプログラムも、同じ方法でつなげます。
+
+![機能拡張のsmabo-ros（任意）を強調した図。smabo-rosはROS 2との連携・Nav2・MoveIt 2を受け持ち、smabo-appとつながる](/images/design/overall_ext.drawio.svg)
+
+: 機能拡張のsmabo-ros \{#fig-o15\}
+
+<div class="ccards ccards-links">
+<a class="ccard" href="/architecture/design/extension-overview/"><span class="ccard-t"><strong>8. 外部のプログラム</strong><span class="ccard-k">章の概要</span></span></a>
+</div>
+
+<div class="ccards">
+<a class="ccard" href="/architecture/design/smabo-ros/"><span class="ccard-t"><strong>smabo-ros</strong><span class="ccard-k">機能拡張・PCかSBC（任意）</span></span><img src="/images/design/screens/ros_nav.png" alt="smabo-rosのNavigationの画面。地図とロボットの位置" loading="lazy" /></a>
+</div>
+
+### 開発用のコンポーネント
+
+ロボットを動かすときには使わず、作るときと試すときに使うコンポーネントです。作るときに守る決まりは、開発の決まりの章にあります。
+
+<div class="ccards ccards-links">
+<a class="ccard" href="/architecture/design/development-overview/"><span class="ccard-t"><strong>11. 開発の決まり</strong><span class="ccard-k">章の概要</span></span></a>
+</div>
+
+<div class="ccards">
+<a class="ccard" href="/architecture/design/sim/"><span class="ccard-t"><strong>smabo-sim</strong><span class="ccard-k">開発用・PC</span></span><img src="/images/design/screens/sim_phone.png" alt="smabo-simのスマホの代わりの画面。目が2つ映っている" loading="lazy" /></a>
+<a class="ccard" href="/architecture/design/components/#smabo-protocol"><span class="ccard-t"><strong>smabo-protocol</strong><span class="ccard-k">開発用</span></span></a>
+<a class="ccard" href="/architecture/design/external-programs/"><span class="ccard-t"><strong>smabo-extension-template</strong><span class="ccard-k">開発用</span></span></a>
+</div>
+
+## 用語集
 
 @tbl-h37に、この設計書で使う言葉をまとめます。
 
 | 言葉 | 意味 |
 |---|---|
+| コンポーネント | smaboを作る、別々に作って動かすプログラム。smabo-app・smabo-web・smabo-esp32・smabo-rosなど |
+| smabo本体 | smabo-appとsmabo-esp32。これだけで基本機能が動く |
+| 外部ツール | ブラウザーから使うsmabo-web。設定・センサーの表示・手で動かす |
+| 機能拡張 | トピックのやり取りで、本体を変えずに機能を足すこと。例はsmabo-ros |
 | サーバー | smabo-appの中で動く中継役（`smabo_hub`、`:9090`）。PCでも動かせる |
 | 外部のプログラム | サーバーに足してつなぐプログラム。例はsmabo-ros |
 | トピック | データの種類ごとの名前（例: 走行の指令は `/cmd_vel`） |
