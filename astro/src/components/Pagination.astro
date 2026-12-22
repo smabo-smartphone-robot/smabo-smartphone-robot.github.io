@@ -1,0 +1,49 @@
+---
+// Bottom of a page. On the design document: the next page as a card with a picture
+// (pagination B); elsewhere Starlight's own.
+import Default from '@astrojs/starlight/components/Pagination.astro';
+import { isDesignPage } from '../designSidebar';
+import { BASE, sectionOf, SECTIONS } from '../designNav';
+const { prev, next } = Astro.locals.starlightRoute.pagination;
+const design = isDesignPage(Astro.url);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const slugOf = (href: string) => href.replace(/^\/en(?=\/)/, '').slice(BASE.length).replace(/\/$/, '');
+const PIC: Record<string, string> = { know: 's4', how: 'sensor', inside: 'joint', ref: 'top' };
+const ns = next ? sectionOf(slugOf(next.href)) : undefined;
+const nchap = next && ns ? ns.chapters.find(([, p]) => p.some(([k]) => k === slugOf(next.href)))?.[0] ?? '' : '';
+---
+{design ? (
+	<nav class="pnext print:hidden" aria-label="前後のページ">
+		{next && ns && (
+			<a class="pnext-card" href={next.href} rel="next">
+				<span class="pnext-tx">
+					<span class="pnext-k">NEXT · {ns.label}</span>
+					<strong>{next.label}</strong>
+					<span class="pnext-sub">{nchap}</span>
+					<span class="pnext-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
+				</span>
+				<span class="pnext-im" aria-hidden="true"><img src={`${base}images/design-home/${PIC[ns.key]}.webp`} alt="" loading="lazy" /></span>
+			</a>
+		)}
+		{prev && <a class="pnext-prev" href={prev.href} rel="prev">← 前のページ: {prev.label}</a>}
+	</nav>
+) : <Default />}
+<style>
+	.pnext { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 2.5rem; }
+	.pnext-card { display: grid; grid-template-columns: 1fr 1.2fr; min-height: 11rem; text-decoration: none; color: var(--sl-color-white); background: var(--core-bg, #fff); border-radius: var(--shell-r, 14px); box-shadow: 0 0 0 1px var(--ring, #ececee); overflow: hidden; transition: transform .5s var(--ease), box-shadow .5s var(--ease); }
+	.pnext-card:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--sl-color-accent) 40%, transparent), 0 18px 40px -22px rgba(40, 30, 120, .35); }
+	.pnext-tx { display: flex; flex-direction: column; gap: 0.15rem; padding: 1.2rem 1.3rem; }
+	.pnext-k { font: 600 0.7rem var(--sl-font-mono); letter-spacing: 0.14em; color: var(--sl-color-accent); }
+	.pnext-tx strong { font-size: 1.35rem; letter-spacing: -0.02em; line-height: 1.35; }
+	.pnext-sub { color: var(--sl-color-gray-3); font-size: 0.85rem; }
+	.pnext-go { margin-top: auto; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 999px; background: var(--sl-color-accent); color: #fff; transition: transform .5s var(--ease); }
+	.pnext-go svg { width: 1.1rem; height: 1.1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+	.pnext-card:hover .pnext-go { transform: translateX(4px); }
+	.pnext-im { position: relative; display: grid; place-items: center; overflow: hidden; background: radial-gradient(120% 90% at 70% 20%, color-mix(in srgb, var(--sl-color-accent) 7%, var(--core-bg, #fff)), color-mix(in srgb, var(--sl-color-gray-6) 40%, var(--core-bg, #fff))); }
+	.pnext-im::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(color-mix(in srgb, var(--sl-color-gray-4) 45%, transparent) 1px, transparent 1px); background-size: 16px 16px; opacity: .5; pointer-events: none; }
+	.pnext-im img { position: relative; z-index: 1; width: 78%; max-width: 18rem; transition: transform .7s var(--ease); }
+	.pnext-card:hover .pnext-im img { transform: scale(1.04) rotate(-1deg); }
+	.pnext-prev { align-self: flex-start; font-size: 0.85rem; color: var(--sl-color-gray-3); text-decoration: none; }
+	.pnext-prev:hover { color: var(--sl-color-accent); }
+	@media (max-width: 32rem) { .pnext-card { grid-template-columns: 1fr; } .pnext-im { order: -1; min-height: 9rem; } }
+</style>

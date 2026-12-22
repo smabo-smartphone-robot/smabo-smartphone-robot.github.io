@@ -4,6 +4,27 @@ description: "smaboがどう動くかを、全体の形から部品の中身ま�
 ---
 
 import FlowPlayer from '../../../components/FlowPlayer.astro';
+import PurposePaths from '../../../components/PurposePaths.astro';
+import SmaboMap from '../../../components/SmaboMap.astro';
+
+<div class="dhero shell">
+<div class="dhero-text">
+<p class="dhero-kicker"><span class="eyebrow">smaboの設計書</span></p>
+<p class="dhero-title">スマホが頭脳の、小さなロボット</p>
+<p class="dhero-sub">スマホのsmabo-appの中でサーバーが動き、ほかの部品は全部そこにつながります。この設計書は、その作りを全体から部品の中まで説明します。</p>
+</div>
+<img src="/images/arm_complete.webp" alt="アームを付けたsmabo。スマホの画面に目が映っている" />
+</div>
+
+## 何をしに来ましたか
+
+目的を選ぶと、読む順にページが並びます。
+
+<PurposePaths />
+
+## 全体の地図
+
+<SmaboMap />
 
 smaboは、スマホを頭脳にした小さなロボットです。スマホの **smabo-app** の中で**サーバー**が動き、ほかの部品は全部そこにつながります。
 指令とデータは必ずサーバーを通るので、部品はサーバーの場所だけを知っていれば動きます（カメラの映像だけは、スマホから画面へ直接送ります）。
