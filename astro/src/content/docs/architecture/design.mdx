@@ -31,17 +31,17 @@ smaboは、スマホを頭脳にした小さなロボットです。スマホの
 
 @fig-o11に、コンポーネントと、それぞれが動く場所を示します。
 
-![smaboの絵。スマホにsmabo-app、ロボットの中のESP32にsmabo-esp32が入る。smabo-webはPCかタブレットのブラウザー、smabo-ros（任意）はPCかSBCで動く](/images/design/overall_look.drawio.svg)
+![smaboの絵。スマホにsmabo-app、ロボットの中のマイコンにsmabo-mcuが入る。smabo-webはPCかタブレットのブラウザー、smabo-ros（任意）はPCかSBCで動く](/images/design/overall_look.drawio.svg)
 
 : コンポーネントと、動く場所 \{#fig-o11\}
 
 @fig-o12に、コンポーネントを3つのまとまりに分けて示します。
 
-![smabo本体はsmabo-appとsmabo-esp32。外部ツールのsmabo-webと、機能拡張のsmabo-ros（任意）は、smabo-appとつながる。LLMのサービス（任意）へは、smabo-appからつなぐ](/images/design/overall_blocks.drawio.svg)
+![smabo本体はsmabo-appとsmabo-mcu。外部ツールのsmabo-webと、機能拡張のsmabo-ros（任意）は、smabo-appとつながる。LLMのサービス（任意）へは、smabo-appからつなぐ](/images/design/overall_blocks.drawio.svg)
 
 : 本体・外部ツール・機能拡張 \{#fig-o12\}
 
-- **smabo本体**: smabo-appとsmabo-esp32。これだけで基本機能が動く。
+- **smabo本体**: smabo-appとsmabo-mcu。これだけで基本機能が動く。
 - **外部ツール**: smabo-web。画面はスマホの中のサーバーが配るので、ブラウザーで開くだけで使える。
 - **機能拡張**: smabo-rosなど。使うときだけ足す。
 
@@ -62,26 +62,26 @@ smaboは、スマホを頭脳にした小さなロボットです。スマホの
 ## コンポーネント
 
 全体の構成の各コンポーネントを、3つのまとまりごとに示します。
-中の作りは、コンポーネントの中とESP32の中の章にあります。
+中の作りは、コンポーネントの中とマイコンの中の章にあります。
 
 <div class="ccards ccards-links">
 <a class="ccard" href="/architecture/design/inside-overview/"><span class="ccard-t"><strong>9. コンポーネントの中</strong><span class="ccard-k">章の概要</span></span></a>
-<a class="ccard" href="/architecture/design/esp32-overview/"><span class="ccard-t"><strong>10. ESP32の中</strong><span class="ccard-k">章の概要</span></span></a>
+<a class="ccard" href="/architecture/design/mcu-overview/"><span class="ccard-t"><strong>10. マイコンの中</strong><span class="ccard-k">章の概要</span></span></a>
 </div>
 
 ### smabo本体（基本機能）
 
-smaboの基本機能は、smabo-appとsmabo-esp32でできています（@fig-o13）。
+smaboの基本機能は、smabo-appとsmabo-mcuでできています（@fig-o13）。
 
-![smabo本体のsmabo-appとsmabo-esp32を強調した図。smabo-appはサーバー・顔・スマホのセンサー・LLMのクライアント・画像処理・音声、smabo-esp32はモーターとサーボを動かし、センサーを読む](/images/design/overall_basic.drawio.svg)
+![smabo本体のsmabo-appとsmabo-mcuを強調した図。smabo-appはサーバー・顔・スマホのセンサー・LLMのクライアント・画像処理・音声、smabo-mcuはモーターとサーボを動かし、センサーを読む](/images/design/overall_basic.drawio.svg)
 
 : 基本機能を受け持つコンポーネント \{#fig-o13\}
 
-基本の機能（走行・アーム・表情・発話・センサーの表示・設定・カメラ・音声認識・画像処理）は、smabo-appとsmabo-esp32だけで動きます。
+基本の機能（走行・アーム・表情・発話・センサーの表示・設定・カメラ・音声認識・画像処理）は、smabo-appとsmabo-mcuだけで動きます。
 LLMとの会話には、LLMのサービスを足します。
 
-smabo-esp32は、動かせるもの・測れるものをサーバーに知らせます。ESP32以外の機器も、同じ形でつなげます。
-安全の決まり（速さの上限や止める条件）は、サーバーとESP32が持ちます。走行の指令が途切れたら、ESP32が自分で車輪を止めます。
+smabo-mcuは、動かせるもの・測れるものをサーバーに知らせます。マイコン以外の機器も、同じ形でつなげます。
+安全の決まり（速さの上限や止める条件）は、サーバーとマイコンが持ちます。走行の指令が途切れたら、マイコンが自分で車輪を止めます。
 
 <div class="ccards ccards-links">
 <a class="ccard" href="/architecture/design/features-overview/"><span class="ccard-t"><strong>6. 機能</strong><span class="ccard-k">章の概要</span></span></a>
@@ -90,7 +90,7 @@ smabo-esp32は、動かせるもの・測れるものをサーバーに知らせ
 
 <div class="ccards">
 <a class="ccard" href="/architecture/design/app/"><span class="ccard-t"><strong>smabo-app</strong><span class="ccard-k">smabo本体・スマホ</span></span><img src="/images/design/screens/app_face.png" alt="smabo-appの顔の画面。目が2つ映っている" loading="lazy" /></a>
-<a class="ccard" href="/architecture/design/esp32/"><span class="ccard-t"><strong>smabo-esp32</strong><span class="ccard-k">smabo本体・ESP32</span></span><img src="/images/esp32_assembly_points.jpg" alt="ロボットの中のESP32・PCA9685・TB6612FNG" loading="lazy" /></a>
+<a class="ccard" href="/architecture/design/mcu/"><span class="ccard-t"><strong>smabo-mcu</strong><span class="ccard-k">smabo本体・マイコン</span></span><img src="/images/mcu_assembly_points.jpg" alt="ロボットの中のマイコン・PCA9685・TB6612FNG" loading="lazy" /></a>
 </div>
 
 ### 外部ツール
@@ -150,16 +150,16 @@ smaboは、トピックのやり取りを通じて、機能を足せます（@fi
 
 | 言葉 | 意味 |
 |---|---|
-| コンポーネント | smaboを作る、別々に作って動かすプログラム。smabo-app・smabo-web・smabo-esp32・smabo-rosなど |
-| smabo本体 | smabo-appとsmabo-esp32。これだけで基本機能が動く |
+| コンポーネント | smaboを作る、別々に作って動かすプログラム。smabo-app・smabo-web・smabo-mcu・smabo-rosなど |
+| smabo本体 | smabo-appとsmabo-mcu。これだけで基本機能が動く |
 | 外部ツール | ブラウザーから使うsmabo-web。設定・センサーの表示・手で動かす |
 | 機能拡張 | トピックのやり取りで、本体を変えずに機能を足すこと。例はsmabo-ros |
-| サーバー | smabo-appの中で動く中継役（`smabo_hub`、`:9090`）。PCでも動かせる |
+| サーバー | smabo-appの中で動く中継役（`smabo_server`、`:9090`）。PCでも動かせる |
 | 外部のプログラム | サーバーに足してつなぐプログラム。例はsmabo-ros |
 | トピック | データの種類ごとの名前（例: 走行の指令は `/cmd_vel`） |
-| ロボットの機器 | 自分が動かせるもの・測れるものを、サーバーに知らせたプログラム。例はsmabo-esp32。短く「機器」とも書く |
+| ロボットの機器 | 自分が動かせるもの・測れるものを、サーバーに知らせたプログラム。例はsmabo-mcu。短く「機器」とも書く |
 | 操作権 | ロボットを操縦できる、ただ1つの画面（ブラウザー）の権利 |
-| デッドマン | 指令が途絶えたら、ESP32が自分で車輪を止めるしくみ |
+| デッドマン | 指令が途絶えたら、マイコンが自分で車輪を止めるしくみ |
 
 : この設計書で使う言葉 \{#tbl-h37\}
 
@@ -169,7 +169,7 @@ smaboは、トピックのやり取りを通じて、機能を足せます（@fi
 
 | 項目 | 内容 |
 |---|---|
-| 対象 | smabo-app・smabo-web・smabo-esp32・smabo-ros・smabo-sim・smabo-protocol・smabo-extension-template |
+| 対象 | smabo-app・smabo-web・smabo-mcu・smabo-ros・smabo-sim・smabo-protocol・smabo-extension-template |
 | 通信プロトコル | rosbridge v2.0互換のWebSocket JSON（プロトコル7） |
 | 設定 | 各機器のREST API。smabo-webからは、サーバーの `/devices/…` を通る |
 | 認証 | なし（家などのLANの中で使う前提。ペアリングやパスワードはない） |

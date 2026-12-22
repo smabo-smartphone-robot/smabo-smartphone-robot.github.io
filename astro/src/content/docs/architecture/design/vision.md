@@ -34,15 +34,15 @@ description: "カメラに写ったものを見つけ、目・首・車輪で追
 sequenceDiagram
     participant app as smabo-app
     participant web as smabo-web
-    participant esp32 as smabo-esp32
+    participant mcu as smabo-mcu
 
     web-&gt;&gt;app: /vision/config/set（mode/color/speak/behaviors/capture_fps …）
     Note over app: カメラの静止画を取り出し、isolateで検出（aruco/color/face/qr）
     app-&gt;&gt;web: /vision/detections（Detection2DArray）・/vision/markers（String）
     Note over app: 最大面積の検出 → 方向に変換 → 各policy
     Note over app: 目を向ける（アプリの中で /robot_face/look_at）
-    app-&gt;&gt;esp32: /joint_trajectory（首を向ける）
-    app-&gt;&gt;esp32: /cmd_vel（台車で追従）
+    app-&gt;&gt;mcu: /joint_trajectory（首を向ける）
+    app-&gt;&gt;mcu: /cmd_vel（台車で追従）
     Note over app: AR/QR文字列の発話（任意）
     app-&gt;&gt;web: カメラ映像（WebRTC、プレビューON時のみ）
 </pre>

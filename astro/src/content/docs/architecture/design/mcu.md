@@ -1,6 +1,6 @@
 ---
-title: "ESP32の構成"
-description: "ESP32で動くプログラム（smabo-esp32）の、ファイル・タスク・クラスの作りです。"
+title: "マイコンの構成"
+description: "マイコンで動くプログラム（smabo-mcu）の、ファイル・タスク・クラスの作りです。"
 ---
 
 <div class="points">
@@ -9,7 +9,7 @@ description: "ESP32で動くプログラム（smabo-esp32）の、ファイル�
 
 - ピンやI2Cをさわるのはドライバーだけ。部品を変えても、ほかは変えなくてよい。
 - 機能ごとに別のタスクで動き、1つずつ止めたり作り直したりできる。
-- 既定値は `config.py` の `DEFAULTS` の1か所だけ。
+- 既定値は `config.py` の `DEFAULTS` の1か所だけ。ボードによる既定のピンだけは `board_<名前>.py` に置く。
 
 </div>
 
@@ -21,14 +21,19 @@ description: "ESP32で動くプログラム（smabo-esp32）の、ファイル�
 - **つなぐ先**: `ws://<server-host>:<port>`（既定 `smabo-app.local:9090`）
 - **受け取るもの**: 制御指令（smabo-web → サーバー経由）
 - **送るもの**: ホイール速度・関節角・LiDAR
-- **設定とモード**: ESP32自身のREST API（`:80`）で受ける
+- **設定とモード**: マイコン自身のREST API（`:80`）で受ける
 
 ## モジュール
 
 ```
-smabo-esp32/
+smabo-mcu/
 ├── main.py              # 起動エントリー・asyncio イベントループ
 ├── config.py            # 永続設定（RAM + config.json）・DEFAULTS
+├── config_rules.py      # 設定の決まり（再起動が要る変更か・Wi-Fi のパスワードを返さない）
+├── board.py             # ボードの違いの窓口。sys.platform で board_<名前>.py を選ぶ
+├── board_esp32.py       # マイコンの既定のピン（I2C・モーター・エンコーダー・LiDAR）と Wi-Fi の電波の設定
+├── board_example.py     # ほかのマイコンのボードのひな形（board_<sys.platform>.py にコピーして使う。今対応しているのはマイコンだけ）
+├── compat.py            # MicroPython と PC の Python（テスト）の違い（asyncio・時刻）と共通の小さな関数
 ├── wifi_manager.py      # Wi-Fi 接続・自動再接続
 ├── improv.py            # Bluetooth LE での Wi-Fi 設定（Improv Wi-Fi）。Wi-Fi につながらないときだけ
 ├── ws_client.py         # RFC 6455 WebSocket クライアント（サーバーへ接続・自動再接続・送信キュー）
@@ -37,13 +42,15 @@ smabo-esp32/
 ├── protocol_gen.py      # トピック表とプロトコル番号（smabo-protocol の gen.py が生成。手で編集しない）
 ├── http_server.py       # 設定とモードの REST API（GET/POST /config、POST /mode、GET /status）
 ├── robot.py             # オーケストレーター（サブシステムとモードの管理・受信の振り分け）
+├── tasks.py             # 名前付きの asyncio のタスク（起動・名前での停止）
 ├── servo_controller.py  # JointGroup（全サーボ共通。軌道・速さの上限・角度の範囲）
 ├── drivers.py           # 設定に書いた名前の部品のドライバーを読み込む
 ├── servo_bank.py        # 使うサーボのドライバーをまとめる（関節ごとに別のドライバーも使える）
 ├── servo_pca9685.py     # サーボのドライバー: 角度 → PCA9685 のパルス
 ├── pca9685.py           # PCA9685 のチップの制御（I2C）
 ├── random_motion.py     # グループ単位のランダム動作（タイミンググループ管理）
-├── dc_motors.py         # 差動駆動（cmd_vel・車輪の速度制御・デッドマン停止）
+├── dc_motors.py         # 車輪の走行（cmd_vel・車輪の速度制御・デッドマン停止）。車輪の計算は drive_<名前>.py
+├── drive_diff.py        # 差動 2 輪の運動学（体の速度 ↔ 左右の車輪の速度）。今対応している台車はこれだけ。ほかの台車のひな形も兼ねる
 ├── motor_tb6612.py      # モーターのドライバー: デューティー → TB6612FNG のピン
 ├── encoder_irq.py       # エンコーダーのドライバー: GPIO 割り込みによるカウント
 ├── wheel_publisher.py   # エンコーダー → ホイール速度（/wheel_vels）送信と速度制御への入力
@@ -66,7 +73,7 @@ smabo-esp32/
 
 モジュールのつながり（矢印は「呼び出す・使う」）は@fig-m76のとおりです。
 
-![main.pyがwifi_manager・improv・config・ws_client・http_server・servo_bank・robotを使う。robotはserver_link・servo_controller・random_motion・dc_motors・wheel_publisher・lidar_ld06を動かす。その下に部品ごとのドライバーがある](/images/design/esp32_modules.drawio.svg)
+![main.pyがwifi_manager・improv・config・ws_client・http_server・servo_bank・robotを使う。wifi_managerとconfigはboardでマイコンごとの値を読む。robotはtasks・config_rules・driversを使い、server_link・servo_controller・random_motion・dc_motors・wheel_publisher・lidar_ld06を動かす。その下に部品ごとのドライバー（dc_motorsの下はmotor_tb6612とdrive_diff）がある](/images/design/mcu_modules.drawio.svg)
 
 : モジュール {#fig-m76}
 
@@ -77,18 +84,19 @@ smabo-esp32/
 
 @fig-m27に、分担の決まりを示します。
 
-![制御（dc_motors・servo_controller・wheel_publisher・robot・sensors）は、部品が変わっても同じ。対象はモーター・サーボ・エンコーダー・LiDAR・距離センサー。その下のドライバー（motor_tb6612・servo_pca9685・encoder_irq・lidar_ld06・sensor_〇〇）だけが部品に合わせて替わり、設定の名前で選ばれる](/images/design/esp32_layers.drawio.svg)
+![制御（dc_motors・servo_controller・wheel_publisher・robot・sensors・configとwifi_manager）は、部品が変わっても同じ。対象はモーター・台車の形・サーボ・エンコーダー・LiDAR・距離センサー・マイコン。その下のドライバー（motor_tb6612・drive_diff・servo_pca9685・encoder_irq・lidar_ld06・sensor_〇〇・board_esp32）だけが部品に合わせて替わり、設定の名前かマイコンの種類で選ばれる](/images/design/mcu_layers.drawio.svg)
 
 : 分担の決まり {#fig-m27}
 
 - **共通化ポイント**: 首・ハンド・アームを含む全サーボを `servo_group`（`JointGroup` の単一インスタンス）で管理する。 ランダム動作のグループ分けは `RandomMotion` が担い、`JointGroup` 自体はグループを意識しない。
 - **部品をさわる所の分担**: ピンやI2Cを直接さわるのは、ドライバー（`motor_tb6612.py`・`servo_pca9685.py`・`encoder_irq.py`）だけ。 速度制御・停止・軌道・角度の範囲は `dc_motors.py`・`servo_controller.py` が受け持つので、部品が変わっても同じ。
 - **部品を変える**: ドライバーは設定の `dc.driver`・`servos.driver`（関節ごとにも書ける）・`encoder.driver`・`lidar.driver` の名前で選ぶ。`drivers.py` が `motor_<名前>.py` のようなファイルだけを読み込む。ひな形は `*_example.py`。
+- **台車を変える**: 体の速度と車輪の速度の計算（運動学）は、設定の`dc.drive`の名前で`drive_<名前>.py`を選ぶ。今あるのは差動2輪の`drive_diff.py`だけで、ほかの台車はこれを写して足す。左右2輪でない台車は`/wheel_vels`を送れないので、自分で`/odom`を送る。
 - **ドライバーが動かないとき**: 止めるのはその部品だけ。 モーターは片方でも動かなければ両方を止め、速度制御中にエンコーダーが読めなくなったら走るのを止める。
 - **角度を読めるサーボ**: ドライバーに `read()` があれば、`/joint_states` に実際の角度を出し、`/joint_info` のその関節に `reads_position: true` を付ける。サーバーは、指令した角度ではなく測った角度として扱う。
 - **サーバーとの通信の分担**: `WSClient` はWebSocketの接続・再接続・送信キューだけを持ち、 どのトピックをどの形で送るか（ハンドシェイク、notice）は `ServerLink` が持つ。 トピック表はsmabo-protocolから生成した `protocol_gen.py` を使う。
-- **共通の情報**: 関節・走行・距離センサーの情報は、設定から `robot_info.py` が共通の形（rad・m・秒）で作る。サーバーやほかのプログラムは、ESP32の設定の形を知らない。
-- **オドメトリーの分担**: ESP32はエンコーダーから算出したホイール速度（`/wheel_vels`）を送るだけ。x/y/θ への積分と `nav_msgs/Odometry` の生成はサーバー（smabo-app）側で行う（IMU/GPSと融合できるようにするため）。
+- **共通の情報**: 関節・走行・距離センサーの情報は、設定から `robot_info.py` が共通の形（rad・m・秒）で作る。サーバーやほかのプログラムは、マイコンの設定の形を知らない。
+- **オドメトリーの分担**: マイコンはエンコーダーから算出したホイール速度（`/wheel_vels`）を送るだけ。x/y/θ への積分と `nav_msgs/Odometry` の生成はサーバー（smabo-app）側で行う（IMU/GPSと融合できるようにするため）。
 - **サーバーの名前を探す**: サーバーの名前（`smabo-app.local`）は別スレッドで探す。 スマホが見つからないときは1回に約12秒かかりますが、その間もREST APIなどほかのタスクは止まらない。
 
 ## 動いているタスク
@@ -96,7 +104,7 @@ smabo-esp32/
 起動後にasyncio上で動作するタスクの一覧です。サブシステムのタスクは `Robot._tasks` で名前管理され、
 モード変更や設定変更のときに個別にキャンセル・再生成されます（@fig-f64）。
 
-![servosでservo_follower・servo_persist・random_*・joint_statesのタスクが動く。dc_driveでdrive_wd、encoder_driveでdrive_wdとodom、lidarでscanが動く](/images/design/esp32_tasks.drawio.svg)
+![servosでservo_follower・servo_persist・random_*・joint_statesのタスクが動く。dc_driveでdrive_wd、encoder_driveでdrive_wdとodom、lidarでscanが動く](/images/design/mcu_tasks.drawio.svg)
 
 : サブシステムごとのタスク {#fig-f64}
 
@@ -108,7 +116,7 @@ smabo-esp32/
 | `servo_persist` | `Robot._persist_angles_task()` | 関節角を2秒ごとに `last_angle` として保存（0.5° 以上動いたときだけ） | `modes.servos = true` |
 | `random_<name>` | `RandomMotion.run_group(name)` | グループ単位のランダムタイマー（グループ数分起動） | `modes.servos = true` |
 | `joint_states` | `Robot._joint_states_task()` | `/joint_states` 送信（MoveIt2連携用） | `modes.servos = true` |
-| `drive_wd` | `DiffDrive.watchdog_task()` | cmd_velデッドマン監視（100 ms周期） | `dc_drive` or `encoder_drive` |
+| `drive_wd` | `WheelDrive.watchdog_task()` | cmd_velデッドマン監視（100 ms周期） | `dc_drive` or `encoder_drive` |
 | `odom` | `WheelPublisher.run()` | エンコーダー読み取り・速度制御への入力・`/wheel_vels` 送信 | `modes.encoder_drive = true` |
 | `scan` | `Ld06.run()` | LiDARのUART読み取り・1回転ごとの `/scan` 送信 | `modes.lidar = true` |
 | `range_<name>` | `RangeSensor.run()` | 距離センサーの読み取りと `/range` 送信（センサーの数だけ） | 設定の `sensors` にあり、`enabled` が `false` でない |
@@ -182,7 +190,7 @@ classDiagram
         +link : ServerLink
         +servo_group   : JointGroup
         +random_motion : RandomMotion
-        +drive     : DiffDrive
+        +drive     : WheelDrive
         +encoders  : tuple
         +wheel_pub : WheelPublisher
         +lidar     : Ld06
@@ -232,16 +240,23 @@ classDiagram
         +run_group(group_name) async
     }
 
-    class DiffDrive {
+    class WheelDrive {
         +closed_loop : bool
-        +left  : _Motor
-        +right : _Motor
+        +kin : Kinematics
+        +wheels : list~_Motor~
         +set_closed_loop(on)
         +set_cmd_vel(linear_x, angular_z)
-        +update_speed(meas_l, meas_r, dt)
+        +update_speed(*speeds, dt)
         +stop()
         +watchdog_task() async
         -_full_duty_speed() float
+    }
+
+    class Kinematics {
+        +WHEELS : tuple
+        +wheels(vx, wz) tuple
+        +body(speeds) tuple
+        +full_speed() float
     }
 
     class _Motor {
@@ -277,18 +292,19 @@ classDiagram
     Robot --&gt; Servos         : 参照
     Robot "1" *-- "0..1" JointGroup   : servo_group
     Robot "1" *-- "0..1" RandomMotion
-    Robot "1" *-- "0..1" DiffDrive
+    Robot "1" *-- "0..1" WheelDrive
     Robot "1" *-- "0..1" WheelPublisher
     Robot "1" *-- "0..1" Ld06
     JointGroup   --&gt; Servos     : 角度を書く
     Servos       --&gt; PCA9685    : PWM出力
     RandomMotion --&gt; JointGroup : 角度指令
     RandomMotion --&gt; Config     : 参照（毎ループ読み直し）
-    DiffDrive "1" *-- "2" _Motor : left / right
+    WheelDrive "1" *-- "1" Kinematics : dc.drive（diff）
+    WheelDrive "1" *-- "2" _Motor : WHEELS（left / right）
     _Motor --&gt; Motors : 左右それぞれのdrive(duty) / stop(brake)
     WheelPublisher --&gt; Encoder : カウント読み取り
-    WheelPublisher --&gt; DiffDrive   : update_speed（実測速度）
-    DiffDrive --&gt; Config        : 参照（毎回読み直し）
+    WheelPublisher --&gt; WheelDrive   : update_speed（実測速度）
+    WheelDrive --&gt; Config        : 参照（毎回読み直し）
 </pre>
 
 : クラス図 {#fig-h15}
@@ -297,7 +313,7 @@ classDiagram
 
 続きのページは、次のとおりです。
 
-- [ESP32 の動き](/architecture/design/esp32-flows/): 起動・走行・サーボなどのシーケンス図
-- [ESP32 の通信](/architecture/design/esp32-protocol/): トピックとREST API
-- [ESP32 の設定](/architecture/design/esp32-config/): 項目と、変えたときの反映
-- [ESP32 のハードウェア](/architecture/design/esp32-hardware/): ピンと配線
+- [マイコンの動き](/architecture/design/mcu-flows/): 起動・走行・サーボなどのシーケンス図
+- [マイコンの通信](/architecture/design/mcu-protocol/): トピックとREST API
+- [マイコンの設定](/architecture/design/mcu-config/): 項目と、変えたときの反映
+- [マイコンのハードウェア](/architecture/design/mcu-hardware/): ピンと配線

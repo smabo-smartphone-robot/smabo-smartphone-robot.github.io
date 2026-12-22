@@ -1,6 +1,6 @@
 ---
 title: "ナビゲーション"
-description: "必要な構成：smabo-app + smabo-esp32 + smabo-ros"
+description: "必要な構成：smabo-app + smabo-mcu + smabo-ros"
 ---
 
 
@@ -31,8 +31,8 @@ description: "必要な構成：smabo-app + smabo-esp32 + smabo-ros"
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["手動の速度指令"]},{"from":"ros","to":"app","transport":"ws","lines":["速度指令"]},{"from":"app","to":"esp32","transport":"ws","lines":["速度指令"]},{"from":"esp32","to":"app","transport":"ws","lines":["LiDAR値","車輪の速度"]},{"from":"app","to":"ros","transport":"ws","lines":["LiDAR値","車輪の速度"]}]' data-active="ros,app,esp32"
-       aria-label="smabo システム構成図（smabo-ros・smabo-app・smabo-esp32 をハイライト）"></svg>
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["手動の速度指令"]},{"from":"ros","to":"app","transport":"ws","lines":["速度指令"]},{"from":"app","to":"mcu","transport":"ws","lines":["速度指令"]},{"from":"mcu","to":"app","transport":"ws","lines":["LiDAR値","車輪の速度"]},{"from":"app","to":"ros","transport":"ws","lines":["LiDAR値","車輪の速度"]}]' data-active="ros,app,mcu"
+       aria-label="smabo システム構成図（smabo-ros・smabo-app・smabo-mcu をハイライト）"></svg>
 </div>
 
 
@@ -90,7 +90,7 @@ description: "必要な構成：smabo-app + smabo-esp32 + smabo-ros"
 :::caution[ブレッドボードの+極について]
 SAD101購入時についていた、<strong class="red">+極のジャンプワイヤーは必ず外してください</strong>。
 ついたままだと、<strong class="red">ESP32, アクチュエータが破損する</strong>可能性があります。
-![ブレッドボード中央のジャンプワイヤーを外す](/images/esp32_breadboard_remove_jumper.png)
+![ブレッドボード中央のジャンプワイヤーを外す](/images/mcu_breadboard_remove_jumper.png)
 :::
 
 <br>
@@ -172,7 +172,7 @@ ESP32-DevKitC（config.esp32-classic.jsonに記載のデフォルト設定の場
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-web---esp32の接続確認,smabo-rosの起動,smabo-rosの操作画面を開く,smabo-app---外部端末smabo-rosの接続確認">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認,smabo-rosの起動,smabo-rosの操作画面を開く,smabo-app---外部端末smabo-rosの接続確認">こちらの起動手順</a>」の内容を実行してください。
 
 <br>
 

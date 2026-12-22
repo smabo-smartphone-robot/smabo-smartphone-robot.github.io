@@ -7,7 +7,7 @@ description: "LLMと会話し、LLMの判断でロボットを動かすしくみ
 
 **要旨**
 
-- LLMが決めるのは「何をするか」だけ。速さの上限や止まる条件は、サーバーとESP32が守る。
+- LLMが決めるのは「何をするか」だけ。速さの上限や止まる条件は、サーバーとマイコンが守る。
 - 体を動かす・カメラを見る・位置を知るツールは、許可するまで使えない。
 - 外のLLMアプリも、MCPで同じツールを使える。
 
@@ -15,8 +15,8 @@ description: "LLMと会話し、LLMの判断でロボットを動かすしくみ
 
 ## しくみ
 
-LLMを使うための部品は、サーバー（`smabo_hub` の `llm/`）にあります。スマホの中のサーバーでも、PCで `dart run smabo_hub` したサーバーでも同じです。
-LLMが決めるのは「何をするか」だけで、動かし方・速さの上限・止める条件は、サーバーとESP32が持ちます（@fig-f41）。
+LLMを使うための部品は、サーバー（`smabo_server` の `llm/`）にあります。スマホの中のサーバーでも、PCで `dart run smabo_server` したサーバーでも同じです。
+LLMが決めるのは「何をするか」だけで、動かし方・速さの上限・止める条件は、サーバーとマイコンが持ちます（@fig-f41）。
 
 ![声と文字は会話ホスト（agent.dart）へ、外のAIアプリはMCPサーバー（mcp.dart）へ届く。どちらもツールの層（tools.dart）を通してsmabo-app・ロボットを動かす機器・外部のプログラムを使う。会話ホストはLLMのサービスとHTTPで話す](/images/design/llm_structure.drawio.svg)
 
@@ -74,7 +74,7 @@ sequenceDiagram
     participant app as smabo-app（顔・声）
     participant srv asサーバー（会話ホスト・ツールの層）
     participant llm as LLMのサービス
-    participant dev as ESP32
+    participant dev as smabo-mcu
 
     app-&gt;&gt;srv: /speech_to_text「30センチ前に進んで」
     srv-&gt;&gt;llm: 会話の履歴とツールの一覧
@@ -115,7 +115,7 @@ LLMが何を頼んでも、次の決まりはサーバーが守ります（@tbl-
 
 - `move` は、LiDARか距離センサーがあれば障害物の手前で止まります（[距離センサーと障害物](/architecture/design/robot-info/#距離センサーと障害物range-sensor_info)）。よけて進むことはしません。
 - `turn`・`move_arm` は障害物を見ません。
-- サーバー自体が止まったときは、ESP32のデッドマン（`dc.cmd_timeout`）が走行を止める。
+- サーバー自体が止まったときは、マイコンのデッドマン（`dc.cmd_timeout`）が走行を止める。
 
 ## ツールに許可すること
 

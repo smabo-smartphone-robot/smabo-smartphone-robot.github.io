@@ -1,6 +1,6 @@
 ---
 title: "Encoder Mobile Robot"
-description: "Required setup: smabo-app + smabo-esp32"
+description: "Required setup: smabo-app + smabo-mcu"
 ---
 
 ## Roadmap
@@ -28,8 +28,8 @@ Specifically, you will:
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["Velocity command"]},{"from":"app","to":"esp32","transport":"ws","lines":["Velocity command"]},{"from":"esp32","to":"app","transport":"ws","lines":["Wheel speed"]},{"from":"app","to":"web","transport":"ws","lines":["Odometry"]},{"from":"web","to":"esp32","transport":"rest","lines":["ESP32 config"]}]' data-active="web,app,esp32"
-       aria-label="smabo system diagram (smabo-web, smabo-app and smabo-esp32 highlighted)"></svg>
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["Velocity command"]},{"from":"app","to":"mcu","transport":"ws","lines":["Velocity command"]},{"from":"mcu","to":"app","transport":"ws","lines":["Wheel speed"]},{"from":"app","to":"web","transport":"ws","lines":["Odometry"]},{"from":"web","to":"mcu","transport":"rest","lines":["smabo-mcu config"]}]' data-active="web,app,mcu"
+       aria-label="smabo system diagram (smabo-web, smabo-app and smabo-mcu highlighted)"></svg>
 </div>
 
 
@@ -108,7 +108,7 @@ Next, fix the DG01D-E motors to "DG1D-E\_bottom.stl" using "DG01D-E\_stopper1\_L
 :::caution[About the breadboard + rail]
 Always <strong class="red">remove the + rail jumper wire that came with the SAD101</strong>.
 Leaving it in may <strong class="red">damage the ESP32 and actuators</strong>.
-![Remove the jumper wire from the middle of the breadboard](/images/esp32_breadboard_remove_jumper.png)
+![Remove the jumper wire from the middle of the breadboard](/images/mcu_breadboard_remove_jumper.png)
 :::
 
 <br />
@@ -200,7 +200,7 @@ Check that everything works with the steps below.
 
 ### Startup Procedure
 
-<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-web---esp32の接続確認">Follow the startup procedure here</a>.
+<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認">Follow the startup procedure here</a>.
 
 Then open the 'Config' tab in smabo-web.
 

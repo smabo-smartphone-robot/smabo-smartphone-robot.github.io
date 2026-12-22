@@ -1,6 +1,6 @@
 ---
 title: "エンコーダ付移動ロボット"
-description: "必要な構成：smabo-app + smabo-esp32"
+description: "必要な構成：smabo-app + smabo-mcu"
 ---
 
 ## ロードマップ
@@ -28,8 +28,8 @@ description: "必要な構成：smabo-app + smabo-esp32"
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["速度指令"]},{"from":"app","to":"esp32","transport":"ws","lines":["速度指令"]},{"from":"esp32","to":"app","transport":"ws","lines":["ホイール速度"]},{"from":"app","to":"web","transport":"ws","lines":["オドメトリ"]},{"from":"web","to":"esp32","transport":"rest","lines":["esp32設定変更"]}]' data-active="web,app,esp32"
-       aria-label="smabo システム構成図（smabo-web・smabo-app・smabo-esp32 をハイライト）"></svg>
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["速度指令"]},{"from":"app","to":"mcu","transport":"ws","lines":["速度指令"]},{"from":"mcu","to":"app","transport":"ws","lines":["ホイール速度"]},{"from":"app","to":"web","transport":"ws","lines":["オドメトリ"]},{"from":"web","to":"mcu","transport":"rest","lines":["マイコンの設定変更"]}]' data-active="web,app,mcu"
+       aria-label="smabo システム構成図（smabo-web・smabo-app・smabo-mcu をハイライト）"></svg>
 </div>
 
 
@@ -106,7 +106,7 @@ description: "必要な構成：smabo-app + smabo-esp32"
 :::caution[ブレッドボードの+極について]
 SAD101購入時についていた、<strong class="red">+極のジャンプワイヤーは必ず外してください</strong>。
 ついたままだと、<strong class="red">ESP32, アクチュエータが破損する</strong>可能性があります。
-![ブレッドボード中央のジャンプワイヤーを外す](/images/esp32_breadboard_remove_jumper.png)
+![ブレッドボード中央のジャンプワイヤーを外す](/images/mcu_breadboard_remove_jumper.png)
 :::
 
 <br>
@@ -204,7 +204,7 @@ DG01D-Eのケーブルは、上から
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-web---esp32の接続確認">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認">こちらの起動手順</a>」の内容を実行してください。
 
 その後、smabo-webの「設定（Config）」タブを開いてください。
 

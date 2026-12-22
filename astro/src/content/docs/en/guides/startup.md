@@ -1,6 +1,6 @@
 ---
 title: "Startup Procedure"
-description: "Startup and connection procedures for each component (smabo-app / smabo-web / esp32 / smabo-ros). Referenced from \"Operation\" sections in individual guides."
+description: "Startup and connection procedures for each component (smabo-app / smabo-web / mcu / smabo-ros). Referenced from \"Operation\" sections in individual guides."
 ---
 
 **Connect the smartphone, PC and ESP32 to the "same network" before following the steps below.**
@@ -34,17 +34,17 @@ When you open smabo-web, "Connected to smabo-app" should appear in the bottom-ri
 
 ![Connection status in the bottom-right of smabo-web](/images/web_app_connected_en.png)
 
-## smabo-app <-> esp32 Connection Check
+## smabo-app <-> smabo-mcu Connection Check
 
-"ESP32 connected" should appear at the top of the smabo-app screen.
+In the "smabo-mcu" box at the top of the smabo-app screen, the "WebSocket" lamp should turn green.
 
-!['ESP32 connected' at the top of the smabo-app screen](/images/app_esp32_connected_en.png)
+![The 'WebSocket' lamp turned green in the 'smabo-mcu' box at the top of the smabo-app screen](/images/app_mcu_connected_en.png)
 
-## smabo-web <-> esp32 Connection Check
+## smabo-web <-> smabo-mcu Connection Check
 
-In the "Config" tab, under "ESP32 (smabo-esp32)" > "ESP32 connection check", click the "Ping" button next to "REST (web↔ESP32)". If "OK" is displayed, the connection is working.
+In the "Config" tab, under "Microcontroller (smabo-mcu)" > "smabo-mcu connection check", click the "Ping" button next to "REST (web↔smabo-mcu)". If "OK" is displayed, the connection is working.
 
-![REST connectivity check from smabo-web to ESP32 (OK)](/images/esp32_web_rest_ping_en.png)
+![REST connectivity check from smabo-web to smabo-mcu (OK)](/images/mcu_web_rest_ping_en.png)
 
 ## Launch smabo-ros
 
@@ -55,7 +55,7 @@ cd ~/smabo-ros
 ```
 
 ```bash
-SMABO_HUB_URL=ws://smabo-app.local:9090 docker compose up
+SMABO_SERVER_URL=ws://smabo-app.local:9090 docker compose up
 ```
 
 ## Open smabo-ros's Control Screen

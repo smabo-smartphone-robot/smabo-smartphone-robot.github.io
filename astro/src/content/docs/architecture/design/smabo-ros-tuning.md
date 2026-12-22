@@ -36,8 +36,8 @@ LiDARは1周を約0.1秒かけて測ります。ロボットがその場にと�
 
 | どこで | 何を |
 |---|---|
-| smabo-esp32（`lidar_ld06.py`） | 光線を**測った順**（1周の始まり＝LiDARの生の角度0から）に並べる。時計回りのLiDARでは `angle_increment` が負。`stamp` は1周の始まり、`time_increment = scan_time / bins` |
-| smabo-ros（`hub_bridge` の `clock_sync.py`） | ESP32の時計（起動からのms）をROSの時刻に換算する。受信した時刻をそのまま使わない |
+| smabo-mcu（`lidar_ld06.py`） | 光線を**測った順**（1周の始まり＝LiDARの生の角度0から）に並べる。時計回りのLiDARでは `angle_increment` が負。`stamp` は1周の始まり、`time_increment = scan_time / bins` |
+| smabo-ros（`server_bridge` の `clock_sync.py`） | マイコンの時計（起動からのms）をROSの時刻に換算する。受信した時刻をそのまま使わない |
 
 : 時刻と歪み補正の分担 {#tbl-f3}
 
@@ -46,24 +46,24 @@ LiDARは1周を約0.1秒かけて測ります。ロボットがその場にと�
 <pre class="mermaid">
 sequenceDiagram
     participant L as LiDAR（時計回り）
-    participant E as smabo-esp32
-    participant R as hub_bridge（smabo-app経由）
+    participant E as smabo-mcu
+    participant R as server_bridge（smabo-app経由）
     participant C as Cartographer
 
     Note over L,E: 1周（約0.1秒）：生の角度0° → 359° の順に測る
     L-&gt;&gt;E: 点（UART）
     E-&gt;&gt;E: ranges[i] = 生の角度i° の距離（測った順）
-    E-&gt;&gt;R: /scan（stamp = 1周の始まり[ESP32の時計]、time_increment、scan_time）
+    E-&gt;&gt;R: /scan（stamp = 1周の始まり[マイコンの時計]、time_increment、scan_time）
     Note over E,R: Wi-Fiの遅れ：ふつう数ms、まれに1秒近く
     R-&gt;&gt;R: 時計のずれ = 直近30秒のmin(受信時刻 − (stamp + scan_time))
-    R-&gt;&gt;C: /scan（stamp = ESP32のstamp + 時計のずれ）
+    R-&gt;&gt;C: /scan（stamp = マイコンのstamp + 時計のずれ）
     C-&gt;&gt;C: 光線iの時刻 = stamp + i × time_incrementで姿勢を補間して置き直す
 </pre>
 
 : 1周のスキャンの時刻 {#fig-d55}
 
 - **受信時刻を使わない理由**: 実測では、スキャンの遅れは中央値で数msですが、まとめて届くことがあり、90% 点で50 ms、最大1秒でした。受信時刻を付けると、そのスキャンを「別の向きで測った」ことになる。
-- **時計のずれの求め方**（`ClockSync`）: 直近30秒でいちばん速く届いたメッセージの「受信時刻 − 送信時刻」を時計のずれとする。ESP32の時計の進み方のずれ（数十ppm）は30秒の窓で追従し、ESP32が再起動して時計が0に戻ったら（5秒以上の飛び）推定し直す。実測では、換算後のstampは前のスキャンの終わりと0.2 ms以内でつながった。
+- **時計のずれの求め方**（`ClockSync`）: 直近30秒でいちばん速く届いたメッセージの「受信時刻 − 送信時刻」を時計のずれとする。マイコンの時計の進み方のずれ（数十ppm）は30秒の窓で追従し、マイコンが再起動して時計が0に戻ったら（5秒以上の飛び）推定し直す。実測では、換算後のstampは前のスキャンの終わりと0.2 ms以内でつながった。
 - **シミュレーター**: smabo-simのLiDARは全方向を一瞬で測るので、`time_increment = 0`（補正しない）。
 
 ## スマホIMUの評価（2026-11-22の実測）

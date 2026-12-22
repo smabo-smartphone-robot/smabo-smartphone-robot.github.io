@@ -1,13 +1,13 @@
 ---
 title: "smabo-ros（セットアップ・概要）"
-description: "必要な構成：smabo-app + smabo-esp32 + smabo-ros"
+description: "必要な構成：smabo-app + smabo-mcu + smabo-ros"
 ---
 
 ## ロードマップ
 
 本ページは、以下ロードマップ「smabo-ros」のガイドページです。
 
-また、本ページは「[smabo-esp32](/guides/smabo-esp32/)」のガイドを実施している前提で話を進めます。
+また、本ページは「[smabo-mcu](/guides/smabo-mcu/)」のガイドを実施している前提で話を進めます。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
@@ -31,7 +31,7 @@ ROS2通信を使うことで、以降のガイドで登場する「ナビゲー�
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"app","to":"ros","transport":"ws","lines":["センサ値"]},{"from":"app","to":"ros","transport":"webrtc","lines":["画像"]},{"from":"ros","to":"app","transport":"ws","lines":["制御値"]},{"from":"app","to":"esp32","transport":"ws","lines":["制御値"]},{"from":"esp32","to":"app","transport":"ws","lines":["センサ値"]}]' data-active="ros"
+       data-flows='[{"from":"app","to":"ros","transport":"ws","lines":["センサ値"]},{"from":"app","to":"ros","transport":"webrtc","lines":["画像"]},{"from":"ros","to":"app","transport":"ws","lines":["制御値"]},{"from":"app","to":"mcu","transport":"ws","lines":["制御値"]},{"from":"mcu","to":"app","transport":"ws","lines":["センサ値"]}]' data-active="ros"
        aria-label="smabo システム構成図（smabo-ros は smabo-app のサーバーにつなぐ外部のプログラムの 1 つ）"></svg>
 </div>
 
@@ -41,7 +41,7 @@ smabo-rosの中は、下図のようになっています。
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 540" role="img" data-variant="ros-detail"
-       aria-label="smabo-ros の内部（smabo-app・smabo-esp32 から来るデータを ROS 2 に変換し、ROS2 ノードと Nav2・MoveIt2 などの ROS 2 のツールが ROS 2 で通信する）"></svg>
+       aria-label="smabo-ros の内部（smabo-app・smabo-mcu から来るデータを ROS 2 に変換し、ROS2 ノードと Nav2・MoveIt2 などの ROS 2 のツールが ROS 2 で通信する）"></svg>
 </div>
 
 ## 必要パーツ
@@ -132,7 +132,7 @@ smabo-rosを更新したときは、もう一度`docker compose build`を実行�
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-rosの起動,smabo-rosの操作画面を開く,smabo-app---外部端末smabo-rosの接続確認">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-rosの起動,smabo-rosの操作画面を開く,smabo-app---外部端末smabo-rosの接続確認">こちらの起動手順</a>」の内容を実行してください。
 
 <br />
 

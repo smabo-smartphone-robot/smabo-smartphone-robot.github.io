@@ -1,6 +1,6 @@
 ---
-title: "ESP32の動き"
-description: "起動・走行・サーボ・センサーの、ESP32の中での流れです。"
+title: "マイコンの動き"
+description: "起動・走行・サーボ・センサーの、マイコンの中での流れです。"
 ---
 
 <div class="points">
@@ -8,7 +8,7 @@ description: "起動・走行・サーボ・センサーの、ESP32の中での�
 **要旨**
 
 - 起動すると、Wi-Fi → サーバー → 各機能の順に始まる。
-- 走行の指令が[`dc.cmd_timeout`](/architecture/design/esp32-config/)の間途絶えると、自分で車輪を止める。
+- 走行の指令が[`dc.cmd_timeout`](/architecture/design/mcu-config/)の間途絶えると、自分で車輪を止める。
 - ピンの変更だけは、保存してから再起動する。
 
 </div>
@@ -17,13 +17,13 @@ description: "起動・走行・サーボ・センサーの、ESP32の中での�
 
 以降の図の読み方です。
 
-- `WSClient` はESP32内のWebSocketクライアント層（`ws_client.py`）、`HTTP` は設定のREST API（`http_server.py`）。
-- ESP32と外部（smabo-web / smabo-ros等）のWebSocket通信は、すべてサーバー（smabo-app）を経由する。
+- `WSClient` はマイコン内のWebSocketクライアント層（`ws_client.py`）、`HTTP` は設定のREST API（`http_server.py`）。
+- マイコンと外部（smabo-web / smabo-ros等）のWebSocket通信は、すべてサーバー（smabo-app）を経由する。
   図中で外部アクターから `WSClient` への矢印は、実際にはサーバーが中継したもの。
-- smabo-webから `HTTP` への矢印も、サーバーの `/devices/smabo-esp32/…` が中継したもの。
+- smabo-webから `HTTP` への矢印も、サーバーの `/devices/smabo-mcu/…` が中継したもの。
 
-**ロボットの機器**: ESP32は、つないだあとに `/joint_info`・`/mobile_robot_info`・`/sensor_info` を送ります（サーバーでの扱いは[ロボットの機器](/architecture/design/routing/#ロボットの機器)）。
-トピック名は送るときと受け取るときで同じで、smabo-webが送った `/cmd_vel` は、ESP32にも `/cmd_vel` で届きます。
+**ロボットの機器**: マイコンは、つないだあとに `/joint_info`・`/mobile_robot_info`・`/sensor_info` を送ります（サーバーでの扱いは[ロボットの機器](/architecture/design/routing/#ロボットの機器)）。
+トピック名は送るときと受け取るときで同じで、smabo-webが送った `/cmd_vel` は、マイコンにも `/cmd_vel` で届きます。
 
 ## 起動と接続
 
@@ -61,11 +61,11 @@ sequenceDiagram
 
 ### サーバーへの接続（ハンドシェイク）
 
-ESP32はクライアントとしてサーバー（smabo-app）へ接続しに行きます。接続が切れたら3秒後に再接続します（@fig-e20）。
+マイコンはクライアントとしてサーバー（smabo-app）へ接続しに行きます。接続が切れたら3秒後に再接続します（@fig-e20）。
 
 <pre class="mermaid">
 sequenceDiagram
-    participant WSClient as ESP32 (WSClient)
+    participant WSClient as smabo-mcu (WSClient)
     participant BL as ServerLink / Robot
     participant Srv asサーバー（smabo-app）
 
@@ -96,25 +96,25 @@ sequenceDiagram
     participant Client
     participant WSClient
     participant Robot
-    participant DiffDrive
+    participant WheelDrive
 
     Client-&gt;&gt;WSClient: {"op":"publish","topic":"/cmd_vel",&lt;br/&gt;"msg":{"linear":{"x":0.2},"angular":{"z":0.3}}}
     WSClient-&gt;&gt;Robot: on_message(client, text)
     Robot-&gt;&gt;Robot: _on_publish("/cmd_vel", msg)
-    Robot-&gt;&gt;DiffDrive: set_cmd_vel(0.2, 0.3)
-    DiffDrive-&gt;&gt;DiffDrive: 差動二輪の運動学で、左右の車輪の速さv_l・v_rにする
+    Robot-&gt;&gt;WheelDrive: set_cmd_vel(0.2, 0.3)
+    WheelDrive-&gt;&gt;WheelDrive: 差動二輪の運動学で、左右の車輪の速さv_l・v_rにする
     alt速度制御（encoder_driveかつdc.speed_control）
-        DiffDrive-&gt;&gt;DiffDrive: 目標の車輪速度を更新（止まっていた車輪・逆転する車輪はすぐ動かし始める）
+        WheelDrive-&gt;&gt;WheelDrive: 目標の車輪速度を更新（止まっていた車輪・逆転する車輪はすぐ動かし始める）
     else開ループ（dc_drive）
-        DiffDrive-&gt;&gt;DiffDrive: v_l / v_rをdutyに直す（min_duty・start_dutyを適用）
-        DiffDrive-&gt;&gt;DiffDrive: left.drive(duty_l)、right.drive(duty_r)
+        WheelDrive-&gt;&gt;WheelDrive: v_l / v_rをdutyに直す（min_duty・start_dutyを適用）
+        WheelDrive-&gt;&gt;WheelDrive: left.drive(duty_l)、right.drive(duty_r)
     end
-    Note over DiffDrive: _last_cmd_msを更新
+    Note over WheelDrive: _last_cmd_msを更新
 
     loop 100 msごと (watchdog_task)
-        DiffDrive-&gt;&gt;DiffDrive: 最後のcmd_velからcmd_timeout経過?
+        WheelDrive-&gt;&gt;WheelDrive: 最後のcmd_velからcmd_timeout経過?
         altタイムアウト
-            DiffDrive-&gt;&gt;DiffDrive: stop()（dc.brakeならショートブレーキ）
+            WheelDrive-&gt;&gt;WheelDrive: stop()（dc.brakeならショートブレーキ）
         end
     end
 </pre>
@@ -125,14 +125,14 @@ sequenceDiagram
 
 ### ホイール速度送信ループ（/wheel_vels）と車輪の速度制御
 
-ESP32はエンコーダーのホイール速度を送るだけで、x/y/θ への積分はサーバー（smabo-app）が行います。
+マイコンはエンコーダーのホイール速度を送るだけで、x/y/θ への積分はサーバー（smabo-app）が行います。
 同じ実測値で、`encoder_drive` のときは車輪の速度制御（PI）も回します（@fig-e81）。
 
 <pre class="mermaid">
 sequenceDiagram
     participant Encoder
     participant WheelPublisher
-    participant DiffDrive
+    participant WheelDrive
     participant Robot
     participant Brain asサーバー
 
@@ -140,8 +140,8 @@ sequenceDiagram
         WheelPublisher-&gt;&gt;Encoder: enc_left.read_and_reset()
         WheelPublisher-&gt;&gt;Encoder: enc_right.read_and_reset()
         WheelPublisher-&gt;&gt;WheelPublisher: count → 距離 → 速度 (m/s)、実dtを計測
-        WheelPublisher-&gt;&gt;DiffDrive: update_speed(v_l, v_r, dt)
-        DiffDrive-&gt;&gt;DiffDrive: 車輪ごとにPI制御でdutyを決める
+        WheelPublisher-&gt;&gt;WheelDrive: update_speed(v_l, v_r, dt)
+        WheelDrive-&gt;&gt;WheelDrive: 車輪ごとにPI制御でdutyを決める
         WheelPublisher-&gt;&gt;Robot: publish("/wheel_vels", {left, right, dt})
         Robot-&gt;&gt;Brain: {"op":"publish","topic":"/wheel_vels","msg":{...}}
         Brain-&gt;&gt;Brain: 積分 → /odomを生成・配信（/wheel_velsもwebへ）
@@ -160,11 +160,11 @@ sequenceDiagram
 
 ### ナビゲーション連携（Nav2 + cmd_vel / odom）
 
-ESP32のホイール速度（`/wheel_vels`）とLiDAR（`/scan`）は、次の順でsmabo-rosに届きます。
+マイコンのホイール速度（`/wheel_vels`）とLiDAR（`/scan`）は、次の順でsmabo-rosに届きます。
 
-1. ESP32が `/wheel_vels` と `/scan` を送る。
-2. サーバー（smabo-app）が `/wheel_vels` を積分して `nav_msgs/Odometry`（`/odom`）を作る。covarianceとframe名は、ESP32の `/mobile_robot_info` から付ける。
-3. `hub_bridge` がsmabo-rosに渡す。
+1. マイコンが `/wheel_vels` と `/scan` を送る。
+2. サーバー（smabo-app）が `/wheel_vels` を積分して `nav_msgs/Odometry`（`/odom`）を作る。covarianceとframe名は、マイコンの `/mobile_robot_info` から付ける。
+3. `server_bridge` がsmabo-rosに渡す。
 4. smabo-rosの `odom_node` が `/odom` の時刻をROSの時刻に付け直し、`/odom` と `odom → base_link` のtfを出す。
 
 @fig-c62に、ナビゲーション連携（Nav2 + cmd_vel / odom）を示します。
@@ -172,18 +172,18 @@ ESP32のホイール速度（`/wheel_vels`）とLiDAR（`/scan`）は、次の�
 <pre class="mermaid">
 sequenceDiagram
     participant Web as smabo-rosの操作画面（Navigationタブ）
-    participant ROS as smabo-ros（hub_bridge・rosbridge + Nav2）
-    participant ESP32
+    participant ROS as smabo-ros（server_bridge・rosbridge + Nav2）
+    participant smabo-mcu
 
     Web-&gt;&gt;ROS: 目標位置（rosbridgeに直接）
     Note over ROS: Nav2がパス計画・速度計算
 
     loop Nav2制御ループ
-        ESP32-&gt;&gt;ROS: publish /wheel_vels {left,right,dt}・/scan（サーバー経由。/odomはサーバーが積分）
+        マイコン-&gt;&gt;ROS: publish /wheel_vels {left,right,dt}・/scan（サーバー経由。/odomはサーバーが積分）
         ROS-&gt;&gt;ROS: odom_nodeが /odomの時刻をROSの時刻に → /odom・tf（odom → base_link）
         Note over ROS: /odom・/scanで自己位置を更新（AMCL / SLAM）
-        ROS-&gt;&gt;ESP32: /cmd_vel（Nav2の速度指令）
-        Note over ESP32: DiffDrive.set_cmd_vel() → 速度制御で車輪を回す
+        ROS-&gt;&gt;マイコン: /cmd_vel（Nav2の速度指令）
+        Note over マイコン: WheelDrive.set_cmd_vel() → 速度制御で車輪を回す
     end
 </pre>
 
@@ -313,7 +313,7 @@ sequenceDiagram
 : /joint_states送信ループ {#fig-h57}
 
 > `servos.joint_states_rate = 0` で無効化できます。`modes.servos = false` のときは送信しません。
-> stamp は ESP32 の起動からの時間です。smabo-ros は ROS の時刻に換算して付け直します（`hub_bridge` の `clock_sync.py`）。
+> stamp はマイコンの起動からの時間です。smabo-ros は ROS の時刻に換算して付け直します（`server_bridge` の `clock_sync.py`）。
 
 ## センサー
 
@@ -329,7 +329,7 @@ sequenceDiagram
     participant Brain asサーバー
 
     loop scanタスク
-        LiDAR-&gt;&gt;Ld06: UART（既定230400 bps、LiDARのTX → ESP32のRX）
+        LiDAR-&gt;&gt;Ld06: UART（既定230400 bps、LiDARのTX → マイコンのRX）
         Ld06-&gt;&gt;Ld06: パケットをCRC / チェックサムで確認（LD06形式かYDLIDAR形式かを自動判別）
         Ld06-&gt;&gt;Ld06: 点をlidar.bins個の角度ビンに振り分け（mm、0 = 反射なし）
         alt 1回転分そろった（生の角度が0° を越えた）
@@ -342,7 +342,7 @@ sequenceDiagram
 
 : LiDAR（/scan）{#fig-k20}
 
-> ESP32 のメモリーは少ないので、`/scan` は dict を作らずに JSON の文字列を直接組み立てて送ります。
+> マイコンのメモリーは少ないので、`/scan` は dict を作らずに JSON の文字列を直接組み立てて送ります。
 > パケット処理は `fastpath.py` の native 版を使います（1 秒あたり約 4000 点）。
 >
 > `ranges[i]` は生の角度 i° の距離で、i の順に測っています（`stamp + i × time_increment`）。時計回りの LiDAR では
@@ -377,7 +377,7 @@ sequenceDiagram
 
 : 設定の読み出し {#fig-j79}
 
-> smabo-web は、ESP32 が送る `/config`（設定が変わったとき）を見て、この `GET /config` で読み直します。
+> smabo-web は、マイコンが送る `/config`（設定が変わったとき）を見て、この `GET /config` で読み直します。
 
 ### 設定変更（サブシステム再起動）
 

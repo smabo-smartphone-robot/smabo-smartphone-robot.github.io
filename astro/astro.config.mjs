@@ -106,10 +106,10 @@ export default defineConfig({
 					],
 				},
 				{
-					label: '変形（スマホ+ESP32）',
-					translations: { en: 'Transform (phone + ESP32)' },
+					label: '変形（スマホ+マイコン）',
+					translations: { en: 'Transform (phone + microcontroller)' },
 					items: [
-						{ label: '🔌 smabo-esp32', translations: { en: "🔌 smabo-esp32" }, slug: 'guides/smabo-esp32' },
+						{ label: '🔌 smabo-mcu', translations: { en: "🔌 smabo-mcu" }, slug: 'guides/smabo-mcu' },
 						{ label: '🤏 ハンド', translations: { en: "🤏 Hand" }, slug: 'guides/hand' },
 						{ label: '🔄 首振り', translations: { en: "🔄 Head Rotation" }, slug: 'guides/neck' },
 						{ label: '🚗 移動ロボット', translations: { en: "🚗 Mobile Robot" }, slug: 'guides/mobile' },
@@ -118,8 +118,8 @@ export default defineConfig({
 					],
 				},
 				{
-					label: '機能拡張（スマホ+ESP32+PC/SBC）',
-					translations: { en: 'Extensions (phone + ESP32 + PC/SBC)' },
+					label: '機能拡張（スマホ+マイコン+PC/SBC）',
+					translations: { en: 'Extensions (phone + microcontroller + PC/SBC)' },
 					items: [
 						{ label: '🤖 smabo-ros', translations: { en: "🤖 smabo-ros" }, slug: 'guides/smabo-ros' },
 						{ label: '🗺️ ナビゲーション', translations: { en: "🗺️ Navigation" }, slug: 'guides/nav' },

@@ -8,8 +8,8 @@ description: "smaboの作りで、いくつかの案の中からなぜその方�
 **要旨**
 
 - コンポーネントは全部スマホのサーバーにつなぎ、誰に届くかは受け取る側が決める。
-- ロボットを動かす機器（今はESP32）は変わりうるものとし、共通の処理はサーバーに置く。
-- 安全に関わる上限と止める条件は、LLMではなく、サーバーとESP32が持つ。
+- ロボットを動かす機器（今はマイコン）は変わりうるものとし、共通の処理はサーバーに置く。
+- 安全に関わる上限と止める条件は、LLMではなく、サーバーとマイコンが持つ。
 - 理由の記録がない実装は、最後の「理由の記録がないもの」に並べている。
 
 </div>
@@ -25,10 +25,10 @@ description: "smaboの作りで、いくつかの案の中からなぜその方�
 
 この判断の中身は、次のとおりです。
 
-- **決めたこと**: スマホのアプリ（smabo-app）の中でサーバーを動かし、ESP32・ブラウザー・外部のプログラムは全部そこにつなぐ。
+- **決めたこと**: スマホのアプリ（smabo-app）の中でサーバーを動かし、マイコン・ブラウザー・外部のプログラムは全部そこにつなぐ。
 - **ほかの案**: コンポーネントどうしが直接つなぐ。PCでサーバーを動かす。
 - **理由**:
-  - PCがなくても、スマホとESP32だけで動く。
+  - PCがなくても、スマホとマイコンだけで動く。
   - どのコンポーネントも、スマホのアドレスだけを知っていればよい。
 - **根拠**:
   - 例：スマホを頭脳にするロボットは、OpenBotやRomoなどがある（[IEEE Spectrum](https://spectrum.ieee.org/intel-openbot-robots-smartphones)）。
@@ -38,7 +38,7 @@ description: "smaboの作りで、いくつかの案の中からなぜその方�
 
 @fig-d31に、選んだ形とほかの案を比べて示します。
 
-![選んだ形では、ESP32・ブラウザー・外部のプログラム（任意）がsmabo-app（スマホ）のサーバーにつなぐ。コンポーネントどうしが直接つなぐ案では、スマホ・ESP32・ブラウザーがおたがいにつなぐので、相手のアドレスを全部知る必要がある。PCがサーバーの案では、スマホ・ESP32・ブラウザーがPCにつなぐので、PCがないと動かない](/images/design/connect_options.drawio.svg)
+![選んだ形では、マイコン・ブラウザー・外部のプログラム（任意）がsmabo-app（スマホ）のサーバーにつなぐ。コンポーネントどうしが直接つなぐ案では、スマホ・マイコン・ブラウザーがおたがいにつなぐので、相手のアドレスを全部知る必要がある。PCがサーバーの案では、スマホ・マイコン・ブラウザーがPCにつなぐので、PCがないと動かない](/images/design/connect_options.drawio.svg)
 
 : つなぎ方の3つの案 {#fig-d31}
 
@@ -88,10 +88,10 @@ description: "smaboの作りで、いくつかの案の中からなぜその方�
 この判断の中身は、次のとおりです。
 
 - **決めたこと**: 機器は `/mobile_robot_info`・`/joint_info`・`/sensor_info` で自分の作りを知らせ、動かす側はそれを読む。
-- **ほかの案**: 動かす側が、ESP32の設定を直接読む。
+- **ほかの案**: 動かす側が、マイコンの設定を直接読む。
 - **理由**:
-  - 下側（ESP32）は変わる可能性があるので、上側で共通にする。
-  - ESP32以外の機器も、同じ情報を送れば、ロボットを動かす機器になれる。
+  - 下側（マイコン）は変わる可能性があるので、上側で共通にする。
+  - マイコン以外の機器も、同じ情報を送れば、ロボットを動かす機器になれる。
 - **根拠**:
   - 規格：機器が自分の作りを記述して相手に渡す形は、UPnPの機器の記述（[ISO/IEC 29341](https://www.iso.org/standard/57195.html)）と同じ。
   - 独自：`/joint_info`・`/mobile_robot_info`・`/sensor_info` の中身。
@@ -176,11 +176,11 @@ description: "smaboの作りで、いくつかの案の中からなぜその方�
 - **根拠**: 例：音声認識・会話・読み上げを分け、その間を文字で渡す形は、次と同じ。Home AssistantのAssist（[説明](https://developers.home-assistant.io/docs/voice/pipelines/)）・Rhasspy（[説明](https://github.com/rhasspy/rhasspy3)）・OpenAIの音声エージェントのchained（[説明](https://developers.openai.com/api/docs/guides/voice-agents)）。
 - **詳しく**: [音声](/architecture/design/speech/)。
 
-### 会話ホストとツールの層を分け、上限はサーバーとESP32が持つ
+### 会話ホストとツールの層を分け、上限はサーバーとマイコンが持つ
 
 この判断の中身は、次のとおりです。
 
-- **決めたこと**: LLMが決めるのは「何をするか」だけ。ツールの確かめ・速さの上限・止める条件は、サーバーとESP32が持つ。外のアプリ向けのMCPサーバーは、ツールの層の手前の薄い口にする。体を動かすツールは、既定で使えない。
+- **決めたこと**: LLMが決めるのは「何をするか」だけ。ツールの確かめ・速さの上限・止める条件は、サーバーとマイコンが持つ。外のアプリ向けのMCPサーバーは、ツールの層の手前の薄い口にする。体を動かすツールは、既定で使えない。
 - **ほかの案**: LLMが、関節の角度や速さを直接決める。
 - **理由**:
   - LLMの答えが外れても、決まった範囲の外には動かない。
@@ -216,7 +216,7 @@ description: "smaboの作りで、いくつかの案の中からなぜその方�
 | SLAM | Cartographer（slam_toolboxの設定も読める） | [smabo-ros](/architecture/design/smabo-ros/) | 独自 |
 | シミュレーター | Python、任意でMuJoCo（後で考える） | [smabo-sim](/architecture/design/sim/) | 独自 |
 | 設定の読み書き | トピックではなく、各機器のREST API（確実に届くことを考えたが強い理由ではなく、見直し中。WebSocketにすることもある） | [設定の中継](/architecture/design/config-relay/) | 規格：機器の設定をHTTPで読み書きする形は、RESTCONF（[RFC 8040](https://www.rfc-editor.org/rfc/rfc8040)）と同じ |
-| 設定の保存の形 | ESP32は `config.json`、スマホはアプリの設定 | [ESP32の設定](/architecture/design/esp32-config/) | 独自 |
+| 設定の保存の形 | マイコンは `config.json`、スマホはアプリの設定 | [マイコンの設定](/architecture/design/mcu-config/) | 独自 |
 
 : 理由の記録がない技術 {#tbl-f15}
 
@@ -226,7 +226,7 @@ description: "smaboの作りで、いくつかの案の中からなぜその方�
 
 | もの | 今の選択 | 載っているページ | 根拠 |
 |---|---|---|---|
-| マイコン | ESP32 | [ESP32の部品と配線](/architecture/design/esp32-hardware/) | 例：ESP32は、マイコン向けのROS 2の[micro-ROS](https://micro.ros.org/docs/overview/hardware/)が公式に対応し、移動ロボットの[linorobot2](https://github.com/linorobot/linorobot2_hardware)も使える |
+| マイコン | マイコン | [マイコンの部品と配線](/architecture/design/mcu-hardware/) | 例：マイコンは、マイコン向けのROS 2の[micro-ROS](https://micro.ros.org/docs/overview/hardware/)が公式に対応し、移動ロボットの[linorobot2](https://github.com/linorobot/linorobot2_hardware)も使える |
 | サーボの駆動 | PCA9685 | 同上 | 独自 |
 | DCモーターの駆動 | TB6612FNG | 同上 | 独自 |
 | LiDAR | LD06・LD19 | 同上 | 独自 |
@@ -240,15 +240,15 @@ description: "smaboの作りで、いくつかの案の中からなぜその方�
 
 | もの | 今の値 | 載っているページ | 根拠 |
 |---|---|---|---|
-| ESP32のデッドマン（指令が来ないと止まるまで） | 0.5秒（`dc.cmd_timeout`） | [ESP32の設定](/architecture/design/esp32-config/) | 参考：ros2_controlの `diff_drive_controller` も、指令が0.5秒来なければ古いとみなす（`cmd_vel_timeout` の既定値。[説明](https://control.ros.org/jazzy/doc/ros2_controllers/diff_drive_controller/doc/userdoc.html)）。出典は1つだけ |
+| マイコンのデッドマン（指令が来ないと止まるまで） | 0.5秒（`dc.cmd_timeout`） | [マイコンの設定](/architecture/design/mcu-config/) | 参考：ros2_controlの `diff_drive_controller` も、指令が0.5秒来なければ古いとみなす（`cmd_vel_timeout` の既定値。[説明](https://control.ros.org/jazzy/doc/ros2_controllers/diff_drive_controller/doc/userdoc.html)）。出典は1つだけ |
 | LLMの呼びすぎの防止 | 1分に10回、順番待ち3つ、ツールの往復5回（`max_steps`） | [LLMとMCP](/architecture/design/llm/) | 独自 |
 | LLMに渡す写真の大きさ | 長い辺768 px | [LLMとMCP](/architecture/design/llm/) | 独自 |
 | 同じidの話しかけを処理しない時間 | 返事から60秒 | [トピックとメッセージ](/architecture/design/topics/#llmprompt) | 独自 |
 | 録音の形 | 16kHzモノラル、無音1.5秒で止める | [音声](/architecture/design/speech/) | 例：16kHz・モノラルは、Google（[Best practices](https://docs.cloud.google.com/speech-to-text/docs/best-practices)）・Microsoft Azure（[音声の形](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-use-audio-input-streams)）の音声認識が勧める形、Whisper（[audio.py](https://github.com/openai/whisper/blob/main/whisper/audio.py)）が使う形と同じ。無音1.5秒は独自 |
 | smabo-webのログに残す数 | 500件 | [画面仕様](/architecture/design/screens/#w-08ログ) | 独自 |
-| ポート番号 | スマホのサーバー9090、スマホの設定8081、ESP32の設定80、smabo-rosの操作画面9091 | [動かす場所の構成](/architecture/design/deployment/) | 規格：80はHTTPの既定のポート（[RFC 9110](https://www.rfc-editor.org/rfc/rfc9110)）。9090は、合わせている仕様のrosbridgeの既定のポート（[rosbridge_suite](https://wiki.ros.org/rosbridge_suite/Tutorials/RunningRosbridge)）。8081・9091は独自 |
+| ポート番号 | スマホのサーバー9090、スマホの設定8081、マイコンの設定80、smabo-rosの操作画面9091 | [動かす場所の構成](/architecture/design/deployment/) | 規格：80はHTTPの既定のポート（[RFC 9110](https://www.rfc-editor.org/rfc/rfc9110)）。9090は、合わせている仕様のrosbridgeの既定のポート（[rosbridge_suite](https://wiki.ros.org/rosbridge_suite/Tutorials/RunningRosbridge)）。8081・9091は独自 |
 | ジョイスティックの効き方 | 中心の10 % は0、その外は2乗の曲線 | [smabo-web](/architecture/design/web/#ジョイスティックの効き方) | 例：中心の動かない範囲は、XInput（[XINPUT_GAMEPAD](https://learn.microsoft.com/en-us/windows/win32/api/xinput/ns-xinput-xinput_gamepad)）・Unity（[Input System](https://docs.unity3d.com/Packages/com.unity.inputsystem@1.7/manual/Gamepad.html)）・ROS 2の `joy`（[joy](https://docs.ros.org/en/jazzy/p/joy/)）にもある。10 % と2乗の曲線は独自 |
 | 画像処理の頻度の上限 | スマホでは10 fps | [画像処理](/architecture/design/vision/) | 独自 |
-| LLMの会話の履歴 | 直近10往復。5分話しかけがなければ消す | 設計書には記載なし（`smabo_hub` の `llm_config.dart`） | 独自 |
+| LLMの会話の履歴 | 直近10往復。5分話しかけがなければ消す | 設計書には記載なし（`smabo_server` の `llm_config.dart`） | 独自 |
 
 : 理由の記録がない決まった値 {#tbl-g74}

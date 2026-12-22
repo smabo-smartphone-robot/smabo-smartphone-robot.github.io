@@ -1,6 +1,6 @@
 ---
 title: "smabo-app"
-description: "スマホのアプリと、その中で動くサーバー（smabo_hub）の中の作りです。"
+description: "スマホのアプリと、その中で動くサーバー（smabo_server）の中の作りです。"
 ---
 
 <div class="points">
@@ -8,6 +8,7 @@ description: "スマホのアプリと、その中で動くサーバー（smabo_
 **要旨**
 
 - smabo-appのサーバーはFlutterに頼らないDartのパッケージで、PCでも動く。
+- smabo-appは、顔の画面を前に出したまま使う。バックグラウンドには、今は意図して対応していない。
 
 </div>
 
@@ -17,16 +18,16 @@ description: "スマホのアプリと、その中で動くサーバー（smabo_
 `/robot_face/look_at`・`/robot_face/expression`・`/speech/say` を受けて目や発話を制御します。
 設定は端末のREST API（`:8081`、`GET/POST /config`、表情は `/face/…`）で読み書きします。
 
-`smabo_hub` はFlutterに依存しないDartのパッケージ（`packages/smabo_hub`）で、PCでも `dart run smabo_hub` で動かせます。スマホなしでsmabo-simをつなぐときに使います。
+`smabo_server` はFlutterに依存しないDartのパッケージ（`packages/smabo_server`）で、PCでも `dart run smabo_server` で動かせます。スマホなしでsmabo-simをつなぐときに使います。
 同梱するsmabo-webは、smabo-webのGitHub Releasesのzipを `tools/fetch_web.sh` で取り込んだものです。
 
-## サーバー（smabo_hub）の中身
+## サーバー（smabo_server）の中身
 
-@tbl-n83に、サーバー（smabo_hub）の中身をまとめます。
+@tbl-n83に、サーバー（smabo_server）の中身をまとめます。
 
 | 中身 | ファイル |
 |---|---|
-| 部品の組み立てとHTTP・WebSocketの受け付け | `hub.dart` |
+| 部品の組み立てとHTTP・WebSocketの受け付け | `server.dart` |
 | トピックの振り分け（中身は知らない） | `router.dart` |
 | 1つの接続（`/hello` で名乗った名前など） | `conn.dart` |
 | ロボットの機器をまとめる（`/joint_info` など） | `robot.dart` |
@@ -40,16 +41,31 @@ description: "スマホのアプリと、その中で動くサーバー（smabo_
 | 設定の中継（`/devices/…`）とsmabo-webの配信 | `gateway.dart` |
 | mDNS（`smabo-app.local`） | `mdns.dart` |
 
-: サーバー（smabo_hub）の中身 {#tbl-n83}
+: サーバー（smabo_server）の中身 {#tbl-n83}
 
-スマホのIMU（`/imu/data`）は、smabo-rosの `hub_bridge` が時刻をROSの時刻に直して `/imu/data` に出します。
+スマホのIMU（`/imu/data`）は、smabo-rosの `server_bridge` が時刻をROSの時刻に直して `/imu/data` に出します。
 SLAMでの使い道は [スマホ IMU の評価](/architecture/design/smabo-ros-tuning/#スマホimuの評価2026-11-22の実測) を参照してください。
+
+## 前に出して使う（バックグラウンドには対応しない）
+
+smabo-appは、顔の画面を前に出したまま使います。
+ほかのアプリを前にしたとき（バックグラウンド）の動作には、今は意図して対応していません。
+@tbl-b31に、そのためのコードの状態をまとめます。
+
+| 項目 | 今の状態 | 根拠 |
+|---|---|---|
+| 裏で動き続ける仕組み | 入れていない。Androidのフォアグラウンドサービスも、アプリの状態の変化の処理もない | 独自 |
+| 画面を消さない | Androidは`MainActivity.kt`の`FLAG_KEEP_SCREEN_ON`、iOSは`AppDelegate.swift`の`isIdleTimerDisabled` | 独自 |
+| 裏に回ったときの通信 | Androidの実機では、ほかの機器からサーバー（`:9090`）と設定のREST API（`:8081`）につながらない。前に戻すとつながる | 独自 |
+| iOSの宣言 | `Info.plist`の`UIBackgroundModes`は`audio`だけ。裏でのサーバーの動作は確かめていない | 独自 |
+
+: バックグラウンドに関わるコードの状態 {#tbl-b31}
 
 ## アプリ（Flutter側）の中身
 
 @fig-f82に、smabo-appの4つの層を示します。
 
-![smabo-appの中は4つの層。画面（ui/：顔・設定・顔の設定・smabo-web）が状態（state/ のAppState）を使う。AppStateは、サービス（services/：センサー・音声・読み上げ・画像処理・カメラ・設定API）を動かす。通信（core/wire/）が127.0.0.1:9090のサーバーにつなぐ](/images/design/app_parts.drawio.svg)
+![smabo-appの中は4つの層。画面（ui/：顔・設定・顔の設定・smabo-web）が状態（state/ のAppState）を使う。AppStateは、サービス（services/：センサー・音声・読み上げ・画像処理・カメラ・設定API）を動かす。通信（core/wire/）が127.0.0.1:9090のサーバーにつなぐ。顔のまわりの表示を隠す・出すのは、顔の画面のChromeViewModelが持つ](/images/design/app_parts.drawio.svg)
 
 : smabo-appの4つの層 {#fig-f82}
 
@@ -59,7 +75,7 @@ SLAMでの使い道は [スマホ IMU の評価](/architecture/design/smabo-ros-
 |---|---|---|
 | 画面 | 顔、設定、顔の設定、アプリの中のsmabo-web。顔の上に接続と声の帯、下にセンサーのオン・オフの帯を重ね、しばらく触らなければ隠す | `ui/face/`・`ui/settings/`・`ui/web/`・`ui/home_pager.dart`・`ui/widgets/` |
 | 状態 | サービスと接続をつなぎ、変わったら画面に知らせる。表情の選択と編集、スマホの設定（REST） | `state/app_state.dart`・`app_state_expressions.dart`・`app_state_config.dart` |
-| サービス | サーバーを動かす、IMU・GPS、音声認識、読み上げ、画像処理、カメラの映像、設定API（`:8081`） | `services/hub_service.dart`・`sensor_service.dart`・`speech_service.dart`・`tts_service.dart`・`vision_service.dart`・`webrtc_service.dart`・`config_server.dart` |
+| サービス | サーバーを動かす、IMU・GPS、音声認識、読み上げ、画像処理、カメラの映像、設定API（`:8081`） | `services/server_service.dart`・`sensor_service.dart`・`speech_service.dart`・`tts_service.dart`・`vision_service.dart`・`webrtc_service.dart`・`config_server.dart` |
 | 通信 | サーバーへのWebSocket（切れたらつなぎ直す）、ROSと同じ形のJSONを作る・読む、結果の返る指令 | `core/connection/`・`core/wire/ws_client.dart`・`ros_compat.dart`・`commands.dart` |
 | データの形と計算 | アプリの設定、目の形と表情、スマホの設定のJSON、画像処理の設定と判断（OpenCVを使わない部分）、画面の言葉 | `core/models/`・`core/vision/`・`core/i18n/` |
 

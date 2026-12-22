@@ -9,7 +9,7 @@ const NODES = [
 	{ id: 'app', x: 430, y: 158, w: 160, h: 72, icon: '😊', label: '顔・センサー' },
 	{ id: 'srv', x: 430, y: 330, w: 160, h: 72, icon: '🔀', label: 'サーバー' },
 	{ id: 'llm', x: 645, y: 64, w: 130, h: 72, icon: '💬', label: 'LLM' },
-	{ id: 'esp', x: 645, y: 330, w: 130, h: 72, icon: '🔌', label: 'ESP32' },
+	{ id: 'esp', x: 645, y: 330, w: 130, h: 72, icon: '🔌', label: 'マイコン' },
 ];
 const SCENES: { id: string; name: string; steps: Step[] }[] = [
 	{ id: 'drive', name: '走らせる', steps: [
@@ -40,7 +40,7 @@ const SCENES: { id: string; name: string; steps: Step[] }[] = [
 	] },
 	{ id: 'config', name: '設定を変える', steps: [
 		{ f: 'person', t: 'web', s: '値を変えて「保存」を押す', k: 'in' },
-		{ f: 'web', t: 'srv', s: 'POST /devices/esp32/config', k: 'rest' },
+		{ f: 'web', t: 'srv', s: 'POST /devices/mcu/config', k: 'rest' },
 		{ f: 'srv', t: 'esp', s: 'POST /config に中継する', k: 'rest' },
 		{ f: 'esp', t: 'srv', s: '{"ok": true}', k: 'rest' },
 		{ f: 'srv', t: 'web', s: '{"ok": true}', k: 'rest' },

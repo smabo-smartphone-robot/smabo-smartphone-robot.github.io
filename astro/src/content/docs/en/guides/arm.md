@@ -1,13 +1,13 @@
 ---
 title: "Robot Arm"
-description: "Required setup: smabo-app + smabo-esp32"
+description: "Required setup: smabo-app + smabo-mcu"
 ---
 
 ## Roadmap
 
 This page is the guide for the 'Robot Arm' node on the roadmap below.
 
-This guide assumes you have completed the [smabo-esp32](/en/guides/smabo-esp32/) setup.
+This guide assumes you have completed the [smabo-mcu](/en/guides/smabo-mcu/) setup.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
@@ -27,7 +27,7 @@ Specifically, you will implement:
 
 ## Required Parts
 
-In addition to the parts from [smabo-esp32](/en/guides/smabo-esp32/), you need the following.
+In addition to the parts from [smabo-mcu](/en/guides/smabo-mcu/), you need the following.
 
 :::note[Buying outside Japan]
 The links go to shops in Japan and are only examples. These are common parts: search for the name or model number in the first column at a shop near you.
@@ -107,7 +107,7 @@ Print the following parts oriented as shown in the images.
 
     - The same part that held the PCA9685 on the back.
 
-    ![pca9685_stopper_l](/images/esp32_print_pca9685_stopper_l.png)
+    ![pca9685_stopper_l](/images/mcu_print_pca9685_stopper_l.png)
 
 <br />
 
@@ -116,7 +116,7 @@ Print the following parts oriented as shown in the images.
     - The same part that held the PCA9685 on the back.
     - The same part is used on the left and right, so print 2.
 
-    ![pca9685_stopper_r_top](/images/esp32_print_pca9685_stopper_r_top.png)
+    ![pca9685_stopper_r_top](/images/mcu_print_pca9685_stopper_r_top.png)
 
 ## Assembly
 
@@ -239,7 +239,7 @@ The completed robot looks like this.
 
 ### Startup Procedure
 
-<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-web---esp32の接続確認">Follow the startup procedure here</a>.
+<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認">Follow the startup procedure here</a>.
 
 ### Servo Settings
 

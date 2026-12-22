@@ -37,10 +37,10 @@ description: "smaboができることを、分野ごとに番号を付けて並�
 
 | ID | 機能 | コンポーネント | くわしい説明 |
 |---|---|---|---|
-| FR-07 | ブラウザーのキーとコントローラーで、台車を走らせる（`/cmd_vel`） | smabo-web・smabo-esp32 | [走行のキー操作](/architecture/design/web/#走行driveタブのキー操作) |
-| FR-08 | 指令がとぎれたら、機器が自分で車輪を止める（デッドマン） | smabo-esp32 | [ESP32の動き](/architecture/design/esp32-flows/) |
+| FR-07 | ブラウザーのキーとコントローラーで、台車を走らせる（`/cmd_vel`） | smabo-web・smabo-mcu | [走行のキー操作](/architecture/design/web/#走行driveタブのキー操作) |
+| FR-08 | 指令がとぎれたら、機器が自分で車輪を止める（デッドマン） | smabo-mcu | [マイコンの動き](/architecture/design/mcu-flows/) |
 | FR-09 | 車輪の回転からオドメトリーを求める（`/odom`） | smabo-app | [関節・走行・センサー](/architecture/design/robot-info/) |
-| FR-10 | 走行の種類（エンコーダーの有無・駆動の方式）を、設定で選べるようにする | smabo-esp32 | [ESP32の設定](/architecture/design/esp32-config/) |
+| FR-10 | 走行の種類（エンコーダーの有無・駆動の方式）を、設定で選べるようにする | smabo-mcu | [マイコンの設定](/architecture/design/mcu-config/) |
 
 : 走行 {#tbl-j79}
 
@@ -50,10 +50,10 @@ description: "smaboができることを、分野ごとに番号を付けて並�
 
 | ID | 機能 | コンポーネント | くわしい説明 |
 |---|---|---|---|
-| FR-11 | アーム・首・ハンドの関節を、軌道で動かす（`/joint_trajectory`） | smabo-web・smabo-esp32 | [ESP32の通信](/architecture/design/esp32-protocol/) |
-| FR-12 | 関節の一覧と今の角度を知らせる（`/joint_info`・`/joint_states`） | smabo-app・smabo-esp32 | [関節・走行・センサー](/architecture/design/robot-info/) |
-| FR-13 | 関節の角度を保存し、次の起動で戻す | smabo-esp32 | [ESP32の構成](/architecture/design/esp32/) |
-| FR-14 | 決めた関節を、ランダムに動かす | smabo-esp32 | [ESP32の設定](/architecture/design/esp32-config/) |
+| FR-11 | アーム・首・ハンドの関節を、軌道で動かす（`/joint_trajectory`） | smabo-web・smabo-mcu | [マイコンの通信](/architecture/design/mcu-protocol/) |
+| FR-12 | 関節の一覧と今の角度を知らせる（`/joint_info`・`/joint_states`） | smabo-app・smabo-mcu | [関節・走行・センサー](/architecture/design/robot-info/) |
+| FR-13 | 関節の角度を保存し、次の起動で戻す | smabo-mcu | [マイコンの構成](/architecture/design/mcu/) |
+| FR-14 | 決めた関節を、ランダムに動かす | smabo-mcu | [マイコンの設定](/architecture/design/mcu-config/) |
 
 : 関節 {#tbl-g5}
 
@@ -79,8 +79,8 @@ description: "smaboができることを、分野ごとに番号を付けて並�
 |---|---|---|---|
 | FR-20 | スマホのIMU・GPSを送る | smabo-app | [トピックとメッセージ](/architecture/design/topics/#センサー) |
 | FR-21 | スマホのカメラの映像を、WebRTCでブラウザーに送る | smabo-app・smabo-web | [ガイドの流れ: 基礎](/architecture/design/guide-flows-basic/) |
-| FR-22 | LiDARの1周分を送る（`/scan`） | smabo-esp32 | [ESP32の通信](/architecture/design/esp32-protocol/) |
-| FR-23 | 距離センサーの値と位置を送る（`/range`・`/sensor_info`） | smabo-esp32 | [関節・走行・センサー](/architecture/design/robot-info/) |
+| FR-22 | LiDARの1周分を送る（`/scan`） | smabo-mcu | [マイコンの通信](/architecture/design/mcu-protocol/) |
+| FR-23 | 距離センサーの値と位置を送る（`/range`・`/sensor_info`） | smabo-mcu | [関節・走行・センサー](/architecture/design/robot-info/) |
 | FR-24 | センサーごとに、送るかどうかを切り替える | smabo-app | [スマホのセンサー](/guides/smabo_sensors/) |
 
 : センサー {#tbl-e28}
@@ -116,8 +116,8 @@ description: "smaboができることを、分野ごとに番号を付けて並�
 
 | ID | 機能 | コンポーネント | くわしい説明 |
 |---|---|---|---|
-| FR-32 | ESP32とスマホの設定を、ブラウザーから読み書きする | smabo-web | [設定の中継](/architecture/design/config-relay/#設定の中継) |
-| FR-33 | ESP32のWi-Fiの設定を、Bluetoothで送る | smabo-web・smabo-esp32 | [ESP32の設定](/architecture/design/esp32-config/) |
+| FR-32 | マイコンとスマホの設定を、ブラウザーから読み書きする | smabo-web | [設定の中継](/architecture/design/config-relay/#設定の中継) |
+| FR-33 | マイコンのWi-Fiの設定を、Bluetoothで送る | smabo-web・smabo-mcu | [マイコンの設定](/architecture/design/mcu-config/) |
 | FR-34 | ブラウザーで選んだ状態を、読み込み直しても戻す | smabo-web | [リロード後の状態保持](/architecture/design/web/#リロード後の状態保持) |
 | FR-35 | 画面を日本語と英語で出す | smabo-app・smabo-web | [画面仕様](/architecture/design/screens/) |
 
@@ -141,7 +141,7 @@ description: "smaboができることを、分野ごとに番号を付けて並�
 
 | ID | 機能 | コンポーネント | くわしい説明 |
 |---|---|---|---|
-| FR-39 | 実機の代わりに、ESP32とスマホの動きをまねる | smabo-sim | [各コンポーネントの中身](/architecture/design/sim/) |
+| FR-39 | 実機の代わりに、マイコンとスマホの動きをまねる | smabo-sim | [各コンポーネントの中身](/architecture/design/sim/) |
 | FR-40 | トピックと型を1か所に書き、各リポジトリーの写しを生成する | smabo-protocol | [各コンポーネントの中身](/architecture/design/components/#smabo-protocol) |
 
 : 開発の支え {#tbl-m60}

@@ -1,32 +1,32 @@
 ---
-title: "smabo-esp32"
-description: "Set up smabo-esp32, which controls the actuators and reads the sensors, then print the required parts, wire them and check that everything works."
+title: "smabo-mcu"
+description: "Set up smabo-mcu, which controls the actuators and reads the sensors, then print the required parts, wire them and check that everything works."
 ---
 
 ## Roadmap
 
-This page is the guide for the 'smabo-esp32' node on the roadmap below.
+This page is the guide for the 'smabo-mcu' node on the roadmap below.
 
 This guide assumes you have completed the [Base Parts](/en/guides/base/) guide.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
-       data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="esp32"
-       aria-label="smabo build guide roadmap (smabo-esp32 highlighted)"></svg>
+       data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="mcu"
+       aria-label="smabo build guide roadmap (smabo-mcu highlighted)"></svg>
 </div>
 
 ## Overview
 
-This page explains how to set up smabo-esp32.
+This page explains how to set up smabo-mcu.
 
-smabo-esp32 is responsible for:
+smabo-mcu is responsible for:
 
 - Controlling sensors and actuators connected to the ESP32
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"esp32","transport":"rest","lines":["ESP32 config"]},{"from":"app","to":"esp32","transport":"ws","lines":["Control values"]},{"from":"esp32","to":"app","transport":"ws","lines":["Sensor values"]}]' data-active="esp32"
-       aria-label="smabo system diagram (smabo-esp32 highlighted)"></svg>
+       data-flows='[{"from":"web","to":"mcu","transport":"rest","lines":["smabo-mcu config"]},{"from":"app","to":"mcu","transport":"ws","lines":["Control values"]},{"from":"mcu","to":"app","transport":"ws","lines":["Sensor values"]}]' data-active="mcu"
+       aria-label="smabo system diagram (smabo-mcu highlighted)"></svg>
 </div>
 
 ## Required Parts
@@ -67,7 +67,7 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![bread_board_stopper_bottom_l](/images/esp32_print_bread_board_stopper_bottom_l.png)
+    ![bread_board_stopper_bottom_l](/images/mcu_print_bread_board_stopper_bottom_l.png)
 
 <br />
 
@@ -75,7 +75,7 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![bread_board_stopper_bottom_r](/images/esp32_print_bread_board_stopper_bottom_r.png)
+    ![bread_board_stopper_bottom_r](/images/mcu_print_bread_board_stopper_bottom_r.png)
 
 <br />
 
@@ -83,7 +83,7 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![bread_board_stopper](/images/esp32_print_bread_board_stopper.png)
+    ![bread_board_stopper](/images/mcu_print_bread_board_stopper.png)
 
 <br />
 
@@ -91,7 +91,7 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![mini_bread_board_stand](/images/esp32_print_mini_bread_board_stand.png)
+    ![mini_bread_board_stand](/images/mcu_print_mini_bread_board_stand.png)
 
 <br />
 
@@ -99,7 +99,7 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![pca9685_stopper_l](/images/esp32_print_pca9685_stopper_l.png)
+    ![pca9685_stopper_l](/images/mcu_print_pca9685_stopper_l.png)
 
 <br />
 
@@ -107,7 +107,7 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![pca9685_stopper_r_bottom](/images/esp32_print_pca9685_stopper_r_bottom.png)
+    ![pca9685_stopper_r_bottom](/images/mcu_print_pca9685_stopper_r_bottom.png)
 
 <br />
 
@@ -115,7 +115,7 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![pca9685_stopper_r_top](/images/esp32_print_pca9685_stopper_r_top.png)
+    ![pca9685_stopper_r_top](/images/mcu_print_pca9685_stopper_r_top.png)
 
 <br />
 
@@ -123,12 +123,12 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![in_base_plate_wire_hole](/images/esp32_print_in_base_plate_wire_hole.png)
+    ![in_base_plate_wire_hole](/images/mcu_print_in_base_plate_wire_hole.png)
     - This part can be used as an internal divider inside smabo.
 
         <br />
 
-        ![Partition inside base plate](/images/esp32_in_base_plate_partition.jpg)
+        ![Partition inside base plate](/images/mcu_in_base_plate_partition.jpg)
 
 ## About the Breadboard
 
@@ -141,18 +141,18 @@ In smabo, the + rail is split into two zones:
 
 The left side is 3.3 V so that no signal above 3.3 V reaches the ESP32's signal pins (they are 3.3 V pins).
 
-![Breadboard power rails](/images/esp32_breadboard_power_rails.png)
+![Breadboard power rails](/images/mcu_breadboard_power_rails.png)
 
 <br />
 
 Therefore, remove the factory-installed jumper wire in the center of the + rail.
 
-![Remove jumper wire](/images/esp32_breadboard_remove_jumper.png)
+![Remove jumper wire](/images/mcu_breadboard_remove_jumper.png)
 
 :::note[Inside the breadboard]
 Looking at the back of the breadboard, you can see metal strips running along each row.
 
-<img src="/images/esp32_breadboard_back.png" alt="Metal strips on the back of the breadboard" width="300">
+<img src="/images/mcu_breadboard_back.png" alt="Metal strips on the back of the breadboard" width="300">
 
 <br />
 
@@ -160,7 +160,7 @@ Looking at the back of the breadboard, you can see metal strips running along ea
 
 Any holes connected to the same strip are electrically connected, so multiple jump wires inserted in those holes form a circuit.
 
-![Breadboard connections](/images/esp32_breadboard_connection.png)
+![Breadboard connections](/images/mcu_breadboard_connection.png)
 
 On the SAD101 in particular, the + rail is split in the middle — left and right are separate. The factory jumper wire was there to bridge them into one continuous rail.
 
@@ -174,7 +174,7 @@ Assemble the required parts as shown in the video below.
 Note: the video also includes parts printed in previous steps.
 
 <p>
-  <iframe src="/assembly_movie/base_bread_board.html" title="smabo-esp32 Assembly"
+  <iframe src="/assembly_movie/base_bread_board.html" title="smabo-mcu Assembly"
           loading="lazy" allowfullscreen
           style="width:100%; height:520px; max-height:80vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#0a0e16;"></iframe>
 </p>
@@ -187,7 +187,7 @@ Use the printed parts to mount the breadboard, PCA9685, and mini breadboard. Pay
 - Place the battery box inside smabo and route only the jump wires outside, connecting them to the breadboard.
     - Wiring positions are explained in the Wiring section below.
 
-![Assembly key points](/images/esp32_assembly_points.jpg)
+![Assembly key points](/images/mcu_assembly_points.jpg)
 :::
 
 ## Wiring
@@ -195,7 +195,7 @@ Use the printed parts to mount the breadboard, PCA9685, and mini breadboard. Pay
 :::caution[About the breadboard + rail]
 Always remove the + rail jumper wire that came with the SAD101. Leaving it in may <strong class="red">damage the ESP32 and actuators</strong>.
 
-![Remove jumper wire](/images/esp32_breadboard_remove_jumper.png)
+![Remove jumper wire](/images/mcu_breadboard_remove_jumper.png)
 :::
 
 <br />
@@ -228,7 +228,7 @@ Please wire carefully.
 
 The wiring diagram for the ESP32-DevKitC (with the defaults in config.esp32-classic.json) is shown below.
 
-![Wiring diagram](/fritzing/png/esp32_battery_box.png)
+![Wiring diagram](/fritzing/png/mcu_battery_box.png)
 
 ## Finished Result
 
@@ -236,7 +236,7 @@ The completed robot looks like this.
 
 \<Image of the finished robot goes here\>
 
-## Setting Up smabo-esp32
+## Setting Up smabo-mcu
 
 ### Installing Thonny (Flash Tool)
 
@@ -252,13 +252,13 @@ Once installation is complete, launch Thonny.
 
 Connect the ESP32 to your PC via USB, then click the bottom-right button and select 'MicroPython (ESP32)'.
 
-![Thonny — select interpreter](/images/esp32_thonny_select_interpreter.jpg)
+![Thonny — select interpreter](/images/mcu_thonny_select_interpreter.jpg)
 
 <br />
 
-Select all Python files inside 'smabo-esp32', right-click and choose 'Upload to /' to flash them to the ESP32.
+Select all Python files inside 'smabo-mcu', right-click and choose 'Upload to /' to flash them to the ESP32.
 
-![Thonny — upload source](/images/esp32_thonny_upload_source.jpg)
+![Thonny — upload source](/images/mcu_thonny_upload_source.jpg)
 
 #### Flashing the Config File
 
@@ -266,7 +266,7 @@ Next, flash the config file.
 
 From the configs directory, select the JSON file matching your ESP32 model and copy it as 'config.json'.
 
-![Copy config file](/images/esp32_config_copy.jpg)
+![Copy config file](/images/mcu_config_copy.jpg)
 
 <br />
 
@@ -284,19 +284,19 @@ ESP32 only supports 2.4 GHz WiFi.
 Use the 'G' SSID here.
 :::
 
-![Config WiFi and IP settings](/images/esp32_config_wifi_ip.jpg)
+![Config WiFi and IP settings](/images/mcu_config_wifi_ip.jpg)
 
 <br />
 
 Once you have filled in the settings, flash config.json to the ESP32 the same way you flashed the source code.
 
-![Upload config to ESP32](/images/esp32_config_upload.jpg)
+![Upload config to ESP32](/images/mcu_config_upload.jpg)
 
 ## Operation
 
 ### Startup Procedure
 
-<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-web---esp32の接続確認">Follow the startup procedure here</a>.
+<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認">Follow the startup procedure here</a>.
 
 <br />
 

@@ -14,18 +14,18 @@ description: "操作と設定の画面（ブラウザー）の、中の作りで
 役割とつなぎ方は、[コンポーネントの役割](/architecture/design/components/)にあります。このページでは、中の作りを書きます。
 タブはFace / Sensors / Drive / Servo / Vision / LLM / Config / Logです。
 
-- **設定の送り方**: ConfigタブのESP32のサーボ・走行・LiDARの値は、「保存」を押したときにまとめて送る。機能のオン・オフと、サーボの有効・無効はすぐに反映する。
-- **関節**: Servoタブと画像処理の追従先は、ESP32の設定ではなく関節の一覧 `/joint_info` を使う。
+- **設定の送り方**: Configタブのマイコンのサーボ・走行・LiDARの値は、「保存」を押したときにまとめて送る。機能のオン・オフと、サーボの有効・無効はすぐに反映する。
+- **関節**: Servoタブと画像処理の追従先は、マイコンの設定ではなく関節の一覧 `/joint_info` を使う。
 - **LLM タブ**: 文字での会話と、声での会話の記録を扱う。
-- **扱う範囲**: smabo本体（smabo-app・smabo-esp32）の画面で、ROSのことと、ほかのプログラムの画面は扱いません。
+- **扱う範囲**: smabo本体（smabo-app・smabo-mcu）の画面で、ROSのことと、ほかのプログラムの画面は扱いません。
 - **つながっているもの**:「接続」の「つながっているもの」に、サーバーが `/server/clients` で知らせる一覧（[項目](/architecture/design/topics/#serverclients)）を出す。
-- **Wi-Fi の設定**: Bluetooth（Web Bluetooth、Improv）でESP32にWi-Fiの設定を送ることもできる。
+- **Wi-Fi の設定**: Bluetooth（Web Bluetooth、Improv）でマイコンにWi-Fiの設定を送ることもできる。
 
 ## コードの構成
 
 @fig-k92に、smabo-webの3つの層を示します。
 
-![smabo-webの中は3つの層。画面（作業場所・タブ・部品）が状態（store/ のuseServer・serverHandlers）を使う。通信（ws/server.tsのWebSocket、ws/esp32.tsほかのHTTP、rtc/webrtc.tsのカメラの映像）がサーバーに、ble/improv.tsがBluetoothでESP32につなぐ](/images/design/web_parts.drawio.svg)
+![smabo-webの中は3つの層。画面（作業場所・タブ・部品）が状態（store/ のuseServer・serverHandlers）を使う。通信（ws/server.tsのWebSocket、ws/mcu.tsほかのHTTP、rtc/webrtc.tsのカメラの映像）がサーバーに、ble/improv.tsがBluetoothでマイコンにつなぐ](/images/design/web_parts.drawio.svg)
 
 : smabo-webの3つの層 {#fig-k92}
 
@@ -44,8 +44,8 @@ Configタブの区画（[W-07 設定](/architecture/design/screens/#w-07設定)�
 
 | 区画 | ファイル（`src/tabs/config/` の下） |
 |---|---|
-| ESP32 | `ServoTable.tsx`・`RandomGroupSettings.tsx`（サーボ）、`EspDraft.tsx`・`espForm.ts`（「保存」で送る値と、保存できない理由） |
-| ESP32の接続確認 | `Esp32CommCheck.tsx`。RESTは `GET /config`、WebSocketは `/ping` → `/pong` |
+| マイコン | `ServoTable.tsx`・`RandomGroupSettings.tsx`（サーボ）、`McuDraft.tsx`・`mcuForm.ts`（「保存」で送る値と、保存できない理由） |
+| マイコンの接続確認 | `McuCommCheck.tsx`。RESTは `GET /config`、WebSocketは `/ping` → `/pong` |
 | BluetoothでのWi-Fiの設定 | `ImprovWifiSetup.tsx` |
 | スマホ | `PhoneSettings.tsx`、`SpeechRecognition.tsx`（音声認識）、`ExpressionEditor.tsx`（表情。`GET /face/schema` からフォームを作る） |
 | LLM | `LlmSettings.tsx`・`llmForm.ts`・`draft.tsx`（「保存」まで送らない入力） |
@@ -56,7 +56,7 @@ Configタブの区画（[W-07 設定](/architecture/design/screens/#w-07設定)�
 ## 走行（Driveタブ）のキー操作
 
 矢印キーを押している間だけ速度指令を送り、**キーを離したら**（またはウィンドウからフォーカスが外れたら）
-すぐ停止（速度0）を送ります。短く押しただけで、ESP32のデッドマン（`dc.cmd_timeout`）まで進み続けることはありません。
+すぐ停止（速度0）を送ります。短く押しただけで、マイコンのデッドマン（`dc.cmd_timeout`）まで進み続けることはありません。
 
 ## ジョイスティックの効き方
 
@@ -79,7 +79,7 @@ Configタブの区画（[W-07 設定](/architecture/design/screens/#w-07設定)�
 
 | 保存するもの | キー |
 |---|---|
-| サーバー（smabo-app）・ESP32の接続先 | `smabo-server-host`・`smabo-esp32-host` |
+| サーバー（smabo-app）・マイコンの接続先 | `smabo-server-host`・`smabo-mcu-host` |
 | Driveの速度上限 | `smabo-ui:drive.*` |
 | Faceの表情名・発話の履歴、Logのフィルター・送信欄、表情エディターの選択 | `smabo-ui:face.*`・`smabo-ui:log.*`・`smabo-ui:expr.*` |
 | LLMの返事を読み上げるか | `smabo-ui:llm.*` |

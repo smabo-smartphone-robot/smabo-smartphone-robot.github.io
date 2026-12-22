@@ -7,7 +7,7 @@ description: "Head rotation with an MG996R servo. Implement head rotation driven
 
 This page is the guide for the 'Head Rotation (Neck)' node on the roadmap below.
 
-This guide assumes you have completed the [smabo-esp32](/en/guides/smabo-esp32/) setup.
+This guide assumes you have completed the [smabo-mcu](/en/guides/smabo-mcu/) setup.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
@@ -39,13 +39,13 @@ Specifically, you will implement:
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["Servo control values","Image processing settings"]},{"from":"app","to":"esp32","transport":"ws","lines":["Servo control values"]},{"from":"web","to":"esp32","transport":"rest","lines":["ESP32 config"]},{"from":"app","to":"web","transport":"webrtc","lines":["Camera feed"]},{"from":"app","to":"web","transport":"ws","lines":["Image processing result"]}]' data-active="web,app,esp32"
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["Servo control values","Image processing settings"]},{"from":"app","to":"mcu","transport":"ws","lines":["Servo control values"]},{"from":"web","to":"mcu","transport":"rest","lines":["smabo-mcu config"]},{"from":"app","to":"web","transport":"webrtc","lines":["Camera feed"]},{"from":"app","to":"web","transport":"ws","lines":["Image processing result"]}]' data-active="web,app,mcu"
        aria-label="smabo system diagram (Head Rotation highlighted)"></svg>
 </div>
 
 ## Required Parts
 
-In addition to the parts from [smabo-esp32](/en/guides/smabo-esp32/), you need the following.
+In addition to the parts from [smabo-mcu](/en/guides/smabo-mcu/), you need the following.
 
 :::note[Buying outside Japan]
 The links go to shops in Japan and are only examples. These are common parts: search for the name or model number in the first column at a shop near you.
@@ -182,7 +182,7 @@ The completed robot looks like this.
 
 ### Startup Procedure
 
-<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-web---esp32の接続確認">Follow the startup procedure here</a>.
+<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認">Follow the startup procedure here</a>.
 
 Then open the 'Config' tab in smabo-web.
 

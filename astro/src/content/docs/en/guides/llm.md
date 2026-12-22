@@ -147,7 +147,7 @@ Say "stop", or move the robot from smabo-web, to stop it while it moves.
 
 :::caution
 - A small LLM (e.g. `qwen2.5:7b` on Ollama) may answer with a made-up distance or place without using a tool, or pick the wrong tool.
-- With a LiDAR or a distance sensor connected, `move` stops about 10 cm before an obstacle. Things outside a sensor's height and direction are not seen. Without a sensor it does not stop. You can add distance sensors yourself ([smabo-esp32's README](https://github.com/smabo-smartphone-robot/smabo-esp32/blob/main/README_en.md#adding-a-sensor)).
+- With a LiDAR or a distance sensor connected, `move` stops about 10 cm before an obstacle. Things outside a sensor's height and direction are not seen. Without a sensor it does not stop. You can add distance sensors yourself ([smabo-mcu's README](https://github.com/smabo-smartphone-robot/smabo-mcu/blob/main/README_en.md#adding-a-sensor)).
 - `move`, `turn` and `move_arm` do not go around obstacles. Use them on the floor in an open space, where you can see the robot.
 - Saying "stop" works only after the speech is recognized. To stop it at once, turn the power off.
 - The photo and the position are sent to the LLM's service you use.

@@ -1,13 +1,13 @@
 ---
 title: "ロボットアーム"
-description: "必要な構成：smabo-app + smabo-esp32"
+description: "必要な構成：smabo-app + smabo-mcu"
 ---
 
 ## ロードマップ
 
 本ページは、以下ロードマップ「ロボットアーム」のガイドページです。
 
-また、本ページは「[smabo-esp32](/guides/smabo-esp32/)」のガイドを実施している前提で話を進めます。
+また、本ページは「[smabo-mcu](/guides/smabo-mcu/)」のガイドを実施している前提で話を進めます。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
@@ -25,7 +25,7 @@ description: "必要な構成：smabo-app + smabo-esp32"
 
 ## 必要パーツ
 
-「[smabo-esp32](/guides/smabo-esp32/)」のパーツに加えて、以下のパーツが必要です。
+「[smabo-mcu](/guides/smabo-mcu/)」のパーツに加えて、以下のパーツが必要です。
 
 | 部品名 | 商品URL | 備考 |
 | --- | --- | --- |
@@ -98,14 +98,14 @@ description: "必要な構成：smabo-app + smabo-esp32"
 
 - smabo-hardware/stl/base/pca9685_stopper_l.stl
   - 背面でpca9685を固定していた時と同じパーツを使用します。
-    ![](/images/esp32_print_pca9685_stopper_l.png)
+    ![](/images/mcu_print_pca9685_stopper_l.png)
 
 <br>
 
 - smabo-hardware/stl/base/pca9685_stopper_r_top.stl × 2
   - 背面でpca9685を固定していた時と同じパーツを使用します。
   - 左右で同じパーツを使用するため、2つ印刷します
-    ![](/images/esp32_print_pca9685_stopper_r_top.png)
+    ![](/images/mcu_print_pca9685_stopper_r_top.png)
 
 ## 組み立て手順
 
@@ -240,7 +240,7 @@ ESP32-DevKitC（config.esp32-classic.jsonに記載のデフォルト設定の場
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-web---esp32の接続確認">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認">こちらの起動手順</a>」の内容を実行してください。
 
 ### サーボ設定
 

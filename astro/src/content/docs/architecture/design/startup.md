@@ -8,7 +8,7 @@ description: "各コンポーネントが起動するときの順番と、起動
 **要旨**
 
 - 最初にsmabo-appを起動する。サーバーはその中で立ち上がる。
-- ESP32とsmabo-rosは、サーバーが見つかるまで自分からつなぎ直すので、起動の順番は問わない。
+- マイコンとsmabo-rosは、サーバーが見つかるまで自分からつなぎ直すので、起動の順番は問わない。
 - smabo-rosは3つのコンテナ。coreは起動してすぐ動き、ナビゲーションと動作計画は画面で始めたときだけ動く。
 
 </div>
@@ -23,7 +23,7 @@ description: "各コンポーネントが起動するときの順番と、起動
 sequenceDiagram
     autonumber
     participant app as smabo-app（スマホ）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
     participant web asブラウザー
     participant ros as smabo-ros（PC・任意）
     Note over app: アプリを起動
@@ -38,14 +38,14 @@ sequenceDiagram
     web-&gt;&gt;app: WebSocketでつなぐ、/hello
     Note over ros: docker compose up
     loopつながるまで2秒ごと
-        ros-&gt;&gt;app: hub_bridgeがWebSocketでつなぐ
+        ros-&gt;&gt;app: server_bridgeがWebSocketでつなぐ
     end
     ros-&gt;&gt;app: /hello
 </pre>
 
 : 全体の起動の流れ {#fig-j40}
 
-ESP32は、サーバーが起動する前に電源を入れても、つながるまで3秒ごとに試します。smabo-rosの `hub_bridge` も2秒ごとに試します。
+マイコンは、サーバーが起動する前に電源を入れても、つながるまで3秒ごとに試します。smabo-rosの `server_bridge` も2秒ごとに試します。
 
 ## smabo-app
 
@@ -55,7 +55,7 @@ ESP32は、サーバーが起動する前に電源を入れても、つながる
 |---|---|
 | 1 | 保存した設定を読む |
 | 2 | 読み上げ（TTS）と画像処理の準備 |
-| 3 | サーバー（`smabo_hub`）を起動する。WebSocketとsmabo-webの画面を `:9090` で配り、`smabo-app.local` の名前を出す |
+| 3 | サーバー（`smabo_server`）を起動する。WebSocketとsmabo-webの画面を `:9090` で配り、`smabo-app.local` の名前を出す |
 | 4 | 音声認識の準備と、認識した文字の送り先を決める |
 | 5 | アプリ自身がサーバーにつなぐ |
 | 6 | スマホの設定API（`:8081`）を起動する |
@@ -67,13 +67,13 @@ ESP32は、サーバーが起動する前に電源を入れても、つながる
 
 @fig-d18に、アプリの中で動くものを示します。
 
-![smabo-appの1つのプロセスの中で、顔の画面・設定の画面と、画像処理・音声が、アプリのクライアントを通してサーバーsmabo_hub（9090）につながる。サーバーはLLMの会話ホストとMCPを持つ。スマホの設定APIは8081](/images/design/app_process.drawio.svg)
+![smabo-appの1つのプロセスの中で、顔の画面・設定の画面と、画像処理・音声が、アプリのクライアントを通してサーバーsmabo_server（9090）につながる。サーバーはLLMの会話ホストとMCPを持つ。スマホの設定APIは8081](/images/design/app_process.drawio.svg)
 
 : アプリの中で動くもの {#fig-d18}
 
-アプリを閉じたり、スマホがスリープしたりすると、サーバーも止まります。そのときESP32は[`dc.cmd_timeout`](/architecture/design/esp32-config/)で車輪を止め、3秒ごとにつなぎ直します。
+アプリを閉じたり、スマホがスリープしたりすると、サーバーも止まります。そのときマイコンは[`dc.cmd_timeout`](/architecture/design/mcu-config/)で車輪を止め、3秒ごとにつなぎ直します。
 
-## smabo-esp32
+## smabo-mcu
 
 `main.py` が次の順に起動します（@tbl-j4）。
 
@@ -87,14 +87,14 @@ ESP32は、サーバーが起動する前に電源を入れても、つながる
 | 6 | 設定のREST API（`:80`）、設定の保存、Wi-Fiの見張りを始める |
 | 7 | 以後はイベントループで動き続ける |
 
-: smabo-esp32 {#tbl-j4}
+: smabo-mcu {#tbl-j4}
 
-起動したあとに動くタスクの一覧は[ESP32 の構成](/architecture/design/esp32/)にあります。ピンやWi-Fiなどの設定を変えると、約500 ms後に自分で再起動します。
+起動したあとに動くタスクの一覧は[マイコンの構成](/architecture/design/mcu/)にあります。ピンやWi-Fiなどの設定を変えると、約500 ms後に自分で再起動します。
 
 ## smabo-web
 
 smabo-webはサーバーではなく、ブラウザーで動く画面です。smabo-appのサーバーが、同梱した画面を `:9090` で配ります。
-開くと、サーバーにつなぎ、つながっているものの一覧（`/server/clients`）にESP32とスマホがあれば、それぞれの設定を読みます。
+開くと、サーバーにつなぎ、つながっているものの一覧（`/server/clients`）にマイコンとスマホがあれば、それぞれの設定を読みます。
 
 ## smabo-ros
 
@@ -112,7 +112,7 @@ coreの `bringup.launch.py` は、次のノードを起動します（@tbl-f14�
 
 | ノード | 役目 |
 |---|---|
-| `hub_bridge` | smabo-appのサーバーとROS 2の間を通訳する |
+| `server_bridge` | smabo-appのサーバーとROS 2の間を通訳する |
 | rosbridge（`:9090`） | 操作画面がROS 2につなぐ口 |
 | `odom_node` | オドメトリーをROSの時刻に直す |
 | robot_state_publisher | ロボットのモデル（TF） |
@@ -132,8 +132,8 @@ PCで、サーバーとシミュレーターを順に起動します（[各コ�
 
 | 順番 | 起動するもの | 例 |
 |---|---|---|
-| 1 | サーバー | `dart run smabo_hub --port 9090 --web ../../assets/web/smabo-web.zip`（smabo-appの `packages/smabo_hub` で） |
-| 2 | シミュレーター | smabo-sim。ESP32とスマホの代わりにサーバーへつなぐ |
-| 3 | 必要ならsmabo-ros | `hub_url:=ws://localhost:9090`（Dockerでは `ws://host.docker.internal:9090`） |
+| 1 | サーバー | `dart run smabo_server --port 9090 --web ../../assets/web/smabo-web.zip`（smabo-appの `packages/smabo_server` で） |
+| 2 | シミュレーター | smabo-sim。マイコンとスマホの代わりにサーバーへつなぐ |
+| 3 | 必要ならsmabo-ros | `server_url:=ws://localhost:9090`（Dockerでは `ws://host.docker.internal:9090`） |
 
 : スマホと実機なしで動かすとき {#tbl-k75}

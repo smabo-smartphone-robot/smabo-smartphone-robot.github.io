@@ -55,7 +55,7 @@ sequenceDiagram
 
 : CSRF {#fig-m48}
 
-`Origin` はブラウザーが付けるもので、ページのスクリプトからは変えられません。ESP32のREST API（`:80`）も同じように確かめます。
+`Origin` はブラウザーが付けるもので、ページのスクリプトからは変えられません。マイコンのREST API（`:80`）も同じように確かめます。
 
 ### CSWSH
 
@@ -369,7 +369,7 @@ sequenceDiagram
 sequenceDiagram
     actor atk as攻撃者（同じWi-Fi）
     participant srv asサーバー（smabo-app内）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     rect rgb(253, 236, 234)
     Note over atk,esp: 【今のsmabo】
@@ -390,15 +390,15 @@ sequenceDiagram
 <pre class="mermaid">
 sequenceDiagram
     actor atk as攻撃者（同じWi-Fi）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
     participant srv asサーバー（smabo-app内）
 
     rect rgb(253, 236, 234)
     Note over atk,srv: 【今のsmabo】
-        atk-&gt;&gt;srv: /hello・/mobile_robot_info（ESP32だと名乗る）
+        atk-&gt;&gt;srv: /hello・/mobile_robot_info（マイコンだと名乗る）
         Note over srv: 本物かを確かめずに、ロボットの機器として扱う
         atk-&gt;&gt;srv: 偽の /scan・/joint_states
-        Note over atk,esp: mDNSでsmabo-app.localを&lt;br/&gt;名乗ると、ESP32が攻撃者に&lt;br/&gt;つなぐこともある
+        Note over atk,esp: mDNSでsmabo-app.localを&lt;br/&gt;名乗ると、マイコンが攻撃者に&lt;br/&gt;つなぐこともある
     end
 </pre>
 
@@ -459,7 +459,7 @@ sequenceDiagram
     actor atk as攻撃者（同じWi-Fi）
     participant web as smabo-web
     participant srv asサーバー（smabo-app内）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     rect rgb(253, 236, 234)
     Note over atk,esp: 【今のsmabo】
@@ -506,7 +506,7 @@ sequenceDiagram
     actor atk as攻撃者
     participant srv asサーバー（smabo-app内）
     participant llm as LLM
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     rect rgb(253, 236, 234)
     Note over atk,esp: 【対策がない場合】
@@ -543,7 +543,7 @@ LLMに必要以上の力を渡していると、間違った判断や悪意の�
 sequenceDiagram
     participant llm as LLM
     participant srv asサーバー（smabo-app内）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     rect rgb(253, 236, 234)
     Note over llm,esp: 【対策がない場合】
@@ -774,7 +774,7 @@ sequenceDiagram
 <pre class="mermaid">
 sequenceDiagram
     actor atk as攻撃者（近くにいる）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     rect rgb(253, 236, 234)
     Note over atk,esp: 【対策がない場合】
@@ -807,7 +807,7 @@ sequenceDiagram
 <pre class="mermaid">
 sequenceDiagram
     actor atk as攻撃者（本体を手に入れた）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     rect rgb(253, 236, 234)
     Note over atk,esp: 【今のsmabo】

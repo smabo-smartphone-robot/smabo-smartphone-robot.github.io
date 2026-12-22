@@ -40,7 +40,7 @@ description: "この設計書の章の分け方・ページの形・書き方・
 | 6. 機能 | 関節・走行・センサー、画像処理、音声、LLM | 使う人、コンポーネントを作る人 |
 | 7. 画面 | 画面ごとの中身 | 使う人、画面を直す人 |
 | 8. 外部のプログラム | 作り方 | 外部のプログラムを作る人 |
-| 9・10. コンポーネントの中 | smabo-app・smabo-web・smabo-sim・smabo-ros・ESP32のファイルと計算 | そのコンポーネントを直す人 |
+| 9・10. コンポーネントの中 | smabo-app・smabo-web・smabo-sim・smabo-ros・マイコンのファイルと計算 | そのコンポーネントを直す人 |
 | 11. 開発の決まり | テスト・書き方・検査 | コンポーネントを直す人 |
 | 12. シーケンス図集 | ガイドの操作ごと、攻撃ごとの流れ | 流れを細かく追いたい人 |
 | 13. 判断と課題 | なぜその方式を選んだか、選んだ技術。できないこと、まだ確かめていないこと | 全員 |
@@ -61,16 +61,16 @@ description: "この設計書の章の分け方・ページの形・書き方・
 | 自分のプログラムをつなぎたい | [外部のプログラムの作り方](/architecture/design/external-programs/) |
 | 声やLLMで動かすしくみ | [音声](/architecture/design/speech/)・[LLMとMCP](/architecture/design/llm/) |
 | どんな攻撃を防いでいるか | [セキュリティー](/architecture/design/security/) |
-| ESP32のプログラムを直したい | [ESP32の構成](/architecture/design/esp32/) |
+| マイコンのプログラムを直したい | [マイコンの構成](/architecture/design/mcu/) |
 | 誰が何に使うか、何ができるべきか | [ユースケース](/architecture/design/usecases/)・[機能要件](/architecture/design/functional/)・[非機能要件](/architecture/design/non-functional/) |
 | 動かすのに要る機器と版 | [環境要件](/architecture/design/environment/) |
 | 選んだ技術と、その理由 | [技術選定](/architecture/design/tech-choices/) |
 | 画面の一覧と中身 | [画面仕様](/architecture/design/screens/) |
 | 起動の順番と、動いているプロセス | [システム起動構成](/architecture/design/startup/) |
-| テスト・書き方・検査の決まり | [テスト方針](/architecture/design/testing/)・[コーディング規約](/architecture/design/coding/)・[静的解析](/architecture/design/static-analysis/) |
+| テスト・書き方・構成・検査の決まり | [テスト方針](/architecture/design/testing/)・[コーディング規約](/architecture/design/coding/)・[構成とデザインパターン](/architecture/design/patterns/)・[静的解析](/architecture/design/static-analysis/) |
 | どの機器で何が動き、どのポートを使うか | [動かす場所の構成](/architecture/design/deployment/) |
 | できないこと、残っている課題 | [制限と残っている課題](/architecture/design/limits/) |
-| 設定の項目と既定値 | [ESP32の設定](/architecture/design/esp32-config/) |
+| 設定の項目と既定値 | [マイコンの設定](/architecture/design/mcu-config/) |
 | ガイドの操作の裏で、何が起きているか | [ガイドの流れ](/architecture/design/guide-flows/) |
 
 : 知りたいことごとのページ {#tbl-c73}

@@ -21,7 +21,7 @@ description: "サーバーを通るデータの一覧と、1つずつの項目�
 |---|---|
 | web | smabo-web（ブラウザー） |
 | app | smabo-appの顔・センサー・画像処理 |
-| esp32 | smabo-esp32 |
+| mcu | smabo-mcu |
 | 外部 | smaboに足してつなぐプログラム。表はsmabo-rosが使うもの |
 | server | サーバー自身 |
 
@@ -60,11 +60,11 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
-| [`/cmd_vel`](#cmd_vel) | 走行指令（速度と角速度） | web, app, 外部 | esp32, 外部 |
-| [`/wheel_vels`](#wheel_vels) | 左右の車輪の速度 | esp32 | web, server, 外部 |
+| [`/cmd_vel`](#cmd_vel) | 走行指令（速度と角速度） | web, app, 外部 | mcu, 外部 |
+| [`/wheel_vels`](#wheel_vels) | 左右の車輪の速度 | mcu | web, server, 外部 |
 | [`/odom`](#odom) | 車輪の速度から積分した自己位置 | server | web, server, 外部 |
-| [`/joint_trajectory`](#joint_trajectory) | サーボの軌道 | web, app, 外部 | esp32, 外部 |
-| [`/joint_states`](#joint_states) | サーボの角度 | esp32 | app, server, 外部 |
+| [`/joint_trajectory`](#joint_trajectory) | サーボの軌道 | web, app, 外部 | mcu, 外部 |
+| [`/joint_states`](#joint_states) | サーボの角度 | mcu | app, server, 外部 |
 
 : 走行と関節 {#tbl-c22}
 
@@ -72,9 +72,9 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
-| [`/mobile_robot_info`](#mobile_robot_info) | 走行の情報（今走れるか・動いた量を測れるか・速さの上限・車輪の間隔と半径・車体の大きさ） | esp32, server | web, server, 外部 |
-| [`/joint_info`](#joint_info) | 関節の一覧と、わかるときはアームの形 | esp32, server | web, app, server, 外部 |
-| [`/sensor_info`](#sensor_info) | 距離を測るセンサーの取り付け位置 | esp32, server | server, 外部 |
+| [`/mobile_robot_info`](#mobile_robot_info) | 走行の情報（今走れるか・動いた量を測れるか・速さの上限・車輪の間隔と半径・車体の大きさ） | mcu, server | web, server, 外部 |
+| [`/joint_info`](#joint_info) | 関節の一覧と、わかるときはアームの形 | mcu, server | web, app, server, 外部 |
+| [`/sensor_info`](#sensor_info) | 距離を測るセンサーの取り付け位置 | mcu, server | server, 外部 |
 
 : ロボットの情報 {#tbl-f69}
 
@@ -82,8 +82,8 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
-| [`/scan`](#scan) | LiDARの距離 | esp32 | web, server, 外部 |
-| [`/range`](#range) | 距離センサー1つの値 | esp32 | web, server, 外部 |
+| [`/scan`](#scan) | LiDARの距離 | mcu | web, server, 外部 |
+| [`/range`](#range) | 距離センサー1つの値 | mcu | web, server, 外部 |
 | [`/imu/data`](#imudata) | スマホのIMU | app | web, server, 外部 |
 | [`/gps/fix`](#gpsfix) | スマホのGPS | app | web, server, 外部 |
 
@@ -141,7 +141,7 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
-| [`/config`](#config) | ESP32の今の設定（Wi-Fiを除くJSON） | esp32 | web, 外部 |
+| [`/config`](#config) | マイコンの今の設定（Wi-Fiを除くJSON） | mcu | web, 外部 |
 | [`/phone/config`](#phoneconfig) | スマホの設定の全体（JSON） | app | web, 外部 |
 
 : 設定 {#tbl-k92}
@@ -150,11 +150,11 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
-| [`/hello`](#hello) | 自己紹介（名前・版・プロトコル番号・RESTの番号） | web, app, esp32, 外部 | server |
-| [`/server/info`](#serverinfo) | サーバー（smabo-app）のプロトコル番号と版 | server | web, app, esp32, 外部 |
+| [`/hello`](#hello) | 自己紹介（名前・版・プロトコル番号・RESTの番号） | web, app, mcu, 外部 | server |
+| [`/server/info`](#serverinfo) | サーバー（smabo-app）のプロトコル番号と版 | server | web, app, mcu, 外部 |
 | [`/server/clients`](#serverclients) | つながっているものの一覧 | server | web, app |
-| [`/ping`](#ping) | WebSocketの往復確認（web → ESP32） | web | esp32 |
-| [`/pong`](#pong) | /pingの応答（ESP32 → web） | esp32 | web |
+| [`/ping`](#ping) | WebSocketの往復確認（web → マイコン） | web | mcu |
+| [`/pong`](#pong) | /pingの応答（マイコン → web） | mcu | web |
 
 : 接続 {#tbl-h65}
 
@@ -164,7 +164,7 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 
 ### /cmd_vel
 
-**送る**: web・app・外部 ／ **受け取る**: esp32・外部<br/>**型**: `geometry_msgs/msg/Twist`
+**送る**: web・app・外部 ／ **受け取る**: mcu・外部<br/>**型**: `geometry_msgs/msg/Twist`
 
 走行指令（速度と角速度）（@tbl-j19）。
 
@@ -182,17 +182,17 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 }
 ```
 
-> 動かし続けるには、送り続けます。とぎれると、走らせる機器が止まります（ESP32 では[`dc.cmd_timeout` 秒](/architecture/design/esp32-protocol/#cmd_vel走行制御)）。
+> 動かし続けるには、送り続けます。とぎれると、走らせる機器が止まります（マイコンでは[`dc.cmd_timeout` 秒](/architecture/design/mcu-protocol/#cmd_vel走行制御)）。
 
 ### /wheel_vels
 
-**送る**: esp32 ／ **受け取る**: web・server・外部<br/>**型**: `smabo_interfaces/msg/WheelVels`
+**送る**: mcu ／ **受け取る**: web・server・外部<br/>**型**: `smabo_interfaces/msg/WheelVels`
 
 左右の車輪の速度。サーバーが /odomの計算に使う。smabo-webは車輪ごとの回転の表示に使う（@tbl-n24）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
-| `header` | `std_msgs/Header` | 時刻と、座標の名前。ESP32は省く |
+| `header` | `std_msgs/Header` | 時刻と、座標の名前。マイコンは省く |
 | `left` | `float64` m/s | 左ホイールの周速度 |
 | `right` | `float64` m/s | 右ホイールの周速度 |
 | `dt` | `float64` s | 前回送信からの実測経過時間（サーバー側の積分に使用） |
@@ -232,12 +232,12 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 }
 ```
 
-> `covariance`（各 36 要素）と frame 名は、サーバーが移動ロボットの情報 `/mobile_robot_info` の `odom_frame`・`base_frame`・`covariance`（ESP32 では設定の `encoder.*` から作る）から付与します（`smabo_hub` の `odometry.dart`）。走らせる機器が自分の `/odom` を送るときは、計算せずにそれを配ります。smabo-ros の中では、`odom_node` がこの `/odom` の時刻を ROS の時刻に付け直し、`/odom` と tf を出します。
+> `covariance`（各 36 要素）と frame 名は、サーバーが移動ロボットの情報 `/mobile_robot_info` の `odom_frame`・`base_frame`・`covariance`（マイコンでは設定の `encoder.*` から作る）から付与します（`smabo_server` の `odometry.dart`）。走らせる機器が自分の `/odom` を送るときは、計算せずにそれを配ります。smabo-ros の中では、`odom_node` がこの `/odom` の時刻を ROS の時刻に付け直し、`/odom` と tf を出します。
 > 画像処理や音声認識と同じく、スマホの設定（オドメトリー）で「オドメトリーを計算する」をオフにしたり、外部に送るものを「オドメトリー (/odom)」から「車輪の速さ (/wheel_vels)」に変えたりできます。そのときは smabo-ros を `odom_source:=ros` で起動すると、`odom_node` が `/wheel_vels` と `/mobile_robot_info`（車輪の間隔など）から同じ計算をします（2 つの計算が同じ結果になることは、smabo-protocol の `odometry_cases.json` で確かめています）。
 
 ### /joint_trajectory
 
-**送る**: web・app・外部 ／ **受け取る**: esp32・外部<br/>**型**: `trajectory_msgs/msg/JointTrajectory`
+**送る**: web・app・外部 ／ **受け取る**: mcu・外部<br/>**型**: `trajectory_msgs/msg/JointTrajectory`
 
 サーボの軌道（@tbl-e47）。
 
@@ -253,7 +253,7 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 |---|---|---|
 | `positions` | `float64[]` rad | 目標の角度。`joint_names` と同じ順 |
 | `velocities` | `float64[]` rad/s | 空でよい |
-| `time_from_start` | `Duration` s | 軌道の始まりからの時間（[ESP32での扱い](/architecture/design/limits/)） |
+| `time_from_start` | `Duration` s | 軌道の始まりからの時間（[マイコンでの扱い](/architecture/design/limits/)） |
 
 : points[]の項目 {#tbl-k44}
 
@@ -270,11 +270,11 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 }
 ```
 
-> ESP32 での動かし方（知らない関節・速度の制限・複数の点）は[サーボ制御](/architecture/design/esp32-protocol/#joint_trajectoryサーボ制御)にあります。
+> マイコンでの動かし方（知らない関節・速度の制限・複数の点）は[サーボ制御](/architecture/design/mcu-protocol/#joint_trajectoryサーボ制御)にあります。
 
 ### /joint_states
 
-**送る**: esp32 ／ **受け取る**: app・server・外部<br/>**型**: `sensor_msgs/msg/JointState`
+**送る**: mcu ／ **受け取る**: app・server・外部<br/>**型**: `sensor_msgs/msg/JointState`
 
 サーボの角度（@tbl-k62）。
 
@@ -283,7 +283,7 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 | `header` | `std_msgs/Header` | 時刻と、座標の名前 |
 | `name` | `string[]` | 関節の名前 |
 | `position` | `float64[]` rad | 角度。`name` と同じ順。実際に測った角度か、指令した角度かは `/joint_info` の `reads_position` でわかる |
-| `velocity`・`effort` | `float64[]` | ESP32は0を送る |
+| `velocity`・`effort` | `float64[]` | マイコンは0を送る |
 
 : /joint_states {#tbl-k62}
 
@@ -304,7 +304,7 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 
 ### /mobile_robot_info
 
-**送る**: esp32・server ／ **受け取る**: web・server・外部<br/>**型**: `smabo_interfaces/msg/MobileRobotInfo`
+**送る**: mcu・server ／ **受け取る**: web・server・外部<br/>**型**: `smabo_interfaces/msg/MobileRobotInfo`
 
 走行の情報（今走れるか・動いた量を測れるか・速さの上限・車輪の間隔と半径・車体の大きさ）。走らせる機器が、つないだときと変わったときに送る。サーバーは、つながっている機器の分をまとめて配る。走らせる側（LLMのツール・オドメトリーの計算・smabo-web・smabo-ros）は、これを読む。front・back・left・rightは障害物の手前で止まるために使う（なければsmaboの大きさ）（@tbl-h19）。
 
@@ -349,7 +349,7 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 
 ### /joint_info
 
-**送る**: esp32・server ／ **受け取る**: web・app・server・外部<br/>**型**: `smabo_interfaces/msg/JointInfo`
+**送る**: mcu・server ／ **受け取る**: web・app・server・外部<br/>**型**: `smabo_interfaces/msg/JointInfo`
 
 関節の一覧と、わかるときはアームの形。関節を動かす機器が、つないだときと変わったときに送る。サーバーは、つながっている機器の分を1つにまとめて配る。関節を動かす側（LLMのツール・smabo-web・smabo-rosなど）は、これを読む。armsがあると、サーバーが手先の位置を計算し、LLMが手先を動かせる（@tbl-m24）。
 
@@ -422,7 +422,7 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 
 ### /sensor_info
 
-**送る**: esp32・server ／ **受け取る**: server・外部<br/>**型**: `smabo_interfaces/msg/SensorInfo`
+**送る**: mcu・server ／ **受け取る**: server・外部<br/>**型**: `smabo_interfaces/msg/SensorInfo`
 
 距離を測るセンサーの取り付け位置。センサーを持つ機器が、つないだときと変わったときに送る。サーバーは、つながっている機器の分をまとめて配る（@tbl-m76）。
 
@@ -456,13 +456,13 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 
 ### /scan
 
-**送る**: esp32 ／ **受け取る**: web・server・外部<br/>**型**: `sensor_msgs/msg/LaserScan`
+**送る**: mcu ／ **受け取る**: web・server・外部<br/>**型**: `sensor_msgs/msg/LaserScan`
 
 LiDARの距離。反射のない方向はnull（ROS 2では +Inf）。smabo-webは「センサー」タブの点群に、サーバーは障害物の手前で止まるために使う（@tbl-j47）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
-| `header` | `std_msgs/Header` | 1周の始まりの時刻（ESP32の時計）と、センサーの名前 |
+| `header` | `std_msgs/Header` | 1周の始まりの時刻（マイコンの時計）と、センサーの名前 |
 | `angle_min`・`angle_max` | `float32` rad | 最初と最後の点の向き。ロボットの向き（反時計回りが正）に直してある |
 | `angle_increment` | `float32` rad | 隣の点との角度 |
 | `time_increment` | `float32` s | 隣の点との時間 |
@@ -491,7 +491,7 @@ LiDARの距離。反射のない方向はnull（ROS 2では +Inf）。smabo-web�
 
 ### /range
 
-**送る**: esp32 ／ **受け取る**: web・server・外部<br/>**型**: `sensor_msgs/msg/Range`
+**送る**: mcu ／ **受け取る**: web・server・外部<br/>**型**: `sensor_msgs/msg/Range`
 
 距離センサー 1つの値。header.frame_idはセンサーの名前（/sensor_infoのname）、rangeはm。nullかmax_range以上は「何もない」、0は「当たっている」（バンパーや、床がないことを知らせる段差センサーもこの形で送れる）。種類によらず、サーバーが障害物の手前で止まるために使う。1秒に5回以上送る（@tbl-n31）。
 
@@ -855,7 +855,7 @@ WebSocketを経由します（@tbl-k65）。
 : `servos.random_groups`（グループの定義）{#tbl-g58}
 
 ```json
-{"id": "hub-12"}
+{"id": "server-12"}
 ```
 
 ### /camera/snapshot/result
@@ -875,8 +875,8 @@ WebSocketを経由します（@tbl-k65）。
 : /camera/snapshot/result {#tbl-f60}
 
 ```json
-{"id": "hub-12", "status": "succeeded", "mime": "image/jpeg", "data": "<base64 エンコードした JPEG>"}
-{"id": "hub-13", "status": "rejected", "reason": "camera_off"}
+{"id": "server-12", "status": "succeeded", "mime": "image/jpeg", "data": "<base64 エンコードした JPEG>"}
+{"id": "server-13", "status": "rejected", "reason": "camera_off"}
 ```
 
 ### /webrtc/preview
@@ -1138,7 +1138,7 @@ LLMの会話ホストに、声を通さずに文字で話しかける。返事�
 : /tools/call {#tbl-m31}
 
 ```json
-{"id": "hub-7", "name": "get_temperature", "args": "{}"}
+{"id": "server-7", "name": "get_temperature", "args": "{}"}
 ```
 
 ### /tools/result
@@ -1157,7 +1157,7 @@ LLMの会話ホストに、声を通さずに文字で話しかける。返事�
 : /tools/result {#tbl-j88}
 
 ```json
-{"id": "hub-7", "status": "succeeded", "content": "24.5 度"}
+{"id": "server-7", "status": "succeeded", "content": "24.5 度"}
 ```
 
 ### /tools/cancel
@@ -1174,7 +1174,7 @@ LLMの会話ホストに、声を通さずに文字で話しかける。返事�
 : /tools/cancel {#tbl-e46}
 
 ```json
-{"id": "hub-7", "reason": "stopped"}
+{"id": "server-7", "reason": "stopped"}
 ```
 
 ## 設定
@@ -1183,9 +1183,9 @@ LLMの会話ホストに、声を通さずに文字で話しかける。返事�
 
 ### /config
 
-**送る**: esp32 ／ **受け取る**: web・外部<br/>**型**: `std_msgs/msg/String`
+**送る**: mcu ／ **受け取る**: web・外部<br/>**型**: `std_msgs/msg/String`
 
-smabo-esp32の今の設定（Wi-Fiを除くJSON）。変わったとき。設定画面が読み直すために使う。サーバーは読まない。項目はファームウェアで変わるので、型は付けていない（@tbl-j54）。
+smabo-mcuの今の設定（Wi-Fiを除くJSON）。変わったとき。設定画面が読み直すために使う。サーバーは読まない。項目はファームウェアで変わるので、型は付けていない（@tbl-j54）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
@@ -1197,7 +1197,7 @@ smabo-esp32の今の設定（Wi-Fiを除くJSON）。変わったとき。設定
 {"data": "{\"modes\": {\"servos\": true, \"lidar\": false}}"}
 ```
 
-> 例は一部の項目だけを書いています。項目は[ESP32 の設定](/architecture/design/esp32-config/)、変え方は[REST API](/architecture/design/esp32-protocol/#rest-api設定とモード)にあります。
+> 例は一部の項目だけを書いています。項目は[マイコンの設定](/architecture/design/mcu-config/)、変え方は[REST API](/architecture/design/mcu-protocol/#rest-api設定とモード)にあります。
 
 ### /phone/config
 
@@ -1223,7 +1223,7 @@ smabo-appの設定の全体（JSON）。変わったとき。設定画面が読�
 
 ### /hello
 
-**送る**: web・app・esp32・外部 ／ **受け取る**: server<br/>**型**: `smabo_interfaces/msg/Hello`
+**送る**: web・app・mcu・外部 ／ **受け取る**: server<br/>**型**: `smabo_interfaces/msg/Hello`
 
 つないだあとに1回送る自己紹介（名前・版・プロトコル番号・設定のREST APIのポート）。送らなくてもつながり、その場合はアドレスで表示される。名前は表示と、RESTの中継のアドレス（/devices/<名前>/…）だけに使い、扱いは変わらない（@tbl-g43）。
 
@@ -1237,7 +1237,7 @@ smabo-appの設定の全体（JSON）。変わったとき。設定画面が読�
 : /hello {#tbl-g43}
 
 ```json
-{"client": "smabo-esp32", "version": "0.3.0", "protocol": 7, "http_port": 80}
+{"client": "smabo-mcu", "version": "0.3.0", "protocol": 7, "http_port": 80}
 ```
 
 > 互換性を決めるのは `protocol` だけで、`version` は表示用です。
@@ -1245,7 +1245,7 @@ smabo-appの設定の全体（JSON）。変わったとき。設定画面が読�
 
 ### /server/info
 
-**送る**: server ／ **受け取る**: web・app・esp32・外部<br/>**型**: `smabo_interfaces/msg/ServerInfo`
+**送る**: server ／ **受け取る**: web・app・mcu・外部<br/>**型**: `smabo_interfaces/msg/ServerInfo`
 
 サーバー（smabo-app）のプロトコル番号と版。つないだときに届く（@tbl-d47）。
 
@@ -1259,7 +1259,7 @@ smabo-appの設定の全体（JSON）。変わったとき。設定画面が読�
 : /server/info {#tbl-d47}
 
 ```json
-{"protocol": 7, "server": "smabo-hub", "version": "0.4.0", "in_app": true}
+{"protocol": 7, "server": "smabo-server", "version": "0.4.0", "in_app": true}
 ```
 
 ### /server/clients
@@ -1291,15 +1291,15 @@ smabo-appの設定の全体（JSON）。変わったとき。設定画面が読�
 : clients[]の項目 {#tbl-k12}
 
 ```json
-{"clients": [{"name": "smabo-esp32", "version": "0.3.0", "protocol": 7, "addr": "192.0.2.10", "http_port": 80,
+{"clients": [{"name": "smabo-mcu", "version": "0.3.0", "protocol": 7, "addr": "192.0.2.10", "http_port": 80,
               "since": 1797866603, "robot": true, "publishes": ["/wheel_vels"], "reads": ["/cmd_vel"]}]}
 ```
 
 ### /ping
 
-**送る**: web ／ **受け取る**: esp32<br/>**型**: `std_msgs/msg/String`
+**送る**: web ／ **受け取る**: mcu<br/>**型**: `std_msgs/msg/String`
 
-WebSocketの往復確認（smabo-web → smabo-esp32）（@tbl-m25）。
+WebSocketの往復確認（smabo-web → smabo-mcu）（@tbl-m25）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
@@ -1313,9 +1313,9 @@ WebSocketの往復確認（smabo-web → smabo-esp32）（@tbl-m25）。
 
 ### /pong
 
-**送る**: esp32 ／ **受け取る**: web<br/>**型**: `std_msgs/msg/String`
+**送る**: mcu ／ **受け取る**: web<br/>**型**: `std_msgs/msg/String`
 
-/pingの応答（smabo-esp32 → smabo-web）（@tbl-g22）。
+/pingの応答（smabo-mcu → smabo-web）（@tbl-g22）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
@@ -1331,7 +1331,7 @@ WebSocketの往復確認（smabo-web → smabo-esp32）（@tbl-m25）。
 
 トピック・型・送り手・受け手は **smabo-protocol の `protocol.json`** が一次情報です（プロトコル7）。型の中身（項目と説明）は `messages.json` にあります。
 
-- `gen.py` が各リポジトリー向けの写しを作る。smabo-sim・smabo-esp32・smabo-rosはPython、smabo-webはTypeScript、smabo-appはDart。各リポジトリーのCIが写しの古さを検出する。
+- `gen.py` が各リポジトリー向けの写しを作る。smabo-sim・smabo-mcu・smabo-rosはPython、smabo-webはTypeScript、smabo-appはDart。各リポジトリーのCIが写しの古さを検出する。
 - 「server」は、サーバー自身が作って送る、または受け取って使うトピック。
 - 「外部」は、サーバーにつなぐ外部のプログラム（例： smabo-ros）。
 - 受け取ると申し込んだ相手がいないトピックは、捨てられる。

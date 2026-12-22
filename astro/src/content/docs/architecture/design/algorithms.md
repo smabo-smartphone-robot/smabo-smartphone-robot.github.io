@@ -8,7 +8,7 @@ description: "設計書の各ページで使っている、アルゴリズムと
 **要旨**
 
 - 各ページでは使っている方法の名前だけを書き、式と決まりはここにまとめる。
-- smabo-app（サーバー）・smabo-esp32・smabo-webの計算を載せる。
+- smabo-app（サーバー）・smabo-mcu・smabo-webの計算を載せる。
 
 </div>
 
@@ -78,7 +78,7 @@ flowchart TD
 
 ## 車輪の速さとduty
 
-[ESP32の走行制御](/architecture/design/esp32-flows/#走行制御-cmd_vel)の `DiffDrive` が使います。
+[マイコンの走行制御](/architecture/design/mcu-flows/#走行制御-cmd_vel)の `WheelDrive` が使います。
 
 ```text
 v_l = v − ω × 車輪の間隔 / 2
@@ -93,7 +93,7 @@ vは前に進む速さ（`linear.x`）、ωは回る速さ（`angular.z`）で�
 
 ## 車輪の速度制御（PI制御）
 
-[ESP32の車輪の速度制御](/architecture/design/esp32-flows/#ホイール速度送信ループwheel_velsと車輪の速度制御)が、実測の車輪の速さで、車輪ごとにdutyを決めます。
+[マイコンの車輪の速度制御](/architecture/design/mcu-flows/#ホイール速度送信ループwheel_velsと車輪の速度制御)が、実測の車輪の速さで、車輪ごとにdutyを決めます。
 
 ```text
 duty = ff × 目標 + kp × 誤差 + I

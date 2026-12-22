@@ -7,8 +7,8 @@ description: "ロボットを動かす機器やセンサーが変わっても、
 
 **要旨**
 
-- 動かす側はESP32の設定を読まず、サーバーが配る `/joint_info` と `/mobile_robot_info` だけを読む。
-- ほかの機器は、同じ情報を自分で送ればESP32の代わりになれる。
+- 動かす側はマイコンの設定を読まず、サーバーが配る `/joint_info` と `/mobile_robot_info` だけを読む。
+- ほかの機器は、同じ情報を自分で送ればマイコンの代わりになれる。
 - 距離センサーは `/range` を送るだけで、障害物の手前で止まるのに使われる。
 
 </div>
@@ -25,17 +25,17 @@ description: "ロボットを動かす機器やセンサーが変わっても、
 
 ### しくみ
 
-ロボットを動かす機器（今は主にESP32）は変わりうるものとし、関節や台車を動かす側は、その機器の設定を直接読みません。
+ロボットを動かす機器（今は主にマイコン）は変わりうるものとし、関節や台車を動かす側は、その機器の設定を直接読みません。
 代わりに、機器が自分で送り、サーバーがまとめて配る2つの情報を読みます。
 この情報が届く前と後で何が変わるかは、[ロボットの機器](/architecture/design/routing/#ロボットの機器)の図にあります（@fig-c43）。
 
-![smabo-esp32やほかの機器が /joint_infoと /mobile_robot_infoを送り、サーバーがまとめて配る。関節の一覧はLLMのツール・smabo-web・画像処理の追従・外部のプログラム、走行の情報はLLMのツール・オドメトリー・smabo-web・外部のプログラムが使う](/images/design/robot_info_flow.drawio.svg)
+![smabo-mcuやほかの機器が /joint_infoと /mobile_robot_infoを送り、サーバーがまとめて配る。関節の一覧はLLMのツール・smabo-web・画像処理の追従・外部のプログラム、走行の情報はLLMのツール・オドメトリー・smabo-web・外部のプログラムが使う](/images/design/robot_info_flow.drawio.svg)
 
 : 共通の情報の流れ {#fig-c43}
 
 @tbl-h69に、共通の情報の中身をまとめます。
 
-| 情報 | 中身 | ESP32での作り方 |
+| 情報 | 中身 | マイコンでの作り方 |
 |---|---|---|
 | `/joint_info` | 関節の名前・種類（回転 / 直動）・範囲・速さの上限・有効か・実際の角度を読めるか。任意でアームの形（`arms`） | 設定の `servos` と `arms` から |
 | `/mobile_robot_info` | 走れるか・動いた量を測れるか・速さの上限・車輪の間隔と半径・`/odom` のframe名と共分散 | 設定の `dc`・`encoder` から |
@@ -44,8 +44,8 @@ description: "ロボットを動かす機器やセンサーが変わっても、
 
 - 機器は、つないだときと、内容が変わったときに送る。
 - サーバーは、まとめた内容が変わったときと、新しく申し込まれたときに配る。関節の一覧は、すべての機器の分を1つにする。移動ロボットの情報は、走れる機器のうち先に知らせたものを使う。切れた機器の分は消える。
-- 単位は `/joint_trajectory`・`/joint_states` と同じrad・m・秒。チャンネルやパルス幅のような部品ごとの値はESP32の設定に残り、見るのは設定画面だけ。
-- `arms` は、`base_link` から手先までの関節の並び（URDFのjointと同じ意味）。ESP32では設定の `arms` にあり、既定はsmaboのアーム。
+- 単位は `/joint_trajectory`・`/joint_states` と同じrad・m・秒。チャンネルやパルス幅のような部品ごとの値はマイコンの設定に残り、見るのは設定画面だけ。
+- `arms` は、`base_link` から手先までの関節の並び（URDFのjointと同じ意味）。マイコンでは設定の `arms` にあり、既定はsmaboのアーム。
 
 @fig-g79に、アームの形のたどり方を示します。
 
@@ -53,7 +53,7 @@ description: "ロボットを動かす機器やセンサーが変わっても、
 
 : アームの形のたどり方 {#fig-g79}
 
-ESP32以外のプログラムが機器になるときは、`/cmd_vel` が0.5秒とぎれたら止まる、サーバーとの接続が切れたら止まる、という決まりを機器の側で守ります。
+マイコン以外のプログラムが機器になるときは、`/cmd_vel` が0.5秒とぎれたら止まる、サーバーとの接続が切れたら止まる、という決まりを機器の側で守ります。
 詳しくはsmabo-protocolのREADME「ロボットの機器になる方法」を参照してください。
 
 ## 距離センサーと障害物（/range・ /sensor_info）
@@ -61,7 +61,7 @@ ESP32以外のプログラムが機器になるときは、`/cmd_vel` が0.5秒�
 障害物の手前で止まる判断は、サーバーの `obstacles.dart` が行います。センサーの種類は知らず、どの値も「ロボットのまわりの床の上の点」に直してから見ます。
 そのため、`/range` を送るだけで、どのセンサーも使えます（@fig-j33）。
 
-![LiDARの /scan、自分で足したセンサーの /range、ほかの機器の /rangeと /sensor_info、smabo-esp32の /sensor_infoをobstacles.dartがまとめる。obstacles.dartは、進む先の空きを調べる。moveは近づくと遅くして10 cm手前で止まり、get_distancesは距離を答える](/images/design/obstacles.drawio.svg)
+![LiDARの /scan、自分で足したセンサーの /range、ほかの機器の /rangeと /sensor_info、smabo-mcuの /sensor_infoをobstacles.dartがまとめる。obstacles.dartは、進む先の空きを調べる。moveは近づくと遅くして10 cm手前で止まり、get_distancesは距離を答える](/images/design/obstacles.drawio.svg)
 
 : 距離センサーと障害物（/range ・ /sensor_info）{#fig-j33}
 

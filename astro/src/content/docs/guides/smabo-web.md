@@ -27,7 +27,7 @@ smabo-webはsmaboの中で
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["制御値"]},{"from":"app","to":"web","transport":"ws","lines":["センサ値"]},{"from":"app","to":"web","transport":"webrtc","lines":["画像"]},{"from":"web","to":"esp32","transport":"rest","lines":["esp32設定変更"]}]' data-active="web"
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["制御値"]},{"from":"app","to":"web","transport":"ws","lines":["センサ値"]},{"from":"app","to":"web","transport":"webrtc","lines":["画像"]},{"from":"web","to":"mcu","transport":"rest","lines":["マイコンの設定変更"]}]' data-active="web"
        aria-label="smabo システム構成図（smabo-web をハイライト）"></svg>
 </div>
 
