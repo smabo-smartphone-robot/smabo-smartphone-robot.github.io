@@ -1,6 +1,6 @@
 ---
 title: "Motion Planning"
-description: "Required setup: smabo-app + smabo-esp32 + smabo-ros"
+description: "Required setup: smabo-app + smabo-mcu + smabo-ros"
 ---
 
 ## Roadmap
@@ -27,8 +27,8 @@ Specifically, you will:
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"ros","to":"app","transport":"ws","lines":["Servo command"]},{"from":"app","to":"esp32","transport":"ws","lines":["Servo command"]},{"from":"esp32","to":"app","transport":"ws","lines":["Joint angles"]},{"from":"app","to":"ros","transport":"ws","lines":["Joint angles"]}]' data-active="ros,app,esp32"
-       aria-label="smabo system diagram (smabo-ros, smabo-app and smabo-esp32 highlighted)"></svg>
+       data-flows='[{"from":"ros","to":"app","transport":"ws","lines":["Servo command"]},{"from":"app","to":"mcu","transport":"ws","lines":["Servo command"]},{"from":"mcu","to":"app","transport":"ws","lines":["Joint angles"]},{"from":"app","to":"ros","transport":"ws","lines":["Joint angles"]}]' data-active="ros,app,mcu"
+       aria-label="smabo system diagram (smabo-ros, smabo-app and smabo-mcu highlighted)"></svg>
 </div>
 
 ## Required Parts
@@ -63,7 +63,7 @@ Check that everything works with the steps below.
 
 ### Startup Procedure
 
-<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-web---esp32の接続確認,smabo-rosの起動,smabo-rosの操作画面を開く,smabo-app---外部端末smabo-rosの接続確認">Follow the startup procedure here</a>.
+<a href="/en/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認,smabo-rosの起動,smabo-rosの操作画面を開く,smabo-app---外部端末smabo-rosの接続確認">Follow the startup procedure here</a>.
 
 <br />
 

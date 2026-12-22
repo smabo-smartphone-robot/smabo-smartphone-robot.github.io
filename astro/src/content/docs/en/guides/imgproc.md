@@ -31,7 +31,7 @@ Specifically, you will:
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"app","to":"web","transport":"webrtc","lines":["Image"]},{"from":"web","to":"app","transport":"ws","lines":["Image processing settings"]},{"from":"app","to":"web","transport":"ws","lines":["Image processing result"]},{"from":"app","to":"esp32","transport":"ws","lines":["Servo / velocity commands"]}]'
+       data-flows='[{"from":"app","to":"web","transport":"webrtc","lines":["Image"]},{"from":"web","to":"app","transport":"ws","lines":["Image processing settings"]},{"from":"app","to":"web","transport":"ws","lines":["Image processing result"]},{"from":"app","to":"mcu","transport":"ws","lines":["Servo / velocity commands"]}]'
        aria-label="smabo system diagram (Image Processing highlighted)"></svg>
 </div>
 

@@ -40,7 +40,7 @@ smaboは、**信頼できる人だけが使う Wi-Fi** の中で動かす前提�
 
 境目を越えるところで、何を確かめるかの図です（@fig-h38）。
 
-![家のWi-Fiの中のsmabo-web・プログラムは認証なしで通し、サーバーとESP32の間は暗号化しない。インターネットのほかのサイトのページは、OriginとHostを確かめて403で断る。LLMのサービスへはhttps（設定のアドレスによる）。APIキーはスマホのKeystore・Keychainで暗号化する](/images/design/trust_boundary.drawio.svg)
+![家のWi-Fiの中のsmabo-web・プログラムは認証なしで通し、サーバーとマイコンの間は暗号化しない。インターネットのほかのサイトのページは、OriginとHostを確かめて403で断る。LLMのサービスへはhttps（設定のアドレスによる）。APIキーはスマホのKeystore・Keychainで暗号化する](/images/design/trust_boundary.drawio.svg)
 
 : 信頼の境目 {#fig-h38}
 
@@ -83,7 +83,7 @@ smaboは、**信頼できる人だけが使う Wi-Fi** の中で動かす前提�
 | [なりすまし（スプーフィング）](/architecture/design/security-flows/#なりすまし) | <span class="st st-no">未対応</span> | `/hello` の名前、`/joint_info` などの機器の情報、mDNSの名前は、本物かを確かめていない |
 | [盗聴（スニッフィング）](/architecture/design/security-flows/#盗聴) | <span class="st st-no">未対応</span> | `http`・`ws` で暗号化していない。画面で入力したAPIキーも、Wi-Fiの中をそのまま流れる。サーバーからクラウドのLLMへは、設定のアドレスが `https` なら暗号化される |
 | [中間者攻撃（MITM）・リプレイ攻撃](/architecture/design/security-flows/#中間者攻撃リプレイ攻撃) | <span class="st st-no">未対応</span> | 通信が途中で書き換えられたり、送り直されたりしたことを見分けられない |
-| [DoS（サービス拒否）・DDoS](/architecture/design/security-flows/#dosddos) | <span class="st st-no">未対応</span> | サーバーとESP32に、接続数・大きさ・回数の上限がない。指令が途絶えたときは、ウォッチドッグが車輪を止める |
+| [DoS（サービス拒否）・DDoS](/architecture/design/security-flows/#dosddos) | <span class="st st-no">未対応</span> | サーバーとマイコンに、接続数・大きさ・回数の上限がない。指令が途絶えたときは、ウォッチドッグが車輪を止める |
 | [DDSへの割り込み（ROS 2）](/architecture/design/security-flows/#ddsへの割り込み) | <span class="st st-no">未対応</span> | smabo-rosはSROS 2（DDSの認証と暗号化）を使っていない |
 | インターネットからの直接の侵入 | <span class="st st-na">対応不要</span> | 外に公開しない。ルーターでポートを開けないこと |
 | Wi-Fiへの攻撃（偽アクセスポイント・認証解除・電波妨害） | <span class="st st-na">対応不要</span> | ルーターとOSの側で守るもの。WPA2 / WPA3と、推測されにくいパスワードを使う |
@@ -123,8 +123,8 @@ smaboは、**信頼できる人だけが使う Wi-Fi** の中で動かす前提�
 | [サプライチェーン攻撃](/architecture/design/security-flows/#サプライチェーン攻撃) | <span class="st st-part">一部対応</span> | 画面の依存は `package-lock.json` で固定し、`npm ci` で入れる。弱点の自動の検査はない |
 | [悪意のあるロボットのパッケージ](/architecture/design/security-flows/#悪意のあるロボットのパッケージ) | <span class="st st-part">一部対応</span> | zipの形とURDFを確かめる。xacroや設定の中身が安全かは見分けられないので、信頼できる人のものだけを使う |
 | [Bluetoothからの設定の書き換え](/architecture/design/security-flows/#bluetoothからの設定の書き換え) | <span class="st st-part">一部対応</span> | 受け付けるのは、起動時にWi-Fiにつながらない間だけ。その間は、近くの誰でも設定できる。`improv.enabled: false` で止められる |
-| [物理的な攻撃（本体からの読み出し）](/architecture/design/security-flows/#物理的な攻撃) | <span class="st st-no">未対応</span> | ESP32の `config.json` のWi-Fiのパスワードは暗号化していない。手放すときは消す |
-| OTA（無線での更新）の乗っ取り | <span class="st st-na">対応不要</span> | ESP32にOTAの機能がない。書き込みはUSBだけ |
+| [物理的な攻撃（本体からの読み出し）](/architecture/design/security-flows/#物理的な攻撃) | <span class="st st-no">未対応</span> | マイコンの `config.json` のWi-Fiのパスワードは暗号化していない。手放すときは消す |
+| OTA（無線での更新）の乗っ取り | <span class="st st-na">対応不要</span> | マイコンにOTAの機能がない。書き込みはUSBだけ |
 
 : 端末と配布物への攻撃 {#tbl-g23}
 

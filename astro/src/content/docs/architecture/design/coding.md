@@ -33,7 +33,7 @@ description: "全部のリポジトリーで守る書き方と、言語ごとの
 
 トピック名と型から各リポジトリーのコードを作る流れを、@fig-g18に示します。
 
-![protocol.jsonとmessages.jsonから、gen.pyがsmabo-ros・smabo-sim・smabo-esp32・smabo-web・smabo-appの写しを作る。写しが古ければ、各リポジトリーのCIが失敗する](/images/design/protocol_gen.drawio.svg)
+![protocol.jsonとmessages.jsonから、gen.pyがsmabo-ros・smabo-sim・smabo-mcu・smabo-web・smabo-appの写しを作る。写しが古ければ、各リポジトリーのCIが失敗する](/images/design/protocol_gen.drawio.svg)
 
 : 定義から各リポジトリーのコードを作る流れ {#fig-g18}
 
@@ -69,7 +69,7 @@ flowchart LR
 
 ## 言語ごと
 
-### Dart（smabo-app・smabo_hub）
+### Dart（smabo-app・smabo_server）
 
 @tbl-c54に、Dartの決まりをまとめます。
 
@@ -78,7 +78,7 @@ flowchart LR
 | ファイル名 | 小文字と `_`（例: `face_screen.dart`） | 手引き：言語の公式の手引き（[Effective Dart: Style](https://dart.dev/effective-dart/style)） |
 | 書き方の検査 | `flutter_lints` の決まり（`analysis_options.yaml`）に従う | 手引き：Flutterの公式の検査（[flutter_lints](https://pub.dev/packages/flutter_lints)） |
 | 説明のコメント | クラスや関数の説明は `///` で書く | 手引き：言語の公式の手引き（[Effective Dart: Documentation](https://dart.dev/effective-dart/documentation)） |
-| サーバー | `packages/smabo_hub` はFlutterに依存させない（PCのDartでも動かすため） | 独自 |
+| サーバー | `packages/smabo_server` はFlutterに依存させない（PCのDartでも動かすため） | 独自 |
 | テスト | `test/` に `*_test.dart` で置く | 手引き：道具の決まり（`dart test` は `test/` の `*_test.dart` を動かす。[package:test](https://pub.dev/packages/test)） |
 
 : Dartの決まり {#tbl-c54}
@@ -96,14 +96,14 @@ flowchart LR
 
 : TypeScriptの決まり {#tbl-e52}
 
-### Python（smabo-esp32・smabo-sim・smabo-ros）
+### Python（smabo-mcu・smabo-sim・smabo-ros）
 
 @tbl-h7に、Pythonの決まりをまとめます。
 
 | 項目 | 決まり | 根拠 |
 |---|---|---|
 | ファイル名 | 小文字と `_`（例: `servo_bank.py`） | 手引き：言語の公式の手引き（[PEP 8](https://peps.python.org/pep-0008/#package-and-module-names)） |
-| ESP32 | MicroPythonとPCのPythonの両方で読み込めるように書く（例: `uasyncio` がなければ `asyncio` を使う）。テストをPCで動かすため | 独自 |
+| マイコン | MicroPythonとPCのPythonの両方で読み込めるように書く（例: `uasyncio` がなければ `asyncio` を使う）。テストをPCで動かすため | 独自 |
 | ROS 2 | 計算だけの部分（例: オドメトリー）を、ROSにつなぐ部分と分ける。計算の部分はROSなしでテストできる | 独自 |
 | テスト | `tests/`（smabo-rosは各パッケージの `test/`）に `test_*.py` で置く | 手引き：道具の決まり（pytestは `test_*.py` を探して動かす。[pytest](https://docs.pytest.org/en/stable/explanation/goodpractices.html)） |
 

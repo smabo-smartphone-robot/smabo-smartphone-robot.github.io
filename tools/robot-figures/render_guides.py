@@ -6,7 +6,7 @@ Bought parts are not in the STEP files. Where the maker gives a 3D model, it is 
 The rest are drawn from their makers' drawings (see each function and the README's table):
   DG01D-E (SparkFun), SG90 (Akizuki), ESP32-DevKitC (Espressif), SAD-101 (Sunhayato).
   LD19, the phone, tyres and caster as in render_parts.py.
-The boards follow the guides' photo of the back (esp32_assembly_points.jpg), held where their stoppers are;
+The boards follow the guides' photo of the back (mcu_assembly_points.jpg), held where their stoppers are;
 sizes are close, not exact. Wires, the battery box inside and the servos hidden inside the parts are not drawn.
 The holes no part uses are closed with padding_plate, only where it can go in (not under the arm or the LiDAR,
 not on the sides that carry the hands).
@@ -171,7 +171,7 @@ def grid(x,ys,zs,m,s=.9):   # holes on a face at X=x: flat squares, all in one m
     me=bpy.data.meshes.new('holes'); me.from_pydata(v,[],f); me.update(); me.materials.append(m)
     o=bpy.data.objects.new('holes',me); bpy.context.collection.objects.link(o); return [o]
 def boards(g):
-    """The back, as in the guides' photo (esp32_assembly_points.jpg), held where their stoppers are."""
+    """The back, as in the guides' photo (mcu_assembly_points.jpg), held where their stoppers are."""
     o=[]; P=2.54
     # SAD-101 breadboard (Sunhayato: 83 x 52 x 9), 6-hole rows (408 holes), between its stoppers
     o.append(pcb_on_back(2,85,41,93,97.5,IVORY,9)); x=106.6; ys=[5+P*k for k in range(31)]
@@ -231,7 +231,7 @@ for g in('base','hand','neck','mobile','arm','encmobile','nav'):
         for left in(True,False): m,X,Z=dg_motor(left); obs+=m
         obs+=tyres(X,Z); obs+=caster(Z-32.5)
     if g=='nav': obs+=lidar()
-    if g=='arm':   # its assembly leaves out the smabo-esp32 back; the guide builds on it
+    if g=='arm':   # its assembly leaves out the smabo-mcu back; the guide builds on it
         obs+=[part('hand',n) for n in('bread_board_stopper__1','bread_board_stopper_bottom_l__1','bread_board_stopper_bottom_r__1','mini_bread_board_stand__1')]
     if g!='base': obs+=boards(g)
     obs+=plates(top=g not in('arm','nav'),sides=g!='hand')   # the arm and LD19 sit on the top; the hands on the sides

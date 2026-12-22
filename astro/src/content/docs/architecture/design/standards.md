@@ -34,7 +34,7 @@ description: "smaboが合わせている規格・仕様と、合わせていな�
 | HTTP（REST） | 合わせている | 機器の設定（`GET/POST /config` など）と、サーバーの中継（`/devices/…`）。[設定の中継](/architecture/design/config-relay/) |
 | [mDNS（RFC 6762）](https://www.rfc-editor.org/rfc/rfc6762) | 合わせている | スマホを `smabo-app.local` の名前で見つける |
 | [WebRTC（W3C）](https://www.w3.org/TR/webrtc/) | 合わせている | カメラの映像。シグナリングだけサーバーを通る |
-| [Improv Wi-Fi](https://www.improv-wifi.com/) | 合わせている | BluetoothでESP32にWi-Fiの設定を送る |
+| [Improv Wi-Fi](https://www.improv-wifi.com/) | 合わせている | BluetoothでマイコンにWi-Fiの設定を送る |
 
 : 通信 {#tbl-c39}
 
@@ -89,7 +89,7 @@ description: "smaboが合わせている規格・仕様と、合わせていな�
 | ISO 12100 | 機械のリスクアセスメントの進め方 | 合わせていない | 理由は特になし |
 | ISO 13482 | 生活支援ロボット（人のそばで動く移動ロボットなど） | 合わせていない | 理由は特になし |
 | ISO 10218-1・-2、ISO/TS 15066 | 産業用ロボット、協働ロボット | 対象外 | smaboは産業用ロボットではない |
-| IEC 61508・ISO 13849 | 機能安全（止める仕組みの信頼性） | 合わせていない | 理由は特になし。止める仕組み（ESP32のデッドマン、STOP）はあるが、規格の手順で評価していない |
+| IEC 61508・ISO 13849 | 機能安全（止める仕組みの信頼性） | 合わせていない | 理由は特になし。止める仕組み（マイコンのデッドマン、STOP）はあるが、規格の手順で評価していない |
 
 : ロボットと機械の安全 {#tbl-f55}
 

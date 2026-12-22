@@ -20,14 +20,14 @@ This page explains the setup procedure for "smabo-app".
 smabo-app serves as:
 
 - smabo's face
-- smabo's sensor hub (using the phone's built-in sensors)
+- smabo's sensor server (using the phone's built-in sensors)
 - the server that connects every component
 
-smabo-web, smabo-esp32 and smabo-ros all connect to smabo-app on the phone. smabo-app also serves smabo-web, so you do not need to install smabo-web on your PC.
+smabo-web, smabo-mcu and smabo-ros all connect to smabo-app on the phone. smabo-app also serves smabo-web, so you do not need to install smabo-web on your PC.
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"app","to":"web","transport":"webrtc","lines":["Camera feed"]},{"from":"app","to":"web","transport":"ws","lines":["Phone sensor values"]},{"from":"web","to":"app","transport":"ws","lines":["Control values"]},{"from":"app","to":"esp32","transport":"ws","lines":["Control values"]},{"from":"esp32","to":"app","transport":"ws","lines":["Sensor values"]}]' data-active="app"
+       data-flows='[{"from":"app","to":"web","transport":"webrtc","lines":["Camera feed"]},{"from":"app","to":"web","transport":"ws","lines":["Phone sensor values"]},{"from":"web","to":"app","transport":"ws","lines":["Control values"]},{"from":"app","to":"mcu","transport":"ws","lines":["Control values"]},{"from":"mcu","to":"app","transport":"ws","lines":["Sensor values"]}]' data-active="app"
        aria-label="smabo system diagram (smabo-app highlighted)"></svg>
 </div>
 

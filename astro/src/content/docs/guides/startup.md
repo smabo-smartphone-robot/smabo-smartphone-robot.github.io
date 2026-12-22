@@ -1,6 +1,6 @@
 ---
 title: "起動手順"
-description: "各コンポーネント（smabo-app / smabo-web / esp32 / smabo-ros）の起動・接続手順をまとめた共通ページです。各ガイドの「動作手順」から参照されます。"
+description: "各コンポーネント（smabo-app / smabo-web / mcu / smabo-ros）の起動・接続手順をまとめた共通ページです。各ガイドの「動作手順」から参照されます。"
 ---
 
 **スマホ、PC、ESP32は全て「同一ネットワーク」に接続した状態で、以下手順を実行してください。**
@@ -34,17 +34,17 @@ smabo-webアクセス時に、右下に「smabo-app に接続中」と表示さ�
 
 ![smabo-web右下の接続表示](/images/web_app_connected.png)
 
-## smabo-app <-> esp32の接続確認
+## smabo-app <-> smabo-mcuの接続確認
 
-smabo-appの画面上部に「ESP32 接続中」と表示されればOKです。
+smabo-appの画面上部の「smabo-mcu」の枠で、「WebSocket」のランプが緑になればOKです。
 
-![smabo-appの画面上部の「ESP32 接続中」表示](/images/app_esp32_connected.png)
+![smabo-appの画面上部の「smabo-mcu」の枠で、WebSocketのランプが緑になった状態](/images/app_mcu_connected.png)
 
-## smabo-web <-> esp32の接続確認
+## smabo-web <-> smabo-mcuの接続確認
 
-「設定（Config）」タブの「ESP32 (smabo-esp32)」→「ESP32 の接続確認」で、「REST (web↔ESP32)」の右の「Ping」ボタンをクリックし、OKと表示されれば良いです。
+「設定（Config）」タブの「マイコン (smabo-mcu)」→「マイコンの接続確認」で、「REST (web↔smabo-mcu)」の右の「Ping」ボタンをクリックし、OKと表示されれば良いです。
 
-![smabo-webからESP32へのREST疎通確認（OK表示）](/images/esp32_web_rest_ping.png)
+![smabo-webからマイコンへのREST疎通確認（OK表示）](/images/mcu_web_rest_ping.png)
 
 ## smabo-rosの起動
 
@@ -55,7 +55,7 @@ cd ~/smabo-ros
 ```
 
 ```bash
-SMABO_HUB_URL=ws://smabo-app.local:9090 docker compose up
+SMABO_SERVER_URL=ws://smabo-app.local:9090 docker compose up
 ```
 
 ## smabo-rosの操作画面を開く

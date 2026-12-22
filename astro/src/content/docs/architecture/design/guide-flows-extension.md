@@ -5,18 +5,18 @@ description: "smabo-rosを足して使うガイドのシーケンス図です。
 
 ## smabo-ros
 
-対象のガイド： [smabo-ros](/guides/smabo-ros/)。図の「smabo-ros」は、Nav2・MoveIt2・自分で作ったノードなど、`hub_bridge` 以外のノードです。
+対象のガイド： [smabo-ros](/guides/smabo-ros/)。図の「smabo-ros」は、Nav2・MoveIt2・自分で作ったノードなど、`server_bridge` 以外のノードです。
 
 ### 起動とデータの変換
 
-接続までは[共通の起動手順](/architecture/design/guide-flows-basic/#共通の起動手順)を参照してください。つながったあとは、`hub_bridge` が両方向に変換します（@fig-g51）。
+接続までは[共通の起動手順](/architecture/design/guide-flows-basic/#共通の起動手順)を参照してください。つながったあとは、`server_bridge` が両方向に変換します（@fig-g51）。
 
 <pre class="mermaid">
 sequenceDiagram
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
     participant app as smabo-app（顔・センサー）
     participant srv asサーバー（smabo-app内）
-    participant hb as hub_bridge
+    participant hb as server_bridge
     participant ros as smabo-ros
 
     parセンサーの値
@@ -54,10 +54,10 @@ sequenceDiagram
     actor user as人
     participant web as smabo-web
     participant srv asサーバー（smabo-app内）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     user-&gt;&gt;web: 「dc_drive」と「encoder」、「lidar」を有効化
-    web-&gt;&gt;srv: POST /devices/smabo-esp32/mode {"encoder_drive": true, "lidar": true, …}
+    web-&gt;&gt;srv: POST /devices/smabo-mcu/mode {"encoder_drive": true, "lidar": true, …}
     srv-&gt;&gt;esp: POST /mode（中継）
     Note over esp: 保存し、エンコーダーとLiDARの読み取りを始める
     esp--&gt;&gt;web: {"ok": true}（サーバー経由）
@@ -103,7 +103,7 @@ sequenceDiagram
     participant nm as nav_manager
     participant web as smabo-web
     participant srv asサーバー（smabo-app内）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     user-&gt;&gt;ui: 「SLAMを開始」をクリック
     ui-&gt;&gt;nm: サービス /nav/start_mapping
@@ -113,7 +113,7 @@ sequenceDiagram
         web-&gt;&gt;srv: /cmd_vel
         srv-&gt;&gt;esp: /cmd_vel
         esp-&gt;&gt;srv: /scan・/wheel_vels
-        srv-&gt;&gt;nm: /scan・/odom（hub_bridge経由でCartographerへ）
+        srv-&gt;&gt;nm: /scan・/odom（server_bridge経由でCartographerへ）
         nm-&gt;&gt;ui: /map（Cartographerが作る地図）
     end
     user-&gt;&gt;ui: 地図名を入力して「保存」
@@ -136,7 +136,7 @@ sequenceDiagram
     participant nm as nav_manager
     participant nav as Nav2
     participant srv asサーバー（smabo-app内）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     user-&gt;&gt;ui: 地図を選んで「ナビゲーションを開始」
     ui-&gt;&gt;nm: サービス /nav/start_navigation（name）
@@ -151,9 +151,9 @@ sequenceDiagram
     ui-&gt;&gt;nav: アクション /navigate_to_pose
     loop着くまで
         esp-&gt;&gt;srv: /scan・/wheel_vels
-        srv-&gt;&gt;nav: /scan・/odom（hub_bridge経由）
+        srv-&gt;&gt;nav: /scan・/odom（server_bridge経由）
         Note over nav: 自己位置をもとに経路を計算し、障害物をよける
-        nav-&gt;&gt;srv: /cmd_vel（hub_bridge経由）
+        nav-&gt;&gt;srv: /cmd_vel（server_bridge経由）
         srv-&gt;&gt;esp: /cmd_vel
     end
     nav--&gt;&gt;ui: アクションの結果
@@ -182,16 +182,16 @@ sequenceDiagram
     actor user as人
     participant web as smabo-web
     participant srv asサーバー（smabo-app内）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     user-&gt;&gt;web: 「arm_joint_1」〜「arm_joint_4」を有効化し、「manual」で「保存」
-    web-&gt;&gt;srv: POST /devices/smabo-esp32/config {"servos": {"joints": …}}
+    web-&gt;&gt;srv: POST /devices/smabo-mcu/config {"servos": {"joints": …}}
     srv-&gt;&gt;esp: POST /config（中継）
     Note over esp: 保存し、新しい設定でサーボを作り直す
     esp--&gt;&gt;web: {"ok": true}（サーバー経由）
     esp-&gt;&gt;srv: /config（変わったことの知らせ）
     srv-&gt;&gt;web: /config・/joint_info
-    web-&gt;&gt;srv: GET /devices/smabo-esp32/configで読み直す
+    web-&gt;&gt;srv: GET /devices/smabo-mcu/configで読み直す
 </pre>
 
 : サーボ設定 {#fig-c10}
@@ -249,16 +249,16 @@ sequenceDiagram
     participant mg as MoveIt2（move_group）
     participant tb as servo_trajectory_bridge
     participant srv asサーバー（smabo-app内）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     user-&gt;&gt;ui: 「実行」をクリック
     ui-&gt;&gt;mg: アクション /execute_trajectory（軌道）
     mg-&gt;&gt;tb: アクションFollowJointTrajectory
-    tb-&gt;&gt;srv: /joint_trajectory（軌道の全部の点。hub_bridge経由）
+    tb-&gt;&gt;srv: /joint_trajectory（軌道の全部の点。server_bridge経由）
     srv-&gt;&gt;esp: /joint_trajectory
     Note over esp: 各点の時刻に合わせてアームを動かす
     esp-&gt;&gt;srv: /joint_states（関節の今の角度）
-    srv-&gt;&gt;tb: /joint_states（hub_bridge経由）
+    srv-&gt;&gt;tb: /joint_states（server_bridge経由）
     alt軌道の終わりから2秒以内に、全部の関節が目標に着いた
         tb--&gt;&gt;mg: 成功
     else着かない
@@ -269,4 +269,4 @@ sequenceDiagram
 
 : 実行 {#fig-k2}
 
-SG90などのサーボは実際の角度を返さず、ESP32の `/joint_states` はサーボに出している角度です。そのため、成功は「ESP32が目標の角度まで動かした」という意味で、アームが物に引っかかったことまではわかりません。
+SG90などのサーボは実際の角度を返さず、マイコンの `/joint_states` はサーボに出している角度です。そのため、成功は「マイコンが目標の角度まで動かした」という意味で、アームが物に引っかかったことまではわかりません。

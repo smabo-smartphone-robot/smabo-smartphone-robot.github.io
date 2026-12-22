@@ -1,20 +1,20 @@
 ---
 title: "ガイドの流れ: 変形"
-description: "スマホとESP32で使うガイドのシーケンス図です。"
+description: "スマホとマイコンで使うガイドのシーケンス図です。"
 ---
 
-## smabo-esp32
+## smabo-mcu
 
-対象のガイド： [smabo-esp32](/guides/smabo-esp32/)
+対象のガイド： [smabo-mcu](/guides/smabo-mcu/)
 
 ### 書き込みから接続まで
 
-接続の確認は[共通の起動手順](/architecture/design/guide-flows-basic/#共通の起動手順)、起動の中身は [起動シーケンス](/architecture/design/esp32-flows/#起動シーケンス)・[サーバーへの接続](/architecture/design/esp32-flows/#サーバーへの接続ハンドシェイク) を参照してください（@fig-m6）。
+接続の確認は[共通の起動手順](/architecture/design/guide-flows-basic/#共通の起動手順)、起動の中身は [起動シーケンス](/architecture/design/mcu-flows/#起動シーケンス)・[サーバーへの接続](/architecture/design/mcu-flows/#サーバーへの接続ハンドシェイク) を参照してください（@fig-m6）。
 
 <pre class="mermaid">
 sequenceDiagram
     actor user as人
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
     participant srv asサーバー（smabo-app内）
     participant web as smabo-web
 
@@ -27,7 +27,7 @@ sequenceDiagram
     esp-&gt;&gt;srv: /hello・/joint_info・/mobile_robot_info・/sensor_info・/config
     srv--&gt;&gt;esp: /server/info
     srv-&gt;&gt;web: /config・/joint_info・/mobile_robot_info
-    web-&gt;&gt;srv: GET /devices/smabo-esp32/config
+    web-&gt;&gt;srv: GET /devices/smabo-mcu/config
     srv-&gt;&gt;esp: GET /config
     esp--&gt;&gt;web: 設定（サーバー経由）
     Note over web: 「設定」タブに表示
@@ -54,16 +54,16 @@ sequenceDiagram
     actor user as人
     participant web as smabo-web
     participant srv asサーバー（smabo-app内）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     user-&gt;&gt;web: 「right_hand」の「inverse」を有効にして「保存」。左右を有効化
-    web-&gt;&gt;srv: POST /devices/smabo-esp32/config {"servos": {"joints": …}}
+    web-&gt;&gt;srv: POST /devices/smabo-mcu/config {"servos": {"joints": …}}
     srv-&gt;&gt;esp: POST /config（中継）
     Note over esp: 保存し、新しい設定でサーボを作り直す
     esp--&gt;&gt;web: {"ok": true}（サーバー経由）
     esp-&gt;&gt;srv: /config（変わったことの知らせ）
     srv-&gt;&gt;web: /config・/joint_info
-    web-&gt;&gt;srv: GET /devices/smabo-esp32/configで読み直す
+    web-&gt;&gt;srv: GET /devices/smabo-mcu/configで読み直す
 </pre>
 
 : ハンドのサーボ設定 {#fig-g71}
@@ -77,7 +77,7 @@ sequenceDiagram
     actor user as人
     participant web as smabo-web
     participant srv asサーバー（smabo-app内）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     user-&gt;&gt;web: 「サーボ」タブで角度を変更
     web-&gt;&gt;srv: /joint_trajectory（関節名と角度）
@@ -102,21 +102,21 @@ sequenceDiagram
     actor user as人
     participant web as smabo-web
     participant srv asサーバー（smabo-app内）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     user-&gt;&gt;web: 「mode」を「random」、「group」を選んで「保存」
-    web-&gt;&gt;srv: POST /devices/smabo-esp32/config（left_hand・right_handをrandom、groupはhands）
+    web-&gt;&gt;srv: POST /devices/smabo-mcu/config（left_hand・right_handをrandom、groupはhands）
     srv-&gt;&gt;esp: POST /config（中継）
     esp--&gt;&gt;web: {"ok": true}（サーバー経由）
     loopグループごとの間隔（ランダム）
         Note over esp: 同じグループのサーボ（左右の手）を、同じタイミングで動かす
     end
-    Note over web,esp: 動かすのはESP32だけ（/joint_trajectoryは流れない）
+    Note over web,esp: 動かすのはマイコンだけ（/joint_trajectoryは流れない）
 </pre>
 
 : ハンドのランダム制御 {#fig-h92}
 
-詳しくは [ランダム動作](/architecture/design/esp32-flows/#ランダム動作グループ独立タイマー) を参照してください。
+詳しくは [ランダム動作](/architecture/design/mcu-flows/#ランダム動作グループ独立タイマー) を参照してください。
 
 ## 首振り
 
@@ -137,16 +137,16 @@ sequenceDiagram
     actor user as人
     participant web as smabo-web
     participant srv asサーバー（smabo-app内）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     user-&gt;&gt;web: 「head_pan」を有効化
-    web-&gt;&gt;srv: POST /devices/smabo-esp32/config {"servos": {"joints": {"head_pan": {"enabled": true}}}}
+    web-&gt;&gt;srv: POST /devices/smabo-mcu/config {"servos": {"joints": {"head_pan": {"enabled": true}}}}
     srv-&gt;&gt;esp: POST /config（中継）
     Note over esp: 保存し、新しい設定でサーボを作り直す
     esp--&gt;&gt;web: {"ok": true}（サーバー経由）
     esp-&gt;&gt;srv: /config（変わったことの知らせ）
     srv-&gt;&gt;web: /config・/joint_info
-    web-&gt;&gt;srv: GET /devices/smabo-esp32/configで読み直す
+    web-&gt;&gt;srv: GET /devices/smabo-mcu/configで読み直す
 </pre>
 
 : 首振りのサーボ設定 {#fig-m30}
@@ -160,7 +160,7 @@ sequenceDiagram
     actor user as人
     participant web as smabo-web
     participant srv asサーバー（smabo-app内）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     user-&gt;&gt;web: 「サーボ」タブで角度を変更
     web-&gt;&gt;srv: /joint_trajectory（関節名と角度）
@@ -185,16 +185,16 @@ sequenceDiagram
     actor user as人
     participant web as smabo-web
     participant srv asサーバー（smabo-app内）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     user-&gt;&gt;web: 「mode」を「random」、「group」を選んで「保存」
-    web-&gt;&gt;srv: POST /devices/smabo-esp32/config（head_panをrandom、groupはneck）
+    web-&gt;&gt;srv: POST /devices/smabo-mcu/config（head_panをrandom、groupはneck）
     srv-&gt;&gt;esp: POST /config（中継）
     esp--&gt;&gt;web: {"ok": true}（サーバー経由）
     loopグループごとの間隔（ランダム）
         Note over esp: head_panを、ランダムなタイミングで左右に動かす
     end
-    Note over web,esp: 動かすのはESP32だけ（/joint_trajectoryは流れない）
+    Note over web,esp: 動かすのはマイコンだけ（/joint_trajectoryは流れない）
 </pre>
 
 : 首振りのランダム制御 {#fig-g67}
@@ -209,7 +209,7 @@ sequenceDiagram
     participant web as smabo-web
     participant srv asサーバー（smabo-app内）
     participant app as smabo-app（顔・センサー）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     user-&gt;&gt;web: 「検出」と「Servo follow」を有効化し、パンの関節と向きを選ぶ
     web-&gt;&gt;srv: /vision/config/set
@@ -245,10 +245,10 @@ sequenceDiagram
     actor user as人
     participant web as smabo-web
     participant srv asサーバー（smabo-app内）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     user-&gt;&gt;web: 「dc_drive」を有効化
-    web-&gt;&gt;srv: POST /devices/smabo-esp32/mode {"dc_drive": true, …}
+    web-&gt;&gt;srv: POST /devices/smabo-mcu/mode {"dc_drive": true, …}
     srv-&gt;&gt;esp: POST /mode（中継）
     Note over esp: 保存し、モーターを使えるようにする
     esp--&gt;&gt;web: {"ok": true}（サーバー経由）
@@ -267,7 +267,7 @@ sequenceDiagram
     actor user as人
     participant web as smabo-web
     participant srv asサーバー（smabo-app内）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     user-&gt;&gt;web: 「走行」タブのコントローラーを操作
     web-&gt;&gt;srv: /cmd_vel（速度と角速度）
@@ -292,7 +292,7 @@ sequenceDiagram
     participant web as smabo-web
     participant srv asサーバー（smabo-app内）
     participant app as smabo-app（顔・センサー）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     user-&gt;&gt;web: 「検出」と「Drive follow」を有効化
     web-&gt;&gt;srv: /vision/config/set
@@ -330,16 +330,16 @@ sequenceDiagram
     actor user as人
     participant web as smabo-web
     participant srv asサーバー（smabo-app内）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     user-&gt;&gt;web: 「arm_joint_1」〜「arm_joint_4」を有効化
-    web-&gt;&gt;srv: POST /devices/smabo-esp32/config {"servos": {"joints": …}}
+    web-&gt;&gt;srv: POST /devices/smabo-mcu/config {"servos": {"joints": …}}
     srv-&gt;&gt;esp: POST /config（中継）
     Note over esp: 保存し、新しい設定でサーボを作り直す
     esp--&gt;&gt;web: {"ok": true}（サーバー経由）
     esp-&gt;&gt;srv: /config（変わったことの知らせ）
     srv-&gt;&gt;web: /config・/joint_info
-    web-&gt;&gt;srv: GET /devices/smabo-esp32/configで読み直す
+    web-&gt;&gt;srv: GET /devices/smabo-mcu/configで読み直す
 </pre>
 
 : ロボットアームのサーボ設定 {#fig-c60}
@@ -353,7 +353,7 @@ sequenceDiagram
     actor user as人
     participant web as smabo-web
     participant srv asサーバー（smabo-app内）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     user-&gt;&gt;web: 「サーボ」タブで角度を変更
     web-&gt;&gt;srv: /joint_trajectory（関節名と角度）
@@ -388,10 +388,10 @@ sequenceDiagram
     actor user as人
     participant web as smabo-web
     participant srv asサーバー（smabo-app内）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     user-&gt;&gt;web: 「dc_drive」の中の「encoder」を有効化
-    web-&gt;&gt;srv: POST /devices/smabo-esp32/mode {"encoder_drive": true, "dc_drive": false, …}
+    web-&gt;&gt;srv: POST /devices/smabo-mcu/mode {"encoder_drive": true, "dc_drive": false, …}
     srv-&gt;&gt;esp: POST /mode（中継）
     Note over esp: 保存し、エンコーダーと車輪の速度制御を始める
     esp--&gt;&gt;web: {"ok": true}（サーバー経由）
@@ -410,7 +410,7 @@ sequenceDiagram
     actor user as人
     participant web as smabo-web
     participant srv asサーバー（smabo-app内）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     user-&gt;&gt;web: 「走行」タブのコントローラーを操作
     web-&gt;&gt;srv: /cmd_vel

@@ -22,7 +22,7 @@ description: "コンポーネントがサーバーにつないでから、デー
 4. ロボットの機器は、自分が動かせるものを `/joint_info`・`/mobile_robot_info`・`/sensor_info` で知らせる（[ロボットの機器](/architecture/design/routing/#ロボットの機器)）。
 5. 人が操縦する画面は、`{"op":"control","action":"join"}` を送る（[操作権](/architecture/design/routing/#操作権同時に操縦できるのは1つのブラウザーだけ)）。
 
-サーバーは5秒ごとにWebSocketのpingを送るので、電源を切ったESP32もおよそ10秒で切断として検知します（@fig-j17）。
+サーバーは5秒ごとにWebSocketのpingを送るので、電源を切ったマイコンもおよそ10秒で切断として検知します（@fig-j17）。
 
 <pre class="mermaid">
 sequenceDiagram
@@ -44,7 +44,7 @@ sequenceDiagram
 
 : つなぐときの流れ {#fig-j17}
 
-### 例: ESP32をつなぐとき
+### 例: マイコンをつなぐとき
 
 両手（サーボ2つ）、エンコーダー付きの車輪、LiDARを付けたsmaboを例にします。
 スマホ（サーバー）とsmabo-webは、もうつながっているものとします。
@@ -60,15 +60,15 @@ sequenceDiagram
 
 : opの種類 {#tbl-n81}
 
-「送る」「受け取る」は、ESP32から見た向きです。サーバーは、`subscribe` している相手にだけ配ります（@tbl-m66）。
+「送る」「受け取る」は、マイコンから見た向きです。サーバーは、`subscribe` している相手にだけ配ります（@tbl-m66）。
 
-| トピック | ESP32の登録 | 流れ |
+| トピック | マイコンの登録 | 流れ |
 |---|---|---|
-| `/joint_states`（関節の角度） | `advertise` | ESP32 → サーバー → 申し込んだsmabo-app |
-| `/scan`（まわりの距離） | `advertise` | ESP32 → サーバー → 申し込んだsmabo-web |
-| `/cmd_vel`（走行の指令） | `subscribe` | smabo-web → サーバー → 申し込んだESP32 |
+| `/joint_states`（関節の角度） | `advertise` | マイコン → サーバー → 申し込んだsmabo-app |
+| `/scan`（まわりの距離） | `advertise` | マイコン → サーバー → 申し込んだsmabo-web |
+| `/cmd_vel`（走行の指令） | `subscribe` | smabo-web → サーバー → 申し込んだマイコン |
 
-: ESP32が登録するトピック {#tbl-m66}
+: マイコンが登録するトピック {#tbl-m66}
 
 #### 全体の流れ
 
@@ -76,7 +76,7 @@ sequenceDiagram
 
 <pre class="mermaid">
 sequenceDiagram
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
     participant srv asサーバー
     participant app as smabo-app
     participant web as smabo-web
@@ -102,7 +102,7 @@ sequenceDiagram
     esp-&gt;&gt;srv: subscribe /ping
     esp-&gt;&gt;srv: subscribe /server/info
     Note over esp,web: ④ 名乗って、自分の情報を知らせる（publish、5通）
-    esp-&gt;&gt;srv: /hello&lt;br/&gt;（smabo-esp32、7、80番）
+    esp-&gt;&gt;srv: /hello&lt;br/&gt;（smabo-mcu、7、80番）
     Note over srv: 番号が同じか確かめる
     esp-&gt;&gt;srv: /joint_info&lt;br/&gt;（left_hand・right_hand）
     Note over srv: ロボットの機器として扱う
@@ -114,8 +114,8 @@ sequenceDiagram
     Note over srv: 障害物の計算に使う
     esp-&gt;&gt;srv: /config&lt;br/&gt;（設定、Wi-Fiを除く）
     srv-&gt;&gt;web: /config
-    srv-&gt;&gt;app: /server/clients&lt;br/&gt;（ESP32が増えた）
-    srv-&gt;&gt;web: /server/clients&lt;br/&gt;（ESP32が増えた）
+    srv-&gt;&gt;app: /server/clients&lt;br/&gt;（マイコンが増えた）
+    srv-&gt;&gt;web: /server/clients&lt;br/&gt;（マイコンが増えた）
     Note over esp,web: ⑤ 測った値を送り続ける
     loop 1秒に20回
     esp-&gt;&gt;srv: /wheel_vels（左0、右0）
@@ -154,19 +154,19 @@ sequenceDiagram
     web-&gt;&gt;srv: /cmd_vel（速度0）
     srv-&gt;&gt;esp: /cmd_vel（速度0）
     Note over esp: 止まる&lt;br/&gt;（指令が&lt;br/&gt;dc.cmd_timeoutの間&lt;br/&gt;途切れても止まる）
-    Note over esp,web: ⑧ ESP32の電源を切る
+    Note over esp,web: ⑧ マイコンの電源を切る
     Note over srv: 5秒ごとのpingに&lt;br/&gt;返事がなく、約10秒で&lt;br/&gt;切断とみなす
     Note over srv: 予告・申し込み・&lt;br/&gt;機器の情報を忘れる
-    srv-&gt;&gt;app: /server/clients&lt;br/&gt;（ESP32が消えた）
-    srv-&gt;&gt;web: /server/clients&lt;br/&gt;（ESP32が消えた）
+    srv-&gt;&gt;app: /server/clients&lt;br/&gt;（マイコンが消えた）
+    srv-&gt;&gt;web: /server/clients&lt;br/&gt;（マイコンが消えた）
 </pre>
 
 : 全体の流れ {#fig-k89}
 
-- ①〜④でESP32が送るのは、全部で19通。Wi-Fiが切れてつなぎ直したときは、①から送り直す。
+- ①〜④でマイコンが送るのは、全部で19通。Wi-Fiが切れてつなぎ直したときは、①から送り直す。
 - `/range` は予告だけで、距離センサーを足していなければ値は送りません。
 - `/sensor_info` は誰も申し込んでいないので、配らない。サーバーだけが使う。
-- サーバーが配るのとESP32が送るのは同時に進むので、④の順番は少し前後する。
+- サーバーが配るのとマイコンが送るのは同時に進むので、④の順番は少し前後する。
 - 図では省いていますが、`/server/clients` は、機器が新しいトピックを初めて送ったときにも届く。
 
 #### メッセージの中身
@@ -175,12 +175,12 @@ sequenceDiagram
 
 ```json
 {"op": "publish", "topic": "/server/info",
- "msg": {"protocol": 7, "server": "smabo-hub",
+ "msg": {"protocol": 7, "server": "smabo-server",
          "version": "0.4.0", "in_app": true}}
 ```
 
 `protocol` が自分と同じ7なので、そのまま続けます。違えば警告を出します。
-サーバーはつながった直後に送りますが、ESP32は待たずに申し込みを始めるので、届く順番は前後します。
+サーバーはつながった直後に送りますが、マイコンは待たずに申し込みを始めるので、届く順番は前後します。
 
 **②③ 予告と申し込み**
 
@@ -210,7 +210,7 @@ sequenceDiagram
 
 ```json
 {"op": "publish", "topic": "/hello",
- "msg": {"client": "smabo-esp32", "version": "0.3.0",
+ "msg": {"client": "smabo-mcu", "version": "0.3.0",
          "protocol": 7, "http_port": 80}}
 ```
 
@@ -245,10 +245,10 @@ sequenceDiagram
 角度はrad、長さはm、速度はm/sとrad/sです（見やすいように角度を丸め、`covariance` を省いています）。
 続けて、設定（Wi-Fiを除く）を `/config` で送ります。
 
-ここまでで、サーバーはESP32をロボットの機器として扱い、つながっているものの一覧（`/server/clients`）に載せます。
+ここまでで、サーバーはマイコンをロボットの機器として扱い、つながっているものの一覧（`/server/clients`）に載せます。
 
 ```json
-{"name": "smabo-esp32", "version": "0.3.0", "protocol": 7,
+{"name": "smabo-mcu", "version": "0.3.0", "protocol": 7,
  "addr": "192.0.2.10", "http_port": 80,
  "since": 1797873675, "robot": true,
  "publishes": ["/config", "/hello", "/joint_info",
@@ -295,8 +295,8 @@ smaboが使っている名前は、すでに決まった約束なので、それ
 
 `/hello` の名前は、**設定の宛先を選ぶ目印**です。登録は要りませんが、次の決まりを守ります。
 
-1. **smabo の名前は、ほかのプログラムでは使わない。** `smabo-app`・`smabo-web`・`smabo-esp32`・`smabo-ros-bridge` の4つ。
-2. **ESP32 の代わりになる機器は、`smabo-esp32` と名乗る。** smabo-webの設定画面は、この名前の相手を探す。設定のREST APIも、ESP32と同じ形にする。設定画面を使わないなら、ほかの名前でよい。
+1. **smabo の名前は、ほかのプログラムでは使わない。** `smabo-app`・`smabo-web`・`smabo-mcu`・`smabo-ros-bridge` の4つ。
+2. **マイコンの代わりになる機器は、`smabo-mcu` と名乗る。** smabo-webの設定画面は、この名前の相手を探す。設定のREST APIも、マイコンと同じ形にする。設定画面を使わないなら、ほかの名前でよい。
 3. **設定の REST API を持つものどうしで、名前を重ねない。** 重なると、設定は最後につないだほうへ届く。smabo-webはREST APIを持たないので、いくつ開いてもよい。
 4. **名前は変えない。** 起動するたびに変わると、宛先として使えない。
 5. **小文字の英数字とハイフンで付ける**（例： `my-robot-arm`）。`/devices/<名前>/…` のURLに入るため。

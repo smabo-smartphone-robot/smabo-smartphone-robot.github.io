@@ -9,15 +9,15 @@
  *        data-flows='[{"from":"app","to":"web","transport":"webrtc","lines":["画像"]}]'>
  *   </svg>
  *
- * data-flows keys: from/to = node id (app|esp32|web|ros), transport = ws|webrtc|rest
+ * data-flows keys: from/to = node id (app|mcu|web|ros), transport = ws|webrtc|rest
  *
- * smabo-app runs the server: smabo-web, smabo-esp32 and smabo-ros all connect
+ * smabo-app runs the server: smabo-web, smabo-mcu and smabo-ros all connect
  * to it. smabo-ros is optional: an extension of smabo (navigation, motion
  * planning) on a PC, drawn in its own frame. Settings (REST) for the
- * ESP32 go through smabo-app: smabo-web sends them to the server's
- * /devices/esp32/…, which passes them on. So a page's
- *   {"from":"web","to":"esp32","transport":"rest", ...}
- * is drawn as web → app → esp32, with the label on both legs. smabo-web
+ * smabo-mcu go through smabo-app: smabo-web sends them to the server's
+ * /devices/mcu/…, which passes them on. So a page's
+ *   {"from":"web","to":"mcu","transport":"rest", ...}
+ * is drawn as web → app → mcu, with the label on both legs. smabo-web
  * does not talk to smabo-ros (smabo-ros serves its own screen).
  */
 (function () {
@@ -32,10 +32,10 @@
        frame grows out of the smabo body's bottom-left, under smabo-app: one
        outline, the extension a lighter tab below a dashed seam (drawn with
        the body). The left column lines up: 外部ツール, smabo-app and the tab
-       are all x 20–480, and the body's label sits under smabo-esp32. */
+       are all x 20–480, and the body's label sits under smabo-mcu. */
     { label: "機能拡張", labelEn: "Extensions", members: ["ros"],
       x: 20, y: 556, w: 460, h: 190, tabOfBody: true },
-    { label: "smabo本体",  labelEn: "smabo body", members: ["app", "esp32", "ros"],
+    { label: "smabo本体",  labelEn: "smabo body", members: ["app", "mcu", "ros"],
       x: 20, y: 240, w: 960, h: 316, lblBottom: true, lblX: 800 },
   ];
 
@@ -46,7 +46,7 @@
     { id: "app",   icon: "📱", label: "smabo-app",   sub: "スマートフォン", subEn: "Smartphone",
       role: ["smaboの顔、スマホセンサ値の送信、", "画像処理・音声処理、サーバー（通信の中継）"], roleEn: ["smabo's face, phone sensor data,", "image & audio processing, server (relay)"],
       x: 40,  y: 356, w: 420, h: 120 },
-    { id: "esp32", icon: "🔌", label: "smabo-esp32", sub: "ESP32",          subEn: "ESP32",
+    { id: "mcu",   icon: "🔌", label: "smabo-mcu",   sub: "マイコン",       subEn: "Microcontroller",
       role: "アクチュエータの制御、センサ値の送信", roleEn: "Actuator control, sensor data",
       x: 640, y: 356, w: 320, h: 120 },
     { id: "ros",   icon: "🤖", label: "smabo-ros",   sub: "PC/SBC",         subEn: "PC/SBC",
@@ -77,14 +77,14 @@
     { from: "app",   to: "web",   transport: "ws",
       pts: [[370, 356], [370, 180]], label: [370, 268, "middle", "middle", 78] },
 
-    /* smabo-app ⇄ smabo-esp32 (y 388 / 416 / 444) */
-    { from: "app",   to: "esp32", transport: "ws",
+    /* smabo-app ⇄ smabo-mcu (y 388 / 416 / 444) */
+    { from: "app",   to: "mcu", transport: "ws",
       pts: [[460, 388], [640, 388]], label: [466, 388, "start"] },
 
-    { from: "app",   to: "esp32", transport: "rest",
+    { from: "app",   to: "mcu", transport: "rest",
       pts: [[460, 416], [640, 416]], label: [466, 416, "start"] },
 
-    { from: "esp32", to: "app",   transport: "ws",
+    { from: "mcu", to: "app",   transport: "ws",
       pts: [[640, 444], [460, 444]], label: [634, 444, "end"] },
 
     /* smabo-app ⇄ smabo-ros (x 170 / 250 / 330, centred, across the seam) */
@@ -100,7 +100,7 @@
 
   /* A flow drawn as several legs: [from, to, transport]; every leg is labelled. */
   var ROUTES = {
-    "web>esp32>rest": [["web", "app", "rest"], ["app", "esp32", "rest"]],
+    "web>mcu>rest": [["web", "app", "rest"], ["app", "mcu", "rest"]],
   };
 
 /* data-flows entries → one entry per drawn leg (same leg twice: lines merged). */
@@ -243,7 +243,7 @@
   }
 
   /* ---- data-variant="ros-detail": inside smabo-ros (viewBox 0 0 1200 540) ----
-   * The big picture: what comes from smabo (app, esp32) over WebSocket /
+   * The big picture: what comes from smabo (app, mcu) over WebSocket /
    * WebRTC is converted to ROS 2, and the ROS 2 nodes (odometry, …) and the
    * tools (Nav2 / MoveIt2) talk to it and to each other over ROS 2.         */
   function rosDetail(svg, isEn) {
@@ -282,7 +282,7 @@
     /* top: smabo itself, in one frame */
     group(40, 16, 740, 84, null, "sys-dt__group--ext");
     box(60,  32, 400, 52, "📱 smabo-app", null);
-    box(480, 32, 280, 52, "🔌 smabo-esp32", null);
+    box(480, 32, 280, 52, "🔌 smabo-mcu", null);
 
     /* the smabo-ros frame */
     svg.appendChild(el("rect", { class: "sys-dt__frame", x: 24, y: 150, width: 1152, height: 346, rx: 18, ry: 18 }));
@@ -340,11 +340,11 @@
   }
 
   /* Break one item into lines no wider than maxW, at spaces or between
-   * CJK characters (a latin word such as "esp32" is never split). Some
+   * CJK characters (a latin word such as "smabo-mcu" is never split). Some
    * breaks are preferred: after a space, "の", "・", "、" or a zero-width
    * space (U+200B, a hint written in data-flows), and between a latin word
    * and CJK text. So "手動の速度指令" becomes "手動の / 速度指令" and
-   * "esp32設定変更" becomes "esp32 / 設定変更", not "…変 / 更".          */
+   * "smabo-mcu設定変更" becomes "smabo-mcu / 設定変更", not "…変 / 更".          */
   var SOFT_BREAK = /^(\s+|の|・|、|\u200b)$/;
   var LATIN = /^[\x21-\x7e]+$/;
   function wrap(str, maxW) {
@@ -451,4 +451,6 @@
   else init();
 
   window.sysmapBuild = build;
+  // tests (tests/js/) read the pure functions; pages never set __smaboTest
+  if (window.__smaboTest) window.__smaboTest.sysmap = { expandFlows: expandFlows, textWidth: textWidth, wrap: wrap };
 })();

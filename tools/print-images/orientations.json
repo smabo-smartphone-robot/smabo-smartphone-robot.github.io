@@ -199,7 +199,7 @@
    ]
   ]
  },
- "esp32_print_pca9685_stopper_l.png": {
+ "mcu_print_pca9685_stopper_l.png": {
   "step": "base/pca9685_stopper_l.step",
   "R": [
    [
@@ -219,7 +219,7 @@
    ]
   ]
  },
- "esp32_print_pca9685_stopper_r_top.png": {
+ "mcu_print_pca9685_stopper_r_top.png": {
   "step": "base/pca9685_stopper_r_top.step",
   "R": [
    [
@@ -779,7 +779,7 @@
    ]
   ]
  },
- "esp32_print_bread_board_stopper_bottom_l.png": {
+ "mcu_print_bread_board_stopper_bottom_l.png": {
   "step": "base/bread_board_stopper_bottom_l.step",
   "R": [
    [
@@ -799,7 +799,7 @@
    ]
   ]
  },
- "esp32_print_bread_board_stopper_bottom_r.png": {
+ "mcu_print_bread_board_stopper_bottom_r.png": {
   "step": "base/bread_board_stopper_bottom_r.step",
   "R": [
    [
@@ -819,7 +819,7 @@
    ]
   ]
  },
- "esp32_print_bread_board_stopper.png": {
+ "mcu_print_bread_board_stopper.png": {
   "step": "base/bread_board_stopper.step",
   "R": [
    [
@@ -839,7 +839,7 @@
    ]
   ]
  },
- "esp32_print_mini_bread_board_stand.png": {
+ "mcu_print_mini_bread_board_stand.png": {
   "step": "base/mini_bread_board_stand.step",
   "R": [
    [
@@ -859,7 +859,7 @@
    ]
   ]
  },
- "esp32_print_pca9685_stopper_r_bottom.png": {
+ "mcu_print_pca9685_stopper_r_bottom.png": {
   "step": "base/pca9685_stopper_r_bottom.step",
   "R": [
    [
@@ -879,7 +879,7 @@
    ]
   ]
  },
- "esp32_print_in_base_plate_wire_hole.png": {
+ "mcu_print_in_base_plate_wire_hole.png": {
   "step": "base/in_base_plate_wire_hole.step",
   "R": [
    [

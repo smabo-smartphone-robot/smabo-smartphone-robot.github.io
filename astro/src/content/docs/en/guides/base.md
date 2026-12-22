@@ -258,10 +258,10 @@ There is no operation this time.
 
 Next, follow the guide for:
 
-- [smabo-esp32](/en/guides/smabo-esp32/)
+- [smabo-mcu](/en/guides/smabo-mcu/)
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
-       data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="esp32"
-       aria-label="smabo build guide roadmap (next: smabo-esp32 highlighted)"></svg>
+       data-guide-dir="/en/guides/" data-design-dir="/architecture/" data-active="mcu"
+       aria-label="smabo build guide roadmap (next: smabo-mcu highlighted)"></svg>
 </div>

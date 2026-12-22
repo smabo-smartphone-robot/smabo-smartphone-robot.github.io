@@ -7,7 +7,7 @@ description: "TTモータとどこでもキャスターSを使い、コントロ
 
 本ページは、以下ロードマップ「移動ロボット」のガイドページです。
 
-また、本ページは「[smabo-esp32](/guides/smabo-esp32/)」のガイドを実施している前提で話を進めます。
+また、本ページは「[smabo-mcu](/guides/smabo-mcu/)」のガイドを実施している前提で話を進めます。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
@@ -31,13 +31,13 @@ description: "TTモータとどこでもキャスターSを使い、コントロ
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"app","to":"esp32","transport":"ws","lines":["速度指令"]},{"from":"web","to":"app","transport":"ws","lines":["速度指令","画像処理設定"]},{"from":"app","to":"web","transport":"webrtc","lines":["画像"]},{"from":"app","to":"web","transport":"ws","lines":["画像処理結果"]},{"from":"web","to":"esp32","transport":"rest","lines":["esp32設定変更"]}]'
+       data-flows='[{"from":"app","to":"mcu","transport":"ws","lines":["速度指令"]},{"from":"web","to":"app","transport":"ws","lines":["速度指令","画像処理設定"]},{"from":"app","to":"web","transport":"webrtc","lines":["画像"]},{"from":"app","to":"web","transport":"ws","lines":["画像処理結果"]},{"from":"web","to":"mcu","transport":"rest","lines":["マイコンの設定変更"]}]'
        aria-label="smabo システム構成図（移動ロボットに関わるデータの流れをハイライト）"></svg>
 </div>
 
 ## 必要パーツ
 
-「[smabo-esp32](/guides/smabo-esp32/)」のパーツに加えて、以下のパーツが必要です。
+「[smabo-mcu](/guides/smabo-mcu/)」のパーツに加えて、以下のパーツが必要です。
 
 | 部品名 | 商品URL | 備考 |
 | --- | --- | --- |
@@ -184,7 +184,7 @@ TB6612FNGのPWMA〜PWMBピンについてですが、「ESP32側で対応する�
 
 ### 起動手順
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---esp32の接続確認,smabo-web---esp32の接続確認">こちらの起動手順</a>」の内容を実行してください。
+「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認">こちらの起動手順</a>」の内容を実行してください。
 
 その後、smabo-webの「設定（Config）」タブを開いてください。
 

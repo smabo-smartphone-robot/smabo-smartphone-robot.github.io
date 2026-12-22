@@ -17,19 +17,19 @@ description: "製作ガイドの操作ごとに、裏で起きていることの
 [製作ガイド](/guides/smabo-app/)で紹介している処理ごとの流れです。ガイドの手順の順に並べています。
 
 - 「サーバー」はsmabo-appの中で動くサーバー（`:9090`）、「smabo-app」は同じスマホの顔・センサー・画像処理の部分。
-- smabo-esp32の中の動きは [ESP32 の動き](/architecture/design/esp32-flows/#図の見方) にある。
+- smabo-mcuの中の動きは [マイコンの動き](/architecture/design/mcu-flows/#図の見方) にある。
 
 @tbl-d69に、図の一覧をまとめます。
 
 | ガイド | シーケンス図 |
 |---|---|
-| [共通の起動手順](/guides/startup/) | [4個](/architecture/design/guide-flows-basic/#共通の起動手順): smabo-appの起動とsmabo-webの接続・smabo-appとESP32の接続確認・smabo-webとESP32の接続確認（Ping）・smabo-rosの起動と接続確認 |
+| [共通の起動手順](/guides/startup/) | [4個](/architecture/design/guide-flows-basic/#共通の起動手順): smabo-appの起動とsmabo-webの接続・smabo-appとマイコンの接続確認・smabo-webとマイコンの接続確認（Ping）・smabo-rosの起動と接続確認 |
 | [smaboの顔](/guides/smabo_face/) | [3個](/architecture/design/guide-flows-basic/#smaboの顔): 顔のカスタマイズ・表情の変更・目をコントローラーで動かす |
 | [スマホセンサー](/guides/smabo_sensors/) | [2個](/architecture/design/guide-flows-basic/#スマホセンサー): IMU・GPSの可視化・カメラの映像（プレビュー） |
 | [音声処理](/guides/audioproc/) | [4個](/architecture/design/guide-flows-basic/#音声処理): 音声認識（スマホで認識する、既定）・音声認識（外部サービスで認識する）・音声認識（機能拡張で認識する）・音声発話 |
 | [画像処理](/guides/imgproc/) | [2個](/architecture/design/guide-flows-basic/#画像処理): 画像認識・認識結果で目を動かす |
 | [ベースパーツの作成](/guides/base/) | なし（組み立てだけ） |
-| [smabo-esp32](/guides/smabo-esp32/) | [1個](/architecture/design/guide-flows-transform/#smabo-esp32): 書き込みから接続まで |
+| [smabo-mcu](/guides/smabo-mcu/) | [1個](/architecture/design/guide-flows-transform/#smabo-mcu): 書き込みから接続まで |
 | [ハンド](/guides/hand/) | [3個](/architecture/design/guide-flows-transform/#ハンド): サーボ設定・コントローラー制御・ランダム制御 |
 | [首振り](/guides/neck/) | [4個](/architecture/design/guide-flows-transform/#首振り): サーボ設定・コントローラー制御・ランダム制御・画像処理による制御 |
 | [移動ロボット](/guides/mobile/) | [3個](/architecture/design/guide-flows-transform/#移動ロボット): DCモーターの有効化・コントローラー制御・画像処理による制御 |
@@ -47,5 +47,5 @@ description: "製作ガイドの操作ごとに、裏で起きていることの
 ガイドの流れのページは、次のとおりです。
 
 - [基礎（スマホだけ）](/architecture/design/guide-flows-basic/)
-- [変形（スマホ + ESP32）](/architecture/design/guide-flows-transform/)
-- [機能拡張（スマホ + ESP32 + PC/SBC）](/architecture/design/guide-flows-extension/)
+- [変形（スマホ + マイコン）](/architecture/design/guide-flows-transform/)
+- [機能拡張（スマホ + マイコン + PC/SBC）](/architecture/design/guide-flows-extension/)

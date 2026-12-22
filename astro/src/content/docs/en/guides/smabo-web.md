@@ -25,7 +25,7 @@ smabo-web serves as:
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["Control values"]},{"from":"app","to":"web","transport":"ws","lines":["Sensor values"]},{"from":"app","to":"web","transport":"webrtc","lines":["Camera feed"]},{"from":"web","to":"esp32","transport":"rest","lines":["ESP32 config"]}]' data-active="web"
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["Control values"]},{"from":"app","to":"web","transport":"ws","lines":["Sensor values"]},{"from":"app","to":"web","transport":"webrtc","lines":["Camera feed"]},{"from":"web","to":"mcu","transport":"rest","lines":["smabo-mcu config"]}]' data-active="web"
        aria-label="smabo system diagram (smabo-web highlighted)"></svg>
 </div>
 

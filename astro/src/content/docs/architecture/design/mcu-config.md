@@ -1,5 +1,5 @@
 ---
-title: "ESP32の設定"
+title: "マイコンの設定"
 description: "設定の項目・既定値と、変えたときにいつ効くかの一覧です。"
 ---
 
@@ -44,7 +44,7 @@ flowchart TD
 | `dc.cmd_timeout` | 次のwatchdogチェック （100 ms以内） |
 | `dc.max_linear` などの走行パラメーター・速度制御のゲイン | 次の `/cmd_vel`・次の速度制御ステップ |
 | `encoder.publish_rate` | 次の `/wheel_vels` 送信後 |
-| `encoder.covariance.*`・frame名 | ESP32では使わない（`/mobile_robot_info` で送り、サーバーが使う） |
+| `encoder.covariance.*`・frame名 | マイコンでは使わない（`/mobile_robot_info` で送り、サーバーが使う） |
 
 : ループ内で毎回読み直す値 {#tbl-m4}
 
@@ -68,7 +68,7 @@ flowchart TD
 ### 強制再起動（`machine.reset()`）
 
 ピン割り当て・バスパラメーターはペリフェラルの再初期化が必要なため、
-設定を保存してからESP32をリセットします（@tbl-m14）。
+設定を保存してからマイコンをリセットします（@tbl-m14）。
 
 | 変更キー | 理由 |
 |---|---|
@@ -101,7 +101,7 @@ flowchart TD
 |---|---|---|---|
 | `wifi.ssid` | string | `"your-ssid"` | 接続先SSID |
 | `wifi.password` | string | `"your-password"` | パスワード（`GET /config` では `"****"`） |
-| `wifi.hostname` | string | `"esp32-robot"` | ホスト名 |
+| `wifi.hostname` | string | `"smabo-mcu"` | ホスト名 |
 
 : Wi-Fi {#tbl-f79}
 
@@ -268,11 +268,12 @@ hands グループ: ["left_hand","right_hand"] — 2.0〜5.0 秒ごとに同時�
 | `dc.pins.bin2` | int | `14` | 右モーターIN2 |
 | `dc.pins.pwmb` | int | `12` | 右モーターPWM |
 | `dc.pwm_freq` | int | `1000` | PWM周波数 (Hz) |
+| `dc.drive` | str | `"diff"` | 台車の種類（`drive_<名前>.py`）。今あるのは `diff`（左右 2 輪）だけ。変えると再起動 |
 | `dc.max_linear` | float | `0.30` | duty 1.0に対応する直進速度 (m/s) |
 | `dc.max_angular` | float | `1.50` | duty 1.0に対応する旋回速度 (rad/s) |
 | `dc.wheel_radius` | float | `0.030` | 車輪半径 (m) |
 | `dc.wheel_separation` | float | `0.130` | 車輪間距離（タイヤ中心間, m） |
-| `dc.trim` | float | `0.0` | 直進の左右差の補正。右に寄るなら正、左に寄るなら負（0.01 = 1 %）。目安0.13 × 横ずれ (m) ÷ 走った距離 (m)²。[車輪の速度制御](/architecture/design/esp32-flows/#ホイール速度送信ループwheel_velsと車輪の速度制御) |
+| `dc.trim` | float | `0.0` | 直進の左右差の補正。右に寄るなら正、左に寄るなら負（0.01 = 1 %）。目安0.13 × 横ずれ (m) ÷ 走った距離 (m)²。[車輪の速度制御](/architecture/design/mcu-flows/#ホイール速度送信ループwheel_velsと車輪の速度制御) |
 | `dc.min_duty` | float | `0.0` | 回っている車輪のdutyの下限（止まりかけを防ぐ。`0` で無効、開ループのみ） |
 | `dc.start_duty` | float | `0.0` | 停止から・逆転時のキックduty（静止摩擦を破る。`0` で無効、開ループのみ） |
 | `dc.kick_ms` | int | `150` | キックを続ける時間 (ms) |
@@ -310,7 +311,7 @@ hands グループ: ["left_hand","right_hand"] — 2.0〜5.0 秒ごとに同時�
 
 : エンコーダー / オドメトリー {#tbl-e12}
 
-> `encoder.odom_frame` 以降は ESP32 では使わず、`/mobile_robot_info` で送ってサーバーが `/odom` に使います。
+> `encoder.odom_frame` 以降はマイコンでは使わず、`/mobile_robot_info` で送ってサーバーが `/odom` に使います。
 
 ### LiDAR
 
@@ -320,8 +321,8 @@ hands グループ: ["left_hand","right_hand"] — 2.0〜5.0 秒ごとに同時�
 |---|---|---|---|
 | `lidar.driver` | string | `"ld06"` | LiDARのドライバー（`lidar_<名前>.py`） |
 | `lidar.uart` | int | `2` | UART番号 |
-| `lidar.rx` | int | `4` | ESP32のRXピン（LiDARのTXをつなぐ） |
-| `lidar.tx` | int | `0` | ESP32のTXピン（配線しない。UARTが既定のTXピンを使わないように指定） |
+| `lidar.rx` | int | `4` | マイコンのRXピン（LiDARのTXをつなぐ） |
+| `lidar.tx` | int | `0` | マイコンのTXピン（配線しない。UARTが既定のTXピンを使わないように指定） |
 | `lidar.baud` | int | `230400` | ボーレート |
 | `lidar.frame_id` | string | `"laser"` | `/scan` のframe_id（smabo_descriptionのLiDARのframeと同じ） |
 | `lidar.bins` | int | `360` | `ranges` の個数（1ビン ≈ 1°） |
@@ -330,7 +331,7 @@ hands グループ: ["left_hand","right_hand"] — 2.0〜5.0 秒ごとに同時�
 | `lidar.clockwise` | bool | `true` | LiDARの角度が時計回り（LD06 / LD19 / YDLIDAR系） |
 | `lidar.angle_offset` | float | `0.0` | ロボットの角度 = （時計回りなら −生の角度） + `angle_offset`（deg、反時計回りが正）。正面の物が左（+90°）に出るなら −90 |
 | `lidar.x`・`lidar.y` | float | なし（0） | `base_link` から見たLiDARの位置 (m)。中心以外に付けたときに書く |
-| `sensors.<name>` | object | なし | 自分で足した距離センサー（`driver`・`x`・`y`・`yaw_deg`・`max_range` など）。項目はsmabo-esp32のREADME |
+| `sensors.<name>` | object | なし | 自分で足した距離センサー（`driver`・`x`・`y`・`yaw_deg`・`max_range` など）。項目はsmabo-mcuのREADME |
 | `body` | object | なし | 本体の大きさ（`front`・`back`・`left`・`right`、`base_link` から端までm）。変えたときに書く |
 
 : LiDAR {#tbl-m69}

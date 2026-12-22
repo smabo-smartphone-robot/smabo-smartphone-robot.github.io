@@ -31,47 +31,47 @@ sequenceDiagram
 
 : smabo-appの起動とsmabo-webの接続 {#fig-n34}
 
-### smabo-appとESP32の接続確認
+### smabo-appとマイコンの接続確認
 
-@fig-k56に、smabo-appとESP32の接続確認を示します。
+@fig-k56に、smabo-appとマイコンの接続確認を示します。
 
 <pre class="mermaid">
 sequenceDiagram
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
     participant srv asサーバー（smabo-app内）
     participant app as smabo-app（顔・センサー）
     participant web as smabo-web
 
     esp-&gt;&gt;srv: WebSocketで接続、/hello・/joint_info・/mobile_robot_info・/sensor_info・/config
     srv--&gt;&gt;esp: /server/info
-    srv-&gt;&gt;web: /server/clients（smabo-esp32が加わる）
-    Note over app: 画面の上部に「ESP32接続中」と表示
+    srv-&gt;&gt;web: /server/clients（smabo-mcuが加わる）
+    Note over app: 画面の上部に「マイコン接続中」と表示
 </pre>
 
-: smabo-appとESP32の接続確認 {#fig-k56}
+: smabo-appとマイコンの接続確認 {#fig-k56}
 
-### smabo-webとESP32の接続確認（Ping）
+### smabo-webとマイコンの接続確認（Ping）
 
-「REST (web↔ESP32)」のPingは、設定を読めるかどうかで確かめます（@fig-m67）。
+「REST (web↔smabo-mcu)」のPingは、設定を読めるかどうかで確かめます（@fig-m67）。
 
 <pre class="mermaid">
 sequenceDiagram
     actor user as人
     participant web as smabo-web
     participant srv asサーバー（smabo-app内）
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     user-&gt;&gt;web: 「Ping」をクリック
-    web-&gt;&gt;srv: GET /devices/smabo-esp32/config
+    web-&gt;&gt;srv: GET /devices/smabo-mcu/config
     srv-&gt;&gt;esp: GET /config（中継）
     esp--&gt;&gt;srv: 200設定
     srv--&gt;&gt;web: 200設定
     Note over web: OKと往復時間を表示
 </pre>
 
-: smabo-webとESP32の接続確認（Ping）{#fig-m67}
+: smabo-webとマイコンの接続確認（Ping）{#fig-m67}
 
-「WS (smabo-app↔ESP32)」のPingは、`/ping` に付けたトークンが `/pong` で返るまでを測ります（2秒で打ち切り）。
+「WS (smabo-app↔smabo-mcu)」のPingは、`/ping` に付けたトークンが `/pong` で返るまでを測ります（2秒で打ち切り）。
 
 ### smabo-rosの起動と接続確認
 
@@ -86,7 +86,7 @@ sequenceDiagram
     participant web as smabo-web
 
     user-&gt;&gt;ros: docker compose up
-    ros-&gt;&gt;srv: hub_bridgeがWebSocketで接続、/hello
+    ros-&gt;&gt;srv: server_bridgeがWebSocketで接続、/hello
     srv--&gt;&gt;ros: /server/info・/mobile_robot_info・/joint_info
     srv-&gt;&gt;web: /server/clients（smabo-ros-bridgeが加わる）
     Note over web: 「接続の確認」の「つながっているもの」に表示
@@ -536,7 +536,7 @@ sequenceDiagram
     participant web as smabo-web
     participant srv asサーバー（smabo-app内）
     participant llm as LLMのサービス
-    participant esp as smabo-esp32
+    participant esp as smabo-mcu
 
     llm--&gt;&gt;srv: ツールmove {"distance_m": 0.3}
     Note over srv: 許可・範囲・ほかに動いているツールがないかを確かめる

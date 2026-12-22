@@ -30,7 +30,7 @@
 .band { stroke: none; }
 .band--app,
 .band--phone { fill: transparent; }
-.band--esp32 { fill: color-mix(in srgb, var(--muted) 7%, transparent); }
+.band--mcu { fill: color-mix(in srgb, var(--muted) 7%, transparent); }
 .band--ros {
   fill: color-mix(in srgb, var(--muted) 14%, transparent);
   stroke: none;
@@ -44,8 +44,8 @@
 .band-label .req { fill: var(--muted); font-size: 15px; font-weight: 700; }
 .band-label--app,
 .band-label--app .req,
-.band-label--esp32,
-.band-label--esp32 .req,
+.band-label--mcu,
+.band-label--mcu .req,
 .band-label--phone,
 .band-label--phone .req,
 .band-label--ros,

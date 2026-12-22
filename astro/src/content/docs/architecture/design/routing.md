@@ -14,7 +14,7 @@ description: "サーバーが、届いたトピックを誰に配り、どの指
 
 ## サーバーの振り分け
 
-誰に届くかは、受け取る側が決めます。サーバーは、届いたトピックを、`subscribe` で申し込んだ全員に配ります。送り手自身には戻しません（`smabo_hub` の `router.dart`）（@fig-j84）。
+誰に届くかは、受け取る側が決めます。サーバーは、届いたトピックを、`subscribe` で申し込んだ全員に配ります。送り手自身には戻しません（`smabo_server` の `router.dart`）（@fig-j84）。
 
 <pre class="mermaid">
 flowchart TD
@@ -49,7 +49,7 @@ flowchart TD
 
 ### ロボットの機器
 
-サーバーは、`/joint_info`・`/mobile_robot_info`・`/sensor_info` のどれかを送った接続を、ロボットの機器として扱います（`robot.dart`）。ESP32も、自作のプログラムも同じです。
+サーバーは、`/joint_info`・`/mobile_robot_info`・`/sensor_info` のどれかを送った接続を、ロボットの機器として扱います（`robot.dart`）。マイコンも、自作のプログラムも同じです。
 
 この3つは、機器が自分のことを知らせる「お知らせ」で、機器の**仕様書**にあたります。指令や測った値を通すかどうかには使いません。
 サーバーや画面が、位置を計算したり、動かせる範囲を示したり、障害物の場所を求めたりするために使います（@fig-f37）。
@@ -68,7 +68,7 @@ flowchart TD
 
 @fig-n9に、お知らせの有無による違いを示します。
 
-![smabo-esp32は /mobile_robot_infoを送ったので、サーバーはその /wheel_velsから /odomを計算して配る。何も知らせていない自作のプログラムの /scanは、そのまま配るだけ](/images/design/robot_data.drawio.svg)
+![smabo-mcuは /mobile_robot_infoを送ったので、サーバーはその /wheel_velsから /odomを計算して配る。何も知らせていない自作のプログラムの /scanは、そのまま配るだけ](/images/design/robot_data.drawio.svg)
 
 : お知らせの有無による違い {#fig-n9}
 
@@ -94,8 +94,8 @@ smaboのプログラムと同じアドレスにつなぎ、同じトピックを
 ## 操作権（同時に操縦できるのは1つのブラウザーだけ）
 
 複数のsmabo-web（タブ・人）が同時にロボットを見られます。ただし、走行（`/cmd_vel`）とアーム
-（`/joint_trajectory`）を送れるのは、その時点で**操作権を持つ 1 つのブラウザー**だけです
-（`smabo_hub` の `control.dart`）。2つのジョイスティックが互いの指令を打ち消し合うのを防ぎます。
+（`/joint_trajectory`）を送れるのは、その時点で**操作権を持つ 1 つのブラウザー**だけです。
+この決まりは `smabo_server` の `control.dart` にあります。2つのジョイスティックが互いの指令を打ち消し合うのを防ぎます。
 
 - 対象は、controlの `join` を送った画面。smabo-webはつなぐたびに送る。
 - 誰も操作権を持っていなければ、最初に走行かアームの指令を送ったブラウザーが、そのまま操作権を得る。
@@ -131,4 +131,4 @@ LLMのツールは、人の操作で止まります。体を動かすツール�
 
 : 結果の返る指令 {#tbl-f89}
 
-結果は、申し込んだ全員に届きます。smabo-rosの `hub_bridge` は、これをROS 2のアクション（`/smabo/say`・`/smabo/set_expression`）にします。
+結果は、申し込んだ全員に届きます。smabo-rosの `server_bridge` は、これをROS 2のアクション（`/smabo/say`・`/smabo/set_expression`）にします。

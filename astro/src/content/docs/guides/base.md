@@ -283,12 +283,12 @@ smaboでは、スマートフォンを固定することができますが、ス
 
 次回は、以下ロードマップの
 
-- [smabo-esp32](/guides/smabo-esp32/)
+- [smabo-mcu](/guides/smabo-mcu/)
 
 について解説します。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
-       data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="esp32"
-       aria-label="smabo 製作ガイドのロードマップ図（次回：smabo-esp32 をハイライト）"></svg>
+       data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="mcu"
+       aria-label="smabo 製作ガイドのロードマップ図（次回：smabo-mcu をハイライト）"></svg>
 </div>

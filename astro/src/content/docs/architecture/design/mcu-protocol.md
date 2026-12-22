@@ -1,6 +1,6 @@
 ---
-title: "ESP32の通信"
-description: "ESP32が受け取る・送るメッセージと、設定のREST APIです。"
+title: "マイコンの通信"
+description: "マイコンが受け取る・送るメッセージと、設定のREST APIです。"
 ---
 
 <div class="points">
@@ -10,15 +10,15 @@ description: "ESP32が受け取る・送るメッセージと、設定のREST AP
 - 指令はWebSocketで受け、設定とモードはRESTで受ける。
 - 受け取るのは走行・サーボ・確認用の4つ。送るのは角度・車輪の速度・距離・今の設定など。
 - 距離の「反射なし」「何もない」は `null`。
-- 項目・単位・JSONの例は[トピックとメッセージ](/architecture/design/topics/)にあり、ここにはESP32での動きを書く。
+- 項目・単位・JSONの例は[トピックとメッセージ](/architecture/design/topics/)にあり、ここにはマイコンでの動きを書く。
 
 </div>
 
-@fig-p52に、ESP32がサーバーとやり取りするものを示します。
+@fig-p52に、マイコンがサーバーとやり取りするものを示します。
 
-![ESP32はWebSocketで /cmd_vel・/joint_trajectory・/ping・/server/infoを受け取り、/joint_states・/wheel_vels・/scan・/range・/joint_info・/mobile_robot_info・/sensor_info・/config・/hello・/pong・noticeを送る。設定とモードは、サーバーからRESTで受ける（GET・POST /config、POST /mode、GET /status）。smabo-webからの指令と設定も、サーバーが中継する](/images/design/esp32_io.drawio.svg)
+![マイコンはWebSocketで /cmd_vel・/joint_trajectory・/ping・/server/infoを受け取り、/joint_states・/wheel_vels・/scan・/range・/joint_info・/mobile_robot_info・/sensor_info・/config・/hello・/pong・noticeを送る。設定とモードは、サーバーからRESTで受ける（GET・POST /config、POST /mode、GET /status）。smabo-webからの指令と設定も、サーバーが中継する](/images/design/mcu_io.drawio.svg)
 
-: ESP32がやり取りするもの {#fig-p52}
+: マイコンがやり取りするもの {#fig-p52}
 
 ## 接続情報
 
@@ -26,23 +26,23 @@ description: "ESP32が受け取る・送るメッセージと、設定のREST AP
 
 | 項目 | 値 |
 |---|---|
-| WebSocket | RFC 6455（テキストフレーム）。ESP32が **クライアント**としてサーバー（smabo-app）へ接続 |
+| WebSocket | RFC 6455（テキストフレーム）。マイコンが **クライアント**としてサーバー（smabo-app）へ接続 |
 | 接続先 | `ws://<server-host>:<port>`（`server.host` / `server.port`、既定ポート `9090`） |
 | フォーマット | UTF-8 JSON、1メッセージ = 1フレーム |
 | 認証 | なし（信頼済みLAN内利用前提） |
-| REST API | `http://<ESP32 の IP>:<http.port>/`（既定80）。設定とモード（[REST API](#rest-api設定とモード)） |
+| REST API | `http://<マイコンの IP>:<http.port>/`（既定80）。設定とモード（[REST API](#rest-api設定とモード)） |
 
 : 接続情報 {#tbl-h47}
 
-> 以下「サーバー → ESP32」「ESP32 → サーバー」の publish は、smabo-web などとの論理的な送受信を
+> 以下「サーバー → マイコン」「マイコン → サーバー」の publish は、smabo-web などとの論理的な送受信を
 > サーバーが中継したものです（物理的な接続先は常にサーバー）。
 >
-> ESP32 が送る `/joint_info`・`/mobile_robot_info`・`/sensor_info` のサーバーでの扱いは、[ロボットの機器](/architecture/design/routing/#ロボットの機器)にあります。
-> トピック名は、送るときも受け取るときも同じです（ESP32 が送る `/wheel_vels` は、smabo-web にも `/wheel_vels` で届く）。
+> マイコンが送る `/joint_info`・`/mobile_robot_info`・`/sensor_info` のサーバーでの扱いは、[ロボットの機器](/architecture/design/routing/#ロボットの機器)にあります。
+> トピック名は、送るときも受け取るときも同じです（マイコンが送る `/wheel_vels` は、smabo-web にも `/wheel_vels` で届く）。
 
-## サーバー → ESP32（受信）
+## サーバー → マイコン（受信）
 
-ESP32が処理するのは `publish` だけで、ほかのopは無視します（設定とモードはRESTで受けます）。
+マイコンが処理するのは `publish` だけで、ほかのopは無視します（設定とモードはRESTで受けます）。
 
 ### `/cmd_vel`（走行制御）
 
@@ -68,15 +68,15 @@ ESP32が処理するのは `publish` だけで、ほかのopは無視します�
 
 項目と例： [`/ping`](/architecture/design/topics/#ping)
 
-→ ESP32は同じ `data` を `/pong` で返します。
+→ マイコンは同じ `data` を `/pong` で返します。
 
 ### `/server/info`（プロトコルの確認）
 
 項目と例： [`/server/info`](/architecture/design/topics/#serverinfo)
 
-> プロトコル番号が ESP32 の `protocol_gen.PROTOCOL_VERSION` と違うとき、ESP32 は notice で警告します（同じ警告は 1 回だけ）。
+> プロトコル番号がマイコンの `protocol_gen.PROTOCOL_VERSION` と違うとき、マイコンは notice で警告します（同じ警告は 1 回だけ）。
 
-## ESP32 → サーバー（送信）
+## マイコン → サーバー（送信）
 
 **接続直後**（`ServerLink.handshake`）: 送るトピックを `advertise`、読むトピックを `subscribe` します。そのあと、
 `/hello`、`/joint_info`・`/mobile_robot_info`・`/sensor_info`、`/config` の順に送ります。
@@ -107,7 +107,7 @@ ESP32が処理するのは `publish` だけで、ほかのopは無視します�
 
 > 1 回転ごとに、`lidar.bins` 個の距離を送ります。`modes.lidar = true` のときのみ。角度はロボットの向き（反時計回りが正）に変換済みで、
 > `lidar.clockwise` と `lidar.angle_offset` で LiDAR の向きを合わせます（オフセットは `angle_min` に入る）。
-> `ranges` は測った順（1 周の始まり＝生の角度 0 から）で、`header.stamp` は 1 周の始まり（ESP32 の時計）です。
+> `ranges` は測った順（1 周の始まり＝生の角度 0 から）で、`header.stamp` は 1 周の始まり（マイコンの時計）です。
 > 時計回りの LiDAR（既定）では `angle_increment` が負になります。
 
 ### `/range` — `sensor_msgs/Range`
@@ -145,13 +145,13 @@ ESP32が処理するのは `publish` だけで、ほかのopは無視します�
 
 ## REST API（設定とモード）
 
-`http_server.py` の `ConfigHTTPServer` です。smabo-webはサーバー（smabo-app）の `/devices/smabo-esp32/…` 経由で呼びます（@tbl-m48）。
+`http_server.py` の `ConfigHTTPServer` です。smabo-webはサーバー（smabo-app）の `/devices/smabo-mcu/…` 経由で呼びます（@tbl-m48）。
 
 | メソッド・パス | 本文 | 応答 | 内容 |
 |---|---|---|---|
 | `GET /config` | ― | 全設定（JSON） | `wifi.password` は `"****"` |
-| `POST /config` | 設定の部分パッチ | `{"ok": true}` | deep-mergeして保存。ピン・バス系の変更は[再起動](/architecture/design/esp32-config/#強制再起動machinereset) |
-| `POST /mode` | モードの部分指定 | `{"ok": true}` | サブシステムの有効・無効（[モード切り替え](/architecture/design/esp32-flows/#モード切り替え)） |
+| `POST /config` | 設定の部分パッチ | `{"ok": true}` | deep-mergeして保存。ピン・バス系の変更は[再起動](/architecture/design/mcu-config/#強制再起動machinereset) |
+| `POST /mode` | モードの部分指定 | `{"ok": true}` | サブシステムの有効・無効（[モード切り替え](/architecture/design/mcu-flows/#モード切り替え)） |
 | `GET /status` | なし | `{"servo_driver", "lidar", "encoders", "sensors", "modes"}` | 部品の接続状態。確かめられないものは `null` |
 | `OPTIONS *` | ― | 204 | CORSの事前確認 |
 
