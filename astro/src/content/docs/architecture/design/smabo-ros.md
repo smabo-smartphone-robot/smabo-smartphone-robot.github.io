@@ -87,6 +87,34 @@ smabo-ros は機能を開始するときに取り込みます（`robot_limits.py
 ファイルに残すのは、走り方の調整と、ロボットがつながっていないときの値です。動いている間に設定が変わっても、走行中に止めないように
 起動し直さず、警告を出します。アップロードしたパッケージはそのまま使います。
 
+## ロボットのパッケージ
+
+smabo の部品で組んだロボットではなく、自分の URDF や MoveIt・Nav2 の設定を持つロボットは、必要なファイルをまとめた zip を
+操作画面の Motion Plan・Navigation タブから送って使います（`ui_server.py`・`robot_package.py`）。
+
+![操作画面から zip を ui_server に送り、robot_package.py が確かめる。そろっていれば ~/smabo-robot/<名前>/ と <名前>.yaml に保存し、robot_manager がモデルに選ぶ・読み直す。合わなければ保存せず、足りないもの・合わないものを画面に出す](/images/design/robot_package.drawio.svg)
+
+| API（`:9091`） | すること |
+|---|---|
+| `GET /api/robots` | 送ったパッケージの一覧 |
+| `POST /api/robots/<名前>?kind=plan` または `kind=nav` | zip を確かめ、そろっていれば保存する。`&connection=driver` は、自分の ROS 2 ドライバーを持つロボット |
+| `DELETE /api/robots/<名前>` | 消す |
+
+| 機能 | 要るファイル |
+|---|---|
+| 動作計画（`plan`） | URDF（`.urdf` か `.xacro`）、SRDF、`kinematics.yaml`、`joint_limits.yaml`、`moveit_controllers.yaml`。`ompl_planning.yaml` は任意 |
+| ナビゲーション（`nav`） | URDF、`nav2_params.yaml`、SLAM の設定（Cartographer の `.lua` か slam_toolbox の `.yaml`） |
+
+- **ファイルの見つけ方**: URDF・SRDF は拡張子で、`.yaml`・`.lua` は中身（`bt_navigator` や `kinematics_solver` などの項目）で、どの役のファイルかを決めます。`.urdf` がなければ、ほかの xacro から読み込まれていない `.xacro` を URDF にします。同じ役のファイルが 2 つあると、どちらを使うか決められないので断ります。zip の中身が 1 つのフォルダに入っているときは、そのフォルダを外して読みます。
+- **断るもの**: 足りないファイル、SRDF のグループの関節・リンク・グループが URDF や SRDF にない、`kinematics.yaml` のグループが SRDF にない、コントローラーがない・型が違う・動かせない関節を使う、URDF が使うメッシュが zip にない、`nav` で URDF に `base_link` がない（smabo のオドメトリが動かすリンク）。
+- **警告だけのもの**: `joint_limits.yaml` の関節が URDF にない、`nav` で URDF に `laser` がない（ESP32 の LiDAR は `/scan` を `laser` で送る）、`nav2_params.yaml` の frame が URDF にない、`scan_topic` が `/scan` でない、`nav2_params.yaml` が読む絶対パスの `.xml`。
+- **名前**: 英数字・`_`・`-` の 40 文字まで。smabo 自身のモデルの名前と、もう一方の機能で使っている名前は使えません。
+- **動かし方（`connection`）**: 既定の `servo` は、アームを ESP32 のサーボで動かします（コントローラーは `FollowJointTrajectory` だけで、`servo_trajectory_bridge` が受けます）。
+  `driver` は、ロボット自身の ROS 2 ドライバーで動かします。`plan` ではドライバーが `FollowJointTrajectory`・`GripperCommand` のアクションを出し、`nav` ではドライバーが `/robot/cmd_vel` を受けて `/odom` を出します。
+  `robot_manager` が `/robot/driver` で知らせ、`hub_bridge` がそのロボットをサーバーの機器としてつなぎます。
+- **保存**: 一時フォルダに書き出して確かめ、通ったら前のものと入れ替えます。`~/smabo-robot/<名前>.yaml` には、どの役にどのファイルを使うかを書きます。
+- **使い方**: その機能のモデルに、この名前を選びます（`/robot/set_model`）。送り直したときは `/robot/reload_stack` で読み直し、動いていれば起動し直します。
+
 ## 操作画面の Navigation タブ
 
 Navigation タブは、地図を作る **SLAM** と、保存した地図の上で動く **Navigation** の 2 つのサブタブに分かれます。
