@@ -1,11 +1,11 @@
 ---
-title: "smabo の設計書"
-description: "smabo がどう動くかを、全体の形から部品の中身まで順に説明します。"
+title: "smaboの設計書"
+description: "smaboがどう動くかを、全体の形から部品の中身まで順に説明します。"
 ---
 
 import FlowPlayer from '../../../components/FlowPlayer.astro';
 
-smabo は、スマホを頭脳にした小さなロボットです。スマホの **smabo-app** の中で**サーバー**が動き、ほかの部品は全部そこにつながります。
+smaboは、スマホを頭脳にした小さなロボットです。スマホの **smabo-app** の中で**サーバー**が動き、ほかの部品は全部そこにつながります。
 指令とデータは必ずサーバーを通るので、部品はサーバーの場所だけを知っていれば動きます（カメラの映像だけは、スマホから画面へ直接送ります）。
 
 ## 動きを見る
@@ -14,44 +14,77 @@ smabo は、スマホを頭脳にした小さなロボットです。スマホ�
 
 <FlowPlayer />
 
-基本の機能（走行・アーム・表情・発話・センサーの表示・設定・カメラ・音声認識・画像処理）は、smabo-app と smabo-esp32 だけで動きます。
-LLM との会話には LLM のサービスを、ナビゲーションと動作計画には PC の smabo-ros を足します。
+基本の機能（走行・アーム・表情・発話・センサーの表示・設定・カメラ・音声認識・画像処理）は、smabo-appとsmabo-esp32だけで動きます。
+LLMとの会話にはLLMのサービスを、ナビゲーションと動作計画にはPCのsmabo-rosを足します。
 
 ## 部品
 
 <div class="parts">
-<a href="/architecture/design/components/"><span>📱</span><strong>smabo-app</strong><em>サーバー、顔、スマホのセンサー、画像処理、LLM</em><small>Flutter・Dart</small></a>
-<a href="/architecture/design/components/"><span>🖥️</span><strong>smabo-web</strong><em>操作と設定の画面。スマホから配られる</em><small>React・TypeScript</small></a>
-<a href="/architecture/design/esp32/"><span>🔌</span><strong>smabo-esp32</strong><em>モーターとサーボを動かし、LiDAR などを読む</em><small>MicroPython</small></a>
+<a href="/architecture/design/app/"><span>📱</span><strong>smabo-app</strong><em>サーバー、顔、スマホのセンサー、画像処理、LLM</em><small>Flutter・Dart</small></a>
+<a href="/architecture/design/web/"><span>🖥️</span><strong>smabo-web</strong><em>操作と設定の画面。スマホから配られる</em><small>React・TypeScript</small></a>
+<a href="/architecture/design/esp32/"><span>🔌</span><strong>smabo-esp32</strong><em>モーターとサーボを動かし、LiDARなどを読む</em><small>MicroPython</small></a>
 <a href="/architecture/design/smabo-ros/"><span>🤖</span><strong>smabo-ros</strong><em>ナビゲーションと動作計画を足す（任意）</em><small>ROS 2 Jazzy</small></a>
-<a href="/architecture/design/components/"><span>🧪</span><strong>smabo-sim</strong><em>実機の代わりをするシミュレータ</em><small>Python</small></a>
-<a href="/architecture/design/components/"><span>📋</span><strong>smabo-protocol</strong><em>トピックと型の一次情報</em><small>JSON</small></a>
+<a href="/architecture/design/sim/"><span>🧪</span><strong>smabo-sim</strong><em>実機の代わりをするシミュレーター</em><small>Python</small></a>
+<a href="/architecture/design/components/#smabo-protocol"><span>📋</span><strong>smabo-protocol</strong><em>トピックと型の一次情報</em><small>JSON</small></a>
 </div>
 
 ## 設計の考え方
 
+@tbl-k46に、決めたことと理由をまとめます。
+
 | 決めたこと | 理由 |
 |---|---|
-| サーバーはスマホの中に置く | PC がなくても、スマホと ESP32 だけで動く |
-| 部品は、サーバーとだけつながる | 相手の場所を知らなくてよく、部品を 1 つずつ足したり外したりできる |
-| 安全の決まりは、サーバーと ESP32 が持つ | 人・画面・LLM・外部のプログラムの、どこから指令が来ても同じように効く |
-| 動かす側は、ESP32 の設定を直接読まない | ESP32 がほかの機器に変わっても、上の仕組みはそのまま使える（[共通の情報](/architecture/design/robot-info/)） |
-| smabo-ros は、外部のプログラムの 1 つの例として扱う | ほかのプログラムも同じ方法でつなげる |
-| トピックと型は 1 か所に書き、各リポジトリの写しは生成する | 部品ごとの食い違いを、CI で見つけられる |
-| 信頼できる人だけが使う Wi-Fi の中で使う | 認証はない。ほかのサイトのページからの接続は断る（[セキュリティ](/architecture/design/security/)） |
+| サーバーはスマホの中に置く | PCがなくても、スマホとESP32だけで動く |
+| 部品は、サーバーとだけつながる | 相手の場所を知らなくてよく、部品を1つずつ足したり外したりできる |
+| 安全の決まりは、サーバーとESP32が持つ | 人・画面・LLM・外部のプログラムの、どこから指令が来ても同じように効く |
+| 動かす側は、ESP32の設定を直接読まない | ESP32がほかの機器に変わっても、上の仕組みはそのまま使える（[共通の情報](/architecture/design/robot-info/)） |
+| smabo-rosは、外部のプログラムの1つの例として扱う | ほかのプログラムも同じ方法でつなげる |
+| トピックと型は1か所に書き、各リポジトリーの写しは生成する | 部品ごとの食い違いを、CIで見つけられる |
+| 信頼できる人だけが使うWi-Fiの中で使う | 認証はない。ほかのサイトのページからの接続は断る（[セキュリティー](/architecture/design/security/)） |
+
+: 決めたことと理由 \{#tbl-k46\}
+
+ほかの案と比べて選んだ理由は、[設計の判断](/architecture/design/decisions/)にあります。
+
+## 章の並び
+
+前の章ほど全体の話で、後ろの章ほど部品の中の話です。
+
+- **2〜7章**: 部品どうしや使う人との約束（基本設計にあたる）。変えると、相手の側も直す。
+- **8・9章**: 1つの部品の中だけで変えられる作り（詳細設計にあたる）。
+
+@tbl-m77に、章ごとの中身と読む人をまとめます。
+
+| 章 | 中身 | 主に読む人 |
+|---|---|---|
+| 2. 要件 | 誰が何に使い、何ができるべきか。使う技術と規格 | 全員 |
+| 3. 全体の構成 | 部品の役割、置き場所、起動の順番 | 全員 |
+| 4. 通信 | つなぎ方、振り分けと操作権、設定の中継、トピックの一覧 | 部品や外部のプログラムを作る人 |
+| 5. 機能 | 関節・走行・センサー、画像処理、音声、LLM、セキュリティー | 使う人、部品を作る人 |
+| 6. 画面 | 画面ごとの中身 | 使う人、画面を直す人 |
+| 7. 外部のプログラム | 作り方と、例のsmabo-ros（中の作りも） | 外部のプログラムを作る人 |
+| 8・9. 部品の中 | smabo-app・smabo-web・smabo-sim・ESP32のファイルと計算 | その部品を直す人 |
+| 10. 開発の決まり | テスト・書き方・検査 | 部品を直す人 |
+| 11. シーケンス図集 | ガイドの操作ごと、攻撃ごとの流れ | 流れを細かく追いたい人 |
+| 12. 判断と課題 | なぜその方式を選んだか。できないこと、まだ確かめていないこと | 全員 |
+| 13. その他 | この設計書の作り方と、その理由 | 設計書を直す人 |
+
+: 章ごとの中身と読む人 \{#tbl-m77\}
 
 ## 読みたいことから探す
+
+@tbl-c73に、知りたいことごとのページをまとめます。
 
 | 知りたいこと | ページ |
 |---|---|
 | 部品どうしが、どうつながって話すか | [通信のしくみ](/architecture/design/communication/) |
 | どんなデータが流れているか | [トピックとメッセージ](/architecture/design/topics/) |
-| 2 人が同時に操作したらどうなるか | [操作権](/architecture/design/communication/#操作権同時に操縦できるのは-1-つのブラウザだけ) |
+| 2人が同時に操作したらどうなるか | [操作権](/architecture/design/routing/#操作権同時に操縦できるのは1つのブラウザーだけ) |
 | 別のモーターや機器、センサーを使いたい | [関節・走行・センサーの共通の情報](/architecture/design/robot-info/) |
 | 自分のプログラムをつなぎたい | [外部のプログラムの作り方](/architecture/design/external-programs/) |
-| 声や LLM で動かすしくみ | [音声](/architecture/design/speech/)・[LLM と MCP](/architecture/design/llm/) |
-| どんな攻撃を防いでいるか | [セキュリティ](/architecture/design/security/) |
-| ESP32 のプログラムを直したい | [ESP32 の構成](/architecture/design/esp32/) |
+| 声やLLMで動かすしくみ | [音声](/architecture/design/speech/)・[LLMとMCP](/architecture/design/llm/) |
+| どんな攻撃を防いでいるか | [セキュリティー](/architecture/design/security/) |
+| ESP32のプログラムを直したい | [ESP32の構成](/architecture/design/esp32/) |
 | 誰が何に使うか、何ができるべきか | [ユースケース](/architecture/design/usecases/)・[機能要件](/architecture/design/functional/)・[非機能要件](/architecture/design/non-functional/) |
 | 動かすのに要る機器と版、選んだ技術 | [環境要件と技術選定](/architecture/design/environment/) |
 | 画面の一覧と中身 | [画面仕様](/architecture/design/screens/) |
@@ -59,26 +92,36 @@ LLM との会話には LLM のサービスを、ナビゲーションと動作�
 | テスト・書き方・検査の決まり | [テスト方針](/architecture/design/testing/)・[コーディング規約](/architecture/design/coding/)・[静的解析](/architecture/design/static-analysis/) |
 | どの機器で何が動き、どのポートを使うか | [動かす場所の構成](/architecture/design/deployment/) |
 | できないこと、残っている課題 | [制限と残っている課題](/architecture/design/limits/) |
-| 設定の項目と既定値 | [ESP32 の設定](/architecture/design/esp32-config/) |
+| 設定の項目と既定値 | [ESP32の設定](/architecture/design/esp32-config/) |
 | ガイドの操作の裏で、何が起きているか | [ガイドの流れ](/architecture/design/guide-flows/) |
+
+: 知りたいことごとのページ \{#tbl-c73\}
 
 ## 言葉
 
+@tbl-h37に、この設計書で使う言葉をまとめます。
+
 | 言葉 | 意味 |
 |---|---|
-| サーバー | smabo-app の中で動く中継役（`smabo_hub`、`:9090`）。PC でも動かせる |
-| 外部のプログラム | サーバーに足してつなぐプログラム。例は smabo-ros |
+| サーバー | smabo-appの中で動く中継役（`smabo_hub`、`:9090`）。PCでも動かせる |
+| 外部のプログラム | サーバーに足してつなぐプログラム。例はsmabo-ros |
 | トピック | データの種類ごとの名前（例: 走行の指令は `/cmd_vel`） |
-| ロボットの機器 | 自分が動かせるもの・測れるものを、サーバーに知らせたプログラム。例は smabo-esp32。短く「機器」とも書く |
-| 操作権 | ロボットを操縦できる、ただ 1 つの画面（ブラウザ）の権利 |
-| デッドマン | 指令が途絶えたら、ESP32 が自分で車輪を止めるしくみ |
+| ロボットの機器 | 自分が動かせるもの・測れるものを、サーバーに知らせたプログラム。例はsmabo-esp32。短く「機器」とも書く |
+| 操作権 | ロボットを操縦できる、ただ1つの画面（ブラウザー）の権利 |
+| デッドマン | 指令が途絶えたら、ESP32が自分で車輪を止めるしくみ |
+
+: この設計書で使う言葉 \{#tbl-h37\}
 
 ## 基本の情報
+
+@tbl-m67に、設計書の基本の情報をまとめます。
 
 | 項目 | 内容 |
 |---|---|
 | 対象 | smabo-app・smabo-web・smabo-esp32・smabo-ros・smabo-sim・smabo-protocol・smabo-extension-template |
-| 通信プロトコル | rosbridge v2.0 互換の WebSocket JSON（プロトコル 7） |
-| 設定 | 各機器の REST API。smabo-web からは、サーバーの `/devices/…` を通る |
-| 認証 | なし（家などの LAN の中で使う前提。ペアリングやパスワードはない） |
+| 通信プロトコル | rosbridge v2.0互換のWebSocket JSON（プロトコル7） |
+| 設定 | 各機器のREST API。smabo-webからは、サーバーの `/devices/…` を通る |
+| 認証 | なし（家などのLANの中で使う前提。ペアリングやパスワードはない） |
 | 更新日 | 2026-12-22 |
+
+: 設計書の基本の情報 \{#tbl-m67\}

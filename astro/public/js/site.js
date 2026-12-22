@@ -186,3 +186,26 @@
   }, { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
   for (const b of blocks) observer.observe(b);
 })();
+
+// Sections that moved to their own pages: an old link (page#section) goes to the new page.
+(() => {
+  const MOVED = {
+    '/architecture/design/communication/': {
+      'つなぐときの流れ': 'connect', '例-esp32-をつなぐとき': 'connect', '決まっていることと自由なこと': 'connect', '名前の決まり': 'connect',
+      'サーバーの振り分け': 'routing', 'ロボットの機器': 'routing', '機器が複数あるとき': 'routing', '自分で作ったプログラム': 'routing',
+      '操作権同時に操縦できるのは-1-つのブラウザだけ': 'routing', '結果の返る指令': 'routing', '設定の中継': 'config-relay',
+    },
+    '/architecture/design/components/': {
+      'smabo-app': 'app', 'サーバーsmabo_hubの中身': 'app', 'アプリflutter-側の中身': 'app', 'スマホの-imu-の向き': 'app',
+      'smabo-web': 'web', 'コードの構成': 'web', '走行drive-タブのキー操作': 'web', 'ジョイスティックの効き方': 'web', 'リロード後の状態保持': 'web',
+      'smabo-sim': 'sim', 'シミュレータの中身': 'sim',
+    },
+    '/architecture/design/robot-info/': { '走った量の計算オドメトリ': 'app', 'アームの手先を動かす計算': 'app' },
+  };
+  const page = MOVED[location.pathname.replace(/^\/en(?=\/)/, '')];
+  const hash = decodeURIComponent(location.hash.slice(1));
+  const to = page && page[hash];
+  if (!to) return;
+  const keep = /^smabo-(app|web|sim)$/.test(hash) ? '' : location.hash;
+  location.replace('/architecture/design/' + to + '/' + keep);
+})();

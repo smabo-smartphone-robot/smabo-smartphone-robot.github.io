@@ -7,7 +7,7 @@
 | --- | --- |
 | 構成・つながり・状態・画面・グラフ | draw.io（`.drawio.svg`） |
 | シーケンス図・クラス図・フローチャート | Mermaid（原稿の中の `<pre class="mermaid">`） |
-| smabo の姿を使う図 | [`tools/robot-figures`](../robot-figures/README.md) |
+| smabo の姿を使う図 | draw.io（ロボットの絵は [`tools/robot-figures`](../robot-figures/README.md) で描いて貼る） |
 
 ## 直し方
 
