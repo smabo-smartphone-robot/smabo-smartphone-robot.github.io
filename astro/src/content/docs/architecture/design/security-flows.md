@@ -468,7 +468,7 @@ sequenceDiagram
         atk-&gt;&gt;srv: 大量の接続・大きなデータ
         Note over srv: 上限がなく、処理が追いつかない
         web--xsrv: 走行の指令が届かない
-        Note over esp: 0.5秒（dc.cmd_timeout）指令がなければ車輪を止める
+        Note over esp: dc.cmd_timeoutの間指令がなければ車輪を止める
     end
 </pre>
 

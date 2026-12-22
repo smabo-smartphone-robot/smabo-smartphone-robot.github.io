@@ -84,13 +84,10 @@ flowchart LR
 : 追いかけ方（画素 → 方向 → 指令）{#fig-k32}
 
 - **gaze → 視線**：方向ベクトルを `/robot_face/look_at`（PoseStampedの `position`）と同じ形で顔に渡す
-- **neck → `/joint_trajectory`**：誤差 `pan = atan2(y, x)`・`tilt = atan2(z, hypot(x, y))` をPIDに通す。符号は `pan_sign` / `tilt_sign` で決める。今の関節角に足した角度を送る
-- **drive → `/cmd_vel`**：
-  - 旋回：画像中心からの横ずれ `u_n`（−1〜1）を0にするPIDで `angular.z` を決める。
-  - 前後：見かけの大きさ `sqrt(面積率)`（距離にほぼ反比例）を `sqrt(target_area_frac)` に近づけるPIDで `linear.x` を決める。不感帯 `deadzone` の中では止まる。
-  - 対象が正面から大きく外れている（`|u_n| > 0.5`）間は前進しない。対象を見失ったら停止する。
+- **neck → `/joint_trajectory`**：対象の方向のずれをPIDに通して、首の角度を決める。符号は `pan_sign` / `tilt_sign` で決める
+- **drive → `/cmd_vel`**：横のずれと見かけの大きさを、それぞれPIDに通して旋回と前後の速さを決める。対象を見失ったら停止する
 
-PIDの積分と微分はフレームをまたいで保持し、`lost_tolerance` フレームを超えて見失うとリセットします。
+PIDの式と決まりは、[計算のしかた](/architecture/design/algorithms/#画像処理の追いかけpid)にあります。
 
 > 手動操作との競合：vision 有効時のみ各 policy が出力します。gaze は smabo-web の Face タブの手動 GazePad と同じ `/robot_face/look_at` を共有するため、**vision の gaze が有効な間は Face タブの GazePad を無効化**して排他にします（「Vision is controlling gaze」と表示）。neck / drive も vision 有効時はその出力が優先されます。
 

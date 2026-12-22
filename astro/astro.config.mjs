@@ -35,6 +35,8 @@ export default defineConfig({
 			components: {
 				PageTitle: './src/components/PageTitle.astro',
 				Pagination: './src/components/Pagination.astro',
+				// A chapter's overview page ends with the cards of the chapter's pages.
+				MarkdownContent: './src/components/MarkdownContent.astro',
 				Sidebar: './src/components/Sidebar.astro',
 				PageSidebar: './src/components/PageSidebar.astro',
 				// Keeps the language switch and GitHub link in the header on phones too.

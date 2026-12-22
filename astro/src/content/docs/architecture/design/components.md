@@ -1,11 +1,11 @@
 ---
-title: "部品の役割"
-description: "smaboを作る部品と、それぞれの役割・実装・サーバーとのつなぎ方です。"
+title: "コンポーネントの役割"
+description: "smaboを作るコンポーネントと、それぞれの役割・実装・サーバーとのつなぎ方です。"
 ---
 
-## 部品の一覧
+## コンポーネントの一覧
 
-@tbl-h40に、部品の一覧をまとめます。
+@tbl-h40に、コンポーネントの一覧をまとめます。
 
 | コンポーネント | 役割 | 実装 | サーバーとの接続 |
 |---|---|---|---|
@@ -16,7 +16,7 @@ description: "smaboを作る部品と、それぞれの役割・実装・サー�
 | smabo-sim | 実機なしでESP32とスマホの代わりをするシミュレーター | Python | ESP32・スマホと同じ（WSクライアント＋REST） |
 | smabo-protocol | トピック表と、メッセージの型の一次情報 | JSON＋ 生成スクリプト | ―（各リポジトリーに写しを生成） |
 
-: 部品の一覧 {#tbl-h40}
+: コンポーネントの一覧 {#tbl-h40}
 
 ## smabo-protocol
 
@@ -38,9 +38,9 @@ smabo-protocolは、次の3つを持ちます。
 
 : smabo-protocol {#fig-c87}
 
-## 部品ごとのページ
+## コンポーネントごとのページ
 
-部品ごとのページは、次のとおりです。
+コンポーネントごとのページは、次のとおりです。
 
 - smabo-app: [smabo-app](/architecture/design/app/)
 - smabo-web: [smabo-web](/architecture/design/web/)

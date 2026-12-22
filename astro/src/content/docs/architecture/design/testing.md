@@ -7,7 +7,7 @@ description: "何を、どの段階で、どの道具で確かめるかと、終
 
 **要旨**
 
-- テストは3段。部品ごとの単体テスト、シミュレーターでの通し、実機での確認。
+- テストは3段。コンポーネントごとの単体テスト、シミュレーターでの通し、実機での確認。
 - 単体テストはハードウェアなしで動く。全部のリポジトリーでCIが走る。
 - マージの前にCIが全部通ること。実機でしか確かめられないことは、版ごとに記録する。
 
@@ -21,7 +21,7 @@ description: "何を、どの段階で、どの道具で確かめるかと、終
 
 <pre class="mermaid">
 flowchart LR
-    unit["単体テスト&lt;br/&gt;（部品ごと・CI）"] --&gt; sim["通しのテスト&lt;br/&gt;（サーバー＋smabo-sim）"] --&gt; real["実機での確認&lt;br/&gt;（スマホ・ESP32）"]
+    unit["単体テスト&lt;br/&gt;（コンポーネントごと・CI）"] --&gt; sim["通しのテスト&lt;br/&gt;（サーバー＋smabo-sim）"] --&gt; real["実機での確認&lt;br/&gt;（スマホ・ESP32）"]
 </pre>
 
 : テストの段階の流れ {#fig-h94}
@@ -30,8 +30,8 @@ flowchart LR
 
 | 段階 | 確かめること | 環境 | 誰が・いつ |
 |---|---|---|---|
-| 単体テスト | 部品の中の計算・変換・決まり（例: 操作権、オドメトリー、設定のマージ、idの照合） | 各リポジトリーのCIと手元のPC。ハードウェアは使わない | pull requestのたび（CI） |
-| 通しのテスト | 部品をつないだときの流れ（つなぐ、指令が届く、結果が返る） | PCのサーバー（`dart run smabo_hub`）とsmabo-sim。必要ならsmabo-rosとヘッドレスのブラウザー | 機能を足したとき |
+| 単体テスト | コンポーネントの中の計算・変換・決まり（例: 操作権、オドメトリー、設定のマージ、idの照合） | 各リポジトリーのCIと手元のPC。ハードウェアは使わない | pull requestのたび（CI） |
+| 通しのテスト | コンポーネントをつないだときの流れ（つなぐ、指令が届く、結果が返る） | PCのサーバー（`dart run smabo_hub`）とsmabo-sim。必要ならsmabo-rosとヘッドレスのブラウザー | 機能を足したとき |
 | 実機での確認 | 本物の機器でしかわからないこと（モーター・サーボ・センサー・音声・電波） | スマホ・ESP32・組み立てたロボット | 版を出す前 |
 
 : 段階ごとに確かめること {#tbl-n45}
@@ -56,7 +56,7 @@ flowchart LR
 数は2026-12-22時点のテストの数です。
 
 - **ハードウェアなしで動かす**: smabo-esp32は、`tests/conftest.py` でMicroPythonの `machine` などをまねて、PCのPythonで動かす。
-- **期待値をファイルにする**: オドメトリーのように部品をまたいで同じ答えが要るものは、入力と答えの組をJSONに書いて使う。smabo-protocolの `odometry_cases.json` を、サーバーとsmabo-rosのテストが共有する。
+- **期待値をファイルにする**: オドメトリーのようにコンポーネントをまたいで同じ答えが要るものは、入力と答えの組をJSONに書いて使う。smabo-protocolの `odometry_cases.json` を、サーバーとsmabo-rosのテストが共有する。
 
 ## CI
 
@@ -70,7 +70,7 @@ flowchart LR
 | smabo-sim | pytest |
 | smabo-ros | ROS 2 Jazzyでのビルドと `colcon test`、Python・XML・シェルの検査、画面のテストとビルド |
 | smabo-extension-template | pytest |
-| smabo-protocol | 各リポジトリーの生成ファイルが `protocol.json` と合っているか（`gen.py --check`） |
+| smabo-protocol | 生成ファイルの確かめ（[静的解析](/architecture/design/static-analysis/)） |
 | サイト | ビルドとリンクの検査、公開 |
 
 : CI {#tbl-d42}

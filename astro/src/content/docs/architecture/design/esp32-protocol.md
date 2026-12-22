@@ -37,7 +37,7 @@ description: "ESP32が受け取る・送るメッセージと、設定のREST AP
 > 以下「サーバー → ESP32」「ESP32 → サーバー」の publish は、smabo-web などとの論理的な送受信を
 > サーバーが中継したものです（物理的な接続先は常にサーバー）。
 >
-> サーバーは、ESP32 が送る `/joint_info`・`/mobile_robot_info`・`/sensor_info` から、ロボットの機器と見分けます。
+> ESP32 が送る `/joint_info`・`/mobile_robot_info`・`/sensor_info` のサーバーでの扱いは、[ロボットの機器](/architecture/design/routing/#ロボットの機器)にあります。
 > トピック名は、送るときも受け取るときも同じです（ESP32 が送る `/wheel_vels` は、smabo-web にも `/wheel_vels` で届く）。
 
 ## サーバー → ESP32（受信）

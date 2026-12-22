@@ -11,15 +11,14 @@ description: "操作と設定の画面（ブラウザー）の、中の作りで
 
 </div>
 
-ブラウザー上の制御UI（React / TypeScript）。タブはFace / Sensors / Drive / Servo / Vision /
-LLM / Config / Logです。smabo-appが配るので、ブラウザーでスマホのアドレスを開くだけで使えます。
+役割とつなぎ方は、[コンポーネントの役割](/architecture/design/components/)にあります。このページでは、中の作りを書きます。
+タブはFace / Sensors / Drive / Servo / Vision / LLM / Config / Logです。
 
-- **つなぎ方**: サーバーにWebSocketでつなぐ。ESP32・スマホのconfig / modeは、サーバーの `/devices/…` を通して各機器の **REST** へ送る。
 - **設定の送り方**: ConfigタブのESP32のサーボ・走行・LiDARの値は、「保存」を押したときにまとめて送る。機能のオン・オフと、サーボの有効・無効はすぐに反映する。
 - **関節**: Servoタブと画像処理の追従先は、ESP32の設定ではなく関節の一覧 `/joint_info` を使う。
 - **LLM タブ**: 文字での会話と、声での会話の記録を扱う。
 - **扱う範囲**: smabo本体（smabo-app・smabo-esp32）の画面で、ROSのことと、ほかのプログラムの画面は扱いません。
-- **つながっているもの**:「接続」の「つながっているもの」に、サーバーが `/server/clients` で知らせる一覧（名前・バージョン・アドレス・つながった時刻・トピック）を出す。
+- **つながっているもの**:「接続」の「つながっているもの」に、サーバーが `/server/clients` で知らせる一覧（[項目](/architecture/design/topics/#serverclients)）を出す。
 - **Wi-Fi の設定**: Bluetooth（Web Bluetooth、Improv）でESP32にWi-Fiの設定を送ることもできる。
 
 ## コードの構成
@@ -61,15 +60,11 @@ Configタブの区画（[W-07 設定](/architecture/design/screens/#w-07設定)�
 
 ## ジョイスティックの効き方
 
-スティックの倒し具合s（−1〜1）を、次の式で速さの割合にします（`components/joystickCurve.ts`）。
+スティックの倒し具合を、速さの割合にします（`components/joystickCurve.ts`）。
 中心のまわりの10 % は0にし、その外は2乗の曲線にします。小さく倒すとゆっくり進み、端まで倒すと上限の速さになります。
 
-```text
-|s| ≤ 0.1 のとき  0
-それ以外         sign(s) × ((|s| − 0.1) / 0.9)²
-```
-
-たとえば30 % 倒すと上限の約5 %、50 % で約20 % です。キー（W/A/S/Dと矢印キー）は、押しているキーの向きにスティックを端まで倒したのと同じです。
+キー（W/A/S/Dと矢印キー）は、押しているキーの向きにスティックを端まで倒したのと同じです。
+式は、[計算のしかた](/architecture/design/algorithms/#ジョイスティックの効き方)にあります。
 
 ## リロード後の状態保持
 

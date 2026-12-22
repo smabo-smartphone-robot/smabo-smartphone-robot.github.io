@@ -1,0 +1,16 @@
+---
+// The page body. A chapter's overview page (…-overview) ends with the cards of
+// the chapter's pages. Design pages get the class design-body (more room after
+// figures, tables and cards: design-ui.css).
+import Default from '@astrojs/starlight/components/MarkdownContent.astro';
+import { isDesignPage } from '../designSidebar';
+import { BASE } from '../designNav';
+import ChapterPages from './ChapterPages.astro';
+import RobotView from './RobotView.astro';
+const slug = Astro.url.pathname.replace(/^\/en(?=\/)/, '').slice(BASE.length).replace(/\/$/, '');
+const overview = isDesignPage(Astro.url) && slug.endsWith('-overview');
+---
+
+{isDesignPage(Astro.url)
+	? <div class="design-body"><Default><slot />{overview && <ChapterPages slug={slug} />}</Default><RobotView /></div>
+	: <Default><slot /></Default>}

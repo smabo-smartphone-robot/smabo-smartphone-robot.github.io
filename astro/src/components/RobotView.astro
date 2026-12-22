@@ -1,0 +1,41 @@
+---
+// The robot pictures of the design doc (/images/design/robots/<name>.png) can turn
+// into a 3D view: a button under the picture loads <model-viewer> with <name>.glb.
+// The viewer (three.js) is fetched only when the button is pressed.
+---
+<script>
+	const en = document.documentElement.lang.startsWith('en');
+	const T = en ? { open: 'View in 3D', back: 'Back to the picture', hint: 'Drag to turn, pinch to zoom' } : { open: '3Dで見る', back: '絵に戻す', hint: 'ドラッグで回し、ピンチで拡大します' };
+	for (const img of document.querySelectorAll<HTMLImageElement>('.sl-markdown-content img[src^="/images/design/robots/"]')) {
+		const p = img.closest('p');
+		if (!p || p.classList.contains('mview')) continue;
+		p.classList.add('mview');
+		const btn = document.createElement('button');
+		btn.type = 'button';
+		btn.className = 'mview-btn';
+		btn.textContent = T.open;
+		p.append(btn);
+		let viewer: HTMLElement | null = null;
+		btn.addEventListener('click', async () => {
+			if (viewer) {
+				viewer.remove();
+				viewer = null;
+				img.hidden = false;
+				btn.textContent = T.open;
+				return;
+			}
+			btn.disabled = true;
+			await import('@google/model-viewer');
+			viewer = document.createElement('model-viewer');
+			const src = img.getAttribute('src')!;
+			for (const [k, v] of Object.entries({
+				src: src.replace(/\.png$/, '.glb'), poster: src, alt: img.alt, 'camera-controls': '', 'touch-action': 'pan-y',
+				'camera-orbit': '129deg 66deg auto', 'environment-image': 'neutral', exposure: '0.7', 'shadow-intensity': '0.8', 'shadow-softness': '1', 'tone-mapping': 'aces', 'interaction-prompt': 'none', title: T.hint,
+			})) viewer.setAttribute(k, v);
+			img.hidden = true;
+			p.insertBefore(viewer, btn);
+			btn.disabled = false;
+			btn.textContent = T.back;
+		});
+	}
+</script>
