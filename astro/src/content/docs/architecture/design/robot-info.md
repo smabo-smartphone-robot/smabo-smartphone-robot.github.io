@@ -13,6 +13,12 @@ description: "ロボットを動かす機器やセンサーが変わっても、
 
 </div>
 
+## 位置と向きの測り方
+
+位置・向き・大きさは、どの情報でも `base_link` から同じ向きで測ります。
+
+![上から見た smabo。base_link は本体の箱の底の中心で、前が x、左が y、左回りが正。車輪の間隔は dc.wheel_separation、本体の端は body の front・back・left・right、距離センサーは x・y・yaw で書く。LiDAR の生の角度は lidar.clockwise と angle_offset で、左回りが正の角度に直す](/images/design_robot_frames.webp)
+
 ## 動かす機器の情報（/joint_info・/mobile_robot_info）
 
 ### しくみ
@@ -32,6 +38,8 @@ description: "ロボットを動かす機器やセンサーが変わっても、
 - サーバーは、まとめた内容が変わったときと、新しく申し込まれたときに配ります。関節の一覧は、すべての機器の分を 1 つにします。移動ロボットの情報は、走れる機器のうち先に知らせたものを使います。切れた機器の分は消えます。
 - 単位は `/joint_trajectory`・`/joint_states` と同じ rad・m・秒です。チャンネルやパルス幅のような部品ごとの値は ESP32 の設定に残り、見るのは設定画面だけです。
 - `arms` は、`base_link` から手先までの関節の並び（URDF の joint と同じ意味）です。ESP32 では設定の `arms` にあり、既定は smabo のアームです。
+
+![右横から見た smabo のアーム。base_link から ① arm_joint_1（xyz 0.010, 0, 0.105、縦の軸）、② arm_joint_2（xyz 0, 0, 0.0365、前後に倒す軸）、③ arm_joint_3（xyz 0, 0, 0.0515）、④ 手先（xyz 0.0125, 0.0012, 0.06745）と順にたどる。次の段は、回ったあとの向きで進む](/images/design_robot_arm.webp)
 
 ESP32 以外のプログラムが機器になるときは、`/cmd_vel` が 0.5 秒とぎれたら止まる、サーバーとの接続が切れたら止まる、という決まりを機器の側で守ります。
 詳しくは smabo-protocol の README「ロボットの機器になる方法」を参照してください。

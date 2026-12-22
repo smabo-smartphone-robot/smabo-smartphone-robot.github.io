@@ -49,7 +49,8 @@ tools/robot-figures/make.sh
 | `export_parts.py` | STEP を部品ごとの細かい STL にする（FreeCAD） |
 | `render_parts.py` | 部品を組み立てて、1 枚ずつ描く（Blender）。形・色・向きはここ |
 | `layout_parts.py` | 絵に寸法線・表・説明を付ける。言葉はここ |
-| `make.sh` | 上の 3 つを順に動かし、`astro/public/images/design_robot_parts.webp` を書き出す |
+| `layout_frames.py` | 座標とアームの関節の図に、矢印・表・説明を付ける。言葉はここ |
+| `make.sh` | 上を順に動かし、`astro/public/images/design_robot_parts.webp`・`design_robot_frames.webp`・`design_robot_arm.webp` を書き出す |
 
 途中のファイルは `.work/` に入ります（コミットしません）。STEP が変わったら、`.work/step` を消してから動かします。
 

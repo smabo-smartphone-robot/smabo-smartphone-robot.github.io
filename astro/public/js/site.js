@@ -8,8 +8,8 @@
 //    loaded from a CDN only on pages that have a `pre.mermaid` block.
 
 (function () {
-  // drawn with draw.io (tools/design-figures) / written as Mermaid
-  const drawn = [...document.querySelectorAll('.sl-markdown-content img[src$=".drawio.svg"]')].map((img) => {
+  // drawn with draw.io (tools/design-figures) or from smabo's CAD (tools/robot-figures) / written as Mermaid
+  const drawn = [...document.querySelectorAll('.sl-markdown-content :is(img[src$=".drawio.svg"], img[src*="/design_robot_"])')].map((img) => {
     const fig = document.createElement('div');
     fig.className = 'drawn';
     img.replaceWith(fig);

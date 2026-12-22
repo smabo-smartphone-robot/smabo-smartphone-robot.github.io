@@ -78,6 +78,7 @@
 .sl-markdown-content pre.mermaid svg { min-width: calc(var(--drawn, 0px) * 0.6); }
 .sl-markdown-content img[src$=".drawio.svg"] { display: block; width: 100%; max-width: 760px; min-width: 460px; margin-inline: auto; border-radius: 10px; }
 .diagram > .drawn { overflow-x: auto; }
+.sl-markdown-content img[src*="/design_robot_"] { display: block; width: 100%; min-width: 460px; }
 .diagram-box img { display: block; width: max(100%, 760px); max-width: 1200px; margin: auto; }
 .diagram > button {
 	display: block;

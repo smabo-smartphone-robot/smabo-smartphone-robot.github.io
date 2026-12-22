@@ -74,6 +74,8 @@ smabo-esp32/
 
 ## 分担の決まり
 
+![モーター・サーボ・エンコーダ・LiDAR・距離センサーのそれぞれで、制御（dc_motors・servo_controller・wheel_publisher・robot・sensors）は部品が変わっても同じ。その下のドライバー（motor_tb6612・servo_pca9685・encoder_irq・lidar_ld06・sensor_〇〇）だけが部品に合わせて替わり、設定の名前で選ばれる](/images/design/esp32_layers.drawio.svg)
+
 - **共通化ポイント**: 首・ハンド・アームを含む全サーボを `servo_group`（`JointGroup` の単一インスタンス）で管理します。 ランダム動作のグループ分けは `RandomMotion` が担い、`JointGroup` 自体はグループを意識しません。
 - **部品をさわる所の分担**: ピンや I2C を直接さわるのは、ドライバー（`motor_tb6612.py`・`servo_pca9685.py`・`encoder_irq.py`）だけです。 速度制御・停止・軌道・角度の範囲は `dc_motors.py`・`servo_controller.py` が受け持つので、部品が変わっても同じです。
 - **部品を変える**: ドライバーは設定の `dc.driver`・`servos.driver`（関節ごとにも書ける）・`encoder.driver`・`lidar.driver` の名前で選び、 `drivers.py` が `motor_<名前>.py` のようなファイルだけを読み込みます。ひな形は `*_example.py` です。動かないドライバーがあっても、止めるのはその部品だけです。 モーターは片方でも動かなければ両方を止め、速度制御中にエンコーダが読めなくなったら走るのを止めます。
