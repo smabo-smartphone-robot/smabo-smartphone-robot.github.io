@@ -1,15 +1,15 @@
 ---
-title: "セキュリティ"
+title: "セキュリティー"
 description: "どんな攻撃を考え、どこまで防いでいるかの一覧です。"
 ---
 
 <div class="points">
 
-**要点**
+**要旨**
 
-- 信頼できる人だけが使う Wi-Fi の中で使う前提。認証と暗号化はない。
+- 信頼できる人だけが使うWi-Fiの中で使う前提。認証と暗号化はない。
 - ほかのサイトのページからの操作は、どの入口でも断る。
-- 体を動かす・カメラ・位置は、許可するまで LLM にも使わせない。
+- 体を動かす・カメラ・位置は、許可するまでLLMにも使わせない。
 
 </div>
 
@@ -22,44 +22,52 @@ description: "どんな攻撃を考え、どこまで防いでいるかの一覧
 
 ## 前提と表の見方
 
-smabo は、**信頼できる人だけが使う Wi-Fi** の中で動かす前提です。
-守るのは、ロボットの操作（走行・サーボ）、カメラ・マイク・位置、Wi-Fi のパスワード、API キーです。
+smaboは、**信頼できる人だけが使う Wi-Fi** の中で動かす前提です。
+守るのは、ロボットの操作（走行・サーボ）、カメラ・マイク・位置、Wi-Fiのパスワード、APIキーです。
 
-攻撃の名前は、[OWASP の攻撃の一覧](https://owasp.org/www-community/attacks/)・[OWASP IoT](https://owasp.org/www-project-internet-of-things/)・[ROS 2 の脅威モデル](https://design.ros2.org/articles/ros2_threat_model.html) などで使われるものです。決まった名前がないものは、内容で書いています。
+攻撃の名前は、[OWASP の攻撃の一覧](https://owasp.org/www-community/attacks/)・[OWASP IoT](https://owasp.org/www-project-internet-of-things/)・[ROS 2 の脅威モデル](https://design.ros2.org/articles/ros2_threat_model.html) などで使われるものです。決まった名前がないものは、内容で書いています（@tbl-g18）。
 
 | 状態 | 意味 |
 |---|---|
 | <span class="st st-ok">対応済み</span> | 防ぐ処理がある |
 | <span class="st st-part">一部対応</span> | 防げない場合が残っている |
-| <span class="st st-no">未対応</span> | 防ぐ処理がない。前提（信頼できる Wi-Fi）で避ける |
-| <span class="st st-na">対応不要</span> | 攻撃の対象になるものが smabo にないか、smabo の外で守るもの |
+| <span class="st st-no">未対応</span> | 防ぐ処理がない。前提（信頼できるWi-Fi）で避ける |
+| <span class="st st-na">対応不要</span> | 攻撃の対象になるものがsmaboにないか、smaboの外で守るもの |
+
+: 前提と表の見方 {#tbl-g18}
 
 ## 信頼の境目
 
-境目を越えるところで、何を確かめるかの図です。
+境目を越えるところで、何を確かめるかの図です（@fig-h38）。
 
-![家の Wi-Fi の中の smabo-web・プログラムは認証なしで通し、サーバーと ESP32 の間は暗号化しない。インターネットのほかのサイトのページは、Origin と Host を確かめて 403 で断る。LLM のサービスへは https（設定のアドレスによる）。API キーはスマホの Keystore・Keychain で暗号化する](/images/design/trust_boundary.drawio.svg)
+![家のWi-Fiの中のsmabo-web・プログラムは認証なしで通し、サーバーとESP32の間は暗号化しない。インターネットのほかのサイトのページは、OriginとHostを確かめて403で断る。LLMのサービスへはhttps（設定のアドレスによる）。APIキーはスマホのKeystore・Keychainで暗号化する](/images/design/trust_boundary.drawio.svg)
 
-## Web と API への攻撃
+: 信頼の境目 {#fig-h38}
+
+## WebとAPIへの攻撃
 
 <div class="attacks">
 
+@tbl-j9に、WebとAPIへの攻撃をまとめます。
+
 | 攻撃 | 状態 | 内容 |
 |---|---|---|
-| [CSRF（クロスサイトリクエストフォージェリ）](/architecture/design/security-flows/#csrf) | <span class="st st-ok">対応済み</span> | ほかのサイトのページからの REST・MCP は、`Origin` を確かめて 403 |
-| [CSWSH（クロスサイト WebSocket ハイジャック）](/architecture/design/security-flows/#cswsh) | <span class="st st-ok">対応済み</span> | サーバーと smabo-ros の rosbridge は、WebSocket でも `Origin` を確かめて 403 |
-| [DNS リバインディング](/architecture/design/security-flows/#dns-リバインディング) | <span class="st st-ok">対応済み</span> | `Host` が IP アドレスか LAN の中の名前でなければ 403 |
+| [CSRF（クロスサイトリクエストフォージェリー）](/architecture/design/security-flows/#csrf) | <span class="st st-ok">対応済み</span> | ほかのサイトのページからのREST・MCPは、`Origin` を確かめて403 |
+| [CSWSH（クロスサイトWebSocketハイジャック）](/architecture/design/security-flows/#cswsh) | <span class="st st-ok">対応済み</span> | サーバーとsmabo-rosのrosbridgeは、WebSocketでも `Origin` を確かめて403 |
+| [DNSリバインディング](/architecture/design/security-flows/#dnsリバインディング) | <span class="st st-ok">対応済み</span> | `Host` がIPアドレスかLANの中の名前でなければ403 |
 | [パストラバーサル](/architecture/design/security-flows/#パストラバーサル) | <span class="st st-ok">対応済み</span> | 画面のファイル・地図・ロボットのモデルは、決まったフォルダーの外を読み書きしない |
-| [Zip Slip・Zip 爆弾](/architecture/design/security-flows/#zip-slipzip-爆弾) | <span class="st st-ok">対応済み</span> | ロボットのパッケージの zip は、中のパス・ファイル数（2000 まで）・展開後の大きさ（64 MB まで）を確かめる |
-| [XXE（XML 外部エンティティ参照）・Billion Laughs](/architecture/design/security-flows/#xxebillion-laughs) | <span class="st st-ok">対応済み</span> | URDF・SRDF を読む XML パーサー（expat）が拒否する |
-| [OS コマンドインジェクション](/architecture/design/security-flows/#os-コマンドインジェクション) | <span class="st st-ok">対応済み</span> | 外のプログラムは、シェルを通さず引数の配列で起動する |
-| [安全でないデシリアライゼーション](/architecture/design/security-flows/#安全でないデシリアライゼーション) | <span class="st st-ok">対応済み</span> | 受け取るのは JSON と、`yaml.safe_load` で読む YAML だけ |
-| [XSS（クロスサイトスクリプティング）](/architecture/design/security-flows/#xss) | <span class="st st-ok">対応済み</span> | smabo-web と smabo-ros の画面は React で文字として表示し、HTML として差し込まない |
-| [クリックジャッキング](/architecture/design/security-flows/#クリックジャッキング) | <span class="st st-part">一部対応</span> | サーバーが配る画面は `X-Frame-Options: SAMEORIGIN`。smabo-ros の画面（`:9091`）にはない |
-| [SSRF（サーバーサイドリクエストフォージェリ）](/architecture/design/security-flows/#ssrf) | <span class="st st-part">一部対応</span> | 設定の中継の行き先は、サーバーにつないでいる相手自身のアドレスだけ。LLM と音声認識のアドレスは、同じ Wi-Fi の機器が自由に変えられる |
-| SQL インジェクション | <span class="st st-na">対応不要</span> | データベースを使っていない |
+| [Zip Slip・Zip爆弾](/architecture/design/security-flows/#zip-slipzip爆弾) | <span class="st st-ok">対応済み</span> | ロボットのパッケージのzipは、中のパス・ファイル数（2000まで）・展開後の大きさ（64 MBまで）を確かめる |
+| [XXE（XML外部エンティティー参照）・Billion Laughs](/architecture/design/security-flows/#xxebillion-laughs) | <span class="st st-ok">対応済み</span> | URDF・SRDFを読むXMLパーサー（expat）が拒否する |
+| [OSコマンドインジェクション](/architecture/design/security-flows/#osコマンドインジェクション) | <span class="st st-ok">対応済み</span> | 外のプログラムは、シェルを通さず引数の配列で起動する |
+| [安全でないデシリアライゼーション](/architecture/design/security-flows/#安全でないデシリアライゼーション) | <span class="st st-ok">対応済み</span> | 受け取るのはJSONと、`yaml.safe_load` で読むYAMLだけ |
+| [XSS（クロスサイトスクリプティング）](/architecture/design/security-flows/#xss) | <span class="st st-ok">対応済み</span> | smabo-webとsmabo-rosの画面はReactで文字として表示し、HTMLとして差し込まない |
+| [クリックジャッキング](/architecture/design/security-flows/#クリックジャッキング) | <span class="st st-part">一部対応</span> | サーバーが配る画面は `X-Frame-Options: SAMEORIGIN`。smabo-rosの画面（`:9091`）にはない |
+| [SSRF（サーバーサイドリクエストフォージェリー）](/architecture/design/security-flows/#ssrf) | <span class="st st-part">一部対応</span> | 設定の中継の行き先は、サーバーにつないでいる相手自身のアドレスだけ。LLMと音声認識のアドレスは、同じWi-Fiの機器が自由に変えられる |
+| SQLインジェクション | <span class="st st-na">対応不要</span> | データベースを使っていない |
 | ブルートフォース・パスワードリスト攻撃 | <span class="st st-na">対応不要</span> | ログインもパスワードもない（下の「不正アクセス」を参照） |
-| セッションハイジャック・セッション固定 | <span class="st st-na">対応不要</span> | ログインの状態も Cookie も持たない |
+| セッションハイジャック・セッション固定 | <span class="st st-na">対応不要</span> | ログインの状態もCookieも持たない |
+
+: WebとAPIへの攻撃 {#tbl-j9}
 
 </div>
 
@@ -67,31 +75,39 @@ smabo は、**信頼できる人だけが使う Wi-Fi** の中で動かす前提
 
 <div class="attacks">
 
+@tbl-m6に、ネットワークへの攻撃をまとめます。
+
 | 攻撃 | 状態 | 内容 |
 |---|---|---|
-| [不正アクセス（認証なし）](/architecture/design/security-flows/#不正アクセス) | <span class="st st-no">未対応</span> | 同じ Wi-Fi の機器は、どれでも操作・設定の変更・LLM の利用ができる |
-| [なりすまし（スプーフィング）](/architecture/design/security-flows/#なりすまし) | <span class="st st-no">未対応</span> | `/hello` の名前、`/joint_info` などの機器の情報、mDNS の名前は、本物かを確かめていない |
-| [盗聴（スニッフィング）](/architecture/design/security-flows/#盗聴) | <span class="st st-no">未対応</span> | `http`・`ws` で暗号化していない。画面で入力した API キーも、Wi-Fi の中をそのまま流れる。サーバーからクラウドの LLM へは、設定のアドレスが `https` なら暗号化される |
+| [不正アクセス（認証なし）](/architecture/design/security-flows/#不正アクセス) | <span class="st st-no">未対応</span> | 同じWi-Fiの機器は、どれでも操作・設定の変更・LLMの利用ができる |
+| [なりすまし（スプーフィング）](/architecture/design/security-flows/#なりすまし) | <span class="st st-no">未対応</span> | `/hello` の名前、`/joint_info` などの機器の情報、mDNSの名前は、本物かを確かめていない |
+| [盗聴（スニッフィング）](/architecture/design/security-flows/#盗聴) | <span class="st st-no">未対応</span> | `http`・`ws` で暗号化していない。画面で入力したAPIキーも、Wi-Fiの中をそのまま流れる。サーバーからクラウドのLLMへは、設定のアドレスが `https` なら暗号化される |
 | [中間者攻撃（MITM）・リプレイ攻撃](/architecture/design/security-flows/#中間者攻撃リプレイ攻撃) | <span class="st st-no">未対応</span> | 通信が途中で書き換えられたり、送り直されたりしたことを見分けられない |
-| [DoS（サービス拒否）・DDoS](/architecture/design/security-flows/#dosddos) | <span class="st st-no">未対応</span> | サーバーと ESP32 に、接続数・大きさ・回数の上限がない。指令が途絶えたときは、ウォッチドッグが車輪を止める |
-| [DDS への割り込み（ROS 2）](/architecture/design/security-flows/#dds-への割り込み) | <span class="st st-no">未対応</span> | smabo-ros は SROS 2（DDS の認証と暗号化）を使っていない |
+| [DoS（サービス拒否）・DDoS](/architecture/design/security-flows/#dosddos) | <span class="st st-no">未対応</span> | サーバーとESP32に、接続数・大きさ・回数の上限がない。指令が途絶えたときは、ウォッチドッグが車輪を止める |
+| [DDSへの割り込み（ROS 2）](/architecture/design/security-flows/#ddsへの割り込み) | <span class="st st-no">未対応</span> | smabo-rosはSROS 2（DDSの認証と暗号化）を使っていない |
 | インターネットからの直接の侵入 | <span class="st st-na">対応不要</span> | 外に公開しない。ルーターでポートを開けないこと |
-| Wi-Fi への攻撃（偽アクセスポイント・認証解除・電波妨害） | <span class="st st-na">対応不要</span> | ルーターと OS の側で守るもの。WPA2 / WPA3 と、推測されにくいパスワードを使う |
+| Wi-Fiへの攻撃（偽アクセスポイント・認証解除・電波妨害） | <span class="st st-na">対応不要</span> | ルーターとOSの側で守るもの。WPA2 / WPA3と、推測されにくいパスワードを使う |
+
+: ネットワークへの攻撃 {#tbl-m6}
 
 </div>
 
-## LLM と MCP への攻撃
+## LLMとMCPへの攻撃
 
 <div class="attacks">
 
+@tbl-d75に、LLMとMCPへの攻撃をまとめます。
+
 | 攻撃 | 状態 | 内容 |
 |---|---|---|
-| [プロンプトインジェクション](/architecture/design/security-flows/#プロンプトインジェクション) | <span class="st st-part">一部対応</span> | 体を動かす・カメラ・位置は、最初は許可しない。許可したあとは、カメラに写った文字などの指示に LLM が従うことを防ぎきれない |
-| [過剰な権限（Excessive Agency）](/architecture/design/security-flows/#過剰な権限) | <span class="st st-ok">対応済み</span> | 許可はツールの層で確かめる。LLM の指示でも、走行とサーボには上限が、走行には障害物の手前での停止が効く |
-| [際限のない消費（Unbounded Consumption）](/architecture/design/security-flows/#際限のない消費) | <span class="st st-part">一部対応</span> | 1 回の発話でのツールの往復に上限（`max_steps`）がある。会話は 1 分に 10 回まで。1 日などの合計の回数と、料金には上限がない |
-| [ツールポイズニング](/architecture/design/security-flows/#ツールポイズニング) | <span class="st st-no">未対応</span> | 同じ Wi-Fi の機器は、どれでもツールを登録できる。説明文は LLM にそのまま渡る |
-| [API キーの盗み出し](/architecture/design/security-flows/#api-キーの盗み出し) | <span class="st st-part">一部対応</span> | 読み出しでは末尾 4 文字だけを返し、接続先を変えるとキーを消す。画面で入力するときの盗聴は防げない |
-| 学習データの汚染・モデルの盗用 | <span class="st st-na">対応不要</span> | smabo はモデルの学習も配布もしない |
+| [プロンプトインジェクション](/architecture/design/security-flows/#プロンプトインジェクション) | <span class="st st-part">一部対応</span> | 体を動かす・カメラ・位置は、最初は許可しない。許可したあとは、カメラに写った文字などの指示にLLMが従うことを防ぎきれない |
+| [過剰な権限（Excessive Agency）](/architecture/design/security-flows/#過剰な権限) | <span class="st st-ok">対応済み</span> | 許可はツールの層で確かめる。LLMの指示でも、走行とサーボには上限が、走行には障害物の手前での停止が効く |
+| [際限のない消費（Unbounded Consumption）](/architecture/design/security-flows/#際限のない消費) | <span class="st st-part">一部対応</span> | 1回の発話でのツールの往復に上限（`max_steps`）がある。会話は1分に10回まで。1日などの合計の回数と、料金には上限がない |
+| [ツールポイズニング](/architecture/design/security-flows/#ツールポイズニング) | <span class="st st-no">未対応</span> | 同じWi-Fiの機器は、どれでもツールを登録できる。説明文はLLMにそのまま渡る |
+| [APIキーの盗み出し](/architecture/design/security-flows/#apiキーの盗み出し) | <span class="st st-part">一部対応</span> | 読み出しでは末尾4文字だけを返し、接続先を変えるとキーを消す。画面で入力するときの盗聴は防げない |
+| 学習データの汚染・モデルの盗用 | <span class="st st-na">対応不要</span> | smaboはモデルの学習も配布もしない |
+
+: LLMとMCPへの攻撃 {#tbl-d75}
 
 </div>
 
@@ -99,14 +115,18 @@ smabo は、**信頼できる人だけが使う Wi-Fi** の中で動かす前提
 
 <div class="attacks">
 
+@tbl-g23に、端末と配布物への攻撃をまとめます。
+
 | 攻撃 | 状態 | 内容 |
 |---|---|---|
-| [偽のアプリでの上書き](/architecture/design/security-flows/#偽のアプリでの上書き) | <span class="st st-part">一部対応</span> | 配布用の鍵で APK に署名できる。鍵がないときはデバッグ用の鍵で署名し、警告を出す |
+| [偽のアプリでの上書き](/architecture/design/security-flows/#偽のアプリでの上書き) | <span class="st st-part">一部対応</span> | 配布用の鍵でAPKに署名できる。鍵がないときはデバッグ用の鍵で署名し、警告を出す |
 | [サプライチェーン攻撃](/architecture/design/security-flows/#サプライチェーン攻撃) | <span class="st st-part">一部対応</span> | 画面の依存は `package-lock.json` で固定し、`npm ci` で入れる。弱点の自動の検査はない |
-| [悪意のあるロボットのパッケージ](/architecture/design/security-flows/#悪意のあるロボットのパッケージ) | <span class="st st-part">一部対応</span> | zip の形と URDF を確かめる。xacro や設定の中身が安全かは見分けられないので、信頼できる人のものだけを使う |
-| [Bluetooth からの設定の書き換え](/architecture/design/security-flows/#bluetooth-からの設定の書き換え) | <span class="st st-part">一部対応</span> | 受け付けるのは、起動時に Wi-Fi につながらない間だけ。その間は、近くの誰でも設定できる。`improv.enabled: false` で止められる |
-| [物理的な攻撃（本体からの読み出し）](/architecture/design/security-flows/#物理的な攻撃) | <span class="st st-no">未対応</span> | ESP32 の `config.json` の Wi-Fi のパスワードは暗号化していない。手放すときは消す |
-| OTA（無線での更新）の乗っ取り | <span class="st st-na">対応不要</span> | ESP32 に OTA の機能がない。書き込みは USB だけ |
+| [悪意のあるロボットのパッケージ](/architecture/design/security-flows/#悪意のあるロボットのパッケージ) | <span class="st st-part">一部対応</span> | zipの形とURDFを確かめる。xacroや設定の中身が安全かは見分けられないので、信頼できる人のものだけを使う |
+| [Bluetoothからの設定の書き換え](/architecture/design/security-flows/#bluetoothからの設定の書き換え) | <span class="st st-part">一部対応</span> | 受け付けるのは、起動時にWi-Fiにつながらない間だけ。その間は、近くの誰でも設定できる。`improv.enabled: false` で止められる |
+| [物理的な攻撃（本体からの読み出し）](/architecture/design/security-flows/#物理的な攻撃) | <span class="st st-no">未対応</span> | ESP32の `config.json` のWi-Fiのパスワードは暗号化していない。手放すときは消す |
+| OTA（無線での更新）の乗っ取り | <span class="st st-na">対応不要</span> | ESP32にOTAの機能がない。書き込みはUSBだけ |
+
+: 端末と配布物への攻撃 {#tbl-g23}
 
 </div>
 

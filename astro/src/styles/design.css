@@ -173,3 +173,30 @@
 .flow-scene li.is-on small, .flow-scene li.is-on::before { color: inherit; }
 .flow.is-live .flow-scene:not(.is-on), .flow.is-live .flow-scene > p { display: none; }
 .flow:not(.is-live) :is(.flow-tabs, .flow-bar button) { display: none; }
+
+/* screen spec: a screenshot with numbered pins (positions in % of the image) */
+.sl-markdown-content .annot { position: relative; margin: 1rem 0 0.6rem; line-height: 0; }
+.sl-markdown-content .annot img { width: 100%; height: auto; margin: 0; border: 1px solid var(--sl-color-gray-5); border-radius: 6px; }
+.sl-markdown-content .annot .pin {
+  position: absolute; transform: translateX(-50%); margin: 0;
+  width: 1.3rem; height: 1.3rem; border-radius: 50%;
+  background: #d92b2b; color: #fff; border: 2px solid #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+  font: 700 0.7rem/1.05rem var(--sl-font-system); text-align: center;
+}
+@media (max-width: 40rem) {
+  .sl-markdown-content .annot .pin { width: 1.05rem; height: 1.05rem; font-size: 0.6rem; line-height: 0.85rem; border-width: 1px; }
+}
+.sl-markdown-content .annot + :is(table, .annot) :is(td, th):first-child { min-width: 0; width: 2.6rem; text-align: center; font-weight: 700; }
+.sl-markdown-content .annot + :is(table, .annot) td:nth-child(2) { min-width: 6.5rem; }
+.sl-markdown-content .annot + :is(table, .annot) td:nth-child(3) { white-space: nowrap; }
+.sl-markdown-content .annot + :is(table, .annot) th { white-space: nowrap; }
+.sl-markdown-content .annot + :is(table, .annot) td:nth-child(4) { min-width: 13rem; }
+.sl-markdown-content .annot + :is(table, .annot) td:last-child code { overflow-wrap: anywhere; }
+.sl-markdown-content .annot.portrait { max-width: 22rem; }
+
+/* numbered captions: 表N above a table, 図N below a figure (src/plugins/remark-figrefs.mjs) */
+.sl-markdown-content .figcap { font-size: var(--sl-text-sm); color: var(--sl-color-gray-2); margin-block: 1rem 0.4rem; }
+.sl-markdown-content .figcap-fig { margin-block: 0.4rem 1.2rem; }
+.sl-markdown-content .figcap-n { font-weight: 700; color: var(--sl-color-white); margin-inline-end: 0.6em; }
+.sl-markdown-content .figcap + table { margin-top: 0; }
+.sl-markdown-content a.xref { white-space: nowrap; }

@@ -9,14 +9,19 @@ const bare = (url: URL) => url.pathname.replace(/^\/en(?=\/)/, '').replace(/\/?$
 export const isDesignPage = (url: URL) => bare(url).startsWith(BASE);
 
 const PAGES: [string, [string, string][]][] = [
-	['全体', [['', 'はじめに'], ['communication', '通信のしくみ'], ['topics', 'トピックとメッセージ'], ['deployment', '動かす場所の構成'], ['limits', '制限と残っている課題']]],
-	['要件', [['usecases', 'ユースケース'], ['functional', '機能要件'], ['non-functional', '非機能要件'], ['environment', '環境要件と技術選定']]],
-	['機能', [['robot-info', '関節・走行・センサー'], ['vision', '画像処理'], ['speech', '音声'], ['llm', 'LLM と MCP'], ['security', 'セキュリティ']]],
-	['部品', [['components', '各部品の中身'], ['smabo-ros', 'smabo-ros'], ['smabo-ros-tuning', 'smabo-ros の調整'], ['external-programs', '外部のプログラムの作り方']]],
-	['ESP32', [['esp32', '構成'], ['esp32-flows', '動き'], ['esp32-protocol', '通信'], ['esp32-config', '設定'], ['esp32-hardware', 'ハードウェア']]],
-	['画面と起動', [['screens', '画面仕様'], ['startup', 'システム起動構成']]],
-	['開発の決まり', [['testing', 'テスト方針'], ['coding', 'コーディング規約'], ['static-analysis', '静的解析']]],
-	['シーケンス図集', [['guide-flows', 'ガイドの流れ（一覧）'], ['guide-flows-basic', 'ガイド: 基礎'], ['guide-flows-transform', 'ガイド: 変形'], ['guide-flows-extension', 'ガイド: 機能拡張'], ['security-flows', '攻撃ごとの流れ']]],
+	['1. はじめに', [['', 'はじめに']]],
+	['2. 要件', [['usecases', 'ユースケース'], ['functional', '機能要件'], ['non-functional', '非機能要件'], ['environment', '環境要件と技術選定'], ['standards', '規格との関係']]],
+	['3. 全体の構成', [['components', '部品の役割'], ['deployment', '動かす場所の構成'], ['startup', 'システム起動構成']]],
+	['4. 通信', [['communication', '通信のしくみ'], ['connect', 'つなぐときの流れ'], ['routing', '振り分けと操作権'], ['config-relay', '設定の中継'], ['topics', 'トピックとメッセージ']]],
+	['5. 機能', [['robot-info', '関節・走行・センサー'], ['vision', '画像処理'], ['speech', '音声'], ['llm', 'LLMとMCP'], ['security', 'セキュリティー']]],
+	['6. 画面', [['screens', '画面仕様']]],
+	['7. 外部のプログラム', [['external-programs', '外部のプログラムの作り方'], ['smabo-ros', 'smabo-ros'], ['smabo-ros-tuning', 'smabo-rosの調整']]],
+	['8. 部品の中', [['app', 'smabo-app'], ['web', 'smabo-web'], ['sim', 'smabo-sim']]],
+	['9. ESP32の中', [['esp32', '構成'], ['esp32-flows', '動き'], ['esp32-protocol', '通信'], ['esp32-config', '設定'], ['esp32-hardware', 'ハードウェア']]],
+	['10. 開発の決まり', [['testing', 'テスト方針'], ['coding', 'コーディング規約'], ['static-analysis', '静的解析']]],
+	['11. シーケンス図集', [['guide-flows', 'ガイドの流れ（一覧）'], ['guide-flows-basic', 'ガイド: 基礎'], ['guide-flows-transform', 'ガイド: 変形'], ['guide-flows-extension', 'ガイド: 機能拡張'], ['security-flows', '攻撃ごとの流れ']]],
+	['12. 判断と課題', [['decisions', '設計の判断'], ['limits', '制限と残っている課題']]],
+	['13. その他', [['about-this-doc', 'この設計書の作り方']]],
 ];
 
 type Entry = StarlightRouteData['sidebar'][number];

@@ -1,54 +1,62 @@
 ---
 title: "トピックとメッセージ"
-description: "サーバーを通るデータの一覧と、1 つずつの項目・単位・JSON の例です。"
+description: "サーバーを通るデータの一覧と、1つずつの項目・単位・JSONの例です。"
 ---
 
 <div class="points">
 
-**要点**
+**要旨**
 
-- トピックは全部で 46 個。用途ごとに 8 つに分けた。
-- 先に[一覧](#一覧)、そのあとに 1 つずつの説明（送る側と受け取る側・項目・例）がある。
-- 形は ROS 2 の rosbridge と同じ JSON。ROS の標準の型があるものは標準の型、ないものは smabo 専用の型（`smabo_interfaces`）を使う。
+- トピックは全部で46個。8つの用途に分けた。
+- 先に[一覧](#一覧)、そのあとに1つずつの説明（送る側と受け取る側・項目・例）がある。
+- 形はROS 2のrosbridgeと同じJSON。ROSの標準の型があるものは標準の型、ないものはsmabo専用の型（`smabo_interfaces`）を使う。
 
 </div>
 
 ## 表の見方
 
+@tbl-c73に、表の見方をまとめます。
+
 | 名前 | 意味 |
 |---|---|
-| web | smabo-web（ブラウザ） |
-| app | smabo-app の顔・センサー・画像処理 |
+| web | smabo-web（ブラウザー） |
+| app | smabo-appの顔・センサー・画像処理 |
 | esp32 | smabo-esp32 |
-| 外部 | smabo に足してつなぐプログラム。表は smabo-ros が使うもの |
+| 外部 | smaboに足してつなぐプログラム。表はsmabo-rosが使うもの |
 | server | サーバー自身 |
 
-> 表は、smabo の各プログラムがどれを使うかの一覧で、制限ではありません。どのプログラムも、[サーバー専用のもの](/architecture/design/communication/#自分で作ったプログラム)を除くすべてのトピックと、独自のトピックを使えます。
+: 表の見方 {#tbl-c73}
+
+> 表は、smabo の各プログラムがどれを使うかの一覧で、制限ではありません。どのプログラムも、[サーバー専用のもの](/architecture/design/routing/#自分で作ったプログラム)を除くすべてのトピックと、独自のトピックを使えます。
 > 読むには、つないだあとに `subscribe` で申し込みます。申し込んだ相手にだけ届き、自分が送ったものは自分には戻りません。
 
 ## 共通の決まり
 
-rosbridge v2.0 互換の JSON です。このページの例は、次の `msg` の中身だけを書いています。
+rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の中身だけを書いています。
 
 ```json
 {"op": "publish", "topic": "/cmd_vel", "msg": {"linear": {"x": 0.2}, "angular": {"z": 0.3}}}
 ```
 
+@tbl-n84に、共通の決まりをまとめます。
+
 | 決まり | 内容 |
 |---|---|
-| 型 | 項目の決まったメッセージは、ROS の標準の型か smabo 専用の型（`smabo_interfaces`。一次情報は smabo-protocol の `messages.json`）で送る |
+| 型 | 項目の決まったメッセージは、ROSの標準の型かsmabo専用の型（`smabo_interfaces`。一次情報はsmabo-protocolの `messages.json`）で送る |
 | 省いた項目 | 型の既定値（0・false・空の文字列・空の一覧）と同じ。違うものは表に書いた |
 | 時刻と座標 | すべての `header` は `{"stamp": {"sec": <int>, "nanosec": <int>}, "frame_id": <string>}` 形式 |
-| 単位 | m・rad・秒。向きは x が前、y が左、z が上（REP-103） |
-| `uint8[]` | 音声や写真のデータ。base64 の文字列で送る |
-| `std_msgs/String` | 中に JSON や文字を入れるのは、機器やファームウェアごとに項目が違う設定（`/config`・`/phone/config`・`/vision/config`・`/vision/config/set`）、往復の確認（`/ping`・`/pong`）だけ |
+| 単位 | m・rad・秒。向きはxが前、yが左、zが上（REP-103） |
+| `uint8[]` | 音声や写真のデータ。base64の文字列で送る |
+| `std_msgs/String` | 中にJSONや文字を入れるのは、機器やファームウェアごとに項目が違う設定（`/config`・`/phone/config`・`/vision/config`・`/vision/config/set`）、往復の確認（`/ping`・`/pong`）だけ |
 | `id` | 依頼と結果を結び付ける文字列。結果は同じ `id` で返る |
+
+: 共通の決まり {#tbl-n84}
 
 ## 一覧
 
 トピックの名前を押すと、くわしい説明に移ります。
 
-**走行と関節**
+@tbl-c22に、走行と関節をまとめます。
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
@@ -58,7 +66,9 @@ rosbridge v2.0 互換の JSON です。このページの例は、次の `msg` �
 | [`/joint_trajectory`](#joint_trajectory) | サーボの軌道 | web, app, 外部 | esp32, 外部 |
 | [`/joint_states`](#joint_states) | サーボの角度 | esp32 | app, server, 外部 |
 
-**ロボットの情報**
+: 走行と関節 {#tbl-c22}
+
+@tbl-f69に、ロボットの情報をまとめます。
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
@@ -66,73 +76,87 @@ rosbridge v2.0 互換の JSON です。このページの例は、次の `msg` �
 | [`/joint_info`](#joint_info) | 関節の一覧と、わかるときはアームの形 | esp32, server | web, app, server, 外部 |
 | [`/sensor_info`](#sensor_info) | 距離を測るセンサーの取り付け位置 | esp32, server | server, 外部 |
 
-**センサー**
+: ロボットの情報 {#tbl-f69}
+
+@tbl-c62に、センサーをまとめます。
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
-| [`/scan`](#scan) | LiDAR の距離 | esp32 | web, server, 外部 |
-| [`/range`](#range) | 距離センサー 1 つの値 | esp32 | web, server, 外部 |
-| [`/imu/data`](#imudata) | スマホの IMU | app | web, server, 外部 |
-| [`/gps/fix`](#gpsfix) | スマホの GPS | app | web, server, 外部 |
+| [`/scan`](#scan) | LiDARの距離 | esp32 | web, server, 外部 |
+| [`/range`](#range) | 距離センサー1つの値 | esp32 | web, server, 外部 |
+| [`/imu/data`](#imudata) | スマホのIMU | app | web, server, 外部 |
+| [`/gps/fix`](#gpsfix) | スマホのGPS | app | web, server, 外部 |
 
-**顔と声**
+: センサー {#tbl-c62}
+
+@tbl-f21に、顔と声をまとめます。
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
 | [`/robot_face/expression`](#robot_faceexpression) | 表情の切り替え | web, 外部 | app, 外部 |
-| [`/robot_face/expression/result`](#robot_faceexpressionresult) | /robot_face/expression の結果 | app | web, server, 外部 |
+| [`/robot_face/expression/result`](#robot_faceexpressionresult) | /robot_face/expressionの結果 | app | web, server, 外部 |
 | [`/robot_face/look_at`](#robot_facelook_at) | 目で追う先 | web, 外部 | app, 外部 |
 | [`/speech/say`](#speechsay) | 読み上げ | web, 外部 | app, 外部 |
-| [`/speech/say/result`](#speechsayresult) | /speech/say の結果 | app | web, server, 外部 |
+| [`/speech/say/result`](#speechsayresult) | /speech/sayの結果 | app | web, server, 外部 |
 | [`/speech/audio`](#speechaudio) | 録音した音声（WAV） | app | server, 外部 |
 | [`/speech_to_text`](#speech_to_text) | 音声認識の結果 | app, server, 外部 | web, server, 外部 |
 
-**カメラと画像処理**
+: 顔と声 {#tbl-f21}
+
+@tbl-k47に、カメラと画像処理をまとめます。
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
 | [`/vision/config`](#visionconfig) | 画像処理の設定（JSON） | app | web, server, 外部 |
 | [`/vision/config/set`](#visionconfigset) | 画像処理の設定を変える依頼 | web | app |
 | [`/vision/detections`](#visiondetections) | 画像処理の検出結果 | app | web, server, 外部 |
-| [`/vision/markers`](#visionmarkers) | カメラに写っている AR マーカー番号・QR の内容 | app | web, 外部 |
-| [`/camera/snapshot`](#camerasnapshot) | スマホのカメラの写真を 1 枚求める | server | app |
-| [`/camera/snapshot/result`](#camerasnapshotresult) | /camera/snapshot の結果 | app | server |
+| [`/vision/markers`](#visionmarkers) | カメラに写っているARマーカー番号・QRの内容 | app | web, 外部 |
+| [`/camera/snapshot`](#camerasnapshot) | スマホのカメラの写真を1枚求める | server | app |
+| [`/camera/snapshot/result`](#camerasnapshotresult) | /camera/snapshotの結果 | app | server |
 | [`/webrtc/preview`](#webrtcpreview) | プレビュー映像の開始・停止（web → カメラの送り手） | web | app, server |
-| [`/webrtc/preview/offer`](#webrtcpreviewoffer) | WebRTC のシグナリング（カメラの送り手 = app → web） | app | web |
-| [`/webrtc/preview/answer`](#webrtcpreviewanswer) | WebRTC のシグナリング（web → カメラの送り手） | web | app |
-| [`/webrtc/preview/ice_candidate`](#webrtcpreviewice_candidate) | WebRTC のシグナリング（web → カメラの送り手） | web | app |
-| [`/webrtc/offer`](#webrtcoffer) | WebRTC のシグナリング（app → 外部のプログラム） | app | 外部 |
-| [`/webrtc/answer`](#webrtcanswer) | WebRTC のシグナリング（外部のプログラム → app） | 外部 | app |
-| [`/webrtc/ice_candidate`](#webrtcice_candidate) | WebRTC のシグナリング（app → 外部のプログラム） | app | 外部 |
+| [`/webrtc/preview/offer`](#webrtcpreviewoffer) | WebRTCのシグナリング（カメラの送り手 = app → web） | app | web |
+| [`/webrtc/preview/answer`](#webrtcpreviewanswer) | WebRTCのシグナリング（web → カメラの送り手） | web | app |
+| [`/webrtc/preview/ice_candidate`](#webrtcpreviewice_candidate) | WebRTCのシグナリング（web → カメラの送り手） | web | app |
+| [`/webrtc/offer`](#webrtcoffer) | WebRTCのシグナリング（app → 外部のプログラム） | app | 外部 |
+| [`/webrtc/answer`](#webrtcanswer) | WebRTCのシグナリング（外部のプログラム → app） | 外部 | app |
+| [`/webrtc/ice_candidate`](#webrtcice_candidate) | WebRTCのシグナリング（app → 外部のプログラム） | app | 外部 |
 
-**LLM とツール**
+: カメラと画像処理 {#tbl-k47}
+
+@tbl-e14に、LLMとツールをまとめます。
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
-| [`/llm/prompt`](#llmprompt) | LLM の会話ホストに、声を通さずに文字で話しかける | 外部 | server |
+| [`/llm/prompt`](#llmprompt) | LLMの会話ホストに、声を通さずに文字で話しかける | 外部 | server |
 | [`/llm/response`](#llmresponse) | 会話ホストの答え | server | web, 外部 |
-| [`/tools/list`](#toolslist) | 外部のプログラムが LLM 用のツールを登録する | 外部 | server |
-| [`/tools/status`](#toolsstatus) | /tools/list の結果 | server | 外部 |
+| [`/tools/list`](#toolslist) | 外部のプログラムがLLM用のツールを登録する | 外部 | server |
+| [`/tools/status`](#toolsstatus) | /tools/listの結果 | server | 外部 |
 | [`/tools/call`](#toolscall) | 登録したツールの呼び出し | server | 外部 |
-| [`/tools/result`](#toolsresult) | /tools/call の結果 | 外部 | server |
+| [`/tools/result`](#toolsresult) | /tools/callの結果 | 外部 | server |
 | [`/tools/cancel`](#toolscancel) | 実行中のツールをやめてほしい | server | 外部 |
 
-**設定**
+: LLMとツール {#tbl-e14}
+
+@tbl-k92に、設定をまとめます。
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
-| [`/config`](#config) | ESP32 の今の設定（Wi-Fi を除く JSON） | esp32 | web, 外部 |
+| [`/config`](#config) | ESP32の今の設定（Wi-Fiを除くJSON） | esp32 | web, 外部 |
 | [`/phone/config`](#phoneconfig) | スマホの設定の全体（JSON） | app | web, 外部 |
 
-**接続**
+: 設定 {#tbl-k92}
+
+@tbl-h65に、接続をまとめます。
 
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
-| [`/hello`](#hello) | 自己紹介（名前・版・プロトコル番号・REST の番号） | web, app, esp32, 外部 | server |
+| [`/hello`](#hello) | 自己紹介（名前・版・プロトコル番号・RESTの番号） | web, app, esp32, 外部 | server |
 | [`/server/info`](#serverinfo) | サーバー（smabo-app）のプロトコル番号と版 | server | web, app, esp32, 外部 |
 | [`/server/clients`](#serverclients) | つながっているものの一覧 | server | web, app |
-| [`/ping`](#ping) | WebSocket の往復確認（web → ESP32） | web | esp32 |
-| [`/pong`](#pong) | /ping の応答（ESP32 → web） | esp32 | web |
+| [`/ping`](#ping) | WebSocketの往復確認（web → ESP32） | web | esp32 |
+| [`/pong`](#pong) | /pingの応答（ESP32 → web） | esp32 | web |
+
+: 接続 {#tbl-h65}
 
 ## 走行と関節
 
@@ -140,14 +164,16 @@ rosbridge v2.0 互換の JSON です。このページの例は、次の `msg` �
 
 ### /cmd_vel
 
-**送る**: web, app, 外部 ／ **受け取る**: esp32, 外部<br/>**型**: `geometry_msgs/msg/Twist`
+**送る**: web・app・外部 ／ **受け取る**: esp32・外部<br/>**型**: `geometry_msgs/msg/Twist`
 
-走行指令（速度と角速度）。
+走行指令（速度と角速度）（@tbl-j19）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `linear.x` | `float64` m/s | 前進速度 |
 | `angular.z` | `float64` rad/s | 旋回速度（反時計回りが正） |
+
+: /cmd_vel {#tbl-j19}
 
 ```json
 {
@@ -160,16 +186,18 @@ rosbridge v2.0 互換の JSON です。このページの例は、次の `msg` �
 
 ### /wheel_vels
 
-**送る**: esp32 ／ **受け取る**: web, server, 外部<br/>**型**: `smabo_interfaces/msg/WheelVels`
+**送る**: esp32 ／ **受け取る**: web・server・外部<br/>**型**: `smabo_interfaces/msg/WheelVels`
 
-左右の車輪の速度。サーバーが /odom の計算に使う。smabo-web は車輪ごとの回転の表示に使う。
+左右の車輪の速度。サーバーが /odomの計算に使う。smabo-webは車輪ごとの回転の表示に使う（@tbl-n24）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
-| `header` | `std_msgs/Header` | 時刻と、座標の名前。ESP32 は省く |
+| `header` | `std_msgs/Header` | 時刻と、座標の名前。ESP32は省く |
 | `left` | `float64` m/s | 左ホイールの周速度 |
 | `right` | `float64` m/s | 右ホイールの周速度 |
 | `dt` | `float64` s | 前回送信からの実測経過時間（サーバー側の積分に使用） |
+
+: /wheel_vels {#tbl-n24}
 
 ```json
 {"left": 0.182, "right": 0.205, "dt": 0.050}
@@ -177,9 +205,9 @@ rosbridge v2.0 互換の JSON です。このページの例は、次の `msg` �
 
 ### /odom
 
-**送る**: server ／ **受け取る**: web, server, 外部<br/>**型**: `nav_msgs/msg/Odometry`
+**送る**: server ／ **受け取る**: web・server・外部<br/>**型**: `nav_msgs/msg/Odometry`
 
-車輪の速度から積分した自己位置。走らせる機器が自分で計算した位置を /odom として送れば、サーバーは計算せずに、それを配る。
+車輪の速度から積分した自己位置。走らせる機器が自分で計算した位置を /odomとして送れば、サーバーは計算せずに、それを配る（@tbl-f71）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
@@ -188,6 +216,8 @@ rosbridge v2.0 互換の JSON です。このページの例は、次の `msg` �
 | `pose.pose` | `geometry_msgs/Pose` m | 位置と向き（向きは四元数） |
 | `twist.twist` | `geometry_msgs/Twist` m/s・rad/s | 今の速度と角速度 |
 | `pose.covariance`・`twist.covariance` | `float64[36]` | どのくらい確かか（分散） |
+
+: /odom {#tbl-f71}
 
 ```json
 {
@@ -203,25 +233,29 @@ rosbridge v2.0 互換の JSON です。このページの例は、次の `msg` �
 ```
 
 > `covariance`（各 36 要素）と frame 名は、サーバーが移動ロボットの情報 `/mobile_robot_info` の `odom_frame`・`base_frame`・`covariance`（ESP32 では設定の `encoder.*` から作る）から付与します（`smabo_hub` の `odometry.dart`）。走らせる機器が自分の `/odom` を送るときは、計算せずにそれを配ります。smabo-ros の中では、`odom_node` がこの `/odom` の時刻を ROS の時刻に付け直し、`/odom` と tf を出します。
-> 画像処理や音声認識と同じく、スマホの設定（オドメトリ）で「オドメトリを計算する」をオフにしたり、外部に送るものを「オドメトリ (/odom)」から「車輪の速さ (/wheel_vels)」に変えたりできます。そのときは smabo-ros を `odom_source:=ros` で起動すると、`odom_node` が `/wheel_vels` と `/mobile_robot_info`（車輪の間隔など）から同じ計算をします（2 つの計算が同じ結果になることは、smabo-protocol の `odometry_cases.json` で確かめています）。
+> 画像処理や音声認識と同じく、スマホの設定（オドメトリー）で「オドメトリーを計算する」をオフにしたり、外部に送るものを「オドメトリー (/odom)」から「車輪の速さ (/wheel_vels)」に変えたりできます。そのときは smabo-ros を `odom_source:=ros` で起動すると、`odom_node` が `/wheel_vels` と `/mobile_robot_info`（車輪の間隔など）から同じ計算をします（2 つの計算が同じ結果になることは、smabo-protocol の `odometry_cases.json` で確かめています）。
 
 ### /joint_trajectory
 
-**送る**: web, app, 外部 ／ **受け取る**: esp32, 外部<br/>**型**: `trajectory_msgs/msg/JointTrajectory`
+**送る**: web・app・外部 ／ **受け取る**: esp32・外部<br/>**型**: `trajectory_msgs/msg/JointTrajectory`
 
-サーボの軌道。
+サーボの軌道（@tbl-e47）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `joint_names` | `string[]` | 動かす関節の名前。名前は `/joint_info` で知らせたもの |
 
-`points[]` の中身:
+: /joint_trajectoryの項目 {#tbl-e47}
+
+`points[]` の中身は@tbl-k44のとおりです。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `positions` | `float64[]` rad | 目標の角度。`joint_names` と同じ順 |
 | `velocities` | `float64[]` rad/s | 空でよい |
-| `time_from_start` | `Duration` s | 軌道の始まりからの時間（[ESP32 での扱い](/architecture/design/limits/)） |
+| `time_from_start` | `Duration` s | 軌道の始まりからの時間（[ESP32での扱い](/architecture/design/limits/)） |
+
+: points[]の項目 {#tbl-k44}
 
 ```json
 {
@@ -240,16 +274,18 @@ rosbridge v2.0 互換の JSON です。このページの例は、次の `msg` �
 
 ### /joint_states
 
-**送る**: esp32 ／ **受け取る**: app, server, 外部<br/>**型**: `sensor_msgs/msg/JointState`
+**送る**: esp32 ／ **受け取る**: app・server・外部<br/>**型**: `sensor_msgs/msg/JointState`
 
-サーボの角度。
+サーボの角度（@tbl-k62）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `header` | `std_msgs/Header` | 時刻と、座標の名前 |
 | `name` | `string[]` | 関節の名前 |
 | `position` | `float64[]` rad | 角度。`name` と同じ順。実際に測った角度か、指令した角度かは `/joint_info` の `reads_position` でわかる |
-| `velocity`・`effort` | `float64[]` | ESP32 は 0 を送る |
+| `velocity`・`effort` | `float64[]` | ESP32は0を送る |
+
+: /joint_states {#tbl-k62}
 
 ```json
 {
@@ -268,9 +304,9 @@ rosbridge v2.0 互換の JSON です。このページの例は、次の `msg` �
 
 ### /mobile_robot_info
 
-**送る**: esp32, server ／ **受け取る**: web, server, 外部<br/>**型**: `smabo_interfaces/msg/MobileRobotInfo`
+**送る**: esp32・server ／ **受け取る**: web・server・外部<br/>**型**: `smabo_interfaces/msg/MobileRobotInfo`
 
-走行の情報（今走れるか・動いた量を測れるか・速さの上限・車輪の間隔と半径・車体の大きさ）。走らせる機器が、つないだときと変わったときに送る。サーバーは、つながっている機器の分をまとめて配る。走らせる側（LLM のツール・オドメトリの計算・smabo-web・smabo-ros）は、これを読む。front・back・left・right は障害物の手前で止まるために使う（なければ smabo の大きさ）。
+走行の情報（今走れるか・動いた量を測れるか・速さの上限・車輪の間隔と半径・車体の大きさ）。走らせる機器が、つないだときと変わったときに送る。サーバーは、つながっている機器の分をまとめて配る。走らせる側（LLMのツール・オドメトリーの計算・smabo-web・smabo-ros）は、これを読む。front・back・left・rightは障害物の手前で止まるために使う（なければsmaboの大きさ）（@tbl-h19）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
@@ -282,13 +318,15 @@ rosbridge v2.0 互換の JSON です。このページの例は、次の `msg` �
 | `wheel_radius` | `float64` m | 車輪の半径 |
 | `odom_frame` | `string` | `/wheel_vels` から作る `/odom` の座標の名前 |
 | `base_frame` | `string` | 本体の座標の名前 |
-| `covariance` | `OdomCovariance` | オドメトリのばらつき（分散）。0 は「わからない」で、0.001 を使う |
-| `front` | `float64` m | `base_link` からロボットの前の端まで。前後左右は、4 つともあるか、4 つともないか |
+| `covariance` | `OdomCovariance` | オドメトリーのばらつき（分散）。0は「わからない」で、0.001を使う |
+| `front` | `float64` m | `base_link` からロボットの前の端まで。前後左右は、4つともあるか、4つともないか |
 | `back` | `float64` m | 後ろの端まで |
 | `left` | `float64` m | 左の端まで |
 | `right` | `float64` m | 右の端まで |
 
-`covariance` の中身:
+: /mobile_robot_infoの項目 {#tbl-h19}
+
+`covariance` の中身は@tbl-h97のとおりです。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
@@ -297,6 +335,8 @@ rosbridge v2.0 互換の JSON です。このページの例は、次の `msg` �
 | `pose_aa` | `float64` rad² | 向き |
 | `twist_vv` | `float64` (m/s)² | 速度 |
 | `twist_ww` | `float64` (rad/s)² | 角速度 |
+
+: covarianceの項目 {#tbl-h97}
 
 ```json
 {"enabled": true, "measured": true, "max_linear": 0.3, "max_angular": 1.5,
@@ -309,9 +349,9 @@ rosbridge v2.0 互換の JSON です。このページの例は、次の `msg` �
 
 ### /joint_info
 
-**送る**: esp32, server ／ **受け取る**: web, app, server, 外部<br/>**型**: `smabo_interfaces/msg/JointInfo`
+**送る**: esp32・server ／ **受け取る**: web・app・server・外部<br/>**型**: `smabo_interfaces/msg/JointInfo`
 
-関節の一覧と、わかるときはアームの形。関節を動かす機器が、つないだときと変わったときに送る。サーバーは、つながっている機器の分を 1 つにまとめて配る。関節を動かす側（LLM のツール・smabo-web・smabo-ros など）は、これを読む。arms があると、サーバーが手先の位置を計算し、LLM が手先を動かせる。
+関節の一覧と、わかるときはアームの形。関節を動かす機器が、つないだときと変わったときに送る。サーバーは、つながっている機器の分を1つにまとめて配る。関節を動かす側（LLMのツール・smabo-web・smabo-rosなど）は、これを読む。armsがあると、サーバーが手先の位置を計算し、LLMが手先を動かせる（@tbl-m24）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
@@ -319,7 +359,9 @@ rosbridge v2.0 互換の JSON です。このページの例は、次の `msg` �
 | `joints` | `Joint[]` | 関節の一覧 |
 | `arms` | `Arm[]` | アームの形。わかるときだけ |
 
-`joints[]` の中身:
+: /joint_infoの項目 {#tbl-m24}
+
+`joints[]` の中身は@tbl-k88のとおりです。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
@@ -331,36 +373,44 @@ rosbridge v2.0 互換の JSON です。このページの例は、次の `msg` �
 | `home` | `float64` rad | 休むときの位置 |
 | `has_last` | `bool` | `last` が入っているか |
 | `last` | `float64` rad | 最後にいた位置 |
-| `max_speed` | `float64` rad/s | 速さの上限。0 は「わからない」 |
+| `max_speed` | `float64` rad/s | 速さの上限。0は「わからない」 |
 | `enabled` | `bool` | 力が入っているか。`false` なら動かない。省くと `true` |
 | `reads_position` | `bool` | `/joint_states` が実際の位置か。`false` なら指令した位置 |
 
-`arms[]` の中身:
+: joints[]の項目 {#tbl-k88}
+
+`arms[]` の中身は@tbl-g87のとおりです。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `name` | `string` | アームの名前 |
-| `steps` | `ArmStep[]` | `base_link` から手先までの並び（URDF の joint と同じ意味） |
+| `steps` | `ArmStep[]` | `base_link` から手先までの並び（URDFのjointと同じ意味） |
 | `gripper_joint` | `string` | グリッパーの関節の名前。空ならグリッパーなし |
 | `gripper_open` | `float64` rad | グリッパーを開いた位置 |
 | `gripper_closed` | `float64` rad | グリッパーを閉じた位置 |
 | `keep_out` | `Box[]` | アームを入れてはいけない箱の一覧 |
 
-`arms[].steps[]` の中身:
+: arms[]の項目 {#tbl-g87}
+
+`arms[].steps[]` の中身は@tbl-h8のとおりです。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `xyz` | `float64[3]` m | 前の段からの位置 |
 | `rpy` | `float64[3]` rad | 前の段からの向き |
 | `joint` | `string` | ここで動く関節の名前。空なら固定 |
-| `axis` | `float64[3]` | 関節が回る軸。すべて 0 なら z |
+| `axis` | `float64[3]` | 関節が回る軸。すべて0ならz |
 
-`arms[].keep_out[]` の中身:
+: arms[].steps[]の項目 {#tbl-h8}
+
+`arms[].keep_out[]` の中身は@tbl-d61のとおりです。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
-| `min` | `float64[3]` m | 箱の角の 1 つ（`base_link` から） |
+| `min` | `float64[3]` m | 箱の角の1つ（`base_link` から） |
 | `max` | `float64[3]` m | 向かい合う角 |
+
+: arms[].keep_out[]の項目 {#tbl-d61}
 
 ```json
 {"enabled": true, "joints": [{"name": "head_pan", "type": "revolute", "min": -1.57, "max": 1.57,
@@ -372,15 +422,17 @@ rosbridge v2.0 互換の JSON です。このページの例は、次の `msg` �
 
 ### /sensor_info
 
-**送る**: esp32, server ／ **受け取る**: server, 外部<br/>**型**: `smabo_interfaces/msg/SensorInfo`
+**送る**: esp32・server ／ **受け取る**: server・外部<br/>**型**: `smabo_interfaces/msg/SensorInfo`
 
-距離を測るセンサーの取り付け位置。センサーを持つ機器が、つないだときと変わったときに送る。サーバーは、つながっている機器の分をまとめて配る。
+距離を測るセンサーの取り付け位置。センサーを持つ機器が、つないだときと変わったときに送る。サーバーは、つながっている機器の分をまとめて配る（@tbl-m76）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `sensors` | `Sensor[]` | センサーの一覧 |
 
-`sensors[]` の中身:
+: /sensor_infoの項目 {#tbl-m76}
+
+`sensors[]` の中身は@tbl-m94のとおりです。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
@@ -389,12 +441,14 @@ rosbridge v2.0 互換の JSON です。このページの例は、次の `msg` �
 | `y` | `float64` m | 左への位置 |
 | `yaw` | `float64` rad | 向き（左が正） |
 
+: sensors[]の項目 {#tbl-m94}
+
 ```json
 {"sensors": [{"name": "laser", "x": 0.0, "y": 0.0, "yaw": 0.0},
              {"name": "front", "x": 0.07, "y": 0.0, "yaw": 0.0}]}
 ```
 
-> 障害物の手前で止まるときの使い方は[距離センサーと障害物](/architecture/design/robot-info/#距離センサーと障害物range--sensor_info)にあります。
+> 障害物の手前で止まるときの使い方は[距離センサーと障害物](/architecture/design/robot-info/#距離センサーと障害物range-sensor_info)にあります。
 
 ## センサー
 
@@ -402,19 +456,21 @@ rosbridge v2.0 互換の JSON です。このページの例は、次の `msg` �
 
 ### /scan
 
-**送る**: esp32 ／ **受け取る**: web, server, 外部<br/>**型**: `sensor_msgs/msg/LaserScan`
+**送る**: esp32 ／ **受け取る**: web・server・外部<br/>**型**: `sensor_msgs/msg/LaserScan`
 
-LiDAR の距離。反射のない方向は null（ROS 2 では +Inf）。smabo-web は「センサー」タブの点群に、サーバーは障害物の手前で止まるために使う。
+LiDARの距離。反射のない方向はnull（ROS 2では +Inf）。smabo-webは「センサー」タブの点群に、サーバーは障害物の手前で止まるために使う（@tbl-j47）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
-| `header` | `std_msgs/Header` | 1 周の始まりの時刻（ESP32 の時計）と、センサーの名前 |
+| `header` | `std_msgs/Header` | 1周の始まりの時刻（ESP32の時計）と、センサーの名前 |
 | `angle_min`・`angle_max` | `float32` rad | 最初と最後の点の向き。ロボットの向き（反時計回りが正）に直してある |
 | `angle_increment` | `float32` rad | 隣の点との角度 |
 | `time_increment` | `float32` s | 隣の点との時間 |
-| `scan_time` | `float32` s | 1 周にかかった時間 |
+| `scan_time` | `float32` s | 1周にかかった時間 |
 | `range_min`・`range_max` | `float32` m | 測れる範囲 |
 | `ranges` | `float32[]` m | 距離。測った順。`null` は反射なし |
+
+: /scan {#tbl-j47}
 
 ```json
 {
@@ -435,17 +491,19 @@ LiDAR の距離。反射のない方向は null（ROS 2 では +Inf）。smabo-w
 
 ### /range
 
-**送る**: esp32 ／ **受け取る**: web, server, 外部<br/>**型**: `sensor_msgs/msg/Range`
+**送る**: esp32 ／ **受け取る**: web・server・外部<br/>**型**: `sensor_msgs/msg/Range`
 
-距離センサー 1 つの値。header.frame_id はセンサーの名前（/sensor_info の name）、range は m。null か max_range 以上は「何もない」、0 は「当たっている」（バンパーや、床がないことを知らせる段差センサーもこの形で送れる）。種類によらず、サーバーが障害物の手前で止まるために使う。1 秒に 5 回以上送る。
+距離センサー 1つの値。header.frame_idはセンサーの名前（/sensor_infoのname）、rangeはm。nullかmax_range以上は「何もない」、0は「当たっている」（バンパーや、床がないことを知らせる段差センサーもこの形で送れる）。種類によらず、サーバーが障害物の手前で止まるために使う。1秒に5回以上送る（@tbl-n31）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `header` | `std_msgs/Header` | 時刻と、センサーの名前（`frame_id`） |
-| `radiation_type` | `uint8` | センサーの種類。0 は超音波、1 は赤外線 |
+| `radiation_type` | `uint8` | センサーの種類。0は超音波、1は赤外線 |
 | `field_of_view` | `float32` rad | 見える角度の広さ |
 | `min_range`・`max_range` | `float32` m | 測れる範囲 |
-| `range` | `float32` m | 距離。`null` か `max_range` 以上は「何もない」、0 は「当たっている」 |
+| `range` | `float32` m | 距離。`null` か `max_range` 以上は「何もない」、0は「当たっている」 |
+
+: /range {#tbl-n31}
 
 ```json
 {
@@ -460,9 +518,9 @@ LiDAR の距離。反射のない方向は null（ROS 2 では +Inf）。smabo-w
 
 ### /imu/data
 
-**送る**: app ／ **受け取る**: web, server, 外部<br/>**型**: `sensor_msgs/msg/Imu`
+**送る**: app ／ **受け取る**: web・server・外部<br/>**型**: `sensor_msgs/msg/Imu`
 
-スマホの IMU。
+スマホのIMU（@tbl-d85）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
@@ -470,7 +528,9 @@ LiDAR の距離。反射のない方向は null（ROS 2 では +Inf）。smabo-w
 | `orientation` | `geometry_msgs/Quaternion` | スマホの向き（四元数） |
 | `angular_velocity` | `geometry_msgs/Vector3` rad/s | 回る速さ |
 | `linear_acceleration` | `geometry_msgs/Vector3` m/s² | 加速度。重力を含む |
-| `〇〇_covariance` | `float64[9]` | ばらつき。0 を送る |
+| `〇〇_covariance` | `float64[9]` | ばらつき。0を送る |
+
+: /imu/data {#tbl-d85}
 
 ```json
 {
@@ -486,18 +546,20 @@ LiDAR の距離。反射のない方向は null（ROS 2 では +Inf）。smabo-w
 
 ### /gps/fix
 
-**送る**: app ／ **受け取る**: web, server, 外部<br/>**型**: `sensor_msgs/msg/NavSatFix`
+**送る**: app ／ **受け取る**: web・server・外部<br/>**型**: `sensor_msgs/msg/NavSatFix`
 
-スマホの GPS。
+スマホのGPS（@tbl-m82）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `header` | `std_msgs/Header` | 時刻と、座標の名前（`frame_id` は `gps`） |
-| `status` | `sensor_msgs/NavSatStatus` | `status` は 0（FIX）、`service` は 1（GPS） |
+| `status` | `sensor_msgs/NavSatStatus` | `status` は0（FIX）、`service` は1（GPS） |
 | `latitude`・`longitude` | `float64` 度 | 緯度・経度 |
 | `altitude` | `float64` m | 高さ |
-| `position_covariance` | `float64[9]` m² | 対角は水平精度の二乗（`horizontalAccuracy²`）。例は精度 5 m のとき |
+| `position_covariance` | `float64[9]` m² | 対角は水平精度の二乗（`horizontalAccuracy²`）。例は精度5 mのとき |
 | `position_covariance_type` | `uint8` | 1（APPROXIMATED） |
+
+: /gps/fix {#tbl-m82}
 
 ```json
 {
@@ -517,14 +579,16 @@ LiDAR の距離。反射のない方向は null（ROS 2 では +Inf）。smabo-w
 
 ### /robot_face/expression
 
-**送る**: web, 外部 ／ **受け取る**: app, 外部<br/>**型**: `smabo_interfaces/msg/ExpressionCommand`
+**送る**: web・外部 ／ **受け取る**: app・外部<br/>**型**: `smabo_interfaces/msg/ExpressionCommand`
 
-表情の切り替え。結果は /robot_face/expression/result に同じ id で返る。
+表情の切り替え。結果は /robot_face/expression/resultに同じidで返る（@tbl-g29）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `id` | `string` | 重ならない文字列 |
 | `name` | `string` | 表情の名前 |
+
+: /robot_face/expression {#tbl-g29}
 
 ```json
 {"id": "web-1", "name": "Angry"}
@@ -534,9 +598,9 @@ LiDAR の距離。反射のない方向は null（ROS 2 では +Inf）。smabo-w
 
 ### /robot_face/expression/result
 
-**送る**: app ／ **受け取る**: web, server, 外部<br/>**型**: `smabo_interfaces/msg/CommandResult`
+**送る**: app ／ **受け取る**: web・server・外部<br/>**型**: `smabo_interfaces/msg/CommandResult`
 
-/robot_face/expression の結果。status は succeeded・rejected（reason: unknown_name・empty）。
+/robot_face/expressionの結果。statusはsucceeded・rejected（reason: unknown_name・empty）（@tbl-k20）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
@@ -544,21 +608,25 @@ LiDAR の距離。反射のない方向は null（ROS 2 では +Inf）。smabo-w
 | `status` | `string` | 結果。上の説明のどれか |
 | `reason` | `string` | できなかった理由 |
 
+: /robot_face/expression/result {#tbl-k20}
+
 ```json
 {"id": "web-1", "status": "rejected", "reason": "unknown_name"}
 ```
 
 ### /robot_face/look_at
 
-**送る**: web, 外部 ／ **受け取る**: app, 外部<br/>**型**: `geometry_msgs/msg/PoseStamped`
+**送る**: web・外部 ／ **受け取る**: app・外部<br/>**型**: `geometry_msgs/msg/PoseStamped`
 
-目で追う先。
+目で追う先（@tbl-f17）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `header` | `std_msgs/Header` | 時刻と、座標の名前（`frame_id` は `base_link`） |
-| `pose.position` | `geometry_msgs/Point` m | 見る先。x が前、y が左、z が上 |
+| `pose.position` | `geometry_msgs/Point` m | 見る先。xが前、yが左、zが上 |
 | `pose.orientation` | `geometry_msgs/Quaternion` | 使わない |
+
+: /robot_face/look_at {#tbl-f17}
 
 ```json
 {
@@ -575,14 +643,16 @@ LiDAR の距離。反射のない方向は null（ROS 2 では +Inf）。smabo-w
 
 ### /speech/say
 
-**送る**: web, 外部 ／ **受け取る**: app, 外部<br/>**型**: `smabo_interfaces/msg/SayCommand`
+**送る**: web・外部 ／ **受け取る**: app・外部<br/>**型**: `smabo_interfaces/msg/SayCommand`
 
-読み上げ。結果は /speech/say/result に同じ id で返る。
+読み上げ。結果は /speech/say/resultに同じidで返る（@tbl-f40）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `id` | `string` | 重ならない文字列 |
 | `text` | `string` | 読み上げる文 |
+
+: /speech/say {#tbl-f40}
 
 ```json
 {"id": "web-2", "text": "こんにちは"}
@@ -590,9 +660,9 @@ LiDAR の距離。反射のない方向は null（ROS 2 では +Inf）。smabo-w
 
 ### /speech/say/result
 
-**送る**: app ／ **受け取る**: web, server, 外部<br/>**型**: `smabo_interfaces/msg/CommandResult`
+**送る**: app ／ **受け取る**: web・server・外部<br/>**型**: `smabo_interfaces/msg/CommandResult`
 
-/speech/say の結果。status は accepted（話し始めた）・succeeded（話し終えた）・aborted（別の発話で止まった。reason: preempted）・rejected（話さなかった。reason: tts_off・repeated・empty）。
+/speech/sayの結果（@tbl-f24）。statusは4つ。accepted（話し始めた）・succeeded（話し終えた）。aborted（別の発話で止まった。reason: preempted）。rejected（話さなかった。reason: tts_off・repeated・empty）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
@@ -600,42 +670,48 @@ LiDAR の距離。反射のない方向は null（ROS 2 では +Inf）。smabo-w
 | `status` | `string` | 結果。上の説明のどれか |
 | `reason` | `string` | できなかった理由 |
 
+: /speech/say/result {#tbl-f24}
+
 ```json
 {"id": "web-2", "status": "succeeded"}
 ```
 
 ### /speech/audio
 
-**送る**: app ／ **受け取る**: server, 外部<br/>**型**: `smabo_interfaces/msg/SpeechAudio`
+**送る**: app ／ **受け取る**: server・外部<br/>**型**: `smabo_interfaces/msg/SpeechAudio`
 
-録音した音声（WAV）。スマホで「音声データを外部に送る」を選んだとき、または音声認識をする場所に「機能拡張に送る」を選んだとき。id が付いているものは音声認識の依頼で、受け取ったプログラムは文字にして同じ id で /speech_to_text に返す。
+録音した音声（WAV）。スマホで「音声データを外部に送る」を選んだとき、または音声認識をする場所に「機能拡張に送る」を選んだとき。idが付いているものは音声認識の依頼で、受け取ったプログラムは文字にして同じidで /speech_to_textに返す（@tbl-h66）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `id` | `string` | 入っていれば、音声認識の依頼。空なら知らせるだけで、返事は要らない |
-| `data` | `uint8[]` | WAV ファイル（16 kHz・モノラル） |
+| `data` | `uint8[]` | WAVファイル（16 kHz・モノラル） |
 | `language` | `string` | 聞き取る言語（例: `ja_JP`）。空は「わからない」 |
+
+: /speech/audio {#tbl-h66}
 
 ```json
 {"data": "<base64 エンコードした 16kHz モノラル WAV>"}
 {"id": "stt-1a2b-1", "data": "<同じ>", "language": "ja_JP"}
 ```
 
-> `data` は `uint8[]`（rosbridge では base64 文字列）。中身は自己記述的な WAV（ヘッダに
+> `data` は `uint8[]`（rosbridge では base64 文字列）。中身は自己記述的な WAV（ヘッダーに
 > フォーマット / サンプルレート / チャンネルを持つ）、`language` は聞き取る言語です。`id` は、サーバーが文字を待っているときだけ付きます
 > （音声認識をする場所に「機能拡張に送る」を選んだとき）。外部のプログラムは同じ `id` で `/speech_to_text` に返します。
 
 ### /speech_to_text
 
-**送る**: app, server, 外部 ／ **受け取る**: web, server, 外部<br/>**型**: `smabo_interfaces/msg/SpeechText`
+**送る**: app・server・外部 ／ **受け取る**: web・server・外部<br/>**型**: `smabo_interfaces/msg/SpeechText`
 
-音声認識の結果。LLM のオン・オフに関係なく流れる。LLM がオンなら、サーバーが同じ文字を LLM の会話ホストにも渡す（/llm/prompt に送り直すと 2 回答える）。id が空なら知らせるだけ（スマホの OS の認識など）。/speech/audio の id を付けたものは音声認識の依頼への返事で、60 秒以内の 1 回だけ受け取る。失敗したら error に理由を入れる。
+音声認識の結果。LLMのオン・オフに関係なく流れる。LLMがオンなら、サーバーが同じ文字をLLMの会話ホストにも渡す（/llm/promptに送り直すと2回答える）。idが空なら知らせるだけ（スマホのOSの認識など）。/speech/audioのidを付けたものは音声認識の依頼への返事で、60秒以内の1回だけ受け取る。失敗したらerrorに理由を入れる（@tbl-f12）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `id` | `string` | 答える `/speech/audio` の `id`。空なら知らせるだけ |
 | `text` | `string` | 聞き取った文字。空なら何も聞こえなかった |
 | `error` | `string` | 失敗した理由。空なら失敗していない |
+
+: /speech_to_text {#tbl-f12}
 
 ```json
 {"text": "こんにちは"}
@@ -652,15 +728,17 @@ LiDAR の距離。反射のない方向は null（ROS 2 では +Inf）。smabo-w
 
 ### カメラの映像（WebRTC）
 
-カメラ映像は WebRTC で smabo-app から直接送られます。映像メディア本体は
-P2P（ローカル Wi-Fi のホスト候補のみ、STUN/TURN なし）で流れ、`/camera/image/compressed`
-のような WebSocket トピックは使用しません。シグナリング（SDP / ICE 交換）だけがサーバーの
-WebSocket を経由します。
+カメラ映像はWebRTCでsmabo-appから直接送られます。映像メディア本体は
+P2P（ローカルWi-Fiのホスト候補のみ、STUN/TURNなし）で流れ、`/camera/image/compressed`
+のようなWebSocketトピックは使用しません。シグナリング（SDP / ICE交換）だけがサーバーの
+WebSocketを経由します（@tbl-k65）。
 
 | 相手 | 使うトピック |
 |---|---|
-| smabo-web のプレビュー | `/webrtc/preview` と、`/webrtc/preview/…` の 3 つ |
+| smabo-webのプレビュー | `/webrtc/preview` と、`/webrtc/preview/…` の3つ |
 | 外部のプログラム（例: smabo-ros） | `/webrtc/offer`・`/webrtc/answer`・`/webrtc/ice_candidate` |
+
+: カメラの映像（WebRTC）{#tbl-k65}
 
 > smabo-web がプレビューを ON にしている間だけ、smabo-app は web へ映像を送ります。検出枠は smabo-web が
 > `/vision/detections` から重ねて描きます。smabo-ros へは、ブリッジがつながっていて、スマホの設定（カメラ）の
@@ -668,13 +746,15 @@ WebSocket を経由します。
 
 ### /vision/config
 
-**送る**: app ／ **受け取る**: web, server, 外部<br/>**型**: `std_msgs/msg/String`
+**送る**: app ／ **受け取る**: web・server・外部<br/>**型**: `std_msgs/msg/String`
 
-画像処理の今の設定（JSON）。カメラの持ち主が、つないだときと変わったときに送る。あとから申し込んだ相手にも、サーバーが最後のものを渡す。
+画像処理の今の設定（JSON）。カメラの持ち主が、つないだときと変わったときに送る。あとから申し込んだ相手にも、サーバーが最後のものを渡す（@tbl-n48）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
-| `data` | `string` | 設定の全体の JSON 文字列 |
+| `data` | `string` | 設定の全体のJSON文字列 |
+
+: /vision/config {#tbl-n48}
 
 ```json
 {"data": "{\"enabled\": true, \"mode\": \"face\", \"capture_fps\": 30}"}
@@ -686,11 +766,13 @@ WebSocket を経由します。
 
 **送る**: web ／ **受け取る**: app<br/>**型**: `std_msgs/msg/String`
 
-画像処理の設定を変えてほしい（変える項目だけの JSON）。カメラの持ち主が受け取って反映し、/vision/config で今の設定を送る。
+画像処理の設定を変えてほしい（変える項目だけのJSON）。カメラの持ち主が受け取って反映し、/vision/configで今の設定を送る（@tbl-j97）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
-| `data` | `string` | 変える項目だけの JSON 文字列 |
+| `data` | `string` | 変える項目だけのJSON文字列 |
+
+: /vision/config/set {#tbl-j97}
 
 ```json
 {"data": "{\"mode\": \"face\"}"}
@@ -700,28 +782,34 @@ WebSocket を経由します。
 
 ### /vision/detections
 
-**送る**: app ／ **受け取る**: web, server, 外部<br/>**型**: `vision_msgs/msg/Detection2DArray`
+**送る**: app ／ **受け取る**: web・server・外部<br/>**型**: `vision_msgs/msg/Detection2DArray`
 
-画像処理の検出結果。
+画像処理の検出結果（@tbl-g75）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `header` | `std_msgs/Header` | 時刻と、座標の名前（`frame_id` は `camera_optical_frame`） |
 | `source_img_width`・`source_img_height` | `int` 画素 | 検出に使った画像の大きさ |
 
-`detections[]` の中身:
+: /vision/detectionsの項目 {#tbl-g75}
+
+`detections[]` の中身は@tbl-h57のとおりです。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `bbox.center.position` | `vision_msgs/Point2D` 画素 | 枠の中心（**画素**座標） |
 | `bbox.size_x`・`size_y` | `float64` 画素 | 枠の幅と高さ |
 
-`detections[].results[]` の中身:
+: detections[]の項目 {#tbl-h57}
+
+`detections[].results[]` の中身は@tbl-g54のとおりです。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `hypothesis.class_id` | `string` | AR=マーカー番号、color=色名、face=`"face"`、qr=内容 |
 | `hypothesis.score` | `float64` 0〜1 | 確からしさ |
+
+: detections[].results[]の項目 {#tbl-g54}
 
 ```json
 {
@@ -740,13 +828,15 @@ WebSocket を経由します。
 
 ### /vision/markers
 
-**送る**: app ／ **受け取る**: web, 外部<br/>**型**: `smabo_interfaces/msg/Markers`
+**送る**: app ／ **受け取る**: web・外部<br/>**型**: `smabo_interfaces/msg/Markers`
 
-カメラに写っている AR マーカー番号・QR の内容。
+カメラに写っているARマーカー番号・QRの内容（@tbl-f19）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
-| `values` | `string[]` | AR マーカーの番号と、QR の内容 |
+| `values` | `string[]` | ARマーカーの番号と、QRの内容 |
+
+: /vision/markers {#tbl-f19}
 
 ```json
 {"values": ["3", "7"]}
@@ -756,11 +846,13 @@ WebSocket を経由します。
 
 **送る**: server ／ **受け取る**: app<br/>**型**: `smabo_interfaces/msg/CameraSnapshot`
 
-カメラの写真を 1 枚求める。サーバーの LLM のツール look が使う。サーバーだけが送れる。結果は /camera/snapshot/result に同じ id で返す。
+カメラの写真を1枚求める。サーバーのLLMのツールlookが使う。サーバーだけが送れる。結果は /camera/snapshot/resultに同じidで返す（@tbl-g58）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `id` | `string` | 重ならない文字列 |
+
+: `servos.random_groups`（グループの定義）{#tbl-g58}
 
 ```json
 {"id": "hub-12"}
@@ -770,7 +862,7 @@ WebSocket を経由します。
 
 **送る**: app ／ **受け取る**: server<br/>**型**: `smabo_interfaces/msg/CameraSnapshotResult`
 
-/camera/snapshot の結果。status は succeeded（data は長い辺が 768 px までの JPEG）・rejected（reason: camera_off）・aborted。サーバーだけが受け取り、ほかには配らない。
+/camera/snapshotの結果。statusはsucceeded（dataは長い辺が768 pxまでのJPEG）・rejected（reason: camera_off）・aborted。サーバーだけが受け取り、ほかには配らない（@tbl-f60）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
@@ -780,6 +872,8 @@ WebSocket を経由します。
 | `mime` | `string` | 画像の種類（`image/jpeg`） |
 | `data` | `uint8[]` | 画像のファイル |
 
+: /camera/snapshot/result {#tbl-f60}
+
 ```json
 {"id": "hub-12", "status": "succeeded", "mime": "image/jpeg", "data": "<base64 エンコードした JPEG>"}
 {"id": "hub-13", "status": "rejected", "reason": "camera_off"}
@@ -787,14 +881,16 @@ WebSocket を経由します。
 
 ### /webrtc/preview
 
-**送る**: web ／ **受け取る**: app, server<br/>**型**: `smabo_interfaces/msg/CameraPreview`
+**送る**: web ／ **受け取る**: app・server<br/>**型**: `smabo_interfaces/msg/CameraPreview`
 
-プレビュー映像の開始・停止（smabo-web → カメラの送り手）。
+プレビュー映像の開始・停止（smabo-web → カメラの送り手）（@tbl-j78）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `enabled` | `bool` | `true` で開始、`false` で停止 |
-| `peer` | `string` | smabo-web のタブごとの文字列 |
+| `peer` | `string` | smabo-webのタブごとの文字列 |
+
+: /webrtc/preview {#tbl-j78}
 
 ```json
 {"enabled": true, "peer": "web-1a2b"}
@@ -804,13 +900,15 @@ WebSocket を経由します。
 
 **送る**: app ／ **受け取る**: web<br/>**型**: `smabo_interfaces/msg/SessionDescription`
 
-WebRTC のシグナリング（カメラの送り手 = smabo-app → smabo-web）。
+WebRTCのシグナリング（カメラの送り手 = smabo-app → smabo-web）（@tbl-g94）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `type` | `string` | `offer` |
-| `sdp` | `string` | WebRTC が作った SDP |
-| `peer` | `string` | smabo-web のタブごとの文字列 |
+| `sdp` | `string` | WebRTCが作ったSDP |
+| `peer` | `string` | smabo-webのタブごとの文字列 |
+
+: /webrtc/preview/offer {#tbl-g94}
 
 ```json
 {"type": "offer", "sdp": "v=0…", "peer": "web-1a2b"}
@@ -820,13 +918,15 @@ WebRTC のシグナリング（カメラの送り手 = smabo-app → smabo-web�
 
 **送る**: web ／ **受け取る**: app<br/>**型**: `smabo_interfaces/msg/SessionDescription`
 
-WebRTC のシグナリング（smabo-web → カメラの送り手）。
+WebRTCのシグナリング（smabo-web → カメラの送り手）（@tbl-g41）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `type` | `string` | `answer` |
-| `sdp` | `string` | WebRTC が作った SDP |
-| `peer` | `string` | smabo-web のタブごとの文字列 |
+| `sdp` | `string` | WebRTCが作ったSDP |
+| `peer` | `string` | smabo-webのタブごとの文字列 |
+
+: /webrtc/preview/answer {#tbl-g41}
 
 ```json
 {"type": "answer", "sdp": "v=0…", "peer": "web-1a2b"}
@@ -836,14 +936,16 @@ WebRTC のシグナリング（smabo-web → カメラの送り手）。
 
 **送る**: web ／ **受け取る**: app<br/>**型**: `smabo_interfaces/msg/IceCandidate`
 
-WebRTC のシグナリング（smabo-web → カメラの送り手）。
+WebRTCのシグナリング（smabo-web → カメラの送り手）（@tbl-g60）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
-| `candidate` | `string` | WebRTC が作った、つなぐ先の候補 |
+| `candidate` | `string` | WebRTCが作った、つなぐ先の候補 |
 | `sdp_mid` | `string` | どの映像の候補か（名前） |
 | `sdp_mline_index` | `int32` | どの映像の候補か（番号） |
-| `peer` | `string` | smabo-web のタブごとの文字列 |
+| `peer` | `string` | smabo-webのタブごとの文字列 |
+
+: /webrtc/preview/ice_candidate {#tbl-g60}
 
 ```json
 {"candidate": "candidate:1 1 udp 2122260223 192.168.1.20 51234 typ host", "sdp_mid": "0", "sdp_mline_index": 0, "peer": "web-1a2b"}
@@ -853,13 +955,15 @@ WebRTC のシグナリング（smabo-web → カメラの送り手）。
 
 **送る**: app ／ **受け取る**: 外部<br/>**型**: `smabo_interfaces/msg/SessionDescription`
 
-WebRTC のシグナリング（smabo-app → 映像を受け取るプログラム）。これに申し込んだ相手がいると、映像を送る。
+WebRTCのシグナリング（smabo-app → 映像を受け取るプログラム）。これに申し込んだ相手がいると、映像を送る（@tbl-j93）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `type` | `string` | `offer` |
-| `sdp` | `string` | WebRTC が作った SDP |
+| `sdp` | `string` | WebRTCが作ったSDP |
 | `peer` | `string` | 使わない（空） |
+
+: /webrtc/offer {#tbl-j93}
 
 ```json
 {"type": "offer", "sdp": "v=0…"}
@@ -869,13 +973,15 @@ WebRTC のシグナリング（smabo-app → 映像を受け取るプログラ�
 
 **送る**: 外部 ／ **受け取る**: app<br/>**型**: `smabo_interfaces/msg/SessionDescription`
 
-WebRTC のシグナリング（映像を受け取るプログラム → smabo-app）。
+WebRTCのシグナリング（映像を受け取るプログラム → smabo-app）（@tbl-c53）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `type` | `string` | `answer` |
-| `sdp` | `string` | WebRTC が作った SDP |
+| `sdp` | `string` | WebRTCが作ったSDP |
 | `peer` | `string` | 使わない（空） |
+
+: /webrtc/answer {#tbl-c53}
 
 ```json
 {"type": "answer", "sdp": "v=0…"}
@@ -887,20 +993,22 @@ WebRTC のシグナリング（映像を受け取るプログラム → smabo-ap
 
 **送る**: app ／ **受け取る**: 外部<br/>**型**: `smabo_interfaces/msg/IceCandidate`
 
-WebRTC のシグナリング（smabo-app → 映像を受け取るプログラム）。
+WebRTCのシグナリング（smabo-app → 映像を受け取るプログラム）（@tbl-e65）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
-| `candidate` | `string` | WebRTC が作った、つなぐ先の候補 |
+| `candidate` | `string` | WebRTCが作った、つなぐ先の候補 |
 | `sdp_mid` | `string` | どの映像の候補か（名前） |
 | `sdp_mline_index` | `int32` | どの映像の候補か（番号） |
 | `peer` | `string` | 使わない（空） |
+
+: /webrtc/ice_candidate {#tbl-e65}
 
 ```json
 {"candidate": "candidate:1 1 udp 2122260223 192.168.1.20 51234 typ host", "sdp_mid": "0", "sdp_mline_index": 0}
 ```
 
-## LLM とツール
+## LLMとツール
 
 文字での会話と、外部のプログラムのツールです。
 
@@ -910,12 +1018,14 @@ WebRTC のシグナリング（smabo-app → 映像を受け取るプログラ�
 
 **送る**: 外部 ／ **受け取る**: server<br/>**型**: `smabo_interfaces/msg/LlmPrompt`
 
-LLM の会話ホストに、声を通さずに文字で話しかける。返事は /llm/response に同じ id で返る。同じプログラムからの同じ id は、返事をしてから 60 秒後まで処理しない（返事が済んでいれば同じ返事をもう一度送る）。もう一度頼むときは新しい id にする（失敗の返事も同じ扱い。id は重ならない文字列（UUID など）にする）。id がなければ毎回処理する。声で話すかは会話ホストの設定どおり（話す）。
+LLMの会話ホストに、声を通さずに文字で話しかける。返事は /llm/responseに同じidで返る。同じプログラムからの同じidは、返事をしてから60秒後まで処理しない（返事が済んでいれば同じ返事をもう一度送る）。もう一度頼むときは新しいidにする（失敗の返事も同じ扱い。idは重ならない文字列（UUIDなど）にする）。idがなければ毎回処理する。声で話すかは会話ホストの設定どおり（話す）（@tbl-e70）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `id` | `string` | 重ならない文字列。空なら毎回処理する |
 | `text` | `string` | 話しかける文 |
+
+: /llm/prompt {#tbl-e70}
 
 ```json
 {"id": "6f1c…", "text": "こんにちは"}
@@ -928,9 +1038,9 @@ LLM の会話ホストに、声を通さずに文字で話しかける。返事�
 
 ### /llm/response
 
-**送る**: server ／ **受け取る**: web, 外部<br/>**型**: `smabo_interfaces/msg/LlmResponse`
+**送る**: server ／ **受け取る**: web・外部<br/>**型**: `smabo_interfaces/msg/LlmResponse`
 
-会話ホストの答え。1 回の話しかけごとに 1 つ。id は /llm/prompt のもので、頼んだプログラムにだけ付けて送る（声のときはサーバーが付け、全員に送る）。text は返事の文（ツールを使ったあとの文も含めてつなげたもの）。
+会話ホストの答え。1回の話しかけごとに1つ。idは /llm/promptのもので、頼んだプログラムにだけ付けて送る（声のときはサーバーが付け、全員に送る）。textは返事の文（ツールを使ったあとの文も含めてつなげたもの）（@tbl-j98）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
@@ -941,6 +1051,8 @@ LLM の会話ホストに、声を通さずに文字で話しかける。返事�
 | `ok` | `bool` | 答えられたか |
 | `error` | `string` | `ok` が `false` のときの理由 |
 
+: /llm/response {#tbl-j98}
+
 ```json
 {"id": "6f1c…", "prompt": "こんにちは", "via": "text", "text": "こんにちは、元気だよ。", "ok": true}
 ```
@@ -949,22 +1061,26 @@ LLM の会話ホストに、声を通さずに文字で話しかける。返事�
 
 **送る**: 外部 ／ **受け取る**: server<br/>**型**: `smabo_interfaces/msg/ToolList`
 
-プログラムが LLM 用のツールを登録する。送るたびに、そのプログラムのツールの一覧を置き換える（空で全部消す）。切れると消える。moves が true のツール（省いたときも true）は体を動かすツールとして扱い、サーバーの設定で体を動かすことを許したときだけ使える。1 度に 1 つだけ動き、止めるときは /tools/cancel が届く。結果は /tools/status。
+プログラムがLLM用のツールを登録する。送るたびに、そのプログラムのツールの一覧を置き換える（空で全部消す）。切れると消える。movesがtrueのツール（省いたときもtrue）は体を動かすツールとして扱い、サーバーの設定で体を動かすことを許したときだけ使える。1度に1つだけ動き、止めるときは /tools/cancelが届く。結果は /tools/status（@tbl-m17）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `id` | `string` | `/tools/status` に同じものが返る。省ける |
 | `tools` | `Tool[]` | ツールの一覧 |
 
-`tools[]` の中身:
+: /tools/listの項目 {#tbl-m17}
+
+`tools[]` の中身は@tbl-h45のとおりです。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
-| `name` | `string` | 名前。英数字と `_`・`.`・`-` で 1〜64 文字 |
-| `description` | `string` | 何をするか、いつ使うか。LLM が読む |
-| `input_schema` | `string` | 引数の JSON Schema を文字列にしたもの。空なら引数なし |
+| `name` | `string` | 名前。英数字と `_`・`.`・`-` で1〜64文字 |
+| `description` | `string` | 何をするか、いつ使うか。LLMが読む |
+| `input_schema` | `string` | 引数のJSON Schemaを文字列にしたもの。空なら引数なし |
 | `moves` | `bool` | 体を動かすツールか。省くと `true` |
-| `timeout_s` | `float64` s | 結果を待つ時間。0 なら 30 秒 |
+| `timeout_s` | `float64` s | 結果を待つ時間。0なら30秒 |
+
+: tools[]の項目 {#tbl-h45}
 
 ```json
 {
@@ -983,7 +1099,7 @@ LLM の会話ホストに、声を通さずに文字で話しかける。返事�
 
 **送る**: server ／ **受け取る**: 外部<br/>**型**: `smabo_interfaces/msg/ToolListStatus`
 
-/tools/list の結果。reason は invalid（書き方が違う）・duplicate（同じ名前がもうある）。
+/tools/listの結果。reasonはinvalid（書き方が違う）・duplicate（同じ名前がもうある）（@tbl-m56）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
@@ -991,12 +1107,16 @@ LLM の会話ホストに、声を通さずに文字で話しかける。返事�
 | `accepted` | `string[]` | 登録したツールの名前 |
 | `rejected` | `ToolRejection[]` | 断ったツール |
 
-`rejected[]` の中身:
+: /tools/statusの項目 {#tbl-m56}
+
+`rejected[]` の中身は@tbl-j29のとおりです。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `name` | `string` | ツールの名前 |
 | `reason` | `string` | 断った理由 |
+
+: rejected[]の項目 {#tbl-j29}
 
 ```json
 {"id": "1", "accepted": ["get_temperature"], "rejected": []}
@@ -1007,13 +1127,15 @@ LLM の会話ホストに、声を通さずに文字で話しかける。返事�
 
 **送る**: server ／ **受け取る**: 外部<br/>**型**: `smabo_interfaces/msg/ToolCall`
 
-登録したツールの呼び出し。同じ id で /tools/result に返す。
+登録したツールの呼び出し。同じidで /tools/resultに返す（@tbl-m31）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `id` | `string` | 呼び出しごとの文字列 |
 | `name` | `string` | ツールの名前 |
-| `args` | `string` | 引数の JSON を文字列にしたもの。`input_schema` に合う |
+| `args` | `string` | 引数のJSONを文字列にしたもの。`input_schema` に合う |
+
+: /tools/call {#tbl-m31}
 
 ```json
 {"id": "hub-7", "name": "get_temperature", "args": "{}"}
@@ -1023,14 +1145,16 @@ LLM の会話ホストに、声を通さずに文字で話しかける。返事�
 
 **送る**: 外部 ／ **受け取る**: server<br/>**型**: `smabo_interfaces/msg/ToolResult`
 
-/tools/call の結果。content は LLM に返す文。
+/tools/callの結果。contentはLLMに返す文（@tbl-j88）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `id` | `string` | `/tools/call` の `id` |
 | `status` | `string` | `succeeded`・`aborted`・`rejected` |
 | `reason` | `string` | できなかった理由 |
-| `content` | `string` | LLM に返す文 |
+| `content` | `string` | LLMに返す文 |
+
+: /tools/result {#tbl-j88}
 
 ```json
 {"id": "hub-7", "status": "succeeded", "content": "24.5 度"}
@@ -1040,12 +1164,14 @@ LLM の会話ホストに、声を通さずに文字で話しかける。返事�
 
 **送る**: server ／ **受け取る**: 外部<br/>**型**: `smabo_interfaces/msg/ToolCancel`
 
-実行中のツールをやめてほしい。受け取ったら、体を動かしているものをすぐに止める。サーバーはもう結果を待っていない。
+実行中のツールをやめてほしい。受け取ったら、体を動かしているものをすぐに止める。サーバーはもう結果を待っていない（@tbl-e46）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `id` | `string` | やめる `/tools/call` の `id` |
 | `reason` | `string` | やめる理由。`stopped`（停止）・`timeout`（時間切れ）・`driven_from_browser`（人の操作）など |
+
+: /tools/cancel {#tbl-e46}
 
 ```json
 {"id": "hub-7", "reason": "stopped"}
@@ -1057,13 +1183,15 @@ LLM の会話ホストに、声を通さずに文字で話しかける。返事�
 
 ### /config
 
-**送る**: esp32 ／ **受け取る**: web, 外部<br/>**型**: `std_msgs/msg/String`
+**送る**: esp32 ／ **受け取る**: web・外部<br/>**型**: `std_msgs/msg/String`
 
-smabo-esp32 の今の設定（Wi-Fi を除く JSON）。変わったとき。設定画面が読み直すために使う。サーバーは読まない。項目はファームウェアで変わるので、型は付けていない。
+smabo-esp32の今の設定（Wi-Fiを除くJSON）。変わったとき。設定画面が読み直すために使う。サーバーは読まない。項目はファームウェアで変わるので、型は付けていない（@tbl-j54）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
-| `data` | `string` | 設定の全体の JSON 文字列（Wi-Fi を除く） |
+| `data` | `string` | 設定の全体のJSON文字列（Wi-Fiを除く） |
+
+: /config {#tbl-j54}
 
 ```json
 {"data": "{\"modes\": {\"servos\": true, \"lidar\": false}}"}
@@ -1073,19 +1201,21 @@ smabo-esp32 の今の設定（Wi-Fi を除く JSON）。変わったとき。設
 
 ### /phone/config
 
-**送る**: app ／ **受け取る**: web, 外部<br/>**型**: `std_msgs/msg/String`
+**送る**: app ／ **受け取る**: web・外部<br/>**型**: `std_msgs/msg/String`
 
-smabo-app の設定の全体（JSON）。変わったとき。設定画面が読み直すために使う。サーバーは読まない。
+smabo-appの設定の全体（JSON）。変わったとき。設定画面が読み直すために使う。サーバーは読まない（@tbl-k22）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
-| `data` | `string` | 設定の全体の JSON 文字列 |
+| `data` | `string` | 設定の全体のJSON文字列 |
+
+: /phone/config {#tbl-k22}
 
 ```json
 {"data": "{\"sensors\": {\"imu\": {\"enabled\": true, \"rate_hz\": 100}}}"}
 ```
 
-> 例は一部の項目だけを書いています。変えるときは、スマホの REST API に送ります（[設定の中継](/architecture/design/communication/#設定の中継)）。
+> 例は一部の項目だけを書いています。変えるときは、スマホの REST API に送ります（[設定の中継](/architecture/design/config-relay/#設定の中継)）。
 
 ## 接続
 
@@ -1093,36 +1223,40 @@ smabo-app の設定の全体（JSON）。変わったとき。設定画面が読
 
 ### /hello
 
-**送る**: web, app, esp32, 外部 ／ **受け取る**: server<br/>**型**: `smabo_interfaces/msg/Hello`
+**送る**: web・app・esp32・外部 ／ **受け取る**: server<br/>**型**: `smabo_interfaces/msg/Hello`
 
-つないだあとに 1 回送る自己紹介（名前・版・プロトコル番号・設定の REST API のポート）。送らなくてもつながり、その場合はアドレスで表示される。名前は表示と、REST の中継のアドレス（/devices/<名前>/…）だけに使い、扱いは変わらない。
+つないだあとに1回送る自己紹介（名前・版・プロトコル番号・設定のREST APIのポート）。送らなくてもつながり、その場合はアドレスで表示される。名前は表示と、RESTの中継のアドレス（/devices/<名前>/…）だけに使い、扱いは変わらない（@tbl-g43）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `client` | `string` | 名前 |
 | `version` | `string` | 版。表示用 |
 | `protocol` | `int32` | プロトコル番号 |
-| `http_port` | `int32` | 設定の REST API の番号。0 か省略なら、ない |
+| `http_port` | `int32` | 設定のREST APIの番号。0か省略なら、ない |
+
+: /hello {#tbl-g43}
 
 ```json
 {"client": "smabo-esp32", "version": "0.3.0", "protocol": 7, "http_port": 80}
 ```
 
 > 互換性を決めるのは `protocol` だけで、`version` は表示用です。
-> 名前の付け方は[名前の決まり](/architecture/design/communication/#名前の決まり)にあります。
+> 名前の付け方は[名前の決まり](/architecture/design/connect/#名前の決まり)にあります。
 
 ### /server/info
 
-**送る**: server ／ **受け取る**: web, app, esp32, 外部<br/>**型**: `smabo_interfaces/msg/ServerInfo`
+**送る**: server ／ **受け取る**: web・app・esp32・外部<br/>**型**: `smabo_interfaces/msg/ServerInfo`
 
-サーバー（smabo-app）のプロトコル番号と版。つないだときに届く。
+サーバー（smabo-app）のプロトコル番号と版。つないだときに届く（@tbl-d47）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `protocol` | `int32` | プロトコル番号 |
 | `server` | `string` | サーバーの名前 |
 | `version` | `string` | 版。表示用 |
-| `in_app` | `bool` | サーバーが smabo-app の中で動いているか（PC で `dart run` したときは false） |
+| `in_app` | `bool` | サーバーがsmabo-appの中で動いているか（PCで `dart run` したときはfalse） |
+
+: /server/info {#tbl-d47}
 
 ```json
 {"protocol": 7, "server": "smabo-hub", "version": "0.4.0", "in_app": true}
@@ -1130,30 +1264,34 @@ smabo-app の設定の全体（JSON）。変わったとき。設定画面が読
 
 ### /server/clients
 
-**送る**: server ／ **受け取る**: web, app<br/>**型**: `smabo_interfaces/msg/ServerClients`
+**送る**: server ／ **受け取る**: web・app<br/>**型**: `smabo_interfaces/msg/ServerClients`
 
-つながっているものの一覧（名前・版・アドレス・送ったトピック・申し込んだトピック・ロボットの機器として扱っているか）。申し込んだときと、変わったときに届く。
+つながっているものの一覧（名前・版・アドレス・送ったトピック・申し込んだトピック・ロボットの機器として扱っているか）。申し込んだときと、変わったときに届く（@tbl-k76）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `clients` | `Client[]` | つながっているものの一覧 |
 
-`clients[]` の中身:
+: /server/clientsの項目 {#tbl-k76}
+
+`clients[]` の中身は@tbl-k12のとおりです。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `name` | `string` | `/hello` の名前。名乗っていなければアドレス |
 | `version` | `string` | 版 |
-| `protocol` | `int32` | プロトコル番号。0 は「言っていない」 |
+| `protocol` | `int32` | プロトコル番号。0は「言っていない」 |
 | `addr` | `string` | つないできたアドレス |
-| `http_port` | `int32` | 設定の REST API の番号。0 なら、ない |
-| `since` | `float64` s | つないだ時刻（UNIX 時間） |
+| `http_port` | `int32` | 設定のREST APIの番号。0なら、ない |
+| `since` | `float64` s | つないだ時刻（UNIX時間） |
 | `robot` | `bool` | ロボットの機器として扱っているか |
 | `publishes` | `string[]` | 送ったトピック |
 | `reads` | `string[]` | 申し込んだトピック |
 
+: clients[]の項目 {#tbl-k12}
+
 ```json
-{"clients": [{"name": "smabo-esp32", "version": "0.3.0", "protocol": 7, "addr": "192.168.1.50", "http_port": 80,
+{"clients": [{"name": "smabo-esp32", "version": "0.3.0", "protocol": 7, "addr": "192.0.2.10", "http_port": 80,
               "since": 1797866603, "robot": true, "publishes": ["/wheel_vels"], "reads": ["/cmd_vel"]}]}
 ```
 
@@ -1161,11 +1299,13 @@ smabo-app の設定の全体（JSON）。変わったとき。設定画面が読
 
 **送る**: web ／ **受け取る**: esp32<br/>**型**: `std_msgs/msg/String`
 
-WebSocket の往復確認（smabo-web → smabo-esp32）。
+WebSocketの往復確認（smabo-web → smabo-esp32）（@tbl-m25）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `data` | `string` | 照らし合わせるための文字列 |
+
+: /ping {#tbl-m25}
 
 ```json
 {"data": "<往復照合用トークン>"}
@@ -1175,11 +1315,13 @@ WebSocket の往復確認（smabo-web → smabo-esp32）。
 
 **送る**: esp32 ／ **受け取る**: web<br/>**型**: `std_msgs/msg/String`
 
-/ping の応答（smabo-esp32 → smabo-web）。
+/pingの応答（smabo-esp32 → smabo-web）（@tbl-g22）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `data` | `string` | 届いた `/ping` と同じ文字列 |
+
+: /pong {#tbl-g22}
 
 ```json
 {"data": "<受け取った /ping のトークン>"}
@@ -1187,7 +1329,9 @@ WebSocket の往復確認（smabo-web → smabo-esp32）。
 
 ## 一次情報
 
-トピック・型・送り手・受け手は **smabo-protocol の `protocol.json`** が一次情報です（プロトコル 7）。型の中身（項目と説明）は `messages.json` にあります。
-`gen.py` が各リポジトリ向けの写し（smabo-sim・smabo-esp32・smabo-ros は Python、smabo-web は TypeScript、smabo-app は Dart）を生成し、
-各リポジトリの CI が写しの古さを検出します。「server」はサーバー自身が作って送る、または受け取って使うトピックです。
-「外部」はサーバーにつなぐ外部のプログラム（例: smabo-ros）です。受け取ると申し込んだ相手がいないトピックは、捨てられます。
+トピック・型・送り手・受け手は **smabo-protocol の `protocol.json`** が一次情報です（プロトコル7）。型の中身（項目と説明）は `messages.json` にあります。
+
+- `gen.py` が各リポジトリー向けの写しを作る。smabo-sim・smabo-esp32・smabo-rosはPython、smabo-webはTypeScript、smabo-appはDart。各リポジトリーのCIが写しの古さを検出する。
+- 「server」は、サーバー自身が作って送る、または受け取って使うトピック。
+- 「外部」は、サーバーにつなぐ外部のプログラム（例： smabo-ros）。
+- 受け取ると申し込んだ相手がいないトピックは、捨てられる。

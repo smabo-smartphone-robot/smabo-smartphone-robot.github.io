@@ -35,23 +35,45 @@
 - わかりやすさのために実際と変えた点は、図のすぐ下に書く。
 - 画像の代わりになる説明（alt）を付ける。
 
-## 描き直し方
+## 直し方
 
-macOS で、FreeCAD・Blender・Google Chrome・`cwebp`（`brew install webp`）を使います。
+図は draw.io のファイルです。
+
+| 図 | ファイル | 載っているページ |
+| --- | --- | --- |
+| お知らせは「許可証」ではなく「仕様書」 | `astro/public/images/design/robot_parts.drawio.svg` | 振り分けと操作権 |
+| 位置と向きは、base_link から測る | `astro/public/images/design/robot_frames.drawio.svg` | 関節・走行・センサー |
+| アームの形は、base_link から関節を順にたどって書く | `astro/public/images/design/robot_arm.drawio.svg` | 関節・走行・センサー |
+
+- ロボットの絵は 1 枚の画像として貼ってあります。文字・線・矢印・表は draw.io の部品です。
+- **文字・線・配置を直すとき**は、draw.io で開いて直し、同じファイルに保存します（開き方は [`tools/design-figures`](../design-figures/README.md#直し方)）。
+- 書体は、ほかの draw.io の図と同じ `Noto Sans JP, Hiragino Sans, Yu Gothic, Meiryo, sans-serif` です。
+
+### ロボットの絵を描き直すとき
+
+ロボットの形や向きを変えるときだけ、絵を描き直します。macOS で、FreeCAD と Blender を使います。
 `smabo-hardware` は、このリポジトリと同じフォルダに置きます（別の場所なら環境変数 `SMABO_HARDWARE`）。
 
 ```bash
 tools/robot-figures/make.sh
 ```
 
+1. `make.sh` が `.work/` に絵（背景が透明の PNG）を書き出します。
+2. draw.io で古い絵を選び、「画像を編集」で新しい PNG に差し替えます。
+3. 絵が動いたら、線や文字の位置を合わせます。寸法線などの端の位置は `.work/pts.json`（絵の幅・高さに対する割合）にあります。
+
+| 絵 | 使う図 |
+| --- | --- |
+| `wheel.png`・`joint.png`・`sensor.png` | `robot_parts` |
+| `top.png` | `robot_frames` |
+| `armside.png` | `robot_arm` |
+
 | ファイル | 役割 |
 | --- | --- |
 | `export_parts.py` | STEP を部品ごとの細かい STL にする（FreeCAD） |
 | `render_parts.py` | 部品を組み立てて、1 枚ずつ描く（Blender）。形・色・向きはここ |
-| `layout_parts.py` | 絵に寸法線・表・説明を付ける。言葉はここ |
-| `layout_frames.py` | 座標とアームの関節の図に、矢印・表・説明を付ける。言葉はここ |
-| `make.sh` | 上を順に動かし、`astro/public/images/design_robot_parts.webp`・`design_robot_frames.webp`・`design_robot_arm.webp` を書き出す |
+| `make.sh` | 上を順に動かす |
 
 途中のファイルは `.work/` に入ります（コミットしません）。STEP が変わったら、`.work/step` を消してから動かします。
 
-新しい図を作るときは、`render_parts.py` と `layout_parts.py` を写して、描く物と言葉を変えます。
+新しい図を作るときは、`render_parts.py` の `VIEWS` に向きを足して絵を描き、似た図の `.drawio.svg` を写して作ります。

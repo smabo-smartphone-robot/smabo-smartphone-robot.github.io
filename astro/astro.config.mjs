@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightLinksValidator from 'starlight-links-validator';
 import partytown from '@astrojs/partytown';
+import remarkFigrefs from './src/plugins/remark-figrefs.mjs';
 
 // smabo site on Starlight. Japanese is the root locale (/, /guides/…),
 // English lives under /en/ (/en/, /en/guides/…).
@@ -16,7 +17,8 @@ export default defineConfig({
 		'/en/guides/brainros': '/en/guides/smabo-ros/',
 	},
 	// Text exactly as written: no automatic curly quotes or dashes.
-	markdown: { smartypants: false },
+	// Design pages: numbered figures and tables, referred to as @fig-… / @tbl-… (src/plugins/remark-figrefs.mjs).
+	markdown: { smartypants: false, remarkPlugins: [remarkFigrefs] },
 	integrations: [
 		// Runs third-party scripts marked type="text/partytown" (e.g. analytics)
 		// in a web worker so they don't slow the page. dataLayer.push is
