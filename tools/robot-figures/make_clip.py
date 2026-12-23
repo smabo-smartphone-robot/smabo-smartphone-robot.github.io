@@ -26,6 +26,9 @@ HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from intro_common import *
 args=sys.argv[sys.argv.index('--')+1:]; W=os.path.abspath(args[0]); CLIP=args[1]
 OUT=f'{W}/clip_{CLIP}'; os.makedirs(OUT,exist_ok=True)
+# the clips with words inside the 3D (the speech bubble, the laptop's screen) render their own frames in English;
+# the others share the Japanese 3D frames and only change the captions
+F3D='frames3d'+(SUF if CLIP in ('llm','ros_nav','ros_plan') else '')
 sc=new_scene()
 FORMS_OF=dict(ending=['base'],vision=['base','mobile'],phone=['base'],face=['base'],build=['base'],llm=['base','mobile'],ros_nav=['base','nav'],ros_plan=['base','arm'],size=['base'])
 r=robot(W,FORMS_OF[CLIP])
@@ -128,7 +131,7 @@ if CLIP=='face':
     lo_,hi_=bbox(next(o for o in r.phone if o.name=='ph.001'))
     FOC=empty('ピント',(hi_.x,(lo_.y+hi_.y)/2,(lo_.z+hi_.z)/2),c=AIM.users_collection[0],size=.01); cam.data.dof.focus_object=FOC   # sharp on the screen
     kf(RIG,'rotation_euler',1,math.radians(-8),2); kf(RIG,'rotation_euler',END,math.radians(8),2)
-    caps=[('smabo の顔','',6,None)]+[('',n,f+2,f+22) for f,n in steps[1:-1]]   # the sub line: the expression's name, as in the app
+    caps=[(L('smabo の顔',"smabo's face"),'',6,None)]+[('',n,f+2,f+22) for f,n in steps[1:-1]]   # the sub line: the expression's name, as in the app
 
 elif CLIP=='build':
     END=162; sc.frame_start,sc.frame_end=1,END
@@ -142,7 +145,7 @@ elif CLIP=='build':
         c=centre(objs)-Vector((0,0,.05)); i=max(range(3),key=lambda k:abs(c[k])); d=Vector((0,0,0)); d[i]=1 if c[i]>=0 else -1; return d
     def snap_text(at,f):   # 「パチッ」 pops up where the part goes in, facing the camera
         C=bpy.data.collections.get('パチッ') or coll('パチッ')
-        E=empty('パチッ_'+str(f),at,c=C,size=.01); cu=bpy.data.curves.new('パチッ_文字','FONT'); cu.body='パチッ'; cu.font=bpy.data.fonts.load(FONT_B)
+        E=empty('パチッ_'+str(f),at,c=C,size=.01); cu=bpy.data.curves.new('パチッ_文字','FONT'); cu.body=L('パチッ','Snap!'); cu.font=bpy.data.fonts.load(FONT_B)
         cu.size=.024; cu.align_x='CENTER'; cu.align_y='CENTER'; o=bpy.data.objects.new('パチッ_文字_'+str(f),cu); C.objects.link(o); o.parent=E; o.location=(0,0,.002)
         o.data.materials.append(SNAP)
         bpy.context.view_layer.update(); w,h=o.dimensions.x+.016,o.dimensions.y+.01   # a dark tag behind it
@@ -198,7 +201,7 @@ elif CLIP=='build':
     cam_s=cam.copy(); cam_s.data=cam.data.copy(); cam_s.data.dof.use_dof=False; cam_s.name=cam_s.data.name='パチッのカメラ'; SL.objects.link(cam_s)
     St=bpy.data.scenes.new('パチッの層'); St.collection.children.link(SL); St.collection.children.link(bpy.data.collections['カメラ'])
     St.camera=cam_s; St.world=sc.world; St.frame_start,St.frame_end=1,END
-    caps=[('工具なしで組み立て可能','パーツは、パチッとはめ込むだけ',8,None)]
+    caps=[(L('工具なしで組み立て可能','Builds without tools'),L('パーツは、パチッとはめ込むだけ','The parts just snap into place'),8,None)]
 
 elif CLIP=='phone':
     OPEN_SHIFT=float(os.environ.get('OPEN_SHIFT','.035')); OPEN_BACK=float(os.environ.get('OPEN_BACK','1.2'))
@@ -303,7 +306,7 @@ elif CLIP=='vision':
     for o in sc.collection.objects: S2c.collection.objects.link(o)
     S2c.camera=cam2; S2c.world=sc.world; S2c.frame_start,S2c.frame_end=1,END
     SEE=T['see']   # from here the frame round the ball shows in the phone camera's window (drawn in the movie)
-    caps=[('スマホのセンサーの活用','マイク・カメラ・GPS・IMU',8,None)]
+    caps=[(L('スマホのセンサーの活用',"Uses your phone's sensors"),L('マイク・カメラ・GPS・IMU','Microphone, camera, GPS, IMU'),8,None)]
 
 elif CLIP=='ending':   # the full movie's end: the plainest smabo (just the phone on its body), turned a little toward us, with the title
     END=96; sc.frame_start,sc.frame_end=1,END
@@ -328,12 +331,12 @@ elif CLIP=='llm':
     cam,RIG,AIM=light_camera(sc,cam_loc=(.5,.42,.25),aim=(.05,0,.09),fstop=5.6)
     kf(RIG,'rotation_euler',1,math.radians(4),2); kf(RIG,'rotation_euler',END,math.radians(-6),2)
     ca=AIM.constraints.new('COPY_LOCATION'); ca.target=BODY; ca.use_z=False; ca.use_offset=True; ca.influence=.7
-    B1=bubble('考え中','…',(0,0,.19)); B2=bubble('返事','はーい、少し前に進みます',(0,0,.19))
+    B1=bubble('考え中','…',(0,0,.19)); B2=bubble('返事',L('はーい、少し前に進みます','Sure, moving forward a little'),(0,0,.19))
     for B in (B1,B2): parent_keep(B,BODY)
     pop(B1,T['think'],T['answer']-2); pop(B2,T['answer'],END+4)
     drive('mobile',[(T['drive'],-.04,0,0),(T['stop'],.1,0,0)])
-    caps=[('LLM と連携','LLM と連携して smabo を制御',6,None)]
-    you=('「smabo、少し前に進んで」',T['ask'],T['answer']-4)
+    caps=[(L('LLM と連携','Works with LLMs'),L('LLM と連携して smabo を制御','Control smabo through an LLM'),6,None)]
+    you=(L('「smabo、少し前に進んで」','「smabo, move forward a little」'),T['ask'],T['answer']-4)
 
 elif CLIP in ('ros_nav','ros_plan'):
     import subprocess
@@ -342,11 +345,11 @@ elif CLIP in ('ros_nav','ros_plan'):
     for o in r.extras['base']: o.hide_render=o.hide_viewport=True
     kf(BODY,'location',1,r.H[g],2)
     # the laptop's screen: smabo-ros's page with its moving part (the left half of the GIF) laid in, 24 frames a second
-    S=f'{HERE}/intro_screens'; os.makedirs(OUT+'/screen',exist_ok=True)
-    if nav: page,gif,crop,box=f'{S}/screen_nav_ja.png',f'{S}/nav.gif','crop=396:320:0:0,scale=-1:600','436:128'
-    else:   page,gif,crop,box=f'{S}/screen_plan_ja.png',f'{S}/plan.gif','crop=384:340:0:0,scale=-1:610','492:112'
+    S=f'{HERE}/intro_screens'; SCR=OUT+'/screen'+SUF; os.makedirs(SCR,exist_ok=True); lang=L('ja','en')
+    if nav: page,gif,crop,box=f'{S}/screen_nav_{lang}.png',f'{S}/nav.gif','crop=396:320:0:0,scale=-1:600','436:128'
+    else:   page,gif,crop,box=f'{S}/screen_plan_{lang}.png',f'{S}/plan.gif','crop=384:340:0:0,scale=-1:610','492:112'
     subprocess.run(['ffmpeg','-v','error','-y','-loop','1','-i',page,'-stream_loop','-1','-i',gif,'-filter_complex',
-        f'[1:v]fps=24,{crop}[m];[0:v][m]overlay={box}:shortest=1,format=rgb24','-frames:v',str(END),OUT+'/screen/%04d.png'],check=True)
+        f'[1:v]fps=24,{crop}[m];[0:v][m]overlay={box}:shortest=1,format=rgb24','-frames:v',str(END),SCR+'/%04d.png'],check=True)
     # a laptop on the desk behind smabo, turned toward the camera; ノートパソコン (where it is), its lid opens about the hinge
     LC=coll('ノートパソコン'); LP=empty('ノートパソコン',(-.2,-.13,0),c=LC,size=.05); LP.rotation_euler=(0,0,math.radians(32))
     ALU=mat('アルミ',(.62,.64,.68),.35,.6); KEYS=mat('キーボード',(.08,.08,.09),.6); BEZ=mat('画面の縁',(.03,.03,.035),.3)
@@ -363,7 +366,7 @@ elif CLIP in ('ros_nav','ros_plan'):
     box_('ノートパソコン_画面の縁',BEZ,(.19,.29,.0006),(.1,0,-.0063),HG)   # the screen side is the lid's underside (it faces down when shut)
     m=bpy.data.materials.new('PC の画面'); m.use_nodes=True; nt=m.node_tree
     for x in [x for x in nt.nodes if x.type=='BSDF_PRINCIPLED']: nt.nodes.remove(x)
-    tex=nt.nodes.new('ShaderNodeTexImage'); im=bpy.data.images.load(OUT+'/screen/0001.png'); im.source='SEQUENCE'; tex.image=im
+    tex=nt.nodes.new('ShaderNodeTexImage'); im=bpy.data.images.load(SCR+'/0001.png'); im.source='SEQUENCE'; tex.image=im
     iu=tex.image_user; iu.frame_duration=END; iu.frame_start=1; iu.frame_offset=0; iu.use_auto_refresh=True
     em=nt.nodes.new('ShaderNodeEmission'); em.inputs['Strength'].default_value=1.1
     nt.links.new(tex.outputs['Color'],em.inputs['Color']); nt.links.new(em.outputs['Emission'],nt.nodes['Material Output'].inputs['Surface'])
@@ -418,12 +421,12 @@ elif CLIP in ('ros_nav','ros_plan'):
         cu.bevel_factor_mapping_end='SPLINE'; pa=bpy.data.objects.new('計画した経路',cu); NC.objects.link(pa); cu.materials.append(mat('経路',(0,.8,.9),.4,emit=(0,.75,.9)))
         cu.bevel_factor_end=0; cu.keyframe_insert('bevel_factor_end',frame=30); cu.bevel_factor_end=1; cu.keyframe_insert('bevel_factor_end',frame=52)   # drawn from start to goal
         # drive along it; yaw follows the path
-        t0,t1=64,182; path=[]; L=[0]   # about 15 cm/s (half again the earlier pace: twice looked sped up)
-        for i in range(1,len(pts)): L.append(L[-1]+(pts[i]-pts[i-1]).length)
+        t0,t1=64,182; path=[]; dist=[0]   # about 15 cm/s (half again the earlier pace: twice looked sped up)
+        for i in range(1,len(pts)): dist.append(dist[-1]+(pts[i]-pts[i-1]).length)
         for i,p_ in enumerate(pts):
             nx=pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)]; yaw=math.degrees(math.atan2(nx.y,nx.x))
             if path: yaw+=360*round((path[-1][3]-yaw)/360)   # no jump at ±180 deg: that would spin it round in a frame
-            path.append((round(t0+(t1-t0)*L[i]/L[-1]),p_.x,p_.y,yaw))
+            path.append((round(t0+(t1-t0)*dist[i]/dist[-1]),p_.x,p_.y,yaw))
         path[-1]=(t1,path[-1][1],path[-1][2],path[-2][3])
         drive('nav',[(1,START[0],START[1],path[0][3])]+path)
         # at the goal, turn on the spot to look at the camera
@@ -438,7 +441,7 @@ elif CLIP in ('ros_nav','ros_plan'):
                 if fc.data_path in ('location','rotation_euler') and not (ob is BODY and fc.data_path=='location' and fc.array_index==2):
                     for k in fc.keyframe_points: k.interpolation='LINEAR' if t0<k.co[0]<t1-12 else 'BEZIER'
         markers(sc,[('ゴールを決める',14),('経路を計画',30),('走り出す',t0),('ゴール',t1)])
-        caps=[('さらなる機能拡張も','ナビゲーション',8,None)]
+        caps=[(L('さらなる機能拡張も','Extend it further'),L('ナビゲーション','Navigation'),8,None)]
     else:
         kf(BODY,'location',1,.1,0); kf(BODY,'location',1,.12,1); kf(BODY,'rotation_euler',1,math.radians(25),2)   # nearer the middle, clear of the mug
         def place(n,x,y,rz=None):   # the notebook and the pencil, moved back from smabo so they don't crowd it
@@ -452,7 +455,7 @@ elif CLIP in ('ros_nav','ros_plan'):
             rot(r.J2,1,[(t0,0),(t0+40,35),(t0+100,35),(t0+130,0)])
             rot(r.J3,1,[(t0,0),(t0+40,55),(t0+100,55),(t0+130,0)])
         markers(sc,[('計画して動く',20)])
-        caps=[('さらなる機能拡張も','動作計画',8,None)]
+        caps=[(L('さらなる機能拡張も','Extend it further'),L('動作計画','Motion planning'),8,None)]
 
 elif CLIP=='size':
     END=96; sc.frame_start,sc.frame_end=1,END
@@ -490,9 +493,9 @@ elif CLIP=='size':
     dim('奥行き',(lo.x,.075,.001),(hi.x,.075,.001),(0,.006,0),24,off=Vector((0,.022,.012)))   # out past the line, clear of the phone
     dim('高さ',(lo.x,.075,0),(lo.x,.075,hi.z),(0,.006,0),24,off=Vector((0,.032,0)))   # the label beside the line, not on it
     markers(sc,[('幅・奥行き・高さ',24)])   # all three at once
-    caps=[('10 cm³ の手のひらサイズ','',8,None)]
+    caps=[(L('10 cm³ の手のひらサイズ','Palm-sized: a 10 cm cube'),'',8,None)]
 
-mv,caption=movie(sc,OUT,END)
+mv,caption=movie(sc,OUT,END,F3D)
 for c in caps: caption(*c)
 if CLIP=='ending': caption(TITLE,TAGLINE_2,14,None,big=True)
 if CLIP=='phone':   # the full movie's opening: up out of black, and the title once the phone has become smabo's face
@@ -505,7 +508,7 @@ if CLIP=='phone':   # the full movie's opening: up out of black, and the title o
     for f,a in ((1,1),(6,1),(18,0)): bk.blend_alpha=a; bk.keyframe_insert('blend_alpha',frame=f)
 if CLIP=='llm':   # what you say: your own speech bubble at the top left, its tail pointing out of the picture toward you
     import subprocess
-    png=f'{OUT}/あなたの吹き出し.png'; said=you[0].strip('「」')   # what is said alone, no 「あなた」 over it
+    png=f'{OUT}/あなたの吹き出し{SUF}.png'; said=you[0].strip('「」')   # what is said alone, no 「あなた」 over it
     w=int(subprocess.run(['/opt/homebrew/bin/magick','-font',FONT_B,'-pointsize','38','label:'+said,'-format','%w','info:'],capture_output=True,text=True).stdout)
     x0,y0,x1,y1=64,40,64+w+56,150; tail='100,146 150,146 34,212'
     shape=['-draw',f'roundrectangle {x0},{y0} {x1},{y1} 34,34','-draw',f'polygon {tail}']
@@ -522,8 +525,8 @@ if CLIP=='build':   # the 「パチッ」 layer (rendered to frames_snap/) over 
     St=bpy.data.scenes['パチッの層']; St.render.engine='BLENDER_EEVEE'; St.render.resolution_x,St.render.resolution_y=1280,720
     St.render.resolution_percentage=int(os.environ.get('RES','100')); St.eevee.taa_render_samples=16; St.render.film_transparent=True
     St.view_settings.view_transform='Filmic'; St.view_settings.look='Medium High Contrast'; St.view_settings.exposure=-.5
-    St.render.image_settings.file_format='PNG'; St.render.image_settings.color_mode='RGBA'; St.render.filepath=OUT+'/frames_snap/'
-    st=mv.sequence_editor.sequences.new_image('パチッ',OUT+'/frames_snap/0001.png',63,1,fit_method='ORIGINAL')
+    St.render.image_settings.file_format='PNG'; St.render.image_settings.color_mode='RGBA'; St.render.filepath=OUT+'/frames_snap'+SUF+'/'
+    st=mv.sequence_editor.sequences.new_image('パチッ',OUT+'/frames_snap'+SUF+'/0001.png',63,1,fit_method='ORIGINAL')
     for f in range(2,END+1): st.elements.append(f'{f:04d}.png')
     st.blend_type='ALPHA_OVER'
 if CLIP=='vision':   # top right: what the phone's camera sees (its scene renders to frames_cam/), with a white edge
@@ -543,10 +546,10 @@ if CLIP=='vision':   # top right: what the phone's camera sees (its scene render
     png=OUT+'/検出の枠.png'
     subprocess.run(['/opt/homebrew/bin/magick','-size','200x200','xc:none','-fill','none','-stroke','#3dff8f','-strokewidth','10','-draw','rectangle 5,5 194,194',png],check=True)
     bx=se.sequences.new_image('検出の枠',png,65,SEE,fit_method='ORIGINAL'); bx.frame_final_end=END+1; bx.blend_type='ALPHA_OVER'
-finish(sc,mv,OUT,'clip_'+CLIP)
+finish(sc,mv,OUT,'clip_'+CLIP,frames=F3D)
 if CLIP=='ros_nav':   # the map on the laptop's screen, drawn from this scene (the saved file), frame by frame
     import subprocess
-    subprocess.run([bpy.app.binary_path,'-b',f'{OUT}/clip_ros_nav.blend','--python',f'{HERE}/nav_map.py'],check=True)
+    subprocess.run([bpy.app.binary_path,'-b',f'{OUT}/clip_ros_nav{SUF}.blend','--python',f'{HERE}/nav_map.py'],check=True)
 if CLIP=='vision':   # place the frame round the ball, frame by frame: in the saved file, where the motion is worked out right
     import subprocess
-    subprocess.run([bpy.app.binary_path,'-b',f'{OUT}/clip_vision.blend','--python',f'{HERE}/vision_frame.py'],check=True)
+    subprocess.run([bpy.app.binary_path,'-b',f'{OUT}/clip_vision{SUF}.blend','--python',f'{HERE}/vision_frame.py'],check=True)

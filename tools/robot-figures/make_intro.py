@@ -114,13 +114,13 @@ ca=AIM.constraints.new('COPY_LOCATION'); ca.target=BODY; ca.use_z=False; ca.use_
 # ── captions: text strips in the video editor of the scene "動画", over the 3D frames (edit the words there) ──
 mv,caption=movie(sc,OUT,END)
 caption(TITLE,TAGLINE,8,T['phone']-4)
-caption('あなたのスマホがロボットに','スマホが smabo の顔と頭になる',T['phone']+6,T['hand']-4)
-caption('さまざまな形態に変形可能','',T['hand']+20,T['nav']-4)   # stays up over the four forms; only the sub line changes
-caption('','ハンド',T['hand']+20,T['neck']-4)
-caption('','首振り',T['neck']+24,T['mobile']-4)
-caption('','移動ロボット',T['mobile']+24,T['arm']-4)
-caption('','ロボットアーム',T['arm']+24,T['nav']-4)
-caption('さらなる機能拡張も','ナビゲーション',T['nav']+24,T['end']-4)   # in the full movie the PC clips (ros_nav, ros_plan) follow this
+caption(L('あなたのスマホがロボットに','Your smartphone becomes a robot'),L('スマホが smabo の顔と頭になる',"Your phone is smabo's face and brain"),T['phone']+6,T['hand']-4)
+caption(L('さまざまな形態に変形可能','Transforms into many forms'),'',T['hand']+20,T['nav']-4)   # stays up over the four forms; only the sub line changes
+caption('',L('ハンド','Hand'),T['hand']+20,T['neck']-4)
+caption('',L('首振り','Head rotation'),T['neck']+24,T['mobile']-4)
+caption('',L('移動ロボット','Mobile robot'),T['mobile']+24,T['arm']-4)
+caption('',L('ロボットアーム','Robot arm'),T['arm']+24,T['nav']-4)
+caption(L('さらなる機能拡張も','Extend it further'),L('ナビゲーション','Navigation'),T['nav']+24,T['end']-4)   # in the full movie the PC clips (ros_nav, ros_plan) follow this
 caption(TITLE,TAGLINE_2,T['end']+14,None,big=True)
 
 finish(sc,mv,OUT,'smabo_intro')
