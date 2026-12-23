@@ -6,7 +6,13 @@ from types import SimpleNamespace
 
 FPS=24
 FONT_B='/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc'; FONT_R='/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc'
-TITLE='smabo'; TAGLINE='手のひらサイズのスマホロボット'; TAGLINE_2='手のひらサイズの\nスマホロボット'   # the title's, in two lines
+# the words on screen: Japanese, or English with SMABO_LANG=en (then the movies and .blend files end in _en)
+EN=os.environ.get('SMABO_LANG','ja')=='en'; SUF='_en' if EN else ''
+def L(ja,en):
+    """the Japanese words, or the English ones in the English movies"""
+    return en if EN else ja
+TITLE='smabo'; TAGLINE=L('手のひらサイズのスマホロボット','A palm-sized smartphone robot')
+TAGLINE_2=L('手のひらサイズの\nスマホロボット','A palm-sized\nsmartphone robot')   # the title's, in two lines
 FORMS=['base','hand','neck','mobile','arm','nav']
 NAMES=dict(base='ベース',hand='ハンド',neck='首振り',mobile='移動ロボット',arm='ロボットアーム',nav='ナビゲーション')
 
@@ -189,15 +195,15 @@ def light_camera(sc,cam_loc=(.62,.5,.3),aim=(0,0,.07),lens=50,fstop=2.8):
     tr=cam.constraints.new('TRACK_TO'); tr.target=AIM; tr.track_axis='TRACK_NEGATIVE_Z'; tr.up_axis='UP_Y'
     return cam,RIG,AIM
 
-def movie(sc,OUT,END):
-    """The scene 動画: the 3D scene's rendered frames (OUT/frames3d/####.png) with captions over them, as text strips
+def movie(sc,OUT,END,frames='frames3d'):
+    """The scene 動画: the 3D scene's rendered frames (OUT/<frames>/####.png) with captions over them, as text strips
     in its video editor. Returns caption(text, sub, f0, f1, big=False)."""
     sc.name='3D'
     mv=bpy.data.scenes.new('動画'); mv.render.fps=FPS; mv.frame_start,mv.frame_end=1,END
     for m_ in sc.timeline_markers: mv.timeline_markers.new(m_.name,frame=m_.frame)
     se=mv.sequence_editor_create()
-    os.makedirs(OUT+'/frames3d',exist_ok=True)
-    st=se.sequences.new_image('3D の絵',OUT+'/frames3d/0001.png',1,1)
+    os.makedirs(f'{OUT}/{frames}',exist_ok=True)
+    st=se.sequences.new_image('3D の絵',f'{OUT}/{frames}/0001.png',1,1)
     for f in range(2,END+1): st.elements.append(f'{f:04d}.png')
     fb=bpy.data.fonts.load(FONT_B); fr=bpy.data.fonts.load(FONT_R); ch=[2]
     def caption(text,sub,f0,f1,big=False):
@@ -218,12 +224,13 @@ def movie(sc,OUT,END):
             if f1<=END: s.keyframe_insert('blend_alpha',frame=f1-6); s.blend_alpha=0; s.keyframe_insert('blend_alpha',frame=f1)
     return mv,caption
 
-def finish(sc,mv,OUT,name,exposure=-.5):
-    """Render settings (3D -> OUT/frames3d/####.png; 動画 -> OUT/<name>.mp4) and save OUT/<name>.blend."""
+def finish(sc,mv,OUT,name,exposure=-.5,frames='frames3d'):
+    """Render settings (3D -> OUT/<frames>/####.png; 動画 -> OUT/<name>.mp4) and save OUT/<name>.blend (<name>_en in English)."""
+    name+=SUF
     for s_ in (sc,mv):
         r=s_.render; r.resolution_x,r.resolution_y=1280,720; r.resolution_percentage=int(os.environ.get('RES','100'))
     sc.render.engine='BLENDER_EEVEE'; sc.view_settings.view_transform='Filmic'; sc.view_settings.look='Medium High Contrast'; sc.view_settings.exposure=exposure
-    sc.render.image_settings.file_format='PNG'; sc.render.filepath=OUT+'/frames3d/'
+    sc.render.image_settings.file_format='PNG'; sc.render.filepath=f'{OUT}/{frames}/'
     e=sc.eevee; e.taa_render_samples=32; e.use_gtao=True; e.use_soft_shadows=True; e.shadow_cube_size='1024'; e.shadow_cascade_size='2048'; e.use_ssr=True
     mv.view_settings.view_transform='Standard'; mv.render.use_sequencer=True
     mr_=mv.render; mr_.image_settings.file_format='FFMPEG'; mr_.ffmpeg.format='MPEG4'; mr_.ffmpeg.codec='H264'; mr_.ffmpeg.constant_rate_factor='HIGH'

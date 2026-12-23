@@ -228,6 +228,24 @@ Blender -b tools/robot-figures/.work/full/smabo_full.blend -S まとめ -a      
 
 先に、紹介の動画と短い動画の 3D の絵を書き出しておきます。どちらも新しく描かず、書き出した絵をつなぐだけです。順番は `make_full.py` の `PIECES` で、Blender ではシーン `まとめ` のストリップを動かして変えられます。
 
+### 英語の動画
+
+`SMABO_LANG=en` を付けると、字幕と 3D の中の言葉（吹き出し・「パチッ」・ノートパソコンの画面）を英語にした動画を、名前の最後に `_en` を付けて作ります。
+
+```bash
+SMABO_LANG=en tools/robot-figures/make_clip.sh phone size face ending vision build llm ros_nav ros_plan
+SMABO_LANG=en Blender -b --factory-startup -P tools/robot-figures/make_intro.py -- tools/robot-figures/.work
+Blender -b tools/robot-figures/.work/intro/smabo_intro_en.blend -S 動画 -a
+```
+
+全体の動画（`make_teaser.py`・`make_extend.py`・`make_full.py`）も、`SMABO_LANG=en` を付けて同じ順に動かします。
+
+- 3D の中に言葉がない動画は、日本語の動画の 3D の絵をそのまま使い、字幕だけを替えます。先に日本語の動画を作っておきます。
+- 言葉が 3D の中にある `llm`・`ros_nav`・`ros_plan` は、英語の 3D の絵（`frames3d_en/`）を書き出します。`build` の「Snap!」は `frames_snap_en/` です。
+- ノートパソコンの画面は、smabo-ros の英語の画面（`intro_screens/screen_nav_en.png`・`screen_plan_en.png`）を使います。
+- 英語の言葉は、各スクリプトの `L('日本語','English')` にあります。
+- `SMABO_LANG=en tools/robot-figures/collect_movies.sh` で、残しておく場所の `en/` に写します。
+
 ### 決まり
 
 - 部品の形は、ガイドの 3D と同じ物を使う（作り直さない）。形を直すときは、`render_guides.py` を直して `make_guides.sh` を動かす。

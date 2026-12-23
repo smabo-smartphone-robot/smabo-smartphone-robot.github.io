@@ -11,8 +11,10 @@ from mathutils import Vector
 MAGICK='/opt/homebrew/bin/magick'
 HERE=os.path.dirname(os.path.abspath(__file__))
 sc=bpy.data.scenes['3D']; OUT=os.path.dirname(bpy.data.filepath); END=sc.frame_end
-SCR=OUT+'/screen'; os.makedirs(SCR,exist_ok=True)
-PAGE=f'{HERE}/intro_screens/screen_nav_ja.png'
+EN=bpy.data.filepath.endswith('_en.blend'); SUF='_en' if EN else ''   # the English movie: smabo-ros's English page and words
+def L(ja,en): return en if EN else ja
+SCR=OUT+'/screen'+SUF; os.makedirs(SCR,exist_ok=True)
+PAGE=f'{HERE}/intro_screens/screen_nav_{L("ja","en")}.png'
 # where the map goes on the page (its display area), and how the desk is laid on it
 X0,Y0,W,H=436,128,742,600
 sc.frame_set(1)
@@ -53,26 +55,27 @@ for k in range(-7,8):
 W3='/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc'; W6='/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc'
 BG='rgb(36,34,30)'; MAP='map_20261219_1642'
 def text(x,y,s,size,col,font=W3): return ['-font',font,'-pointsize',str(size),'-fill',col,'-annotate',f'+{x}+{y}',s]
-page=OUT+'/screen_page.png'
+page=OUT+f'/screen_page{SUF}.png'
+NAV_X=L(199,208); STOP=L('56x34+25+395','58x34+25+390'); ARROW=L('14x16+141+263','14x16+159+260')   # where the English page has them
 subprocess.run([MAGICK,PAGE,
     # the tabs: the SLAM cell (active, underlined) and the Navigation cell swap places, then get their words back
     '(',PAGE,'-crop','144x32+28+138','+repage',')','-geometry','+172+138','-composite',
     '(',PAGE,'-crop','144x32+172+138','+repage',')','-geometry','+28+138','-composite',
     '-fill',BG,'-draw','rectangle 40,143 160,163','-draw','rectangle 184,143 304,163',
-    *text(83,159,'SLAM',13,'rgb(150,148,144)',W6),*text(199,159,'ナビゲーション',13,'rgb(240,140,70)',W6),
+    *text(83,159,'SLAM',13,'rgb(150,148,144)',W6),*text(NAV_X,159,L('ナビゲーション','Navigation'),13,'rgb(240,140,70)',W6),
     # the status line and nav_manager's message
-    '-fill',BG,'-draw','rectangle 52,187 312,208',*text(56,203,f'ナビゲーション: {MAP}',13,'rgb(236,234,230)'),
+    '-fill',BG,'-draw','rectangle 52,187 312,208',*text(56,203,L(f'ナビゲーション: {MAP}',f'Navigation: on {MAP}'),13,'rgb(236,234,230)'),
     '-fill',BG,'-draw','rectangle 24,334 322,354',*text(27,348,f"navigating on '{MAP}' (AMCL)",10.5,'rgb(148,146,142)'),
     # below: the map heading, the map in use (the select, disabled while navigating) and Stop
-    '(',PAGE,'-crop','56x34+25+395','+repage','-write','mpr:stop','+delete',')',
-    '-fill',BG,'-draw','rectangle 22,362 324,640',*text(27,382,'地図',13,'rgb(244,242,238)',W6),
+    '(',PAGE,'-crop',STOP,'+repage','-write','mpr:stop','+delete',')',
+    '-fill',BG,'-draw','rectangle 22,362 324,640',*text(27,382,L('地図','Map'),13,'rgb(244,242,238)',W6),
     '-fill','none','-stroke','rgb(48,46,42)','-strokewidth','1','-draw','roundrectangle 27,394 318,424 6,6','-stroke','none',
     *text(37,413,f'{MAP} · 2026/12/19 16:42:31',11,'rgb(120,118,114)'),
-    '(',PAGE,'-crop','14x16+141+263','+repage',')','-geometry','+296+401','-composite',
+    '(',PAGE,'-crop',ARROW,'+repage',')','-geometry','+296+401','-composite',
     'mpr:stop','-geometry','+25+436','-composite',
     page],check=True)
 PAGE=page
-base=OUT+'/screen_base.png'
+base=OUT+f'/screen_base{SUF}.png'
 subprocess.run([MAGICK,PAGE,'-region',f'{W}x{H}+{X0}+{Y0}','-fill','#1a1b17','-colorize','100','+region',*draw,'(',PAGE,'-crop',f'1280x{760-Y0-H}+0+{Y0+H}','+repage',')','-geometry',f'+0+{Y0+H}','-composite','-crop','1280x760+0+0',base],check=True)   # the map stays inside its display area
 # thick lines: the screen is small in the movie
 # the goal, the path as it is drawn (frames 30-52, as in the 3D), and smabo, each frame

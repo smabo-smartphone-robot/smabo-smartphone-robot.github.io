@@ -8,6 +8,8 @@ to change its captions.
 Render the intro and the clips first (make_intro.sh, make_clip.sh): this only joins their frames.
 """
 import bpy,sys,os
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from intro_common import SUF   # _en: the English pieces, into smabo_full_en.mp4
 W=os.path.abspath(sys.argv[sys.argv.index('--')+1]); OUT=W+'/full'; os.makedirs(OUT,exist_ok=True)
 # (piece, first frame, last frame): None = the whole piece. The intro's parts by its timeline (make_intro.py T)
 PIECES=[('phone',None,None),    # あなたのスマホがロボットに (the intro's own start, the phone going on, is left out)
@@ -23,7 +25,7 @@ PIECES=[('phone',None,None),    # あなたのスマホがロボットに (the i
 for s in list(bpy.data.scenes)[1:]: bpy.data.scenes.remove(s)
 src={}
 for name in dict.fromkeys(p for p,_,_ in PIECES):
-    path={'intro':f'{W}/intro/smabo_intro.blend','teaser':f'{W}/teaser/smabo_teaser.blend'}.get(name,f'{W}/clip_{name}/clip_{name}.blend')
+    path={'intro':f'{W}/intro/smabo_intro{SUF}.blend','teaser':f'{W}/teaser/smabo_teaser{SUF}.blend'}.get(name,f'{W}/clip_{name}/clip_{name}{SUF}.blend')
     with bpy.data.libraries.load(path) as (a,b): b.scenes=['動画']
     sc=b.scenes[0]; sc.name='動画_'+name; src[name]=sc
 M=bpy.data.scenes[0]; M.name='まとめ'
@@ -31,7 +33,7 @@ for o in list(M.objects): bpy.data.objects.remove(o)
 M.render.fps=24; M.render.resolution_x,M.render.resolution_y=1280,720; M.render.resolution_percentage=int(os.environ.get('RES','100'))
 M.view_settings.view_transform='Standard'; M.render.use_sequencer=True
 r=M.render; r.image_settings.file_format='FFMPEG'; r.ffmpeg.format='MPEG4'; r.ffmpeg.codec='H264'; r.ffmpeg.constant_rate_factor='HIGH'
-r.filepath=f'{OUT}/smabo_full.mp4'
+r.filepath=f'{OUT}/smabo_full{SUF}.mp4'
 se=M.sequence_editor_create(); pos=1
 for i,(name,a,b) in enumerate(PIECES):
     sc=src[name]; a=a or sc.frame_start; b=b or sc.frame_end
@@ -39,4 +41,4 @@ for i,(name,a,b) in enumerate(PIECES):
     s.frame_final_start=pos; s.frame_final_end=pos+(b-a+1)
     M.timeline_markers.new(s.name,frame=pos); pos+=b-a+1
 M.frame_start,M.frame_end=1,pos-1
-bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/smabo_full.blend'); print('saved',OUT,'frames',pos-1,f'({(pos-1)/24:.1f} s)')
+bpy.ops.wm.save_as_mainfile(filepath=f'{OUT}/smabo_full{SUF}.blend'); print('saved',OUT,'frames',pos-1,f'({(pos-1)/24:.1f} s)')
