@@ -91,7 +91,7 @@ smabo-mcu/
 - **共通化ポイント**: 首・ハンド・アームを含む全サーボを `servo_group`（`JointGroup` の単一インスタンス）で管理する。 ランダム動作のグループ分けは `RandomMotion` が担い、`JointGroup` 自体はグループを意識しない。
 - **部品をさわる所の分担**: ピンやI2Cを直接さわるのは、ドライバー（`motor_tb6612.py`・`servo_pca9685.py`・`encoder_irq.py`）だけ。 速度制御・停止・軌道・角度の範囲は `dc_motors.py`・`servo_controller.py` が受け持つので、部品が変わっても同じ。
 - **部品を変える**: ドライバーは設定の `dc.driver`・`servos.driver`（関節ごとにも書ける）・`encoder.driver`・`lidar.driver` の名前で選ぶ。`drivers.py` が `motor_<名前>.py` のようなファイルだけを読み込む。ひな形は `*_example.py`。
-- **台車を変える**: 体の速度と車輪の速度の計算（運動学）は、設定の`dc.drive`の名前で`drive_<名前>.py`を選ぶ。今あるのは差動2輪の`drive_diff.py`だけで、ほかの台車はこれを写して足す。左右2輪でない台車は`/wheel_vels`を送れないので、自分で`/odom`を送る。
+- **台車を変える**: 体の速度と車輪の速度の計算（運動学）は、設定の`dc.drive`の名前で`drive_<名前>.py`を選ぶ。今あるのは差動2輪の`drive_diff.py`だけで、ほかの台車はこれを写して足す。横にも動ける台車は`LATERAL = True`と書き、横の速さも受け取る。`LATERAL`のない台車は`/cmd_vel`の横の速さを無視する。左右2輪でない台車は`/wheel_vels`を送れず、このファームウェアには代わりの`/odom`もない。
 - **ドライバーが動かないとき**: 止めるのはその部品だけ。 モーターは片方でも動かなければ両方を止め、速度制御中にエンコーダーが読めなくなったら走るのを止める。
 - **角度を読めるサーボ**: ドライバーに `read()` があれば、`/joint_states` に実際の角度を出し、`/joint_info` のその関節に `reads_position: true` を付ける。サーバーは、指令した角度ではなく測った角度として扱う。
 - **サーバーとの通信の分担**: `WSClient` はWebSocketの接続・再接続・送信キューだけを持ち、 どのトピックをどの形で送るか（ハンドシェイク、notice）は `ServerLink` が持つ。 トピック表はsmabo-protocolから生成した `protocol_gen.py` を使う。

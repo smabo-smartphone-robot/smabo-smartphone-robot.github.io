@@ -8,7 +8,7 @@ description: "smaboでできないこと、避け方、まだ確かめていな�
 **要旨**
 
 - 信頼できるWi-Fiの外では使わない。認証と暗号化がない。
-- 障害物の手前で自動停止するのは、LLMとMCPのツール `move` だけ。
+- 障害物の手前で自動停止するのは、LLMとMCPのツール `move`・`move_sideways`・`turn` だけ。
 - 床の上を走るナビゲーションと、測位（GPS）は、今の版の実機でまだ確かめていない。
 
 </div>
@@ -34,8 +34,8 @@ description: "smaboでできないこと、避け方、まだ確かめていな�
 
 | 制限 | 影響 | くわしい説明 |
 |---|---|---|
-| 障害物の手前で止まるのは、ツール `move` だけ | 人の操作は、障害物があっても止まらない。ナビゲーションはNav2が自分で避ける | [距離センサーと障害物](/architecture/design/robot-info/) |
-| 距離センサーがないときは、`move` も止まらない | 結果で「見ていない」と伝えるだけで、走る | [距離センサーと障害物](/architecture/design/robot-info/) |
+| 障害物の手前で止まるのは、ツール `move`・`move_sideways`・`turn` だけ | 人の操作は、障害物があっても止まらない。ナビゲーションはNav2が自分で避ける | [距離センサーと障害物](/architecture/design/robot-info/) |
+| 距離センサーがないときは、`move`・`move_sideways`・`turn` も止まらない | 結果で「見ていない」と伝えるだけで、走る | [距離センサーと障害物](/architecture/design/robot-info/) |
 | 標準のサーボは、実際の角度を読めない | `/joint_states` は指令した角度。手で動かしたり、引っかかったりしてもわからない | [関節・走行・センサー](/architecture/design/robot-info/) |
 | エンコーダーがない台車は、動いた量を測れない | `/odom` が出ない。`move` と `turn` は時間からの見積もりになる | [LLMとMCP](/architecture/design/llm/) |
 | マイコンは、`/joint_trajectory` の `time_from_start` を「動き始める時刻」として扱う | その時刻に着くのではなく、その時刻から設定の速さで動く。着くのは指定より遅れる | [マイコンの通信](/architecture/design/mcu-protocol/#joint_trajectoryサーボ制御) |

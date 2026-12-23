@@ -53,8 +53,9 @@ MCPサーバーは1つだけです。次のツールは、サーバーが自分�
 | `get_detections` | 画像処理の結果を読む | 同上で、画像処理もオン |
 | `get_location` | GPSの位置を読む | `allow_location` を許可し、GPSの位置が来ている |
 | `move`・`turn` | まっすぐ走る・その場で回る | `allow_motion` を許可し、走行の機能がオン |
+| `move_sideways` | 向きを変えずに横へ動く | 同上で、`/mobile_robot_info` に `max_lateral` がある |
 | `move_servo` | サーボを1つ動かす | `allow_motion` を許可し、サーボの機能がオン |
-| `move_arm`・`set_gripper` | アームの手先を動かす・グリッパーを開閉する | 同上で、アームの形がわかる |
+| `move_arm`・`move_arm_to`・`set_gripper` | アームの手先を、今の位置から・ロボットから見た位置へ動かす。グリッパーを開閉する | 同上で、アームの形がわかる |
 | `stop` | すぐに止める | 動かすツールが使えるとき |
 
 : ツール {#tbl-c58}
@@ -113,8 +114,9 @@ LLMが何を頼んでも、次の決まりはサーバーが守ります（@tbl-
 
 障害物との関係は、ツールによって違います。
 
-- `move` は、LiDARか距離センサーがあれば障害物の手前で止まります（[距離センサーと障害物](/architecture/design/robot-info/#距離センサーと障害物range-sensor_info)）。よけて進むことはしません。
-- `turn`・`move_arm` は障害物を見ません。
+- `move` と `move_sideways` は、LiDARか距離センサーがあれば、進む向きの障害物の手前で止まります（[距離センサーと障害物](/architecture/design/robot-info/#距離センサーと障害物range-sensor_info)）。よけて進むことはしません。
+- `turn` は、体の角が通る円より3 cm外までに何かが見えると止まる。
+- `move_arm`・`move_arm_to` は障害物を見ない。
 - サーバー自体が止まったときは、マイコンのデッドマン（`dc.cmd_timeout`）が走行を止める。
 
 ## ツールに許可すること
@@ -151,6 +153,7 @@ sequenceDiagram
 一覧の `id` は省けます。そのときは、結果の `id` も空です。
 
 - `moves` が `true` のツール（書かなければ `true`）は、体を動かすツールとして扱い、`allow_motion` がオンの間だけ使える。
+- 結果に画像（`image_mime`・`image_data`、base64で2 MBまで）を付けられる。サーバーは、`allow_camera` がオンのときだけLLMとMCPに渡し、オフなら捨てて結果にそう書く。
 - 自分で作るときは、[テンプレート](/architecture/design/external-programs/#例2-llmのツールを足す)を使える。
 - smabo-rosは、Nav2・MoveIt2の動作中に次を登録する。`where_am_i`・`remember_place`・`go_to_place`・`go_to_position`・`move_arm_to_pose`。
 
