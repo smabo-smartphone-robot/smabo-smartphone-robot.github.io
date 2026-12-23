@@ -8,7 +8,7 @@ description: "マイコンが受け取る・送るメッセージと、設定の
 **要旨**
 
 - 指令はWebSocketで受け、設定とモードはRESTで受ける。
-- 受け取るのは走行・サーボ・確認用の4つ。送るのは角度・車輪の速度・距離・今の設定など。
+- 受け取るのは走行・サーボ・止める・確認用の6つ。送るのは角度・オドメトリー・距離・センサーの値・電池・今の設定など。
 - 距離の「反射なし」「何もない」は `null`。
 - 項目・単位・JSONの例は[トピックとメッセージ](/architecture/design/topics/)にあり、ここにはマイコンでの動きを書く。
 
@@ -16,7 +16,7 @@ description: "マイコンが受け取る・送るメッセージと、設定の
 
 @fig-p52に、マイコンがサーバーとやり取りするものを示します。
 
-![マイコンはWebSocketで /cmd_vel・/joint_trajectory・/ping・/server/infoを受け取り、/joint_states・/wheel_vels・/scan・/range・/joint_info・/mobile_robot_info・/sensor_info・/config・/hello・/pong・noticeを送る。設定とモードは、サーバーからRESTで受ける（GET・POST /config、POST /mode、GET /status）。smabo-webからの指令と設定も、サーバーが中継する](/images/design/mcu_io.drawio.svg)
+![マイコンはWebSocketで /cmd_vel・/joint_trajectory・/joint_command・/emergency_stop・/ping・/server/infoを受け取り、/joint_states・/odom・/scan・/range・/sensor_values・/battery_state・/diagnostics・/joint_info・/mobile_robot_info・/sensor_info・/config・/hello・/pong・noticeを送る。設定とモードは、サーバーからRESTで受ける（GET・POST /config、POST /mode、GET /status）。smabo-webからの指令と設定も、サーバーが中継する](/images/design/mcu_io.drawio.svg)
 
 : マイコンがやり取りするもの {#fig-p52}
 
@@ -38,7 +38,7 @@ description: "マイコンが受け取る・送るメッセージと、設定の
 > サーバーが中継したものです（物理的な接続先は常にサーバー）。
 >
 > マイコンが送る `/joint_info`・`/mobile_robot_info`・`/sensor_info` のサーバーでの扱いは、[ロボットの機器](/architecture/design/routing/#ロボットの機器)にあります。
-> トピック名は、送るときも受け取るときも同じです（マイコンが送る `/wheel_vels` は、smabo-web にも `/wheel_vels` で届く）。
+> トピック名は、送るときも受け取るときも同じです（マイコンが送る `/odom` は、smabo-web にも `/odom` で届く）。
 
 ## サーバー → マイコン（受信）
 
@@ -64,6 +64,22 @@ description: "マイコンが受け取る・送るメッセージと、設定の
 > - `behavior` が `"random"` の場合でも手動コマンドは受け付けます（次のランダム発火で上書きされる）
 > - 最後の点の角度を `last_angle` としてすぐ保存し、電源を切っても次の起動でその角度に戻る
 
+### `/joint_command`（速さで動かすサーボ）
+
+項目と例： [`/joint_command`](/architecture/design/topics/#joint_command)
+
+> - `"mode": "velocity"` の関節（360°サーボ）だけが受ける。ほかの名前は無視される
+> - パルスの範囲の真ん中が停止、両端がどちら向きにも最大の速さ（`max_speed`）
+> - 0.5秒指令が届かないと止まる（車輪と同じ決まり）
+
+### `/emergency_stop`（止める）
+
+項目と例： [`/emergency_stop`](/architecture/design/topics/#emergency_stop)
+
+> - `true` で車輪を止め、サーボをその場で止め、速さで動かすサーボも止める
+> - `false` が来るまで、`/cmd_vel`・`/joint_trajectory`・`/joint_command` を受けない
+> - 止めたときと解除したときは、noticeでsmabo-webに知らせる。ソフトウェアの停止で、安全機能ではない
+
 ### `/ping`（疎通確認）
 
 項目と例： [`/ping`](/architecture/design/topics/#ping)
@@ -82,7 +98,7 @@ description: "マイコンが受け取る・送るメッセージと、設定の
 `/hello`、`/joint_info`・`/mobile_robot_info`・`/sensor_info`、`/config` の順に送ります。
 
 ```json
-{"op": "advertise", "topic": "/wheel_vels", "type": "smabo_interfaces/msg/WheelVels"}
+{"op": "advertise", "topic": "/odom", "type": "nav_msgs/msg/Odometry"}
 {"op": "subscribe", "topic": "/cmd_vel", "type": "geometry_msgs/msg/Twist"}
 ```
 
@@ -90,16 +106,17 @@ description: "マイコンが受け取る・送るメッセージと、設定の
 
 項目と例： [`/joint_states`](/architecture/design/topics/#joint_states)
 
-> `position` の単位は **ラジアン**（ROS 標準）。デフォルト **20 Hz** で送信。
+> `position` の単位は **ラジアン**（ROS 標準）。サーボはデフォルト **20 Hz** で送信。
 > `servos.joint_states_rate` で変更可（`0` で無効）。`modes.servos = true` のときのみ送信。
+> 車輪（`<車輪の名前>_wheel_joint`）は、`/odom` と同じ周期で、角度と速さ（rad/s）を別の `/joint_states` で送ります。
 
-### `/wheel_vels` — `smabo_interfaces/WheelVels`
+### `/odom` — `nav_msgs/Odometry`
 
-項目と例： [`/wheel_vels`](/architecture/design/topics/#wheel_vels)
+項目と例： [`/odom`](/architecture/design/topics/#odom)
 
-> サーバーが積分して `/odom` を配信し、`/wheel_vels` 自体も smabo-web へ送ります。
+> エンコーダーで測った車輪の速さから体の速度を出し、マイコンが積分して送ります（`odom.py`）。サーバーはそのまま配ります。
 > デフォルト **20 Hz** で送信（`encoder.publish_rate`）。`encoder_drive` モードが無効のときは送信しません。
-> `nav_msgs/Odometry` 形式・covariance（`encoder.covariance.*` 由来）の生成はサーバー側で行います。
+> covariance と frame 名は、設定の `encoder.covariance.*`・`encoder.odom_frame`・`encoder.base_frame` から付けます。
 
 ### `/scan` — `sensor_msgs/LaserScan`
 
@@ -116,6 +133,26 @@ description: "マイコンが受け取る・送るメッセージと、設定の
 
 > 設定の `sensors` にあるセンサーごとに、`rate`（既定 10 Hz）で送ります。`header.frame_id` は設定に書いた名前です。
 > 範囲内に何もないときは `range` が `null` に、当たっているときは 0 になります。センサーが答えないときは送りません。
+
+### `/sensor_values` — `smabo_interfaces/SensorValues`
+
+項目と例： [`/sensor_values`](/architecture/design/topics/#sensor_values)
+
+> 距離でない値を返すセンサーのドライバー（`UNITS` を持つもの）の値を、`rate` ごとに送ります。
+> 値の名前は `<センサーの名前>/<値の名前>`、`device` はマイコンのホスト名です。
+
+### `/battery_state` — `sensor_msgs/BatteryState`
+
+項目と例： [`/battery_state`](/architecture/design/topics/#battery_state)
+
+> 設定の `batteries` にある電池ごとに、既定0.2 Hzで送ります。`location` は設定に書いた名前です。
+> 残り（`percentage`）は `full` と `empty` の電圧から出します。既定は空で、何も送りません。
+
+### `/diagnostics` — `diagnostic_msgs/DiagnosticArray`
+
+項目と例： [`/diagnostics`](/architecture/design/topics/#diagnostics)
+
+> 部品（ドライバー）が読めなくなったときにレベル2で、また読めるようになったときにレベル0で送ります。
 
 ### `/joint_info`・`/mobile_robot_info`・`/sensor_info`
 

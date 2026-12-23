@@ -79,7 +79,7 @@ import websockets
 
 # 見つからないときは、環境変数 SMABO_SERVER を ws://<スマホの IP アドレス>:9090 にする
 SERVER = os.environ.get("SMABO_SERVER", "ws://smabo-app.local:9090")
-PROTOCOL = 7  # smabo-protocol の番号
+PROTOCOL = 8  # smabo-protocol の番号
 RETRY_S = 3  # 切れたら、この秒数だけ待ってつなぎ直す
 
 

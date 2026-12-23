@@ -28,7 +28,7 @@ description: "必要な構成：smabo-app + smabo-mcu"
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["速度指令"]},{"from":"app","to":"mcu","transport":"ws","lines":["速度指令"]},{"from":"mcu","to":"app","transport":"ws","lines":["ホイール速度"]},{"from":"app","to":"web","transport":"ws","lines":["オドメトリ"]},{"from":"web","to":"mcu","transport":"rest","lines":["マイコンの設定変更"]}]' data-active="web,app,mcu"
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["速度指令"]},{"from":"app","to":"mcu","transport":"ws","lines":["速度指令"]},{"from":"mcu","to":"app","transport":"ws","lines":["オドメトリ","ホイール速度"]},{"from":"app","to":"web","transport":"ws","lines":["オドメトリ"]},{"from":"web","to":"mcu","transport":"rest","lines":["マイコンの設定変更"]}]' data-active="web,app,mcu"
        aria-label="smabo システム構成図（smabo-web・smabo-app・smabo-mcu をハイライト）"></svg>
 </div>
 

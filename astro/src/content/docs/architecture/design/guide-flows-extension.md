@@ -20,9 +20,9 @@ sequenceDiagram
     participant ros as smabo-ros
 
     parセンサーの値
-        esp-&gt;&gt;srv: /wheel_vels・/scan・/joint_states
+        esp-&gt;&gt;srv: /odom・/scan・/joint_states
         app-&gt;&gt;srv: /imu/data・/gps/fixなど
-        srv-&gt;&gt;hb: 配信（/odomはサーバーが計算）
+        srv-&gt;&gt;hb: 配信
         Note over hb: 時刻をROSの時刻に直す
         hb-&gt;&gt;ros: ROS 2の同じ名前のトピックにpublish
     and指令
@@ -64,7 +64,7 @@ sequenceDiagram
     esp-&gt;&gt;srv: /config（変わったことの知らせ）
     srv-&gt;&gt;web: /config・/mobile_robot_info
     loop動いている間
-        esp-&gt;&gt;srv: /scan・/wheel_vels
+        esp-&gt;&gt;srv: /scan・/odom
     end
 </pre>
 
@@ -112,7 +112,7 @@ sequenceDiagram
         user-&gt;&gt;web: コントローラーで走らせる
         web-&gt;&gt;srv: /cmd_vel
         srv-&gt;&gt;esp: /cmd_vel
-        esp-&gt;&gt;srv: /scan・/wheel_vels
+        esp-&gt;&gt;srv: /scan・/odom
         srv-&gt;&gt;nm: /scan・/odom（server_bridge経由でCartographerへ）
         nm-&gt;&gt;ui: /map（Cartographerが作る地図）
     end
@@ -150,7 +150,7 @@ sequenceDiagram
     user-&gt;&gt;ui: 「Nav2のゴール」で位置と向きを指定
     ui-&gt;&gt;nav: アクション /navigate_to_pose
     loop着くまで
-        esp-&gt;&gt;srv: /scan・/wheel_vels
+        esp-&gt;&gt;srv: /scan・/odom
         srv-&gt;&gt;nav: /scan・/odom（server_bridge経由）
         Note over nav: 自己位置をもとに経路を計算し、障害物をよける
         nav-&gt;&gt;srv: /cmd_vel（server_bridge経由）

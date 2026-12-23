@@ -97,20 +97,21 @@ description: "smaboの作りで、いくつかの案の中からなぜその方�
   - 独自：`/joint_info`・`/mobile_robot_info`・`/sensor_info` の中身。
 - **詳しく**: [関節・走行・センサー](/architecture/design/robot-info/)。
 
-### 走った量の計算と、障害物の判断はサーバーで行う
+### 走った量は機器で計算し、障害物の判断はサーバーで行う
 
 この判断の中身は、次のとおりです。
 
-- **決めたこと**: 機器は車輪の速さと距離の値を送るだけにし、オドメトリーの計算と、障害物の手前で止める判断はサーバーが行う。障害物の判断は、センサーの種類を見ない。
-- **ほかの案**: 機器ごとに計算する。センサーの種類ごとに処理を書く。
+- **決めたこと**: オドメトリーは、エンコーダーを読む機器（smabo-mcu）が積分して `/odom` を送る。サーバーは計算しない。障害物の手前で止める判断はサーバーが行い、センサーの種類を見ない。
+- **ほかの案**: オドメトリーもサーバーで計算する（2026-12-23まではこの形）。センサーの種類ごとに処理を書く。
 - **理由**:
-  - 機器が変わっても、計算と判断は変わらない。
+  - 機器とサーバーの間はWi-Fiで、切れてつなぎ直す間の車輪のデータは届かない。機器で積分すれば、つなぎ直したあとも位置が続く。
+  - 左右2輪でない台車も機器が積分するので、計算の場所が1つになる。
   - 使う人が、`/range` を送るだけで、センサーを足せる。
 - **根拠**:
-  - 例：車輪の値からPCの側でオドメトリーを計算する形は、ros2_controlの `diff_drive_controller`（[説明](https://control.ros.org/jazzy/doc/ros2_controllers/diff_drive_controller/doc/userdoc.html)）と同じ。
-  - 例：これは、Husarion（[rosbot_hardware_interfaces](https://index.ros.org/p/rosbot_hardware_interfaces/)）やClearpath（[clearpath_control](https://docs.ros.org/en/jazzy/p/clearpath_control/)）のロボットが使っている。
+  - 例：マイコンのファームウェアでオドメトリーを計算して送り、IMUとの融合はPCのrobot_localizationで行う形は、linorobot2（[説明](https://linorobot.github.io/linorobot2/odometry)）と同じ。
+  - 例：車輪の値からPCの側で計算する形（ros2_controlの `diff_drive_controller`、[説明](https://control.ros.org/jazzy/doc/ros2_controllers/diff_drive_controller/doc/userdoc.html)）は、PCと車輪の間がUSBなどの途切れない線のときの形。
   - 独自：障害物の判断で、センサーの種類を見ないこと。
-- **詳しく**: [走った量の計算](/architecture/design/app/#走った量の計算オドメトリー)・[距離センサーと障害物](/architecture/design/robot-info/#距離センサーと障害物range-sensor_info)。
+- **詳しく**: [走った量の計算](/architecture/design/algorithms/#走った量の計算オドメトリー)・[距離センサーと障害物](/architecture/design/robot-info/#距離センサーと障害物range-sensor_info)。
 
 ## メッセージ
 

@@ -20,7 +20,7 @@ description: "マイコンで動くプログラム（smabo-mcu）の、ファイ
 - **動かす機器**: サーボ（PCA9685）・DCモーター（TB6612FNG）・エンコーダー・LiDAR（LD06 / LD19）
 - **つなぐ先**: `ws://<server-host>:<port>`（既定 `smabo-app.local:9090`）
 - **受け取るもの**: 制御指令（smabo-web → サーバー経由）
-- **送るもの**: ホイール速度・関節角・LiDAR
+- **送るもの**: オドメトリー・関節角（サーボと車輪）・LiDAR・距離やほかのセンサーの値・電池・部品の問題
 - **設定とモード**: マイコン自身のREST API（`:80`）で受ける
 
 ## モジュール
@@ -30,6 +30,7 @@ smabo-mcu/
 ├── main.py              # 起動エントリー・asyncio イベントループ
 ├── config.py            # 永続設定（RAM + config.json）・DEFAULTS
 ├── config_rules.py      # 設定の決まり（再起動が要る変更か・Wi-Fi のパスワードを返さない）
+├── config_schema.py     # 部品ごとに設定できる項目（ドライバーの SETTINGS → GET /config/schema）
 ├── board.py             # ボードの違いの窓口。sys.platform で board_<名前>.py を選ぶ
 ├── board_esp32.py       # マイコンの既定のピン（I2C・モーター・エンコーダー・LiDAR）と Wi-Fi の電波の設定
 ├── board_example.py     # ほかのマイコンのボードのひな形（board_<sys.platform>.py にコピーして使う。今対応しているのはマイコンだけ）
@@ -41,6 +42,7 @@ smabo-mcu/
 ├── robot_info.py        # 設定 → 関節・走行・距離センサーの共通の情報（/joint_info など）
 ├── protocol_gen.py      # トピック表とプロトコル番号（smabo-protocol の gen.py が生成。手で編集しない）
 ├── http_server.py       # 設定とモードの REST API（GET/POST /config、POST /mode、GET /status）
+├── origin.py            # 設定を変えてよいページの決まり（smabo-app の origin.dart と同じ）
 ├── robot.py             # オーケストレーター（サブシステムとモードの管理・受信の振り分け）
 ├── tasks.py             # 名前付きの asyncio のタスク（起動・名前での停止）
 ├── servo_controller.py  # JointGroup（全サーボ共通。軌道・速さの上限・角度の範囲）
@@ -53,9 +55,12 @@ smabo-mcu/
 ├── drive_diff.py        # 差動 2 輪の運動学（体の速度 ↔ 左右の車輪の速度）。今対応している台車はこれだけ。ほかの台車のひな形も兼ねる
 ├── motor_tb6612.py      # モーターのドライバー: デューティー → TB6612FNG のピン
 ├── encoder_irq.py       # エンコーダーのドライバー: GPIO 割り込みによるカウント
-├── wheel_publisher.py   # エンコーダー → ホイール速度（/wheel_vels）送信と速度制御への入力
+├── wheel_publisher.py   # エンコーダー → /odom と車輪の /joint_states の送信と速度制御への入力
+├── odom.py              # 体の速度を積分した /odom（どの台車も。smabo-sim に同じ写し）
 ├── lidar_ld06.py        # LD06 / LD19（LD06 形式・YDLIDAR 形式）→ /scan
-├── sensors.py           # 自分で足した距離センサー → /range
+├── sensors.py           # 自分で足したセンサー → /range（距離）・/sensor_values（ほかの値）
+├── batteries.py         # 設定の batteries の電池 → /battery_state
+├── battery_adc.py       # 電池のドライバー: 分圧した電圧を ADC で読む（ほかの電池のひな形も兼ねる）
 ├── sensor_example.py    # 距離センサーのドライバーのひな形（sensor_<名前>.py にコピーして使う）
 ├── motor_example.py     # モーターのドライバーのひな形（servo_・encoder_・lidar_example.py も同じ）
 ├── fastpath.py          # 重いバイト処理の native（viper）版（LiDAR パケット処理・WebSocket のマスク）
@@ -91,12 +96,12 @@ smabo-mcu/
 - **共通化ポイント**: 首・ハンド・アームを含む全サーボを `servo_group`（`JointGroup` の単一インスタンス）で管理する。 ランダム動作のグループ分けは `RandomMotion` が担い、`JointGroup` 自体はグループを意識しない。
 - **部品をさわる所の分担**: ピンやI2Cを直接さわるのは、ドライバー（`motor_tb6612.py`・`servo_pca9685.py`・`encoder_irq.py`）だけ。 速度制御・停止・軌道・角度の範囲は `dc_motors.py`・`servo_controller.py` が受け持つので、部品が変わっても同じ。
 - **部品を変える**: ドライバーは設定の `dc.driver`・`servos.driver`（関節ごとにも書ける）・`encoder.driver`・`lidar.driver` の名前で選ぶ。`drivers.py` が `motor_<名前>.py` のようなファイルだけを読み込む。ひな形は `*_example.py`。
-- **台車を変える**: 体の速度と車輪の速度の計算（運動学）は、設定の`dc.drive`の名前で`drive_<名前>.py`を選ぶ。今あるのは差動2輪の`drive_diff.py`だけで、ほかの台車はこれを写して足す。横にも動ける台車は`LATERAL = True`と書き、横の速さも受け取る。`LATERAL`のない台車は`/cmd_vel`の横の速さを無視する。左右2輪でない台車は`/wheel_vels`を送れず、このファームウェアには代わりの`/odom`もない。
+- **台車を変える**: 体の速度と車輪の速度の計算（運動学）は、設定の`dc.drive`の名前で`drive_<名前>.py`を選ぶ。今あるのは差動2輪の`drive_diff.py`だけで、ほかの台車はこれを写して足す。横にも動ける台車は`LATERAL = True`と書き、横の速さも受け取る。`LATERAL`のない台車は`/cmd_vel`の横の速さを無視する。左右2輪でない台車も、エンコーダーを車輪ごとに書けば、`body()`で体の速度を出して`/odom`を送る。車輪は`/joint_states`に`<名前>_wheel_joint`で送る。
 - **ドライバーが動かないとき**: 止めるのはその部品だけ。 モーターは片方でも動かなければ両方を止め、速度制御中にエンコーダーが読めなくなったら走るのを止める。
 - **角度を読めるサーボ**: ドライバーに `read()` があれば、`/joint_states` に実際の角度を出し、`/joint_info` のその関節に `reads_position: true` を付ける。サーバーは、指令した角度ではなく測った角度として扱う。
 - **サーバーとの通信の分担**: `WSClient` はWebSocketの接続・再接続・送信キューだけを持ち、 どのトピックをどの形で送るか（ハンドシェイク、notice）は `ServerLink` が持つ。 トピック表はsmabo-protocolから生成した `protocol_gen.py` を使う。
 - **共通の情報**: 関節・走行・距離センサーの情報は、設定から `robot_info.py` が共通の形（rad・m・秒）で作る。サーバーやほかのプログラムは、マイコンの設定の形を知らない。
-- **オドメトリーの分担**: マイコンはエンコーダーから算出したホイール速度（`/wheel_vels`）を送るだけ。x/y/θ への積分と `nav_msgs/Odometry` の生成はサーバー（smabo-app）側で行う（IMU/GPSと融合できるようにするため）。
+- **オドメトリーの分担**: マイコンがエンコーダーから体の速度を出し、x/y/θ に積分して `nav_msgs/Odometry`（`/odom`）を送る（`odom.py`）。Wi-Fiが切れてつなぎ直しても、位置が続く。車輪の角度と速さも `/joint_states` で送る（ROS 2のjoint_state_broadcasterと同じ形）。smabo-webの車輪の表示と、smabo-rosの `odom_source:=ros` が使う。IMUやGPSとの融合は、`/odom` を受け取る側（例：robot_localization）で行う。
 - **サーバーの名前を探す**: サーバーの名前（`smabo-app.local`）は別スレッドで探す。 スマホが見つからないときは1回に約12秒かかりますが、その間もREST APIなどほかのタスクは止まらない。
 
 ## 動いているタスク
@@ -117,9 +122,10 @@ smabo-mcu/
 | `random_<name>` | `RandomMotion.run_group(name)` | グループ単位のランダムタイマー（グループ数分起動） | `modes.servos = true` |
 | `joint_states` | `Robot._joint_states_task()` | `/joint_states` 送信（MoveIt2連携用） | `modes.servos = true` |
 | `drive_wd` | `WheelDrive.watchdog_task()` | cmd_velデッドマン監視（100 ms周期） | `dc_drive` or `encoder_drive` |
-| `odom` | `WheelPublisher.run()` | エンコーダー読み取り・速度制御への入力・`/wheel_vels` 送信 | `modes.encoder_drive = true` |
+| `odom` | `WheelPublisher.run()` | エンコーダー読み取り・速度制御への入力・積分した `/odom` と車輪の `/joint_states` の送信 | `modes.encoder_drive = true` |
 | `scan` | `Ld06.run()` | LiDARのUART読み取り・1回転ごとの `/scan` 送信 | `modes.lidar = true` |
-| `range_<name>` | `RangeSensor.run()` | 距離センサーの読み取りと `/range` 送信（センサーの数だけ） | 設定の `sensors` にあり、`enabled` が `false` でない |
+| `range_<name>` | `RangeSensor.run()` | センサーの読み取りと `/range`（距離）か `/sensor_values`（ほかの値）の送信（センサーの数だけ） | 設定の `sensors` にあり、`enabled` が `false` でない |
+| `battery_<name>` | `Battery.run()` | 電池の電圧の読み取りと `/battery_state` 送信（既定0.2 Hz、電池の数だけ） | 設定の `batteries` にあり、`enabled` が `false` でない |
 
 : 動いているタスク {#tbl-m93}
 

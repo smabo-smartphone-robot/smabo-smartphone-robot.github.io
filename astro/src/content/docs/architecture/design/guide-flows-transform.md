@@ -417,9 +417,9 @@ sequenceDiagram
     srv-&gt;&gt;esp: /cmd_vel
     loop 1秒に20回（既定）
         Note over esp: エンコーダーで車輪の速さを測り、目標の速さに合わせる
-        esp-&gt;&gt;srv: /wheel_vels（左右の車輪の速さ）
-        Note over srv: 積分して自己位置を計算
-        srv-&gt;&gt;web: /odom・/wheel_vels
+        Note over esp: 積分して自己位置を計算
+        esp-&gt;&gt;srv: /odom・/joint_states（自己位置と車輪の速さ）
+        srv-&gt;&gt;web: /odom・/joint_states
         Note over web: 「位置」と「走行の軌跡」に表示
     end
 </pre>

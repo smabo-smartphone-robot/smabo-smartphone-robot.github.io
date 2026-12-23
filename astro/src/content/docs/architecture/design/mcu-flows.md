@@ -73,7 +73,7 @@ sequenceDiagram
         WSClient-&gt;&gt;Srv: TCP connect → HTTP GET / (Upgrade: websocket)
         Srv--&gt;&gt;WSClient: HTTP 101 Switching Protocols
         WSClient-&gt;&gt;BL: on_connect()
-        BL-&gt;&gt;Srv: advertise（/wheel_vels …）・subscribe（/cmd_vel …）
+        BL-&gt;&gt;Srv: advertise（/odom …）・subscribe（/cmd_vel …）
         BL-&gt;&gt;Srv: publish /hello・/joint_info・/mobile_robot_info・/sensor_info・/config
         Srv--&gt;&gt;BL: /server/info（プロトコル番号が違えばnoticeでsmabo-webに警告）
         Note over WSClient,Srv: 以降RFC 6455フレームで双方向通信（client→serverフレームはマスク必須）
@@ -123,9 +123,9 @@ sequenceDiagram
 
 > 車輪の速さからdutyへの直し方と、速度制御の1ステップは、[計算のしかた](/architecture/design/algorithms/#車輪の速さとduty)にあります。
 
-### ホイール速度送信ループ（/wheel_vels）と車輪の速度制御
+### 車輪の状態を送るループと車輪の速度制御
 
-マイコンはエンコーダーのホイール速度を送るだけで、x/y/θ への積分はサーバー（smabo-app）が行います。
+マイコンは、エンコーダーで測った車輪の速さをx/y/θに積分して `/odom` を送り、車輪の角度と速さを `/joint_states` で送ります。
 同じ実測値で、`encoder_drive` のときは車輪の速度制御（PI）も回します（@fig-e81）。
 
 <pre class="mermaid">
@@ -142,28 +142,29 @@ sequenceDiagram
         WheelPublisher-&gt;&gt;WheelPublisher: count → 距離 → 速度 (m/s)、実dtを計測
         WheelPublisher-&gt;&gt;WheelDrive: update_speed(v_l, v_r, dt)
         WheelDrive-&gt;&gt;WheelDrive: 車輪ごとにPI制御でdutyを決める
-        WheelPublisher-&gt;&gt;Robot: publish("/wheel_vels", {left, right, dt})
-        Robot-&gt;&gt;Brain: {"op":"publish","topic":"/wheel_vels","msg":{...}}
-        Brain-&gt;&gt;Brain: 積分 → /odomを生成・配信（/wheel_velsもwebへ）
+        WheelPublisher-&gt;&gt;WheelPublisher: 体の速度を積分 → x・y・θ（odom.py）
+        WheelPublisher-&gt;&gt;Robot: publish("/odom", {...})・publish("/joint_states", {name, position, velocity})
+        Robot-&gt;&gt;Brain: {"op":"publish","topic":"/odom","msg":{...}} と /joint_states
+        Brain-&gt;&gt;Brain: どちらもそのまま配信
     end
 </pre>
 
-: ホイール速度を送るループ {#fig-e81}
+: 車輪の状態を送るループ {#fig-e81}
 
 車輪の速度制御（`encoder_drive` かつ `dc.speed_control`）は、フィードフォワード付きのPI制御です（[計算のしかた](/architecture/design/algorithms/#車輪の速度制御pi制御)）。
 
 @fig-j55に、車輪の速度制御を示します。
 
-![/cmd_velから目標の車輪速度を求め、PI制御でモーターを回す。エンコーダーで測った速度にtrimを掛けてPI制御に戻し、測った速度は /wheel_velsとしてサーバーへも送る](/images/design/wheel_control.drawio.svg)
+![/cmd_velから目標の車輪速度を求め、PI制御でモーターを回す。エンコーダーで測った速度にtrimを掛けてPI制御に戻し、測った速度は積分して /odomとしてサーバーへも送る](/images/design/wheel_control.drawio.svg)
 
 : 車輪の速度制御 {#fig-j55}
 
 ### ナビゲーション連携（Nav2 + cmd_vel / odom）
 
-マイコンのホイール速度（`/wheel_vels`）とLiDAR（`/scan`）は、次の順でsmabo-rosに届きます。
+マイコンのオドメトリー（`/odom`）とLiDAR（`/scan`）は、次の順でsmabo-rosに届きます。
 
-1. マイコンが `/wheel_vels` と `/scan` を送る。
-2. サーバー（smabo-app）が `/wheel_vels` を積分して `nav_msgs/Odometry`（`/odom`）を作る。covarianceとframe名は、マイコンの `/mobile_robot_info` から付ける。
+1. マイコンが、自分で積分した `nav_msgs/Odometry`（`/odom`）と `/scan` を送る。covarianceとframe名は、設定の `encoder` から付ける。
+2. サーバー（smabo-app）は、それをそのまま配る。
 3. `server_bridge` がsmabo-rosに渡す。
 4. smabo-rosの `odom_node` が `/odom` の時刻をROSの時刻に付け直し、`/odom` と `odom → base_link` のtfを出す。
 
@@ -179,7 +180,7 @@ sequenceDiagram
     Note over ROS: Nav2がパス計画・速度計算
 
     loop Nav2制御ループ
-        マイコン-&gt;&gt;ROS: publish /wheel_vels {left,right,dt}・/scan（サーバー経由。/odomはサーバーが積分）
+        マイコン-&gt;&gt;ROS: publish /odom（マイコンが積分）・/scan（サーバー経由）
         ROS-&gt;&gt;ROS: odom_nodeが /odomの時刻をROSの時刻に → /odom・tf（odom → base_link）
         Note over ROS: /odom・/scanで自己位置を更新（AMCL / SLAM）
         ROS-&gt;&gt;マイコン: /cmd_vel（Nav2の速度指令）

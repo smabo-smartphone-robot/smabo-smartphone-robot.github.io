@@ -33,10 +33,11 @@ description: "スマホのアプリと、その中で動くサーバー（smabo_
 | ロボットの機器をまとめる（`/joint_info` など） | `robot.dart` |
 | 操縦する画面と操作権 | `operators.dart`・`control.dart` |
 | 音声と文字をLLMにつなぐ | `conversation.dart` |
-| オドメトリー | `odometry.dart` |
 | 関節の一覧・移動ロボットの情報・アームの形の読み取りと確認 | `joints.dart`・`mobile_robot.dart`・`arm.dart` |
 | 部品の接続状態（`get_status` 用） | `parts.dart` |
 | 距離センサーの位置（`/sensor_info`）と、進む先の障害物 | `obstacles.dart` |
+| センサーの値・電池・部品の問題の最新（`/sensor_values`・`/battery_state`・`/diagnostics`。`get_status` 用） | `readings.dart` |
+| 止める仕組み（`/emergency_stop`。止めている間は動かす指令を配らない） | `emergency_stop.dart` |
 | LLMの会話・ツール・MCPサーバー・設定 | `llm/`（[LLMとMCP](/architecture/design/llm/#しくみ)） |
 | 設定の中継（`/devices/…`）とsmabo-webの配信 | `gateway.dart` |
 | mDNS（`smabo-app.local`） | `mdns.dart` |
@@ -75,7 +76,7 @@ smabo-appは、顔の画面を前に出したまま使います。
 |---|---|---|
 | 画面 | 顔、設定、顔の設定、アプリの中のsmabo-web。顔の上に接続と声の帯、下にセンサーのオン・オフの帯を重ね、しばらく触らなければ隠す | `ui/face/`・`ui/settings/`・`ui/web/`・`ui/home_pager.dart`・`ui/widgets/` |
 | 状態 | サービスと接続をつなぎ、変わったら画面に知らせる。表情の選択と編集、スマホの設定（REST） | `state/app_state.dart`・`app_state_expressions.dart`・`app_state_config.dart` |
-| サービス | サーバーを動かす、IMU・GPS、音声認識、読み上げ、画像処理、カメラの映像、設定API（`:8081`） | `services/server_service.dart`・`sensor_service.dart`・`speech_service.dart`・`tts_service.dart`・`vision_service.dart`・`webrtc_service.dart`・`config_server.dart` |
+| サービス | サーバーを動かす、IMU・GPS、音声認識、読み上げ、画像処理、カメラの映像、スマホの電池、設定API（`:8081`） | `services/server_service.dart`・`sensor_service.dart`・`speech_service.dart`・`tts_service.dart`・`vision_service.dart`・`webrtc_service.dart`・`battery_service.dart`・`config_server.dart` |
 | 通信 | サーバーへのWebSocket（切れたらつなぎ直す）、ROSと同じ形のJSONを作る・読む、結果の返る指令 | `core/connection/`・`core/wire/ws_client.dart`・`ros_compat.dart`・`commands.dart` |
 | データの形と計算 | アプリの設定、目の形と表情、スマホの設定のJSON、画像処理の設定と判断（OpenCVを使わない部分）、画面の言葉 | `core/models/`・`core/vision/`・`core/i18n/` |
 
@@ -83,6 +84,8 @@ smabo-appは、顔の画面を前に出したまま使います。
 
 - ROSのメッセージの形を知るのは `ros_compat.dart` だけ。アプリはROSを動かさず、ROSと同じ形のJSONを送り受けする。
 - サービスは画面のことを知らない。`AppState` が、サービスと画面の両方をつなぐ。
+- スマホの電池は、`/battery_state`（`location` は `phone`）で1分ごとと、充電の状態が変わったときに送る（`battery_plus`）。
+- スマホのカメラは、`/cameras` で `phone` として知らせる（画角は画像処理の設定から）。`/camera/snapshot` は、`camera` が空か `phone` のものにだけ答える。
 - 画面の言葉は英語の文をそのまま鍵にし、日本語は `core/i18n/ja.dart` にある。`test/i18n_test.dart` が、`lib/` のすべての言葉に日本語があるかを確かめる。
 
 ## スマホのIMUの向き
@@ -92,13 +95,12 @@ smabo-appは、顔の画面を前に出したまま使います。
 
 向き（`orientation`）は、ジャイロと加速度を混ぜる相補フィルターで求めます（[計算のしかた](/architecture/design/algorithms/#スマホのimuの向き相補フィルター)）。
 
-## 走った量の計算（オドメトリー）
+## 走った量（オドメトリー）
 
-`/mobile_robot_info` で動いた量を測れると知らせた機器の `/wheel_vels`（左右の車輪の速さと、測った時間）を使います。
-サーバーの `odometry.dart` が、差動二輪の運動学で位置と向きを足していきます（[計算のしかた](/architecture/design/algorithms/#走った量の計算オドメトリー)）。
+サーバーはオドメトリーを計算しません。走らせる機器（smabo-mcu）が積分した `/odom` を配り、LLMのツールの走った距離にも使います（[計算のしかた](/architecture/design/algorithms/#走った量の計算オドメトリー)）。
 
-- 機器が自分の `/odom` を送っているときは、サーバーは計算しません。
-- スマホの設定でオドメトリーを切ると、`/odom` は送らない。LLMのツールが走った距離を知るための計算は続ける。
+- `/joint_states` の車輪（`/mobile_robot_info` の `wheel_joints`）は配るだけで、`get_status` でどの車輪が回ったかを伝えるのに使う。
+- スマホの設定で外部へ送らないことにした `/odom` は、smabo-webにだけ配る。
 
 ## アームの手先を動かす計算
 

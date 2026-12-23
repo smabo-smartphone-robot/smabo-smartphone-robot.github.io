@@ -28,7 +28,7 @@ Specifically, you will:
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["Velocity command"]},{"from":"app","to":"mcu","transport":"ws","lines":["Velocity command"]},{"from":"mcu","to":"app","transport":"ws","lines":["Wheel speed"]},{"from":"app","to":"web","transport":"ws","lines":["Odometry"]},{"from":"web","to":"mcu","transport":"rest","lines":["smabo-mcu config"]}]' data-active="web,app,mcu"
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["Velocity command"]},{"from":"app","to":"mcu","transport":"ws","lines":["Velocity command"]},{"from":"mcu","to":"app","transport":"ws","lines":["Odometry","Wheel speed"]},{"from":"app","to":"web","transport":"ws","lines":["Odometry"]},{"from":"web","to":"mcu","transport":"rest","lines":["smabo-mcu config"]}]' data-active="web,app,mcu"
        aria-label="smabo system diagram (smabo-web, smabo-app and smabo-mcu highlighted)"></svg>
 </div>
 

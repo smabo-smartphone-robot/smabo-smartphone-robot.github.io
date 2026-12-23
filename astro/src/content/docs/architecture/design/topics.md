@@ -61,10 +61,11 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 | トピック | 内容 | 送る | 受け取る |
 |---|---|---|---|
 | [`/cmd_vel`](#cmd_vel) | 走行指令（速度と角速度） | web, app, 外部 | mcu, 外部 |
-| [`/wheel_vels`](#wheel_vels) | 左右の車輪の速度 | mcu | web, server, 外部 |
-| [`/odom`](#odom) | 車輪の速度から積分した自己位置 | server | web, server, 外部 |
+| [`/odom`](#odom) | 車輪の速度から積分した自己位置 | mcu | web, server, 外部 |
 | [`/joint_trajectory`](#joint_trajectory) | サーボの軌道 | web, app, 外部 | mcu, 外部 |
-| [`/joint_states`](#joint_states) | サーボの角度 | mcu | app, server, 外部 |
+| [`/joint_states`](#joint_states) | 関節の角度と速さ（サーボと車輪） | mcu | web, app, server, 外部 |
+| [`/joint_command`](#joint_command) | 速さで動かす関節の指令 | web, 外部 | mcu, 外部 |
+| [`/emergency_stop`](#emergency_stop) | 止める・止めるのをやめる | web, server, 外部 | web, mcu, server, 外部 |
 
 : 走行と関節 {#tbl-c22}
 
@@ -75,6 +76,7 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 | [`/mobile_robot_info`](#mobile_robot_info) | 走行の情報（今走れるか・動いた量を測れるか・速さの上限・車輪の間隔と半径・車体の大きさ） | mcu, server | web, server, 外部 |
 | [`/joint_info`](#joint_info) | 関節の一覧と、わかるときはアームの形 | mcu, server | web, app, server, 外部 |
 | [`/sensor_info`](#sensor_info) | 距離を測るセンサーの取り付け位置 | mcu, server | server, 外部 |
+| [`/cameras`](#cameras) | カメラの一覧と取り付け位置 | app, server | web, server, 外部 |
 
 : ロボットの情報 {#tbl-f69}
 
@@ -86,6 +88,9 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 | [`/range`](#range) | 距離センサー1つの値 | mcu | web, server, 外部 |
 | [`/imu/data`](#imudata) | スマホのIMU | app | web, server, 外部 |
 | [`/gps/fix`](#gpsfix) | スマホのGPS | app | web, server, 外部 |
+| [`/sensor_values`](#sensor_values) | どの種類のセンサーの値でも（名前・値・単位） | mcu | web, server, 外部 |
+| [`/battery_state`](#battery_state) | 電池の状態 | app, mcu | web, server, 外部 |
+| [`/diagnostics`](#diagnostics) | 部品の状態と問題 | mcu | web, server, 外部 |
 
 : センサー {#tbl-c62}
 
@@ -111,7 +116,7 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 | [`/vision/config/set`](#visionconfigset) | 画像処理の設定を変える依頼 | web | app |
 | [`/vision/detections`](#visiondetections) | 画像処理の検出結果 | app | web, server, 外部 |
 | [`/vision/markers`](#visionmarkers) | カメラに写っているARマーカー番号・QRの内容 | app | web, 外部 |
-| [`/camera/snapshot`](#camerasnapshot) | スマホのカメラの写真を1枚求める | server | app |
+| [`/camera/snapshot`](#camerasnapshot) | カメラの写真を1枚求める | server | app |
 | [`/camera/snapshot/result`](#camerasnapshotresult) | /camera/snapshotの結果 | app | server |
 | [`/webrtc/preview`](#webrtcpreview) | プレビュー映像の開始・停止（web → カメラの送り手） | web | app, server |
 | [`/webrtc/preview/offer`](#webrtcpreviewoffer) | WebRTCのシグナリング（カメラの送り手 = app → web） | app | web |
@@ -184,30 +189,11 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 
 > 動かし続けるには、送り続けます。とぎれると、走らせる機器が止まります（マイコンでは[`dc.cmd_timeout` 秒](/architecture/design/mcu-protocol/#cmd_vel走行制御)）。
 
-### /wheel_vels
-
-**送る**: mcu ／ **受け取る**: web・server・外部<br/>**型**: `smabo_interfaces/msg/WheelVels`
-
-左右の車輪の速度。サーバーが /odomの計算に使う。smabo-webは車輪ごとの回転の表示に使う（@tbl-n24）。
-
-| 項目 | 型と単位 | 意味 |
-|---|---|---|
-| `header` | `std_msgs/Header` | 時刻と、座標の名前。マイコンは省く |
-| `left` | `float64` m/s | 左ホイールの周速度 |
-| `right` | `float64` m/s | 右ホイールの周速度 |
-| `dt` | `float64` s | 前回送信からの実測経過時間（サーバー側の積分に使用） |
-
-: /wheel_vels {#tbl-n24}
-
-```json
-{"left": 0.182, "right": 0.205, "dt": 0.050}
-```
-
 ### /odom
 
-**送る**: server ／ **受け取る**: web・server・外部<br/>**型**: `nav_msgs/msg/Odometry`
+**送る**: mcu ／ **受け取る**: web・server・外部<br/>**型**: `nav_msgs/msg/Odometry`
 
-車輪の速度から積分した自己位置。走らせる機器が自分で計算した位置を /odomとして送れば、サーバーは計算せずに、それを配る（@tbl-f71）。
+車輪の速度から積分した自己位置。動いた量を測れる機器（smabo-mcu）が自分で積分して送り、サーバーはそれを配る（@tbl-f71）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
@@ -232,8 +218,8 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 }
 ```
 
-> `covariance`（各 36 要素）と frame 名は、サーバーが移動ロボットの情報 `/mobile_robot_info` の `odom_frame`・`base_frame`・`covariance`（マイコンでは設定の `encoder.*` から作る）から付与します（`smabo_server` の `odometry.dart`）。走らせる機器が自分の `/odom` を送るときは、計算せずにそれを配ります。smabo-ros の中では、`odom_node` がこの `/odom` の時刻を ROS の時刻に付け直し、`/odom` と tf を出します。
-> 画像処理や音声認識と同じく、スマホの設定（オドメトリー）で「オドメトリーを計算する」をオフにしたり、外部に送るものを「オドメトリー (/odom)」から「車輪の速さ (/wheel_vels)」に変えたりできます。そのときは smabo-ros を `odom_source:=ros` で起動すると、`odom_node` が `/wheel_vels` と `/mobile_robot_info`（車輪の間隔など）から同じ計算をします（2 つの計算が同じ結果になることは、smabo-protocol の `odometry_cases.json` で確かめています）。
+> `covariance`（各 36 要素）と frame 名は、smabo-mcu では設定の `encoder.*` から付けます（`odom.py`）。smabo-ros の中では、`odom_node` がこの `/odom` の時刻を ROS の時刻に付け直し、`/odom` と tf を出します。
+> スマホの設定で「オドメトリー (/odom)」を外部に送らないときは、smabo-ros を `odom_source:=ros` で起動すると、`odom_node` が `/joint_states` の車輪の角度と `/mobile_robot_info`（車輪の関節の名前・半径・間隔など）から同じ計算をします（smabo-mcu と smabo-ros の計算が同じ結果になることは、smabo-protocol の `odometry_cases.json` で確かめています）。
 
 ### /joint_trajectory
 
@@ -274,16 +260,17 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 
 ### /joint_states
 
-**送る**: mcu ／ **受け取る**: app・server・外部<br/>**型**: `sensor_msgs/msg/JointState`
+**送る**: mcu ／ **受け取る**: web・app・server・外部<br/>**型**: `sensor_msgs/msg/JointState`
 
-サーボの角度（@tbl-k62）。
+サーボと車輪の角度（@tbl-k62）。車輪は、エンコーダーがあるときに `/odom` と同じ周期で送る。名前は `/mobile_robot_info` の `wheel_joints`（`left_wheel_joint` など）で、ROS 2のjoint_state_broadcasterと同じ形にする。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `header` | `std_msgs/Header` | 時刻と、座標の名前 |
 | `name` | `string[]` | 関節の名前 |
-| `position` | `float64[]` rad | 角度。`name` と同じ順。実際に測った角度か、指令した角度かは `/joint_info` の `reads_position` でわかる |
-| `velocity`・`effort` | `float64[]` | マイコンは0を送る |
+| `position` | `float64[]` rad | 角度。`name` と同じ順。サーボを実際に測った角度か、指令した角度かは `/joint_info` の `reads_position` でわかる。車輪は起動してから回った角度 |
+| `velocity` | `float64[]` rad/s | 車輪の速さ。サーボは0を送る |
+| `effort` | `float64[]` | マイコンは0を送るか、省く |
 
 : /joint_states {#tbl-k62}
 
@@ -298,6 +285,54 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 }
 ```
 
+車輪の例です。
+
+```json
+{
+  "header": {"stamp": {"sec": 1234, "nanosec": 50000000}, "frame_id": ""},
+  "name":     ["left_wheel_joint", "right_wheel_joint"],
+  "position": [12.6, 13.1],
+  "velocity": [6.1, 6.8]
+}
+```
+
+### /joint_command
+
+**送る**: web・外部 ／ **受け取る**: mcu・外部<br/>**型**: `sensor_msgs/msg/JointState`
+
+速さで動かす関節（`/joint_info` の `command` が `velocity`。360°サーボなど）の指令（@tbl-q31）。0.5秒届かないと止まる。`/cmd_vel` と同じく、動かし続けるには送り続ける。
+
+| 項目 | 型と単位 | 意味 |
+|---|---|---|
+| `name` | `string[]` | 関節の名前 |
+| `velocity` | `float64[]` rad/s | 速さ。直動の関節はm/s。`name` と同じ順 |
+
+: /joint_command {#tbl-q31}
+
+```json
+{"name": ["turntable"], "velocity": [1.5]}
+```
+
+> サーバーのLLMは、ツール `spin_joint` で、決めた秒数だけ回して止めます（[LLMとMCP](/architecture/design/llm/)）。
+
+### /emergency_stop
+
+**送る**: web・server・外部 ／ **受け取る**: web・mcu・server・外部<br/>**型**: `std_msgs/msg/Bool`
+
+ロボットを止める（@tbl-q32）。`true` で止め、`false` が来るまで止めたままにする。だれでも送れる。サーバーは止めている間、`/cmd_vel`・`/joint_trajectory`・`/joint_command` を配らず、LLMの動くツールを断る。サーバーは今の値を配り直し、あとからつないだ相手にも渡す。
+
+| 項目 | 型と単位 | 意味 |
+|---|---|---|
+| `data` | `bool` | `true` で止める。`false` で止めるのをやめる |
+
+: /emergency_stop {#tbl-q32}
+
+```json
+{"data": true}
+```
+
+> ソフトウェアの停止で、安全機能ではありません。Wi-Fiが切れると届かないので、ハードウェアの非常停止と組み合わせます（[制約](/architecture/design/limits/)）。
+
 ## ロボットの情報
 
 何が動かせて、どこにセンサーがあるかを知らせます。
@@ -306,17 +341,20 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 
 **送る**: mcu・server ／ **受け取る**: web・server・外部<br/>**型**: `smabo_interfaces/msg/MobileRobotInfo`
 
-走行の情報（今走れるか・動いた量を測れるか・速さの上限・車輪の間隔と半径・車体の大きさ）。走らせる機器が、つないだときと変わったときに送る。サーバーは、つながっている機器の分をまとめて配る。走らせる側（LLMのツール・オドメトリーの計算・smabo-web・smabo-ros）は、これを読む。front・back・left・rightは障害物の手前で止まるために使う（なければsmaboの大きさ）（@tbl-h19）。
+走行の情報（今走れるか・動いた量を測れるか・速さの上限・車輪の間隔と半径と関節・車体の大きさ）。走らせる機器が、つないだときと変わったときに送る。サーバーは、つながっている機器の分をまとめて配る。走らせる側（LLMのツール・オドメトリーの計算・smabo-web・smabo-ros）は、これを読む。front・back・left・rightは障害物の手前で止まるために使う（なければsmaboの大きさ）（@tbl-h19）。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `enabled` | `bool` | 今 `/cmd_vel` で走れるか |
-| `measured` | `bool` | 実際に動いた量を測れるか（`/wheel_vels` か、自分の `/odom` を送る） |
+| `measured` | `bool` | 実際に動いた量を測れるか（自分の `/odom` を送る） |
 | `max_linear` | `float64` m/s | 前進速度の上限 |
 | `max_angular` | `float64` rad/s | 旋回速度の上限 |
+| `max_lateral` | `float64` m/s | 横に動く速さの上限（`/cmd_vel` の `linear.y`）。0なら横に動けず、`linear.y` を無視する |
+| `min_turning_radius` | `float64` m | 曲がれるいちばん小さい円の半径。0ならその場で回れる（車の形の台車は回れない） |
 | `wheel_separation` | `float64` m | 左右の車輪の間隔 |
 | `wheel_radius` | `float64` m | 車輪の半径 |
-| `odom_frame` | `string` | `/wheel_vels` から作る `/odom` の座標の名前 |
+| `wheel_joints` | `string[]` | `/joint_states` で送る車輪の関節の名前。走らせ方の順で、2輪は左・右。空なら送らない |
+| `odom_frame` | `string` | `/odom` の座標の名前（smabo-rosが車輪の `/joint_states` から作るときも使う） |
 | `base_frame` | `string` | 本体の座標の名前 |
 | `covariance` | `OdomCovariance` | オドメトリーのばらつき（分散）。0は「わからない」で、0.001を使う |
 | `front` | `float64` m | `base_link` からロボットの前の端まで。前後左右は、4つともあるか、4つともないか |
@@ -366,7 +404,8 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `name` | `string` | 関節の名前 |
-| `type` | `string` | `revolute`（回転）か `prismatic`（直動）。空なら `revolute` |
+| `type` | `string` | `revolute`（回転）・`prismatic`（直動）・`continuous`（回り続ける。範囲なし）。空なら `revolute` |
+| `command` | `string` | `position`（`/joint_trajectory` で位置を指令）か `velocity`（`/joint_command` で速さを指令）。空なら `position` |
 | `min` | `float64` rad | 動く範囲の下限 |
 | `max` | `float64` rad | 動く範囲の上限 |
 | `has_home` | `bool` | `home` が入っているか |
@@ -439,16 +478,50 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 | `name` | `string` | センサーの名前。`/range`・`/scan` の `header.frame_id` と同じにする |
 | `x` | `float64` m | `base_link` から前への位置 |
 | `y` | `float64` m | 左への位置 |
+| `z` | `float64` m | 上への位置。0は「わからない」 |
 | `yaw` | `float64` rad | 向き（左が正） |
+| `pitch` | `float64` rad | 下向きの傾き（下が正、REP 103のとおり）。0は水平 |
 
 : sensors[]の項目 {#tbl-m94}
 
 ```json
-{"sensors": [{"name": "laser", "x": 0.0, "y": 0.0, "yaw": 0.0},
-             {"name": "front", "x": 0.07, "y": 0.0, "yaw": 0.0}]}
+{"sensors": [{"name": "laser", "x": 0.0, "y": 0.0, "z": 0.12, "yaw": 0.0, "pitch": 0.0},
+             {"name": "front", "x": 0.07, "y": 0.0, "z": 0.03, "yaw": 0.0, "pitch": 0.2}]}
 ```
 
 > 障害物の手前で止まるときの使い方は[距離センサーと障害物](/architecture/design/robot-info/#距離センサーと障害物range-sensor_info)にあります。
+
+### /cameras
+
+**送る**: app・server ／ **受け取る**: web・server・外部<br/>**型**: `smabo_interfaces/msg/Cameras`
+
+カメラの一覧（@tbl-q33）。カメラを持つ機器（スマホは `phone`）が、つないだときと変わったときに送る。サーバーは、機器の分をまとめて配る。LLMのツール `look` は、ここの名前でカメラを選ぶ。
+
+| 項目 | 型と単位 | 意味 |
+|---|---|---|
+| `cameras` | `Camera[]` | カメラの一覧 |
+
+: /camerasの項目 {#tbl-q33}
+
+`cameras[]` の中身は@tbl-q34のとおりです。
+
+| 項目 | 型と単位 | 意味 |
+|---|---|---|
+| `name` | `string` | `/camera/snapshot` で求める名前。スマホは `phone` |
+| `parent` | `string` | 付いている所。`base_link` か、アームの名前（手先といっしょに動く） |
+| `xyz` | `float64[3]` m | `parent` からの位置 |
+| `rpy` | `float64[3]` rad | `parent` からの向き。すべて0なら前（`base_link` のx軸）を見る |
+| `hfov` | `float64` rad | 横の画角。0は「わからない」 |
+| `width`・`height` | `uint32` px | 写真の画素数。0は「わからない」 |
+| `depth` | `string` | `rgbd` なら画素ごとの距離も測る。空なら測らない |
+
+: cameras[]の項目 {#tbl-q34}
+
+```json
+{"cameras": [{"name": "phone", "parent": "base_link", "hfov": 1.047}]}
+```
+
+> スマホは、画角を画像処理の設定（既定60°）から付け、位置と向きは送りません。
 
 ## センサー
 
@@ -571,6 +644,67 @@ LiDARの距離。反射のない方向はnull（ROS 2では +Inf）。smabo-web�
   "position_covariance": [25.0,0,0, 0,25.0,0, 0,0,25.0],
   "position_covariance_type": 1
 }
+```
+
+### /sensor_values
+
+**送る**: mcu ／ **受け取る**: web・server・外部<br/>**型**: `smabo_interfaces/msg/SensorValues`
+
+どの種類のセンサーの値でも送れる（@tbl-q35）。温度や明るさなども、種類ごとにトピックの表へ足さずに送れる。smabo-webは送り元ごとに一覧で出し、サーバーはLLMの `get_status` に最新の値を出す。機能拡張も送れる。
+
+| 項目 | 型と単位 | 意味 |
+|---|---|---|
+| `device` | `string` | 送り元（例：`smabo-mcu`、機能拡張の名前） |
+| `values` | `SensorValue[]` | 値の並び。各値は `name`（例：`temperature`）・`value`（`float64`）・`unit`（例：`C`・`%`・`lx`。空なら単位なし） |
+
+: /sensor_values {#tbl-q35}
+
+```json
+{"device": "smabo-mcu", "values": [{"name": "temperature", "value": 24.5, "unit": "C"}]}
+```
+
+> サーバーは、送り元と値の名前ごとに最新の値を持ち、2分より古い値は出しません。
+
+### /battery_state
+
+**送る**: app・mcu ／ **受け取る**: web・server・外部<br/>**型**: `sensor_msgs/msg/BatteryState`
+
+電池の状態（@tbl-q36）。どの電池かは `location` で見分ける。スマホは `phone`、ほかの機器は自分で決めた名前（例：`base`）にする。smabo-webのヘッダーとLLMの `get_status` が、場所ごとに出す。
+
+| 項目 | 型と単位 | 意味 |
+|---|---|---|
+| `voltage` | `float32` V | 電圧。わからなければNaN |
+| `percentage` | `float32` | 残り（0〜1）。わからなければNaN |
+| `power_supply_status` | `uint8` | 充電中か（0 わからない・1 充電中・2 放電中・3 充電していない・4 満充電） |
+| `present` | `bool` | 電池があるか |
+| `location` | `string` | どの電池か |
+
+: /battery_stateのおもな項目 {#tbl-q36}
+
+```json
+{"voltage": 7.9, "percentage": 0.79, "power_supply_status": 2, "present": true, "location": "base"}
+```
+
+> smabo-mcuは、設定の `batteries` にある電池の電圧を読んで送ります（[マイコンの設定](/architecture/design/mcu-config/)）。既定は空で、何も送りません。
+
+### /diagnostics
+
+**送る**: mcu ／ **受け取る**: web・server・外部<br/>**型**: `diagnostic_msgs/msg/DiagnosticArray`
+
+部品の状態と問題（@tbl-q37）。smabo-webのログとLLMの `get_status` が、警告以上を出す。レベル0が来ると消す。
+
+| 項目 | 型と単位 | 意味 |
+|---|---|---|
+| `status[].level` | `byte` | 0 OK・1 警告・2 エラー・3 古い |
+| `status[].name` | `string` | 部品の名前 |
+| `status[].message` | `string` | 説明 |
+| `status[].hardware_id` | `string` | 送った機器 |
+
+: /diagnosticsのおもな項目 {#tbl-q37}
+
+```json
+{"status": [{"level": 2, "name": "smabo-mcu: encoder driver", "message": "OSError: ...",
+             "hardware_id": "smabo-mcu", "values": []}]}
 ```
 
 ## 顔と声
@@ -846,16 +980,17 @@ WebSocketを経由します（@tbl-k65）。
 
 **送る**: server ／ **受け取る**: app<br/>**型**: `smabo_interfaces/msg/CameraSnapshot`
 
-カメラの写真を1枚求める。サーバーのLLMのツールlookが使う。サーバーだけが送れる。結果は /camera/snapshot/resultに同じidで返す（@tbl-g58）。
+カメラの写真を1枚求める。サーバーのLLMのツールlookが使う。サーバーだけが送れる。結果は /camera/snapshot/resultに同じidで返す（@tbl-g58）。そのカメラを `/cameras` で知らせた機器が答える。
 
 | 項目 | 型と単位 | 意味 |
 |---|---|---|
 | `id` | `string` | 重ならない文字列 |
+| `camera` | `string` | `/cameras` の名前。空ならスマホのカメラ |
 
-: `servos.random_groups`（グループの定義）{#tbl-g58}
+: /camera/snapshot {#tbl-g58}
 
 ```json
-{"id": "server-12"}
+{"id": "server-12", "camera": "phone"}
 ```
 
 ### /camera/snapshot/result
@@ -1237,7 +1372,7 @@ smabo-appの設定の全体（JSON）。変わったとき。設定画面が読�
 : /hello {#tbl-g43}
 
 ```json
-{"client": "smabo-mcu", "version": "0.3.0", "protocol": 7, "http_port": 80}
+{"client": "smabo-mcu", "version": "0.3.0", "protocol": 8, "http_port": 80}
 ```
 
 > 互換性を決めるのは `protocol` だけで、`version` は表示用です。
@@ -1259,7 +1394,7 @@ smabo-appの設定の全体（JSON）。変わったとき。設定画面が読�
 : /server/info {#tbl-d47}
 
 ```json
-{"protocol": 7, "server": "smabo-server", "version": "0.4.0", "in_app": true}
+{"protocol": 8, "server": "smabo-server", "version": "0.4.0", "in_app": true}
 ```
 
 ### /server/clients
@@ -1291,8 +1426,8 @@ smabo-appの設定の全体（JSON）。変わったとき。設定画面が読�
 : clients[]の項目 {#tbl-k12}
 
 ```json
-{"clients": [{"name": "smabo-mcu", "version": "0.3.0", "protocol": 7, "addr": "192.0.2.10", "http_port": 80,
-              "since": 1797866603, "robot": true, "publishes": ["/wheel_vels"], "reads": ["/cmd_vel"]}]}
+{"clients": [{"name": "smabo-mcu", "version": "0.3.0", "protocol": 8, "addr": "192.0.2.10", "http_port": 80,
+              "since": 1797866603, "robot": true, "publishes": ["/odom"], "reads": ["/cmd_vel"]}]}
 ```
 
 ### /ping
@@ -1329,7 +1464,7 @@ WebSocketの往復確認（smabo-web → smabo-mcu）（@tbl-m25）。
 
 ## 一次情報
 
-トピック・型・送り手・受け手は **smabo-protocol の `protocol.json`** が一次情報です（プロトコル7）。型の中身（項目と説明）は `messages.json` にあります。
+トピック・型・送り手・受け手は **smabo-protocol の `protocol.json`** が一次情報です（プロトコル8）。型の中身（項目と説明）は `messages.json` にあります。
 
 - `gen.py` が各リポジトリー向けの写しを作る。smabo-sim・smabo-mcu・smabo-rosはPython、smabo-webはTypeScript、smabo-appはDart。各リポジトリーのCIが写しの古さを検出する。
 - 「server」は、サーバー自身が作って送る、または受け取って使うトピック。

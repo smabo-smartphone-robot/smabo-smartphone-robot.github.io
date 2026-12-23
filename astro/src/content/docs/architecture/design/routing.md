@@ -40,8 +40,7 @@ flowchart TD
 |---|---|
 | `/hello` | 名前と版を `/server/clients` に載せ、プロトコル番号を確かめる |
 | `/joint_info`・`/mobile_robot_info`・`/sensor_info` | 機器ごとの分を1つにまとめて配る |
-| 機器の `/wheel_vels` | 積分して `/odom` を配る。機器が自分の `/odom` を送っていれば、作らない |
-| 機器の `/joint_states`・`/odom`・`/scan`・`/range` | LLMのツールが、動いた量や障害物を知るために使う |
+| 機器の `/joint_states`・`/odom`・`/scan`・`/range` | LLMのツールが、動いた量や障害物を知るために使う。`/joint_states` の車輪は、`get_status` でどの車輪が回ったかを伝えるのにも使う |
 | `/speech/audio` | idを付けて、音声認識をするプログラムに渡す（[音声](/architecture/design/speech/)） |
 | `/tools/list`・`/tools/result`・`/llm/prompt` | LLMとツールのために受け取る |
 
@@ -62,13 +61,13 @@ flowchart TD
 - LLMが体を動かすには、smabo-webの設定の「ロボットを動かす」もオンにする。
 - 3つの中身は、[関節と移動ロボットの共通の情報](/architecture/design/robot-info/#しくみ)にある。
 
-- サーバーが計算に使う `/wheel_vels`・`/odom`・`/joint_states`・`/scan`・`/range` は、機器が送ったものだけ。
+- サーバーが計算に使う `/odom`・`/joint_states`・`/scan`・`/range` は、機器が送ったものだけ。
 - ほかのプログラムが送ったときは、申し込んだ相手に配るだけ。
 - 機器が切れると、その機器の情報は消える。
 
 @fig-n9に、お知らせの有無による違いを示します。
 
-![smabo-mcuは /mobile_robot_infoを送ったので、サーバーはその /wheel_velsから /odomを計算して配る。何も知らせていない自作のプログラムの /scanは、そのまま配るだけ](/images/design/robot_data.drawio.svg)
+![走らせる機器は /mobile_robot_infoを送ったので、サーバーはその /odomをLLMのツールにも使って配る。何も知らせていない自作のプログラムの /scanは、そのまま配るだけ](/images/design/robot_data.drawio.svg)
 
 : お知らせの有無による違い {#fig-n9}
 

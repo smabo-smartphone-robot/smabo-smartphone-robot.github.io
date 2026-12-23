@@ -39,7 +39,7 @@ description: "smaboができることを、分野ごとに番号を付けて並�
 |---|---|---|---|
 | FR-07 | ブラウザーのキーとコントローラーで、台車を走らせる（`/cmd_vel`） | smabo-web・smabo-mcu | [走行のキー操作](/architecture/design/web/#走行driveタブのキー操作) |
 | FR-08 | 指令がとぎれたら、機器が自分で車輪を止める（デッドマン） | smabo-mcu | [マイコンの動き](/architecture/design/mcu-flows/) |
-| FR-09 | 車輪の回転からオドメトリーを求める（`/odom`） | smabo-app | [関節・走行・センサー](/architecture/design/robot-info/) |
+| FR-09 | 車輪の回転からオドメトリーを求める（`/odom`） | smabo-mcu | [関節・走行・センサー](/architecture/design/robot-info/) |
 | FR-10 | 走行の種類（エンコーダーの有無・駆動の方式）を、設定で選べるようにする | smabo-mcu | [マイコンの設定](/architecture/design/mcu-config/) |
 
 : 走行 {#tbl-j79}

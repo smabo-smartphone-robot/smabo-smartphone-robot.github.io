@@ -31,7 +31,7 @@ description: "必要な構成：smabo-app + smabo-mcu + smabo-ros"
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["手動の速度指令"]},{"from":"ros","to":"app","transport":"ws","lines":["速度指令"]},{"from":"app","to":"mcu","transport":"ws","lines":["速度指令"]},{"from":"mcu","to":"app","transport":"ws","lines":["LiDAR値","車輪の速度"]},{"from":"app","to":"ros","transport":"ws","lines":["LiDAR値","車輪の速度"]}]' data-active="ros,app,mcu"
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["手動の速度指令"]},{"from":"ros","to":"app","transport":"ws","lines":["速度指令"]},{"from":"app","to":"mcu","transport":"ws","lines":["速度指令"]},{"from":"mcu","to":"app","transport":"ws","lines":["LiDAR値","オドメトリ"]},{"from":"app","to":"ros","transport":"ws","lines":["LiDAR値","オドメトリ"]}]' data-active="ros,app,mcu"
        aria-label="smabo システム構成図（smabo-ros・smabo-app・smabo-mcu をハイライト）"></svg>
 </div>
 

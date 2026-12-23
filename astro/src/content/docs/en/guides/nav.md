@@ -30,7 +30,7 @@ Specifically, you will:
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["Manual speed"]},{"from":"ros","to":"app","transport":"ws","lines":["Speed commands"]},{"from":"app","to":"mcu","transport":"ws","lines":["Speed commands"]},{"from":"mcu","to":"app","transport":"ws","lines":["LiDAR scan","Wheel speed"]},{"from":"app","to":"ros","transport":"ws","lines":["LiDAR scan","Wheel speed"]}]' data-active="ros,app,mcu"
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["Manual speed"]},{"from":"ros","to":"app","transport":"ws","lines":["Speed commands"]},{"from":"app","to":"mcu","transport":"ws","lines":["Speed commands"]},{"from":"mcu","to":"app","transport":"ws","lines":["LiDAR scan","Odometry"]},{"from":"app","to":"ros","transport":"ws","lines":["LiDAR scan","Odometry"]}]' data-active="ros,app,mcu"
        aria-label="smabo system diagram (smabo-ros, smabo-app and smabo-mcu highlighted)"></svg>
 </div>
 

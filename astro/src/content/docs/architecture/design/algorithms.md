@@ -24,7 +24,7 @@ description: "設計書の各ページで使っている、アルゴリズムと
 
 ## 走った量の計算（オドメトリー）
 
-[smabo-app](/architecture/design/app/#走った量の計算オドメトリー) のサーバーが、`/wheel_vels`（左右の車輪の速さv<sub>L</sub>・v<sub>R</sub> と、測った時間dt）から求めます。
+smabo-mcuの `odom.py` が、左右の車輪の速さv<sub>L</sub>・v<sub>R</sub> と、測った時間dtから求めます。サーバーは計算せず、機器が送った `/odom` を配ります（[smabo-app](/architecture/design/app/#走った量オドメトリー)）。
 
 ```text
 dL = vL × dt,  dR = vR × dt
@@ -36,8 +36,10 @@ y += d × sin(θ + dθ / 2)
 ```
 
 - 回っている途中の向き（θ + dθ / 2）で進んだとして足す。
-- 車輪の間隔は `/mobile_robot_info` の値で、ないときは0.13 m。
-- `/odom` の速さはd / dtとdθ / dt。共分散は `/mobile_robot_info` の値（ないときは0.001）で、測っていない向き（z・ロール・ピッチと、横の速さ）は10⁶ にする。
+- 車輪の間隔は、smabo-mcuでは設定の `dc.wheel_separation`、smabo-rosでは `/mobile_robot_info` の値で、ないときは0.13 m。
+- smabo-rosは、`/joint_states` の車輪の角度の変化に車輪の半径を掛け、時刻の差で割ってvL・vRにする（`WheelAngles`）。
+- `/odom` の速さはd / dtとdθ / dt。共分散は設定の `encoder.covariance`（ないときは0.001）で、測っていない向き（z・ロール・ピッチと、横に動かない台車の横の速さ）は10⁶ にする。
+- smabo-mcuとsmabo-ros（`odom_source:=ros`）が同じ答えになることを、smabo-protocolの `odometry_cases.json` で確かめる。
 
 ## アームの手先を動かす計算（逆運動学）
 
@@ -107,7 +109,7 @@ vは前に進む速さ（`linear.x`）、ωは回る速さ（`angular.z`）で�
 
 ## 車輪の速度制御（PI制御）
 
-[マイコンの車輪の速度制御](/architecture/design/mcu-flows/#ホイール速度送信ループwheel_velsと車輪の速度制御)が、実測の車輪の速さで、車輪ごとにdutyを決めます。
+[マイコンの車輪の速度制御](/architecture/design/mcu-flows/#車輪の状態を送るループと車輪の速度制御)が、実測の車輪の速さで、車輪ごとにdutyを決めます。
 
 ```text
 duty = ff × 目標 + kp × 誤差 + I

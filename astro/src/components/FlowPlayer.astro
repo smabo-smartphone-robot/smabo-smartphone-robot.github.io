@@ -17,8 +17,8 @@ const SCENES: { id: string; name: string; steps: Step[] }[] = [
 		{ f: 'web', t: 'srv', s: '走行の指令 /cmd_vel' },
 		{ f: 'srv', t: 'srv', s: '操作権を確かめる（操縦できるのは 1 人だけ）', k: 'in' },
 		{ f: 'srv', t: 'esp', s: '/cmd_vel を渡し、車輪が回る' },
-		{ f: 'esp', t: 'srv', s: '車輪の速度 /wheel_vels（エンコーダ付きのとき）' },
-		{ f: 'srv', t: 'web', s: '計算した位置 /odom を画面へ' },
+		{ f: 'esp', t: 'srv', s: '積分した位置 /odom（エンコーダ付きのとき）' },
+		{ f: 'srv', t: 'web', s: '位置 /odom を画面へ' },
 	] },
 	{ id: 'sense', name: 'センサーを見る', steps: [
 		{ f: 'esp', t: 'srv', s: 'LiDAR の距離 /scan' },
@@ -49,7 +49,7 @@ const SCENES: { id: string; name: string; steps: Step[] }[] = [
 	] },
 	{ id: 'nav', name: '目的地まで走る', steps: [
 		{ f: 'person', t: 'ros', s: 'smabo-ros の画面で目的地を選ぶ', k: 'in' },
-		{ f: 'esp', t: 'srv', s: '距離 /scan・車輪の速度 /wheel_vels' },
+		{ f: 'esp', t: 'srv', s: '距離 /scan・位置 /odom' },
 		{ f: 'srv', t: 'ros', s: '/scan・位置 /odom' },
 		{ f: 'ros', t: 'ros', s: 'Nav2 が道すじを決める', k: 'in' },
 		{ f: 'ros', t: 'srv', s: '走行の指令 /cmd_vel' },

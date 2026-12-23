@@ -59,9 +59,9 @@ sequenceDiagram
 
     Note over app,mcu: ⓪ 接続（各クライアント共通）
     mcu-&gt;&gt;app: ws://スマホ:9090に接続
-    app-&gt;&gt;mcu: /server/info {"protocol":7,…}
+    app-&gt;&gt;mcu: /server/info {"protocol":8,…}
     mcu-&gt;&gt;app: advertise / subscribe
-    mcu-&gt;&gt;app: publish /hello {"protocol":7,…}
+    mcu-&gt;&gt;app: publish /hello {"protocol":8,…}
     mcu-&gt;&gt;app: /joint_info・/mobile_robot_info・/sensor_info
 
     Note over app,mcu: ① スマホセンサー（app → web）
@@ -79,8 +79,8 @@ sequenceDiagram
     app-&gt;&gt;mcu: /cmd_vel・/joint_trajectoryを配信
 
     Note over app,mcu: ④ ロボット状態（mcu → web）
-    mcu-&gt;&gt;app: publish /wheel_vels・/joint_states・/scan
-    app-&gt;&gt;web: /wheel_velsを積分した /odomと、/wheel_vels・/scanを配信
+    mcu-&gt;&gt;app: publish /odom・/joint_states・/scan
+    app-&gt;&gt;web: /odom・/joint_states・/scanを配信
 </pre>
 
 : 全体の流れ（シーケンス図）{#fig-n77}
