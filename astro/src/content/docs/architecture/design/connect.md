@@ -49,7 +49,7 @@ sequenceDiagram
 両手（サーボ2つ）、エンコーダー付きの車輪、LiDARを付けたsmaboを例にします。
 スマホ（サーバー）とsmabo-webは、もうつながっているものとします。
 
-すべて、最初につないだ1本のWebSocketの中を流れます。`/wheel_vels` などはURLのパスではなく、メッセージの中に書く名前です。
+すべて、最初につないだ1本のWebSocketの中を流れます。`/odom` などはURLのパスではなく、メッセージの中に書く名前です。
 1つのメッセージで1つのトピックのことだけを伝え、何をしたいかは `op` に書きます（@tbl-n81）。
 
 | `op` | 意味 | 回数 |
@@ -84,25 +84,30 @@ sequenceDiagram
     Note over esp,web: ① 接続する
     esp-&gt;&gt;srv: ws://スマホ:9090に接続
     srv-&gt;&gt;esp: 接続を受け付ける
-    srv-&gt;&gt;esp: /server/info&lt;br/&gt;（プロトコル番号7）
-    Note over esp,web: ② 送るトピックを予告する（advertise、10通）
+    srv-&gt;&gt;esp: /server/info&lt;br/&gt;（プロトコル番号8）
+    Note over esp,web: ② 送るトピックを予告する（advertise、13通）
     esp-&gt;&gt;srv: advertise /config
     esp-&gt;&gt;srv: advertise /joint_info
     esp-&gt;&gt;srv: advertise /mobile_robot_info
     esp-&gt;&gt;srv: advertise /sensor_info
-    esp-&gt;&gt;srv: advertise /wheel_vels
+    esp-&gt;&gt;srv: advertise /odom
     esp-&gt;&gt;srv: advertise /joint_states
     esp-&gt;&gt;srv: advertise /scan
     esp-&gt;&gt;srv: advertise /range
+    esp-&gt;&gt;srv: advertise /sensor_values
+    esp-&gt;&gt;srv: advertise /battery_state
+    esp-&gt;&gt;srv: advertise /diagnostics
     esp-&gt;&gt;srv: advertise /pong
     esp-&gt;&gt;srv: advertise /hello
-    Note over esp,web: ③ 受け取るトピックを申し込む（subscribe、4通）
+    Note over esp,web: ③ 受け取るトピックを申し込む（subscribe、6通）
     esp-&gt;&gt;srv: subscribe /cmd_vel
     esp-&gt;&gt;srv: subscribe /joint_trajectory
     esp-&gt;&gt;srv: subscribe /ping
     esp-&gt;&gt;srv: subscribe /server/info
+    esp-&gt;&gt;srv: subscribe /emergency_stop
+    esp-&gt;&gt;srv: subscribe /joint_command
     Note over esp,web: ④ 名乗って、自分の情報を知らせる（publish、5通）
-    esp-&gt;&gt;srv: /hello&lt;br/&gt;（smabo-mcu、7、80番）
+    esp-&gt;&gt;srv: /hello&lt;br/&gt;（smabo-mcu、8、80番）
     Note over srv: 番号が同じか確かめる
     esp-&gt;&gt;srv: /joint_info&lt;br/&gt;（left_hand・right_hand）
     Note over srv: ロボットの機器として扱う
@@ -118,10 +123,11 @@ sequenceDiagram
     srv-&gt;&gt;web: /server/clients&lt;br/&gt;（マイコンが増えた）
     Note over esp,web: ⑤ 測った値を送り続ける
     loop 1秒に20回
-    esp-&gt;&gt;srv: /wheel_vels（左0、右0）
-    Note over srv: 積分して位置にする
+    Note over esp: 車輪の回転を積分して位置にする
+    esp-&gt;&gt;srv: /odom（位置と向き）
     srv-&gt;&gt;web: /odom
-    srv-&gt;&gt;web: /wheel_vels
+    esp-&gt;&gt;srv: /joint_states&lt;br/&gt;（車輪の角度と速さ）
+    srv-&gt;&gt;web: /joint_states
     end
     loop 1秒に20回
     esp-&gt;&gt;srv: /joint_states&lt;br/&gt;（関節の角度）
@@ -146,9 +152,10 @@ sequenceDiagram
     web-&gt;&gt;srv: /cmd_vel（前へ0.1 m/s）
     srv-&gt;&gt;esp: /cmd_vel（前へ0.1 m/s）
     Note over esp: 車輪を回す
-    esp-&gt;&gt;srv: /wheel_vels&lt;br/&gt;（左0.1、右0.1、0.05秒）
-    srv-&gt;&gt;web: /odom（前へ0.005 mずつ進む）
-    srv-&gt;&gt;web: /wheel_vels
+    esp-&gt;&gt;srv: /odom&lt;br/&gt;（前へ0.005 mずつ進む）
+    srv-&gt;&gt;web: /odom
+    esp-&gt;&gt;srv: /joint_states&lt;br/&gt;（車輪の速さ3.3 rad/s）
+    srv-&gt;&gt;web: /joint_states
     end
     Note over esp,web: ⑦ 止まる（ジョイスティックを離す）
     web-&gt;&gt;srv: /cmd_vel（速度0）
@@ -163,7 +170,7 @@ sequenceDiagram
 
 : 全体の流れ {#fig-k89}
 
-- ①〜④でマイコンが送るのは、全部で19通。Wi-Fiが切れてつなぎ直したときは、①から送り直す。
+- ①〜④でマイコンが送るのは、全部で24通。Wi-Fiが切れてつなぎ直したときは、①から送り直す。
 - `/range` は予告だけで、距離センサーを足していなければ値は送りません。
 - `/sensor_info` は誰も申し込んでいないので、配らない。サーバーだけが使う。
 - サーバーが配るのとマイコンが送るのは同時に進むので、④の順番は少し前後する。
@@ -175,7 +182,7 @@ sequenceDiagram
 
 ```json
 {"op": "publish", "topic": "/server/info",
- "msg": {"protocol": 7, "server": "smabo-server",
+ "msg": {"protocol": 8, "server": "smabo-server",
          "version": "0.4.0", "in_app": true}}
 ```
 
@@ -184,11 +191,11 @@ sequenceDiagram
 
 **②③ 予告と申し込み**
 
-中括弧1つが1通です。14通のうち、4通を載せます。
+中括弧1つが1通です。19通のうち、4通を載せます。
 
 ```json
-{"op": "advertise", "topic": "/wheel_vels",
- "type": "smabo_interfaces/msg/WheelVels"}
+{"op": "advertise", "topic": "/odom",
+ "type": "nav_msgs/msg/Odometry"}
 {"op": "advertise", "topic": "/joint_states",
  "type": "sensor_msgs/msg/JointState"}
 {"op": "subscribe", "topic": "/cmd_vel",
@@ -201,8 +208,8 @@ sequenceDiagram
 
 | 種類 | トピック |
 |---|---|
-| 予告（`advertise`、10通） | `/hello`、`/joint_info`・`/mobile_robot_info`・`/sensor_info`（自分の情報）、`/wheel_vels`・`/joint_states`・`/scan`・`/range`（測った値）、`/config`（設定）、`/pong`（応答の確認） |
-| 申し込み（`subscribe`、4通） | `/cmd_vel`（走行）、`/joint_trajectory`（サーボ）、`/ping`（応答の確認）、`/server/info` |
+| 予告（`advertise`、13通） | `/hello`、`/joint_info`・`/mobile_robot_info`・`/sensor_info`（自分の情報）、`/odom`・`/joint_states`・`/scan`・`/range`・`/sensor_values`（測った値）、`/battery_state`・`/diagnostics`（電池と部品の状態）、`/config`（設定）、`/pong`（応答の確認） |
+| 申し込み（`subscribe`、6通） | `/cmd_vel`（走行）、`/joint_trajectory`（サーボ）、`/joint_command`（速さで動かすサーボ）、`/emergency_stop`（止める）、`/ping`（応答の確認）、`/server/info` |
 
 : つないだときに送るメッセージ {#tbl-g78}
 
@@ -211,7 +218,7 @@ sequenceDiagram
 ```json
 {"op": "publish", "topic": "/hello",
  "msg": {"client": "smabo-mcu", "version": "0.3.0",
-         "protocol": 7, "http_port": 80}}
+         "protocol": 8, "http_port": 80}}
 ```
 
 `http_port` の80は、「設定を変えるときは、私の80番のREST APIに送ってください」という意味です。
@@ -219,8 +226,8 @@ sequenceDiagram
 
 | プログラム | `/hello` の中身 |
 |---|---|
-| smabo-app | `{"client": "smabo-app", "version": "0.10.0", "protocol": 7, "http_port": 8081}` |
-| smabo-web | `{"client": "smabo-web", "version": "0.10.0", "protocol": 7}`（REST APIを持たないので `http_port` はない） |
+| smabo-app | `{"client": "smabo-app", "version": "0.10.0", "protocol": 8, "http_port": 8081}` |
+| smabo-web | `{"client": "smabo-web", "version": "0.10.0", "protocol": 8}`（REST APIを持たないので `http_port` はない） |
 
 : プログラムごとの/helloの中身 {#tbl-n62}
 
@@ -237,6 +244,7 @@ sequenceDiagram
  "msg": {"enabled": true, "measured": true,
          "max_linear": 0.3, "max_angular": 1.5,
          "wheel_separation": 0.13, "wheel_radius": 0.03,
+         "wheel_joints": ["left_wheel_joint", "right_wheel_joint"],
          "odom_frame": "odom", "base_frame": "base_link"}}
 {"op": "publish", "topic": "/sensor_info",
  "msg": {"sensors": [{"name": "laser", "x": 0.0, "y": 0.0, "yaw": 0.0}]}}
@@ -248,12 +256,13 @@ sequenceDiagram
 ここまでで、サーバーはマイコンをロボットの機器として扱い、つながっているものの一覧（`/server/clients`）に載せます。
 
 ```json
-{"name": "smabo-mcu", "version": "0.3.0", "protocol": 7,
+{"name": "smabo-mcu", "version": "0.3.0", "protocol": 8,
  "addr": "192.0.2.10", "http_port": 80,
  "since": 1797873675, "robot": true,
  "publishes": ["/config", "/hello", "/joint_info",
                "/mobile_robot_info", "/sensor_info"],
- "reads": ["/cmd_vel", "/joint_trajectory", "/ping", "/server/info"]}
+ "reads": ["/cmd_vel", "/joint_trajectory", "/ping", "/server/info",
+           "/emergency_stop", "/joint_command"]}
 ```
 
 `publishes` は、予告したものではなく、実際に送ったトピックです。
@@ -264,8 +273,10 @@ sequenceDiagram
 {"op": "publish", "topic": "/cmd_vel",
  "msg": {"linear": {"x": 0.1, "y": 0, "z": 0},
          "angular": {"x": 0, "y": 0, "z": 0}}}
-{"op": "publish", "topic": "/wheel_vels",
- "msg": {"left": 0.1, "right": 0.1, "dt": 0.05}}
+{"op": "publish", "topic": "/joint_states",
+ "msg": {"header": {"stamp": {"sec": 1234, "nanosec": 50000000}, "frame_id": ""},
+         "name": ["left_wheel_joint", "right_wheel_joint"],
+         "position": [12.6, 13.1], "velocity": [3.3, 3.3]}}
 ```
 
 トピックごとの送り手と受け手、項目の意味は、[トピックとメッセージ](/architecture/design/topics/)にあります。

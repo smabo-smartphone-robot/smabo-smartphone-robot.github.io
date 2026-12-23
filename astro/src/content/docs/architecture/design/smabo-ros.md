@@ -35,7 +35,7 @@ description: "ROS 2のNav2とMoveIt2を、smaboにつなぐコンポーネント
 | ノード | 役割 |
 |---|---|
 | `server_bridge` | smabo-appのサーバー ⇄ ROS 2の橋渡し（下の「server_bridgeがすること」） |
-| `odom_node` | サーバーの `/odom`（ROS 2では `/server/odom`）→ ROSの時刻に付け直した `/odom` ＋tf。`odom_source:=ros` では `/wheel_vels` と `/mobile_robot_info` から自分で計算 |
+| `odom_node` | サーバーが配る `/odom`（smabo-mcuが積分したもの。ROS 2では `/server/odom`）→ ROSの時刻に付け直した `/odom` ＋tf。`odom_source:=ros` では `/joint_states` の車輪の角度と `/mobile_robot_info` から自分で計算 |
 | `ui_server` | smabo-rosの操作画面（`web/` をビルドしたもの、`/opt/smabo_ui`）をHTTP（`:9091`）で配る |
 | `robot_state_publisher` / `robot_model_server` | URDFの配信と、rosbridge越しのURDF・SRDF・メッシュの提供（`/smabo/get_file`） |
 | `robot_manager` | ナビゲーション・動作計画を、操作画面からそれぞれ別々に開始・停止する。動いている機能のモデルを合わせたURDFをrobot_state_publisherに渡し、状態を `/robot/state`（`RobotState`）で知らせる。指令はサービス（`/robot/start_stack`・`/robot/stop_stack`・`/robot/reload_stack`・`/robot/set_model`）で受け、終わってから結果を返す |
@@ -53,7 +53,8 @@ smabo-appのサーバー ⇄ ROS 2。
 
 - **サーバー → ROS 2**: 受けたトピックをそのままの名前（`/scan` など）でpublishする。マイコンとスマホの時刻は、ROSの時刻に換算して付け直す（`clock_sync.py`）。
 - **ROS 2 → サーバー**: 次のトピックなどを送る。`/cmd_vel`・`/joint_trajectory`・`/robot_face/expression`・`/robot_face/look_at`・`/speech/say`。
-- **読んだ指令**: サーバーから読んだロボットとappへの指令（誰が送ったものでも）は、`/observed/cmd_vel` などに出す。元の名前で出すと、ROS 2のノードがもう一度従ってしまうため（見るだけ）。
+- **読んだ指令**: サーバーから読んだロボットとappへの指令（誰が送ったものでも）は、`/observed/cmd_vel`・`/observed/joint_command` などに出す。元の名前で出すと、ROS 2のノードがもう一度従ってしまうため（見るだけ）。
+- **両方へ流すトピック**: `/emergency_stop` と `/speech_to_text` は、同じ名前でROS 2に出し、ROS 2から送り返しもする。自分で出したものが戻ってきたときは、送り返さない（`EchoGuard`）。
 - **アクションとサービス**: アクション `/smabo/say`・`/smabo/set_expression`（結果の返る指令）を持つ。設定のサービス `/smabo/mcu/get_config` など（サーバーの `/devices/…` を通る）も持つ。
 - **ほかの機器**: 自分のROS 2ドライバーを持つ台車・アームは、そのロボットの情報を `/mobile_robot_info`・`/joint_info` で送る。これでロボットの機器になる（`device_link.py`）。ROS 2で出した `/cmd_vel`・`/joint_trajectory` は、サーバーへ送るほかに、そのドライバーにも渡す。
 - **ツール**: ROS 2のノードが `/tools/list` に出したツールも、まとめてサーバーへ送る。

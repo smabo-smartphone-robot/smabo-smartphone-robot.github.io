@@ -36,7 +36,7 @@ description: "実機の代わりをするシミュレーターの、中の作り
 
 | 中身 | ファイル（`smabo_sim/` の下） | すること |
 |---|---|---|
-| マイコンのかわり | `robot.py`・`firmware.py`・`random_motion.py`・`robot_info.py`・`link.py` | smabo-mcuと同じ接続・トピック・モード・REST。走行の制御とサーボの動きはマイコンの写し。時刻だけは、マイコンと違ってホストの時計を使う |
+| マイコンのかわり | `robot.py`・`firmware.py`・`random_motion.py`・`robot_info.py`・`odom.py`・`link.py` | smabo-mcuと同じ接続・トピック・モード・REST。走行の制御、`/odom` と車輪の `/joint_states`、`/emergency_stop` で止めること、サーボの動きはマイコンの写し。速さで動かす関節はなく、`/joint_command` は受けて無視する。時刻だけは、マイコンと違ってホストの時計を使う |
 | スマホのかわり | `phone/` | 顔（表情・視線・まばたき・吹き出し）、`/imu/data`・`/gps/fix`、カメラの写真とWebRTCの映像、読み上げ、話しかける（打った文字・合成した声・マイク・WAV）、スマホの `/config` |
 | エンジン | `engines/` | 車輪・エンコーダー・LiDAR・サーボで、実際に何が起きるか。@tbl-k67 |
 | ワールド | `world.py`・`worlds/room.yaml` | 部屋の形と、画像処理の的。この表のあとで説明 |

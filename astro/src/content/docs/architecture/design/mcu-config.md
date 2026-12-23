@@ -10,6 +10,7 @@ description: "設定の項目・既定値と、変えたときにいつ効くか
 - ふつうはsmabo-webのConfigタブで変える。ここはファイル（`config.json`）やRESTで変えるときの一覧。
 - 多くの値は、次の動きからすぐ効く。
 - ピンとバスの設定だけは、保存のあと自動で再起動する。
+- ドライバーの設定の欄は、ドライバーが知らせる項目（`SETTINGS`）から作る。
 
 </div>
 
@@ -43,7 +44,7 @@ flowchart TD
 | `servos.joint_states_rate` | 次の `/joint_states` 送信後 |
 | `dc.cmd_timeout` | 次のwatchdogチェック （100 ms以内） |
 | `dc.max_linear` などの走行パラメーター・速度制御のゲイン | 次の `/cmd_vel`・次の速度制御ステップ |
-| `encoder.publish_rate` | 次の `/wheel_vels` 送信後 |
+| `encoder.publish_rate` | 次の `/odom` 送信後 |
 | `encoder.covariance.*`・frame名 | マイコンでは使わない（`/mobile_robot_info` で送り、サーバーが使う） |
 
 : ループ内で毎回読み直す値 {#tbl-m4}
@@ -142,6 +143,23 @@ flowchart TD
 
 : REST API {#tbl-g67}
 
+### ドライバーの設定の項目（`/config/schema`）
+
+smabo-webのConfigタブは、部品ごとのドライバーの欄を `GET /config/schema` から作ります。
+ドライバーのクラスが `SETTINGS` で項目を知らせるので、自分で足したドライバーの設定も画面で変えられます（@tbl-c71）。
+
+| 決まり | 値 | 根拠 |
+|---|---|---|
+| 返すもの | 部品ごと（`dc`・`encoder`・`lidar`・`servos`・関節ごとのサーボ・`sensors.<名前>`・`batteries.<名前>`）の、今のドライバー・使えるドライバー・項目 | 画面が部品ごとに欄を作る |
+| 使えるドライバー | マイコンの中の `<種類>_<名前>.py` の名前。選んでいないドライバーは読み込まない | マイコンのメモリを使わない |
+| 項目の形 | `key`・`type`（`int`・`float`・`str`・`bool`・`pin`・`pins`）・`min`・`max`・`unit`・`help`・`reboot` | 画面が型と範囲を確かめる |
+| 関節ごとの項目 | `"per": "joint"` の項目は、関節ごとに `servos.joints.<関節>.<key>` に広げる。画面ではサーボの表の列 | チャンネルなどは関節ごとに違う |
+| ドライバーを替えたとき | `lidar` 以外は、再起動のあとに新しい項目が出る | 新しいドライバーは再起動で読み込む |
+| `/config/schema` がないとき | 画面は、決め打ちの欄（TB6612・PCA9685・LD06）を出す | 古いファームウェアでも設定を変えられる |
+| smabo-sim | 同じ内容を返す。ESP32の `SETTINGS` と同じかを、テストで確かめる | シミュレーターで画面を確かめられる |
+
+: ドライバーの設定の項目 {#tbl-c71}
+
 ### I2C / PCA9685
 
 @tbl-m94に、sensors[]の項目をまとめます。
@@ -164,7 +182,7 @@ flowchart TD
 |---|---|---|---|
 | `modes.servos` | bool | `true` | サーボ制御（首・ハンド・アームを含む全サーボ） |
 | `modes.dc_drive` | bool | `false` | DCモーター走行（開ループ） |
-| `modes.encoder_drive` | bool | `false` | エンコーダー付き走行（車輪の速度制御と `/wheel_vels`） |
+| `modes.encoder_drive` | bool | `false` | エンコーダー付き走行（車輪の速度制御と `/odom`・車輪の `/joint_states`） |
 | `modes.lidar` | bool | `false` | LiDAR → `/scan` |
 
 : モード {#tbl-m98}
@@ -201,6 +219,7 @@ flowchart TD
 | `servos.joints` | dict | @tbl-f71 | 全サーボ定義。`joint名 → servo spec` |
 | `servos.random_groups` | list | `[]` | ランダム動作のタイミンググループ定義 |
 | `servos.joint_states_rate` | float | `20.0` | `/joint_states` 送信レート (Hz)。`0` で無効 |
+| `servos.joints.<名前>.mode` | string | なし | `"velocity"` で360°サーボ。`/joint_command` の速さで回り、パルスの範囲の真ん中が停止。`max_speed` は端での速さ（deg/s） |
 
 : サーボ（`servos`）{#tbl-k31}
 
@@ -271,9 +290,11 @@ hands グループ: ["left_hand","right_hand"] — 2.0〜5.0 秒ごとに同時�
 | `dc.drive` | str | `"diff"` | 台車の種類（`drive_<名前>.py`）。今あるのは `diff`（左右 2 輪）だけ。変えると再起動 |
 | `dc.max_linear` | float | `0.30` | duty 1.0に対応する直進速度 (m/s) |
 | `dc.max_angular` | float | `1.50` | duty 1.0に対応する旋回速度 (rad/s) |
+| `dc.max_lateral` | float | `0.0` | 横の速さの上限 (m/s)。横に動ける台車（`LATERAL`）だけ。`0` なら横に動かない |
+| `dc.min_turning_radius` | float | `0.0` | 曲がれるいちばん小さい円の半径 (m)。その場で回れない台車だけ。`0` ならその場で回れる |
 | `dc.wheel_radius` | float | `0.030` | 車輪半径 (m) |
 | `dc.wheel_separation` | float | `0.130` | 車輪間距離（タイヤ中心間, m） |
-| `dc.trim` | float | `0.0` | 直進の左右差の補正。右に寄るなら正、左に寄るなら負（0.01 = 1 %）。目安0.13 × 横ずれ (m) ÷ 走った距離 (m)²。[車輪の速度制御](/architecture/design/mcu-flows/#ホイール速度送信ループwheel_velsと車輪の速度制御) |
+| `dc.trim` | float | `0.0` | 直進の左右差の補正。右に寄るなら正、左に寄るなら負（0.01 = 1 %）。目安0.13 × 横ずれ (m) ÷ 走った距離 (m)²。[車輪の速度制御](/architecture/design/mcu-flows/#車輪の状態を送るループと車輪の速度制御) |
 | `dc.min_duty` | float | `0.0` | 回っている車輪のdutyの下限（止まりかけを防ぐ。`0` で無効、開ループのみ） |
 | `dc.start_duty` | float | `0.0` | 停止から・逆転時のキックduty（静止摩擦を破る。`0` で無効、開ループのみ） |
 | `dc.kick_ms` | int | `150` | キックを続ける時間 (ms) |
@@ -299,8 +320,9 @@ hands グループ: ["left_hand","right_hand"] — 2.0〜5.0 秒ごとに同時�
 | `encoder.left.b` | int | `21` | 左エンコーダーB相ピン |
 | `encoder.right.a` | int | `22` | 右エンコーダーA相ピン |
 | `encoder.right.b` | int | `23` | 右エンコーダーB相ピン |
+| `encoder.<車輪の名前>` | object | なし | 左右2輪でない台車の、車輪ごとのエンコーダー（`a`・`b`）。名前は台車の `WHEELS`。マイコンが `/odom` を送る |
 | `encoder.cpr` | int | `1440` | 車輪1回転あたりのカウント数 |
-| `encoder.publish_rate` | float | `20.0` | `/wheel_vels` 送信レート (Hz)。速度制御の周期も同じ |
+| `encoder.publish_rate` | float | `20.0` | `/odom`・車輪の `/joint_states` 送信レート (Hz)。速度制御の周期も同じ |
 | `encoder.odom_frame` | string | `"odom"` | odomのframe_id |
 | `encoder.base_frame` | string | `"base_link"` | child_frame_id |
 | `encoder.covariance.pose_xx` | float | `0.001` | x位置分散 (m²) |
@@ -311,7 +333,7 @@ hands グループ: ["left_hand","right_hand"] — 2.0〜5.0 秒ごとに同時�
 
 : エンコーダー / オドメトリー {#tbl-e12}
 
-> `encoder.odom_frame` 以降はマイコンでは使わず、`/mobile_robot_info` で送ってサーバーが `/odom` に使います。
+> `encoder.odom_frame` 以降は、マイコンが送る `/odom` に使います（`odom.py`）。`/mobile_robot_info` でも送り、smabo-rosの `odom_source:=ros` が使います。
 
 ### LiDAR
 
@@ -331,7 +353,9 @@ hands グループ: ["left_hand","right_hand"] — 2.0〜5.0 秒ごとに同時�
 | `lidar.clockwise` | bool | `true` | LiDARの角度が時計回り（LD06 / LD19 / YDLIDAR系） |
 | `lidar.angle_offset` | float | `0.0` | ロボットの角度 = （時計回りなら −生の角度） + `angle_offset`（deg、反時計回りが正）。正面の物が左（+90°）に出るなら −90 |
 | `lidar.x`・`lidar.y` | float | なし（0） | `base_link` から見たLiDARの位置 (m)。中心以外に付けたときに書く |
-| `sensors.<name>` | object | なし | 自分で足した距離センサー（`driver`・`x`・`y`・`yaw_deg`・`max_range` など）。項目はsmabo-mcuのREADME |
+| `lidar.z` | float | なし（0） | 床からのLiDARの高さ (m) |
+| `sensors.<name>` | object | なし | 自分で足したセンサー（`driver`・`x`・`y`・`z`・`yaw_deg`・`pitch_deg`・`max_range` など）。項目はsmabo-mcuのREADME |
+| `batteries.<name>` | object | なし | 電池（`driver`・`pin`・`divider`・`full`・`empty`・`rate`）。名前が `/battery_state` の `location` になる |
 | `body` | object | なし | 本体の大きさ（`front`・`back`・`left`・`right`、`base_link` から端までm）。変えたときに書く |
 
 : LiDAR {#tbl-m69}

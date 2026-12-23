@@ -8,7 +8,7 @@ description: "smaboでできないこと、避け方、まだ確かめていな�
 **要旨**
 
 - 信頼できるWi-Fiの外では使わない。認証と暗号化がない。
-- 障害物の手前で自動停止するのは、LLMとMCPのツール `move` だけ。
+- 障害物の手前で自動停止するのは、LLMとMCPのツール `move`・`move_sideways`・`turn` だけ。
 - 床の上を走るナビゲーションと、測位（GPS）は、今の版の実機でまだ確かめていない。
 
 </div>
@@ -34,14 +34,15 @@ description: "smaboでできないこと、避け方、まだ確かめていな�
 
 | 制限 | 影響 | くわしい説明 |
 |---|---|---|
-| 障害物の手前で止まるのは、ツール `move` だけ | 人の操作は、障害物があっても止まらない。ナビゲーションはNav2が自分で避ける | [距離センサーと障害物](/architecture/design/robot-info/) |
-| 距離センサーがないときは、`move` も止まらない | 結果で「見ていない」と伝えるだけで、走る | [距離センサーと障害物](/architecture/design/robot-info/) |
+| 障害物の手前で止まるのは、ツール `move`・`move_sideways`・`turn` だけ | 人の操作は、障害物があっても止まらない。ナビゲーションはNav2が自分で避ける | [距離センサーと障害物](/architecture/design/robot-info/) |
+| 距離センサーがないときは、`move`・`move_sideways`・`turn` も止まらない | 結果で「見ていない」と伝えるだけで、走る | [距離センサーと障害物](/architecture/design/robot-info/) |
 | 標準のサーボは、実際の角度を読めない | `/joint_states` は指令した角度。手で動かしたり、引っかかったりしてもわからない | [関節・走行・センサー](/architecture/design/robot-info/) |
 | エンコーダーがない台車は、動いた量を測れない | `/odom` が出ない。`move` と `turn` は時間からの見積もりになる | [LLMとMCP](/architecture/design/llm/) |
 | マイコンは、`/joint_trajectory` の `time_from_start` を「動き始める時刻」として扱う | その時刻に着くのではなく、その時刻から設定の速さで動く。着くのは指定より遅れる | [マイコンの通信](/architecture/design/mcu-protocol/#joint_trajectoryサーボ制御) |
 | エンコーダーはソフトウェアで数える | 高速で回ると数え落とす | [マイコンのハードウェア](/architecture/design/mcu-hardware/) |
 | マイクは同時に1つの用途にしか使えない | 認識しながら録音も送るには、Android 13以上が要る。できない機種では文字を優先する | [音声](/architecture/design/speech/) |
-| 自分で足せるセンサーは、距離を測るものだけ | 温度や色などは、smabo-protocolにトピックを足す必要がある | [関節・走行・センサー](/architecture/design/robot-info/) |
+| 停止（`/emergency_stop`）はソフトウェアの停止 | Wi-Fiが切れると届かない。安全機能ではない | [カメラ・値・電池・止める仕組み](/architecture/design/robot-info/#カメラ値電池止める仕組み) |
+| 障害物を見るのは床の上の点だけ | 下に向けたセンサーは、床より手前の物だけを見る。段差は、0を返すセンサーで知らせる | [距離センサーと障害物](/architecture/design/robot-info/) |
 | LLMが答えるのは1分に10回、順番待ちは3つまで | 超えた分には答えない | [LLMとMCP](/architecture/design/llm/) |
 
 : 機能の制限 {#tbl-g4}
@@ -71,6 +72,9 @@ description: "smaboでできないこと、避け方、まだ確かめていな�
 | 音声認識 | この版の実機では未確認 |
 | 測位（GPS） | この版の実機では未確認 |
 | 角度を読めるサーボ | 模擬のドライバーだけ |
+| 横に動く台車・その場で回れない台車・左右2輪でない台車の `/odom` | 単体テストと、台車のふりをするプログラムだけ |
+| 360°サーボ（速さで動かす関節） | 単体テストだけ |
+| 電池の電圧を読む回路 | 単体テストだけ |
 | クラウドのLLM | ローカルのLLMだけ |
 
 : 実機でまだ確かめていないこと {#tbl-c17}

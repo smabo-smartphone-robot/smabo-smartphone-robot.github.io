@@ -542,7 +542,7 @@ sequenceDiagram
     Note over srv: 許可・範囲・ほかに動いているツールがないかを確かめる
     loop 50 msごと、目標の距離まで
         srv-&gt;&gt;esp: /cmd_vel（0.15 m/sまで）
-        esp-&gt;&gt;srv: /wheel_vels・/scan
+        esp-&gt;&gt;srv: /odom・/joint_states・/scan
         Note over srv: 進んだ距離と、前の障害物を見る
     end
     opt途中で「止まって」と話すか、smabo-webで操作した
