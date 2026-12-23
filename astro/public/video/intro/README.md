@@ -18,3 +18,5 @@ smabo-smartphone-robot.github.io の tools/robot-figures/ で作った動画で�
 | parts/ros_nav.mp4 | さらなる機能拡張も / ナビゲーション（09 の中のナビゲーションだけ） | 12.2 秒 | 2026-12-23 05:28 |
 | parts/ros_plan.mp4 | さらなる機能拡張も / 動作計画（09 の中の動作計画だけ） | 6.7 秒 | 2026-12-23 04:59 |
 | smabo_full.mp4 | 全体の動画（上の動画をつなげたもの） | 78.8 秒 | 2026-12-23 05:31 |
+
+英語版は、同じ名前で en/ にあります（SMABO_LANG=en で作った物）。
