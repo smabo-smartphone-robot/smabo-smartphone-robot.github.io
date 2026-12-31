@@ -66,7 +66,7 @@ smabo-appは、顔の画面を前に出したまま使います。
 
 @fig-f82に、smabo-appの4つの層を示します。
 
-![smabo-appの中は4つの層。画面（ui/：顔・設定・顔の設定・smabo-web）が状態（state/ のAppState）を使う。AppStateは、サービス（services/：センサー・音声・読み上げ・画像処理・カメラ・設定API）を動かす。通信（core/wire/）が127.0.0.1:9090のサーバーにつなぐ。顔のまわりの表示を隠す・出すのは、顔の画面のChromeViewModelが持つ](/images/design/app_parts.drawio.svg)
+![smabo-appの中は4つの層。画面（ui/：顔・設定・顔の設定・smabo-web）が状態（state/ のAppState）を使う。AppStateは、サービス（services/：センサー・音声・読み上げ・画像処理・カメラ・設定API）を動かす。通信（core/wire/）が127.0.0.1:9090のサーバーにつなぐ。顔のまわりの表示を隠す・出すのは、顔の画面のChromeViewModelが持つ](/images/design/app-parts.drawio.svg)
 
 : smabo-appの4つの層 {#fig-f82}
 

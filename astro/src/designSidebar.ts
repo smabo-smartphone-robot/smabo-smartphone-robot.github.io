@@ -19,10 +19,11 @@ const PAGES: [string, [string, string][]][] = [
 	['8. 外部のプログラム', [['extension-overview', '概要'], ['external-programs', '外部のプログラムの作り方']]],
 	['9. コンポーネントの中', [['inside-overview', '概要'], ['app', 'smabo-app'], ['web', 'smabo-web'], ['sim', 'smabo-sim'], ['smabo-ros', 'smabo-ros']]],
 	['10. マイコンの中', [['mcu-overview', '概要'], ['mcu', '構成'], ['mcu-flows', '動き'], ['mcu-protocol', '通信'], ['mcu-config', '設定'], ['mcu-hardware', 'ハードウェア']]],
-	['11. 開発の決まり', [['development-overview', '概要'], ['testing', 'テスト方針'], ['coding', 'コーディング規約'], ['patterns', '構成とデザインパターン'], ['static-analysis', '静的解析']]],
-	['12. シーケンス図集', [['flows-overview', '概要'], ['guide-flows', 'ガイドの流れ（一覧）'], ['guide-flows-basic', 'ガイド: 基礎'], ['guide-flows-transform', 'ガイド: 変形'], ['guide-flows-extension', 'ガイド: 機能拡張'], ['security-flows', '攻撃ごとの流れ']]],
-	['13. 判断と課題', [['decisions-overview', '概要'], ['decisions', '設計の判断'], ['tech-choices', '技術選定'], ['limits', '制限と残っている課題']]],
-	['14. その他', [['principles', '設計の考え方'], ['about-this-doc', 'この設計書の作り方'], ['smabo-ros-tuning', 'smabo-rosの調整'], ['algorithms', '付録：アルゴリズムと計算式']]],
+	['11. ハードウェア', [['hardware-overview', '概要'], ['hardware-files', '設計ファイル'], ['hardware-bom', '部品表'], ['parts', '3Dプリントの部品'], ['hardware-parts', '部品ごとの説明'], ['hardware-fit', '寸法とはめあい'], ['hardware-print', '材料と印刷'], ['hardware-verify', '組み立てと確かめ方']]],
+	['12. 開発の決まり', [['development-overview', '概要'], ['testing', 'テスト方針'], ['coding', 'コーディング規約'], ['patterns', '構成とデザインパターン'], ['static-analysis', '静的解析']]],
+	['13. シーケンス図集', [['flows-overview', '概要'], ['guide-flows', 'ガイドの流れ（一覧）'], ['guide-flows-basic', 'ガイド: 基礎'], ['guide-flows-transform', 'ガイド: 変形'], ['guide-flows-extension', 'ガイド: 機能拡張'], ['security-flows', '攻撃ごとの流れ']]],
+	['14. 判断と課題', [['decisions-overview', '概要'], ['decisions', '設計の判断'], ['tech-choices', '技術選定'], ['limits', '制限と残っている課題']]],
+	['15. その他', [['principles', '設計の考え方'], ['about-this-doc', 'この設計書の作り方'], ['site', 'このサイトのしくみ'], ['smabo-ros-tuning', 'smabo-rosの調整'], ['algorithms', '付録：アルゴリズムと計算式']]],
 ];
 
 type Entry = StarlightRouteData['sidebar'][number];

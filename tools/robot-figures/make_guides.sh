@@ -7,8 +7,9 @@ set -e
 cd "$(dirname "$0")"; HERE=$PWD; W=$HERE/.work; mkdir -p "$W"
 FREECAD=${FREECAD:-/Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd}
 BLENDER=${BLENDER:-/Applications/Blender.app/Contents/MacOS/Blender}
-[ -d "$W/step" ] || "$FREECAD" export_parts.py > "$W/export.log" 2>&1        # padding_plate comes from here
+[ -d "$W/step" ] || "$FREECAD" export_parts.py > "$W/export.log" 2>&1        # the plates over the holes: .work/step/pad__half_wall_plate__1, __2 (see the README)
 [ -d "$W/guides" ] || "$FREECAD" export_guides.py > "$W/export_guides.log" 2>&1
+python3 neck_parts.py > "$W/neck_parts.log"                                   # the pan-tilt neck: no assembly STEP yet
 [ -d "$W/vendor/adafruit_815_pca9685" ] || { ./fetch_vendor.sh && "$FREECAD" export_vendor.py > "$W/export_vendor.log" 2>&1; }   # makers' models
 # two Blender runs at once, each with half of the guides
 ALL=${GUIDES:-base,hand,neck,mobile,arm,encmobile,nav}

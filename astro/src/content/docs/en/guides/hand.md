@@ -23,11 +23,11 @@ Specifically, you will implement:
 
 - Manual controller control of the hand
 
-    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo_hand_manual.mp4" type="video/mp4"></video>
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-hand-manual.mp4" type="video/mp4"></video>
 
 - Random motion control of the hand
 
-    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo_hand_random.mp4" type="video/mp4"></video>
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-hand-random.mp4" type="video/mp4"></video>
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
@@ -71,7 +71,7 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![sg90_plate_1](/images/hand_print_sg90_plate_1.png)
+    ![sg90_plate_1](/images/hand-print-sg90-plate-1.png)
 
 <br />
 
@@ -83,7 +83,7 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![sg90_plate_2](/images/hand_print_sg90_plate_2.png)
+    ![sg90_plate_2](/images/hand-print-sg90-plate-2.png)
 
 <br />
 
@@ -95,7 +95,7 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![sg90_base](/images/hand_print_sg90_base.png)
+    ![sg90_base](/images/hand-print-sg90-base.png)
 
 <br />
 
@@ -107,7 +107,7 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![arm_hand](/images/hand_print_arm_hand.png)
+    ![arm_hand](/images/hand-print-arm-hand.png)
 
 ## Assembly
 
@@ -135,15 +135,15 @@ The range of motion of each hand is shown below; use it as a reference while ass
 
 First, fix the SG90 between sg90\_plate\_1 and sg90\_plate\_2 as shown, then attach the assembly to the body.
 
-![Hand assembly step 1](/images/hand_create_1.jpg)
+![Hand assembly step 1](/images/hand-create-1.jpg)
 
-![Hand assembly step 2](/images/hand_create_2.jpg)
+![Hand assembly step 2](/images/hand-create-2.jpg)
 
 <br />
 
 Slide sg90\_base over from the top and fit the horn in. No tools required, but you may optionally screw the horn to the servo using the included screws.
 
-![Hand assembly step 3](/images/hand_create_3.jpg)
+![Hand assembly step 3](/images/hand-create-3.jpg)
 :::
 
 ## Wiring
@@ -199,7 +199,7 @@ Route the SG90 cables through the gap at the bottom-right of the smabo back pane
 
 The completed robot looks like this.
 
-![smabo with hands](/images/smabo_hand.jpg)
+![smabo with hands](/images/smabo-hand.jpg)
 
 ## Operation
 
@@ -215,11 +215,11 @@ Servo settings can be changed in the 'Modes/servos' section of the 'Config' tab 
 
 First, since the left and right hand servos are mounted in opposite directions, enable:
 
-- 'inverse' for 'right\_hand' only
+- 'invert' for 'right\_hand' only
 
 Then click 'Save'.
 
-![Enable inverse for right_hand](/images/hand_servo_inverse.png)
+![Enable invert for right_hand](/images/hand-servo-inverse-en.png)
 
 <br />
 
@@ -227,7 +227,7 @@ Next, enable:
 
 - 'left\_hand' and 'right\_hand'
 
-![Enable left_hand and right_hand](/images/hand_servo_enable.png)
+![Enable left_hand and right_hand](/images/hand-servo-enable-en.png)
 
 ### Manual Control
 
@@ -239,13 +239,13 @@ In the 'Config' tab → 'Modes/servos', for left\_hand and right\_hand, set:
 
 Then click 'Save'.
 
-![Mode set to manual](/images/hand_mode_manual.png)
+![Mode set to manual](/images/hand-mode-manual-en.png)
 
 <br />
 
 Adjust servo angles in the 'Servo' tab to move both arms.
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo_hand_manual.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-hand-manual.mp4" type="video/mp4"></video>
 
 ### Random Control
 
@@ -258,7 +258,7 @@ In the 'Config' tab → 'Modes/servos', for left\_hand and right\_hand, set:
 
 Then click 'Save'.
 
-![Mode set to random](/images/hand_mode_random.png)
+![Mode set to random](/images/hand-mode-random-en.png)
 
 :::note[random_group]
 Servos assigned to the same random\_group will move at the same random time.
@@ -269,16 +269,16 @@ If you want the left and right hands to move at independent random times, assign
 
 <br />
 
-New random\_groups can be added by clicking the "Add Random group" button.
+New random\_groups can be added by clicking the "+ Add Random group" button.
 
-![Add random group](/images/hand_add_random_group.png)
+![Add random group](/images/hand-add-random-group-en.png)
 :::
 
 <br />
 
 After a moment, both hands will move at random intervals.
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo_hand_random.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-hand-random.mp4" type="video/mp4"></video>
 
 ## Next
 

@@ -53,7 +53,7 @@ smabo-webはsmaboの中で
 
 ## smabo-webのセットアップ
 
-smabo-webは、smabo-appが配っています。PCのブラウザでスマホのアドレスを開くだけで使えるので、インストールは必要ありません。
+smabo-webは、smabo-appの内蔵Webサーバーが配信するので、別途インストールは不要です。
 
 ## 動作手順
 

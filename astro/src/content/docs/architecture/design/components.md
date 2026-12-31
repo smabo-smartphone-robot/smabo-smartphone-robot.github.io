@@ -34,7 +34,7 @@ smabo-protocolは、次の3つを持ちます。
 
 @fig-c87に、smabo-protocolを示します。
 
-![protocol.jsonとmessages.jsonから、gen.pyがsmabo-ros・smabo-sim・smabo-mcu・smabo-web・smabo-appの写しを作る。写しが古ければ、各リポジトリーのCIが失敗する](/images/design/protocol_gen.drawio.svg)
+![protocol.jsonとmessages.jsonから、gen.pyがsmabo-ros・smabo-sim・smabo-mcu・smabo-web・smabo-appの写しを作る。写しが古ければ、各リポジトリーのCIが失敗する](/images/design/protocol-gen.drawio.svg)
 
 : smabo-protocol {#fig-c87}
 

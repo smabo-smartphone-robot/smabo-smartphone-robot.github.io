@@ -18,7 +18,7 @@ PIECES=[('phone',None,None),    # あなたのスマホがロボットに (the i
         ('build',None,None),    # 工具なしで組み立て可能
         ('face',None,None),     # smabo の顔
         ('llm',None,None),      # LLM と連携
-        ('intro',150,473),      # さまざまな形態に変形可能: hand, neck, mobile robot, robot arm
+        ('intro',150,545),      # さまざまな形態に変形可能: hand, neck, mobile robot, robot arm
         ('vision',None,None),   # スマホのセンサーの活用: the phone's camera finds a ball and smabo follows it
         ('extend',None,None),   # さらなる機能拡張も: navigation and motion planning with the PC (make_extend.py)
         ('ending',None,None)]   # smabo / 手のひらサイズの / スマホロボット: the plainest smabo, turned a little toward us

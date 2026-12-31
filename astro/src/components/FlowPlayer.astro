@@ -1,15 +1,19 @@
 ---
 // The design document's first figure: pick a scene and watch where the data goes.
 // Without JavaScript (or with reduced motion) the scenes are plain step lists.
+import { Bot, Cpu, MessageSquare, Monitor, Shuffle, Smile, User } from 'lucide-static';
 type Step = { f: string; t: string; s: string; k?: 'ws' | 'rest' | 'rtc' | 'in' };
+// Lucide line icons (not emoji: emoji look different on every OS). Only the shapes are kept;
+// stroke and colour come from .flow-icon.
+const shape = (svg: string) => svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
 const NODES = [
-	{ id: 'person', x: 62, y: 250, w: 92, h: 92, icon: '🙂', label: '人' },
-	{ id: 'web', x: 225, y: 64, w: 150, h: 72, icon: '🖥️', label: 'smabo-web' },
-	{ id: 'ros', x: 225, y: 436, w: 150, h: 72, icon: '🤖', label: 'smabo-ros' },
-	{ id: 'app', x: 430, y: 158, w: 160, h: 72, icon: '😊', label: '顔・センサー' },
-	{ id: 'srv', x: 430, y: 330, w: 160, h: 72, icon: '🔀', label: 'サーバー' },
-	{ id: 'llm', x: 645, y: 64, w: 130, h: 72, icon: '💬', label: 'LLM' },
-	{ id: 'esp', x: 645, y: 330, w: 130, h: 72, icon: '🔌', label: 'マイコン' },
+	{ id: 'person', x: 62, y: 250, w: 92, h: 92, icon: shape(User), label: '人' },
+	{ id: 'web', x: 225, y: 64, w: 150, h: 72, icon: shape(Monitor), label: 'smabo-web' },
+	{ id: 'ros', x: 225, y: 436, w: 150, h: 72, icon: shape(Bot), label: 'smabo-ros' },
+	{ id: 'app', x: 430, y: 158, w: 160, h: 72, icon: shape(Smile), label: '顔・センサー' },
+	{ id: 'srv', x: 430, y: 330, w: 160, h: 72, icon: shape(Shuffle), label: 'サーバー' },
+	{ id: 'llm', x: 645, y: 64, w: 130, h: 72, icon: shape(MessageSquare), label: 'LLM' },
+	{ id: 'esp', x: 645, y: 330, w: 130, h: 72, icon: shape(Cpu), label: 'マイコン' },
 ];
 const SCENES: { id: string; name: string; steps: Step[] }[] = [
 	{ id: 'drive', name: '走らせる', steps: [
@@ -84,7 +88,7 @@ const KIND = { ws: 'WebSocket', rest: 'HTTP', rtc: 'WebRTC', in: '' };
 		{NODES.map((n) => (
 			<g class="flow-node" data-node={n.id}>
 				<rect x={n.x - n.w / 2} y={n.y - n.h / 2} width={n.w} height={n.h} rx={n.id === 'person' ? 46 : 12} />
-				<text class="flow-icon" x={n.x} y={n.y - 4}>{n.icon}</text>
+				<g class="flow-icon" transform={`translate(${n.x - 12} ${n.y - 30})`} set:html={n.icon} />
 				<text class="flow-name" x={n.x} y={n.y + 23}>{n.label}</text>
 			</g>
 		))}

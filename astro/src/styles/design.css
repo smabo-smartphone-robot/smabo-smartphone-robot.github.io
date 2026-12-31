@@ -149,7 +149,7 @@
 .flow svg { display: block; width: 100%; max-width: 44rem; height: auto; margin: 0.75rem auto; }
 .flow svg text { text-anchor: middle; fill: var(--sl-color-white); font-family: var(--sl-font); }
 .flow-name { font-size: 19px; font-weight: 700; }
-.flow-icon { font-size: 22px; }
+.flow-icon { fill: none; stroke: var(--sl-color-white); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 .flow svg .flow-group { font-size: 16px; fill: var(--sl-color-gray-2); }
 .flow-phone { fill: var(--sl-color-accent-low); fill-opacity: 0.45; stroke: var(--sl-color-gray-4); stroke-width: 1.5; }
 .flow-edge { stroke: var(--sl-color-gray-5); stroke-width: 2; }

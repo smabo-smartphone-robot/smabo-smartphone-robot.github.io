@@ -6,9 +6,9 @@ Bought parts are not in the STEP files. Where the maker gives a 3D model, it is 
 The rest are drawn from their makers' drawings (see each function and the README's table):
   DG01D-E (SparkFun), SG90 (Akizuki), ESP32-DevKitC (Espressif), SAD-101 (Sunhayato).
   LD19, the phone, tyres and caster as in render_parts.py.
-The boards follow the guides' photo of the back (mcu_assembly_points.jpg), held where their stoppers are;
+The boards follow the guides' photo of the back (mcu-assembly-points.jpg), held where their stoppers are;
 sizes are close, not exact. Wires, the battery box inside and the servos hidden inside the parts are not drawn.
-The holes no part uses are closed with padding_plate, only where it can go in (not under the arm or the LiDAR,
+The holes no part uses are closed with two half_wall_plate each, only where they can go in (not under the arm or the LiDAR,
 not on the sides that carry the hands).
 Units m; x forward (phone side), y left, z up. Run: make.sh, or
   Blender -b --factory-startup -P render_guides.py -- .work   (env N: samples, GUIDES: some guides)
@@ -171,7 +171,7 @@ def grid(x,ys,zs,m,s=.9):   # holes on a face at X=x: flat squares, all in one m
     me=bpy.data.meshes.new('holes'); me.from_pydata(v,[],f); me.update(); me.materials.append(m)
     o=bpy.data.objects.new('holes',me); bpy.context.collection.objects.link(o); return [o]
 def boards(g):
-    """The back, as in the guides' photo (mcu_assembly_points.jpg), held where their stoppers are."""
+    """The back, as in the guides' photo (mcu-assembly-points.jpg), held where their stoppers are."""
     o=[]; P=2.54
     # SAD-101 breadboard (Sunhayato: 83 x 52 x 9), 6-hole rows (408 holes), between its stoppers
     o.append(pcb_on_back(2,85,41,93,97.5,IVORY,9)); x=106.6; ys=[5+P*k for k in range(31)]
@@ -199,11 +199,11 @@ def boards(g):
     if g in('hand','neck'): o+=pca9685('back')
     if g=='arm': o+=pca9685('top')
     return o
-PAD='pad__padding_plate__1'; RX=lambda d:Matrix.Rotation(math.radians(d),4,'X'); T_=Matrix.Translation
-def plates(top,sides):   # padding_plate: inside z<0, outside z>0 in its own STL
+PADS=('pad__half_wall_plate__1','pad__half_wall_plate__2'); RX=lambda d:Matrix.Rotation(math.radians(d),4,'X'); T_=Matrix.Translation
+def plates(top,sides):   # two half_wall_plate per hole (the second turned 180 degrees): inside z<0, outside z>0 in their STL
     o=[]
-    if top: o.append(part(None,PAD,T_((0,0,100))))
-    if sides: o+=[part(None,PAD,RX(90)),part(None,PAD,T_((0,100,100))@RX(-90))]
+    for on,pre in ((top,T_((0,0,100))),(sides,RX(90)),(sides,T_((0,100,100))@RX(-90))):
+        if on: o+=[part(None,n,pre) for n in PADS]
     return o
 def arm_servos_and_turn(objs):
     """Turn the arm at its joints as in the photo, with its SG90s (the joint heights of smabo-ros)."""

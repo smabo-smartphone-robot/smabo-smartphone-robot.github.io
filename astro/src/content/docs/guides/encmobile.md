@@ -24,7 +24,7 @@ description: "必要な構成：smabo-app + smabo-mcu"
 具体的には、以下の内容を実施します。
 
 - エンコーダ付きDCモータによる移動量推定
-    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/encmobile_drive_real.mp4" type="video/mp4"></video>
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/encmobile-drive-real.mp4" type="video/mp4"></video>
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
@@ -57,22 +57,22 @@ description: "必要な構成：smabo-app + smabo-mcu"
 :::
 
 - smabo-hardware/stl/mobile_robot/DG01D-E/DG1D-E_bottom.stl
-    ![3Dプリントしたエンコーダ付移動ロボット用パーツDG1D-E_bottom](/images/encmobile_print_DG1D-E_bottom.png)
+    ![3Dプリントしたエンコーダ付移動ロボット用パーツDG1D-E_bottom](/images/encmobile-print-DG1D-E-bottom.png)
 
 <br>
 
 - smabo-hardware/stl/mobile_robot/DG01D-E/DG01D-E_stopper1_L.stl
-    ![3Dプリントした左モーター固定パーツDG01D-E_stopper1_L](/images/encmobile_print_DG01D-E_stopper1_L.png)
+    ![3Dプリントした左モーター固定パーツDG01D-E_stopper1_L](/images/encmobile-print-DG01D-E-stopper1-L.png)
 
 <br>
 
 - smabo-hardware/stl/mobile_robot/DG01D-E/DG01D-E_stopper1_R.stl
-    ![3Dプリントした右モーター固定パーツDG01D-E_stopper1_R](/images/encmobile_print_DG01D-E_stopper1_R.png)
+    ![3Dプリントした右モーター固定パーツDG01D-E_stopper1_R](/images/encmobile-print-DG01D-E-stopper1-R.png)
 
 <br>
 
 - smabo-hardware/stl/mobile_robot/DG01D-E/DG01D-E_stopper2_LR.stl
-    ![3Dプリントしたモーター固定パーツDG01D-E_stopper2_LR](/images/encmobile_print_DG01D-E_stopper2_LR.png)
+    ![3Dプリントしたモーター固定パーツDG01D-E_stopper2_LR](/images/encmobile-print-DG01D-E-stopper2-LR.png)
 
 ## 組み立て手順
 
@@ -90,14 +90,14 @@ description: "必要な構成：smabo-app + smabo-mcu"
 組み立て動画では、DG01D-E、及びどこでもキャスターSの取り付け手順は分からないため、以下に記載します。
 
 最初に、下図のように「dc_motor_caster.stl」にどこでもキャスターSを貼り付けます。
-![どこでもキャスターSを貼り付ける前のdc_motor_caster](/images/dc_motor_caster_before.jpg)
-![どこでもキャスターSを貼り付けたdc_motor_caster](/images/dc_motor_caster_after.jpg)
+![どこでもキャスターSを貼り付ける前のdc_motor_caster](/images/dc-motor-caster-before.jpg)
+![どこでもキャスターSを貼り付けたdc_motor_caster](/images/dc-motor-caster-after.jpg)
 
 <br>
 
 次に、「DG1D-E_bottom.stl」に対して「DG01D-E_stopper1_L.stl」「DG01D-E_stopper1_R.stl」「DG01D-E_stopper2_LR.stl」を使って、DG01D-Eを固定します。
 
-![DG01D-E_stopper1_L・stopper1_R・stopper2_LRでDG01D-Eを固定したDG1D-E_bottom](/images/encmobile_dg01de_fixed.jpg)
+![DG01D-E_stopper1_L・stopper1_R・stopper2_LRでDG01D-Eを固定したDG1D-E_bottom](/images/encmobile-dg01de-fixed.jpg)
 
 :::
 
@@ -106,7 +106,7 @@ description: "必要な構成：smabo-app + smabo-mcu"
 :::caution[ブレッドボードの+極について]
 SAD101購入時についていた、<strong class="red">+極のジャンプワイヤーは必ず外してください</strong>。
 ついたままだと、<strong class="red">ESP32, アクチュエータが破損する</strong>可能性があります。
-![ブレッドボード中央のジャンプワイヤーを外す](/images/mcu_breadboard_remove_jumper.png)
+![ブレッドボード中央のジャンプワイヤーを外す](/images/mcu-breadboard-remove-jumper.png)
 :::
 
 <br>
@@ -186,7 +186,7 @@ DG01D-Eのケーブルは、上から
 ※ 逆順に接続すると、DG01D-Eが破損する可能性があります。
 
 
-![ケーブルを挿したDG01D-E。ケーブルの色の順番を確認する向き](/images/encmobile_dg01de_cable.jpg)
+![ケーブルを挿したDG01D-E。ケーブルの色の順番を確認する向き](/images/encmobile-dg01de-cable.jpg)
 
 
 
@@ -196,7 +196,7 @@ DG01D-Eのケーブルは、上から
 
 今回作成したロボットの完成形は下図のようになります。
 
-![エンコーダ付移動ロボットの完成形](/images/encmobile_complete.jpg)
+![エンコーダ付移動ロボットの完成形](/images/encmobile-complete.jpg)
 
 ## 動作手順
 
@@ -206,32 +206,32 @@ DG01D-Eのケーブルは、上から
 
 「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認">こちらの起動手順</a>」の内容を実行してください。
 
-その後、smabo-webの「設定（Config）」タブを開いてください。
+その後、smabo-webの「設定」タブを開いてください。
 
 ### エンコーダ走行の有効化
 
-smabo-webの「設定（Config）」タブにて
+smabo-webの「設定」タブにて
 
 - 「dc_drive」を有効化し、
 - 「dc_drive」の中の「encoder」を有効化
 
 します。
 
-![smabo-webのConfigでdc_driveとその中のencoderを有効化](/images/encmobile_config_encoder_enable.png)
+![smabo-webの設定でdc_driveとその中のencoderを有効化](/images/encmobile-config-encoder-enable.png)
 
 ### 動作確認
 
-「走行（Drive）」タブにて、コントローラでsmaboを動作させた時に、
-- 「位置（Position）」の値や「走行の軌跡（Trail Map）」での軌道が実際のsmaboの位置に合わせて変化
+「走行」タブにて、コントローラでsmaboを動作させた時に、
+- 「位置」の値や「走行の軌跡」での軌道が実際のsmaboの位置に合わせて変化
 
 していればOKです。
 
-![smabo-webのDriveタブのPositionとTrail Map](/images/encmobile_drive_odom.png)
+![smabo-webの走行タブの位置と走行の軌跡](/images/encmobile-drive-odom.png)
 
 
 <br>
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/encmobile_drive_real.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/encmobile-drive-real.mp4" type="video/mp4"></video>
 
 ## 次回
 

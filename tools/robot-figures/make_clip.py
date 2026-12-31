@@ -1,7 +1,7 @@
 """Short movies of single things smabo does, to try before they go into the introduction movie (make_intro.py).
 
-  phone   あなたのスマホがロボットに: your phone, showing its home screen, comes in from your side and snaps onto the
-          body; its screen turns into smabo's face, and smabo comes alive
+  phone   the full movie's opening: smabo's face and the title are there from the first frame; smabo blinks,
+          looks about, then smiles with a hop and a wave
   ending  the full movie's end: the plainest smabo, turned a little toward the camera, with the title
   vision  スマホのセンサーの活用: the phone's front camera finds a red ball (colour detection); smabo's eyes follow it
           and it drives up to it; a small window shows what the phone's camera sees
@@ -9,7 +9,7 @@
   build   工具なしで組み立て: the parts fit together without tools, then the hand guide's parts fit on
   llm     LLM と話す: you ask it to move, it answers in a speech bubble and drives a little
   ros_nav   ナビゲーション: a laptop beside it shows smabo-ros's map (intro_screens/) while smabo drives
-  size      大きさ: the plainest box (the padding plates on the top and sides, and the phone) with 10 cm lines
+  size      大きさ: the plainest box (the half plates on the top and sides, and the phone) with 10 cm lines
   ros_plan  動作計画: the laptop shows smabo-ros's 3D view of the arm while smabo moves its arm
 
 Each is saved as .work/clip_<name>/clip_<name>.blend with the same layout as the introduction movie: the scene 3D
@@ -137,7 +137,7 @@ elif CLIP=='build':
     END=162; sc.frame_start,sc.frame_end=1,END
     kf(BODY,'location',1,r.H['base'],2)
     def named(*keys): return [o for o in r.core if any(k in o.name for k in keys)]
-    pads=sorted(r.extras['base'],key=lambda o:(-mid(o).z,-mid(o).y))   # the plain plates that fill the holes: top, then the sides
+    pads=sorted(r.extras['base'],key=lambda o:(-mid(o).z,-mid(o).y))   # the plain plates that fill the holes (two half plates each): top, then the sides
     def centre(objs):
         pts=[mid(o) for o in objs if o.type=='MESH'] or [o.matrix_world.translation for o in objs]
         return sum(pts,Vector())/len(pts)
@@ -161,8 +161,11 @@ elif CLIP=='build':
     # the guide's order (cover_smartphone_base, the long holders, the short ones, cover_back_bread_board); the phone slides
     # down between the holders once the lower one is on (the guide: 「スマホはスライドしてつけ外し」)
     # the phone goes on whole: its four holders are already round it, and the lot snaps onto the front cover
+    holes={}
+    for o in pads: holes.setdefault(tuple(axis_of([o])),[]).append(o)
+    holes=sorted(holes.values(),key=lambda os_:(-centre(os_).z,-centre(os_).y))   # top, then the left side, then the right
     steps=[('前のカバー',named('cover_smartphone'),None),('背面のカバー',named('cover_back'),None),('スマホ（押さえ 4 つ付き）',[r.PH],Vector((1,0,0))),
-           ('穴埋めの板（上）',[pads[0]],None),('穴埋めの板（横）',[pads[1]],None),('穴埋めの板（横）',[pads[2]],None)]
+           ('穴埋めの板（上）',holes[0],None),('穴埋めの板（横）',holes[1],None),('穴埋めの板（横）',holes[2],None)]
     f=24; marks=[]; FAR,NEAR=.09,.006
     for i,(label,objs,how) in enumerate(steps):
         k=1 if i==0 else .6   # the first one at an easy pace, the rest snap on one after another
@@ -203,40 +206,26 @@ elif CLIP=='build':
     St.camera=cam_s; St.world=sc.world; St.frame_start,St.frame_end=1,END
     caps=[(L('工具なしで組み立て可能','Builds without tools'),L('パーツは、パチッとはめ込むだけ','The parts just snap into place'),8,None)]
 
-elif CLIP=='phone':
+elif CLIP=='phone':   # the full movie's opening: smabo's face and the title are already there in the first frame
     OPEN_SHIFT=float(os.environ.get('OPEN_SHIFT','.035')); OPEN_BACK=float(os.environ.get('OPEN_BACK','1.2'))
     END=150; sc.frame_start,sc.frame_end=1,END
     kf(BODY,'location',1,r.H['base'],2)
     F=faces(['Normal','closed','Smile'])
-    hm=F['Normal'].copy(); hm.data=F['Normal'].data.copy();   # its own mesh: the material sits on the mesh
-    F['Normal'].users_collection[0].objects.link(hm); hm.name='表情_home'   # the phone's home screen
-    m=F['Normal'].active_material.copy(); m.name='表情_home'; next(n for n in m.node_tree.nodes if n.type=='TEX_IMAGE').image=bpy.data.images.load(f'{HERE}/intro_faces/home.png')
-    hm.active_material=m; F['home']=hm
-    S=50   # the phone snaps home
-    face_track(F,[(1,'home'),(S+14,'Normal'),(S+44,'Smile')],END)
-    # your phone comes in from your side (toward the camera, a little to the right), tilted as if held, and snaps on
-    d0=Vector((.2,.11,.05)); NEAR=Vector((.006,0,0))
-    for ff,v,rz,ry in ((1,d0,28,-10),(8,d0,28,-10),(S-14,NEAR,0,0),(S-4,NEAR,0,0),(S-2,Vector((-.0008,0,0)),0,0),(S+1,Vector((0,0,0)),0,0)):
-        r.PH.delta_location=v; r.PH.keyframe_insert('delta_location',frame=ff)
-        r.PH.delta_rotation_euler=(0,math.radians(ry),math.radians(rz)); r.PH.keyframe_insert('delta_rotation_euler',frame=ff)
-    r.PH.delta_location=(0,0,0); r.PH.delta_rotation_euler=(0,0,0)
-    for ff,z in ((S-3,0),(S-2,-.0012),(S,.0004),(S+3,0)): kf(BODY,'delta_location',ff,z,2)   # the body gives a little
-    # comes alive: looks up, then a hop and a wave with the smile
-    for ff,dd in ((S+14,0),(S+20,-6),(S+30,4),(S+38,0)): kf(BODY,'rotation_euler',ff,math.radians(dd),1)
-    h=S+44
-    for ff,z in ((h,0),(h+5,.014),(h+10,0),(h+13,.004),(h+16,0)): kf(BODY,'location',ff,r.H['base']+z,2)
+    S=64   # the smile, with a hop and a wave
+    face_track(F,[(1,'Normal'),(26,'Normal'),(S,'Smile'),(130,'Smile')],END)   # a blink before each
+    # looks about, then the hop and the wave with the smile
+    for ff,dd in ((30,0),(38,-6),(48,4),(56,0)): kf(BODY,'rotation_euler',ff,math.radians(dd),1)
+    for ff,z in ((S,0),(S+5,.014),(S+10,0),(S+13,.004),(S+16,0)): kf(BODY,'location',ff,r.H['base']+z,2)
     for P,sgn in r.HANDS:
-        for ff,dd in ((h,0),(h+10,-50*sgn),(h+20,10*sgn),(h+30,-50*sgn),(h+40,10*sgn),(h+52,0)): kf(P,'rotation_euler',ff,math.radians(dd),1)
-    markers(sc,[('スマホが来る',8),('はまる',S),('顔になる',S+14),('笑う',h)])
-    cam,RIG,AIM=light_camera(sc,cam_loc=(.39,.185,.15),aim=(.03,-.015,.028),fstop=4)   # the phone big; at the end it clears the caption
-    # focus on the phone's screen where it ends up: sharp once it is on, soft while it is still near you
+        for ff,dd in ((S,0),(S+10,-50*sgn),(S+20,10*sgn),(S+30,-50*sgn),(S+40,10*sgn),(S+52,0)): kf(P,'rotation_euler',ff,math.radians(dd),1)
+    markers(sc,[('まばたき',23),('見回す',30),('笑う',S)])
+    cam,RIG,AIM=light_camera(sc,cam_loc=(.39,.185,.15),aim=(.03,-.015,.028),fstop=4)
     lo_,hi_=bbox(next(o for o in r.phone if o.name=='ph.001'))
     FOC=empty('ピント',(hi_.x,(lo_.y+hi_.y)/2,(lo_.z+hi_.z)/2),c=AIM.users_collection[0],size=.01); cam.data.dof.focus_object=FOC
     kf(RIG,'rotation_euler',1,math.radians(-6),2); kf(RIG,'rotation_euler',END,math.radians(10),2)
-    # once the face is on, the camera eases back and aside so smabo sits right of the title (as at the end)
+    # the camera stays back and aside, so smabo sits right of the title (as at the end)
     A0=AIM.location.copy(); C0=cam.location.copy(); SIDE=Vector((.49,-.87,0))*OPEN_SHIFT
-    for ff,a_,c_ in ((S+2,A0,C0),(S+22,A0+SIDE,A0+SIDE+(C0-A0)*OPEN_BACK)):
-        kf(AIM,'location',ff,a_); kf(cam,'location',ff,c_)
+    kf(AIM,'location',1,A0+SIDE); kf(cam,'location',1,A0+SIDE+(C0-A0)*OPEN_BACK)   # keyed, so the first frame has it too
     caps=[]   # no caption: the title, as at the end
 
 elif CLIP=='vision':
@@ -498,14 +487,13 @@ elif CLIP=='size':
 mv,caption=movie(sc,OUT,END,F3D)
 for c in caps: caption(*c)
 if CLIP=='ending': caption(TITLE,TAGLINE_2,14,None,big=True)
-if CLIP=='phone':   # the full movie's opening: up out of black, and the title once the phone has become smabo's face
-    caption(TITLE,'',S+20,None,big=True); caption('',TAGLINE_2,S+30,None,big=True)   # the name, then what it is
-    for s_ in mv.sequence_editor.sequences_all:   # each line rises a little as it fades in
+if CLIP=='phone':   # the full movie's opening: the name and what it is, from the first frame
+    caption(TITLE,'',1,None,big=True); caption('',TAGLINE_2,1,None,big=True)
+    for s_ in mv.sequence_editor.sequences_all:   # fully there from the first frame: no fade in
         if s_.name.startswith('字幕：'):
-            f0=s_.frame_final_start; y=s_.location[1]
-            for f,dy in ((f0,-.025),(f0+10,0)): s_.location[1]=y+dy; s_.keyframe_insert('location',index=1,frame=f)
-    bk=mv.sequence_editor.sequences.new_effect(name='黒から',type='COLOR',channel=70,frame_start=1,frame_end=19); bk.color=(0,0,0); bk.blend_type='ALPHA_OVER'
-    for f,a in ((1,1),(6,1),(18,0)): bk.blend_alpha=a; bk.keyframe_insert('blend_alpha',frame=f)
+            fc=[c for c in (mv.animation_data.action.fcurves if mv.animation_data and mv.animation_data.action else []) if s_.name in c.data_path]
+            for c in fc: mv.animation_data.action.fcurves.remove(c)
+            s_.blend_alpha=1
 if CLIP=='llm':   # what you say: your own speech bubble at the top left, its tail pointing out of the picture toward you
     import subprocess
     png=f'{OUT}/あなたの吹き出し{SUF}.png'; said=you[0].strip('「」')   # what is said alone, no 「あなた」 over it

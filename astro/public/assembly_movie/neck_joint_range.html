@@ -3,18 +3,22 @@
 <!--
   INTERACTIVE JOINT-RANGE VIEWER — smabo neck (MG996R)
 
-  Shows how far the neck (head_pan) can turn: move it with its slider and its
-  range is drawn as a fan around the turning axis.
+  Shows how far the neck (head_pan, head_tilt) can turn: move each joint with its
+  slider and its range is drawn as a fan around its turning axis.
 
   Model: models/smabo_neck.glb (the same GLB as neck.html; mm, Z up). Its frame
   is base_link turned 180° about Z and moved: x_glb = 50 − x, y_glb = 50 − y,
   z_glb = z (mm). The joint follows smabo_description/urdf/smabo_neck.xacro and
   scripts/split_smabo_meshes.py:
-    head_pan  pivot (50, 50, −15)  axis +Z (yaw)
+    head_pan   pivot (50, 50, −15)     axis +Z (yaw)
+    head_tilt  pivot (54.33, 50, −2.48) axis −Y (= base_link +Y, pitch), the
+               tilt_post axle; rides on head_pan
   The pan stand stays on the floor; everything above it (pan_plate_top,
-  pan_adapter and the whole smabo body) turns. 0 = the modelled pose (smabo
-  facing front), + turns it to its left (counter-clockwise seen from above);
-  −90..+90 deg (smabo-mcu config / URDF limits).
+  tilt_post, the tilt holder and the whole smabo body) pans. pan_plate_top,
+  tilt_post and tilt_horn_lid stay on the pan stage; the tilt holder and the whole
+  smabo body tilt. 0 = the modelled pose (smabo facing front); pan + turns it to its
+  left (counter-clockwise seen from above). Limits: head_pan −90..+90 deg,
+  head_tilt −10..+10 deg (smabo-mcu config / URDF limits).
 -->
 <head>
 <meta charset="utf-8">
@@ -80,7 +84,7 @@
 <div id="title">
   <div class="kicker">JOINT RANGE</div>
   <h1>Neck (MG996R)</h1>
-  <div class="sub">head_pan · −90° to +90°</div>
+  <div class="sub">head_pan · −90° to +90°　head_tilt · −10° to +10°</div>
 </div>
 
 <div id="joints">
@@ -113,7 +117,8 @@ const DEG = Math.PI / 180;
 // Parts that never move (the pan stand on the floor).
 const STATIC_KEYS = ['pan_stand_left__1', 'pan_stand_right__1'];
 
-// The joint. pivot/axis in GLB coordinates (mm, Z up).
+// The joints. pivot/axis in GLB coordinates (mm, Z up). parent: the index of the
+// joint this one rides on (its parts and fan turn with that joint too).
 // ref: the direction (⊥ axis) the fan starts from (smabo's front, the smartphone
 // side); the fan covers rotation `offset + min .. offset + max` about `axis` from
 // `ref`. shift: moves the parts (none here). fanAt: how far along `axis` from the
@@ -121,15 +126,21 @@ const STATIC_KEYS = ['pan_stand_left__1', 'pan_stand_right__1'];
 const JOINTS = [
   { name:'head_pan', kind:'yaw', color:0x39d0d8, pivot:[50, 50, -15], axis:[0, 0, 1],
     ref:[-1, 0, 0], offset:0, radius:105, shift:[0, 0, 0], fanAt:-20,
-    keys:['pan_plate_top__1', 'pan_adapter__1',
-      'base__1', 'cover_smartphone_base__1', 'cover_back_bread_board__1',
-      'smartphone_long_width_75_height_11__1', 'smartphone_long_width_75_height_11__2',
-      'smartphone_short_width_37_height_11__1', 'smartphone_short_width_37_height_11__2',
-      'bread_board_stopper__1', 'bread_board_stopper_bottom_l__1', 'bread_board_stopper_bottom_r__1',
-      'pca9685_stopper_l__1', 'pca9685_stopper_r_bottom__1', 'pca9685_stopper_r_top__1',
-      'mini_bread_board_stand__1'] },
+    min:-90, max:90,
+    keys:['pan_plate_top__1', 'tilt_post__1', 'tilt_horn_lid__1'] },
+  { name:'head_tilt', kind:'pitch', color:0xf0a040, pivot:[54.33, 50, -2.48], axis:[0, -1, 0],
+    ref:[-1, 0, 0], offset:0, radius:105, shift:[0, 0, 0], fanAt:58, parent:0,
+    min:-10, max:10,
+    keys:['base__1', 'tilt_holder_bottom__1', 'tilt_holder_top__1',
+      'tilt_holder_side__1', 'base__2', 'base__3',
+      'base__4', 'half_wall_plate__1', 'half_wall_plate__2', 'half_wall_plate__3', 'half_wall_plate__4',
+      'half_wall_plate__5', 'half_wall_plate__6', 'cover_smartphone_base__1', 'smartphone_long_width_75_height_11__1',
+      'smartphone_long_width_75_height_11__2', 'smartphone_short_width_37_height_11__1', 'smartphone_short_width_37_height_11__2',
+      'cover_back_bread_board__1', 'bread_board_stopper_bottom_l__1', 'bread_board_stopper_bottom_r__1',
+      'bread_board_stopper__1', 'pca9685_stopper_l__1', 'pca9685_stopper_r_bottom__1',
+      'pca9685_stopper_r_top__1', 'mini_bread_board_stand__1'] },
 ];
-JOINTS.forEach(j => { j.min = -90; j.max = 90; j.q = 0; });
+JOINTS.forEach(j => { j.q = 0; });
 const N = JOINTS.length;
 
 // ---- three.js setup -------------------------------------------------------
@@ -224,11 +235,14 @@ function onModelLoaded(gltf){
     const fan = new THREE.Mesh(fanGeometry(j.axis, j.ref, j.radius, a0, a1),
       new THREE.MeshBasicMaterial({ color:j.color, transparent:true, opacity:.16, side:THREE.DoubleSide, depthWrite:false, depthTest:false }));
     const edge = arcLine(j.axis, j.ref, j.radius, a0, a1, j.color);
-    const fanGroup = new THREE.Group(); fanGroup.position.copy(pivot).addScaledVector(axisV, j.fanAt);
+    // a joint on another joint hangs below that joint's group, placed relative to its pivot
+    const host = j.parent == null ? model : JOINTS[j.parent].group;
+    const hostAt = j.parent == null ? new THREE.Vector3() : V(JOINTS[j.parent].pivot);
+    const fanGroup = new THREE.Group(); fanGroup.position.copy(pivot).sub(hostAt).addScaledVector(axisV, j.fanAt);
     fanGroup.add(fan, edge); fanGroup.renderOrder = 10; fan.renderOrder = 10; edge.renderOrder = 11;
-    model.add(fanGroup);
+    host.add(fanGroup);
 
-    const grp = new THREE.Group(); grp.position.copy(pivot); model.add(grp);
+    const grp = new THREE.Group(); grp.position.copy(pivot).sub(hostAt); host.add(grp);
     j.mat = new THREE.MeshStandardMaterial({ color:j.color, metalness:0.25, roughness:0.5, emissive:j.color, emissiveIntensity:0 });
     j.keys.forEach(k=>{
       const g = geomOf(k); if(!g) return;

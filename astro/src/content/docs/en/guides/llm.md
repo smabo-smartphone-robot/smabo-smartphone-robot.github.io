@@ -24,7 +24,7 @@ Specifically, you will:
 - Send what you say to smabo to an LLM, and have smabo read the reply aloud
 - Talk to the LLM in text from smabo-web
 
-    ![Talking in text in smabo-web's LLM tab](/images/web_llm_chat.png)
+    ![Talking in text in smabo-web's LLM tab](/images/web-llm-chat-en.png)
 
 - Let the LLM use tools of programs outside
 
@@ -78,7 +78,7 @@ Open **LLM (conversation and MCP)** in smabo-web's **Config** tab, fill in the *
 | Model | The name of the model to use |
 | API key | The outside service's API key (not needed for Ollama etc.) |
 
-![The LLM settings in smabo-web (Japanese)](/images/web_llm_settings.png)
+![The LLM settings in smabo-web (Japanese)](/images/web-llm-settings-en.png)
 
 Then click **Test**. The setup is complete when **OK, and it called a tool** appears.
 
@@ -89,7 +89,7 @@ Turn the LLM on in either place:
 - **Use the LLM** in smabo-web
 - The **LLM** button on smabo-app's face screen
 
-![The LLM and Talk buttons on smabo-app's face screen (Japanese)](/images/app_llm_button.png)
+![The LLM and Talk buttons on smabo-app's face screen (Japanese)](/images/app-llm-button.png)
 
 ### Talk by voice
 

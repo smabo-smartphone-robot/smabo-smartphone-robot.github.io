@@ -10,6 +10,7 @@ description: "全部のリポジトリーで守る書き方と、言語ごとの
 - コードとコメントは英語。画面の文字は英語を元にして、日本語の訳を辞書に持つ。
 - 生成されたファイルは手で直さない。元の `protocol.json` を直して作り直す。
 - 書き方の細かい形は、各言語の検査（[静的解析](/architecture/design/static-analysis/)）に任せる。
+- サイトの動画は無音のMP4で、実機の動画は横640×縦360にする。画像はPNGで、写真は横800px・100KB以下にする。
 
 </div>
 
@@ -33,7 +34,7 @@ description: "全部のリポジトリーで守る書き方と、言語ごとの
 
 トピック名と型から各リポジトリーのコードを作る流れを、@fig-g18に示します。
 
-![protocol.jsonとmessages.jsonから、gen.pyがsmabo-ros・smabo-sim・smabo-mcu・smabo-web・smabo-appの写しを作る。写しが古ければ、各リポジトリーのCIが失敗する](/images/design/protocol_gen.drawio.svg)
+![protocol.jsonとmessages.jsonから、gen.pyがsmabo-ros・smabo-sim・smabo-mcu・smabo-web・smabo-appの写しを作る。写しが古ければ、各リポジトリーのCIが失敗する](/images/design/protocol-gen.drawio.svg)
 
 : 定義から各リポジトリーのコードを作る流れ {#fig-g18}
 
@@ -66,6 +67,39 @@ flowchart LR
 </pre>
 
 : ブランチから版を出すまで {#fig-b24}
+
+## サイトの動画と画像
+
+ガイドなど、サイトに新しく置く動画（`public/video/`）と画像（`public/images/`）の決まりです。
+数字は、Webに載せる動画と画像の手引きで、よく勧められている値に合わせています。
+設計書の図の描き方は、[この設計書の作り方](/architecture/design/about-this-doc/)にあります。
+
+@tbl-v52に、動画の決まりをまとめます。
+
+| 項目 | 決まり | 根拠 |
+|---|---|---|
+| 形式 | MP4（H.264、`yuv420p`）。先頭に再生用の情報を置く（`-movflags +faststart`） | 例：[Warwick大学](https://warwick.ac.uk/services/idg/services-support/web/sitebuilder2/manual/content/resize-video)・[LSUHSC](https://www.lsuhsc.edu/webredesign/hero_video_guidance.aspx)の手引きはMP4、[web.dev](https://web.dev/articles/replace-gifs-with-videos)はH.264と`yuv420p`で作る |
+| 音 | 音声トラックを入れない（無音） | 例：Warwick大学の手引きは、自動で再生する動画は音声トラックなしで作るよう勧めている。[MDN](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay)によると、音声トラックがなければ自動再生を止められない |
+| 解像度 | ガイドの実機の動画は横640×縦360（16:9）。画面の動画も含め、横1280×縦720まで | 独自（今のガイドの実機の動画にそろえる）。上限は例：LSUHSCの手引きは720p、Warwick大学の手引きは1280×720まで |
+| 画質 | CRF 28（20〜28の範囲）。横640×縦360で、1秒あたり100〜250kbps前後になる | 例：Warwick大学の手引きは20〜28で25から、web.devはCRF 25で作る。28は今のガイドの実機の動画の大きさにそろえる値 |
+| ファイルの大きさ | 1本10MB未満。実機の動画は1本300KB前後まで | 例：LSUHSC・Warwick大学の手引きが10MB未満。300KBは今のガイドの実機の動画（130〜480KB）にそろえる値 |
+| 埋め込み | `<video autoplay loop muted playsinline>` で、GIFのように繰り返す | 例：web.devはこの形でGIFを置き換える。MDNは、Safariで自動再生するには`playsinline`が要るとしている || ファイル名 | 単語の区切りは `-`（例: `smabo-neck-manual.mp4`）。英語版は末尾に `-en` を付ける | 手引き：[Google検索セントラル](https://developers.google.com/search/docs/crawling-indexing/url-structure)は、URLの単語の区切りに`_`でなく`-`を使うよう勧めている |
+| ファイル名 | 単語の区切りは `-`（例: `smabo-neck-manual.mp4`）。英語版は末尾に `-en` を付ける | 手引き：[Google検索セントラル](https://developers.google.com/search/docs/crawling-indexing/url-structure)は、URLの単語の区切りに`_`でなく`-`を使うよう勧めている |
+
+: サイトの動画の決まり {#tbl-v52}
+
+@tbl-v53に、画像の決まりをまとめます。
+
+| 項目 | 決まり | 根拠 |
+|---|---|---|
+| 幅 | 写真は横800px。画面のスクショは横1200px | 写真の800pxは独自（PNGで今のガイドの写真の大きさに収める）。スクショは例：[TinySEO](https://tinyseo.com/blog/best-image-size-for-website)は本文の画像を約1200px、[HubSpot](https://blog.hubspot.com/website/image-size-for-website)・[ShortPixel](https://shortpixel.com/blog/best-image-size-for-websites/)は記事の画像を横1200pxとしている |
+| ファイルの大きさ | 写真は1枚100KB以下、スクショは200KB以下 | 例：TinySEO・HubSpot・ShortPixelが200KB以下。写真の100KBは、今のガイドの写真（30〜110KB）にそろえる値 |
+| 形式 | 新しく置く画像と差し替える画像はPNG。描ける図はSVG | 独自（サイトの画像をPNGにそろえる）。[web.dev](https://web.dev/articles/choose-the-right-image-format)は細かい絵はPNG、描ける図はベクターとしている。写真には、web.dev・TinySEOはWebPを勧めている |
+| 圧縮 | 256色に減らし、ディザなしで保存する（Pillowの`quantize`と`optimize`） | 独自（PNGの写真を100KB以下に収めるため） |
+| 動く絵 | GIFにせず、動画にする（@tbl-v52） | 手引き：web.devは、動く絵にはGIFでなく`<video>`を使うよう勧めている || ファイル名 | 単語の区切りは `-`（例: `mcu-config-copy.png`）。英語の画面は末尾に `-en` を付ける | 手引き：[Google検索セントラル](https://developers.google.com/search/docs/crawling-indexing/url-structure)は、URLの単語の区切りに`_`でなく`-`を使うよう勧めている |
+| ファイル名 | 単語の区切りは `-`（例: `mcu-config-copy.png`）。英語の画面は末尾に `-en` を付ける | 手引き：[Google検索セントラル](https://developers.google.com/search/docs/crawling-indexing/url-structure)は、URLの単語の区切りに`_`でなく`-`を使うよう勧めている |
+
+: サイトの画像の決まり {#tbl-v53}
 
 ## 言語ごと
 

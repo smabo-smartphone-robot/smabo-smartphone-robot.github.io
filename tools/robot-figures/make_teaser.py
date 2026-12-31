@@ -18,9 +18,9 @@ CUTS=[('clip_phone',20,L('あなたのスマホがロボットに','Your phone b
       ('clip_face',30,L('表情を変える','Changes its face'),150),
       ('clip_llm',110,L('LLM で制御','Controlled by an LLM'),206),
       ('intro',150,L('ハンド','Hand'),225),      # make_intro.py T: each form until the next starts
-      ('intro',226,L('首振り','Head rotation'),301),
-      ('intro',302,L('移動ロボット','Mobile robot'),387),
-      ('intro',388,L('ロボットアーム','Robot arm'),473),
+      ('intro',226,L('首振り','Head rotation'),373),
+      ('intro',374,L('移動ロボット','Mobile robot'),459),
+      ('intro',460,L('ロボットアーム','Robot arm'),545),
       ('clip_vision',20,L('スマホのセンサーの活用',"Uses your phone's sensors"),140),
       ('clip_ros_nav',100,L('ナビゲーション','Navigation'),292),
       ('clip_ros_plan',20,L('動作計画','Motion planning'),160)]

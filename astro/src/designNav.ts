@@ -21,12 +21,13 @@ export const SECTIONS: Section[] = [
 	{ key: 'inside', label: '中身', sub: '1 つのコンポーネントの中だけで変えられる作り', chapters: [
 		['9. コンポーネントの中', [['inside-overview', '概要'], ['app', 'smabo-app'], ['web', 'smabo-web'], ['sim', 'smabo-sim'], ['smabo-ros', 'smabo-ros']]],
 		['10. マイコンの中', [['mcu-overview', '概要'], ['mcu', '構成'], ['mcu-flows', '動き'], ['mcu-protocol', '通信'], ['mcu-config', '設定'], ['mcu-hardware', 'ハードウェア']]],
+		['11. ハードウェア', [['hardware-overview', '概要'], ['hardware-files', '設計ファイル'], ['hardware-bom', '部品表'], ['parts', '3Dプリントの部品'], ['hardware-parts', '部品ごとの説明'], ['hardware-fit', '寸法とはめあい'], ['hardware-print', '材料と印刷'], ['hardware-verify', '組み立てと確かめ方']]],
 	] },
 	{ key: 'ref', label: '資料', sub: '決まり・図集・判断の記録', chapters: [
-		['11. 開発の決まり', [['development-overview', '概要'], ['testing', 'テスト方針'], ['coding', 'コーディング規約'], ['patterns', '構成とデザインパターン'], ['static-analysis', '静的解析']]],
-		['12. シーケンス図集', [['flows-overview', '概要'], ['guide-flows', 'ガイドの流れ（一覧）'], ['guide-flows-basic', 'ガイド: 基礎'], ['guide-flows-transform', 'ガイド: 変形'], ['guide-flows-extension', 'ガイド: 機能拡張'], ['security-flows', '攻撃ごとの流れ']]],
-		['13. 判断と課題', [['decisions-overview', '概要'], ['decisions', '設計の判断'], ['tech-choices', '技術選定'], ['limits', '制限と残っている課題']]],
-		['14. その他', [['principles', '設計の考え方'], ['about-this-doc', 'この設計書の作り方'], ['smabo-ros-tuning', 'smabo-rosの調整'], ['algorithms', '付録：アルゴリズムと計算式']]],
+		['12. 開発の決まり', [['development-overview', '概要'], ['testing', 'テスト方針'], ['coding', 'コーディング規約'], ['patterns', '構成とデザインパターン'], ['static-analysis', '静的解析']]],
+		['13. シーケンス図集', [['flows-overview', '概要'], ['guide-flows', 'ガイドの流れ（一覧）'], ['guide-flows-basic', 'ガイド: 基礎'], ['guide-flows-transform', 'ガイド: 変形'], ['guide-flows-extension', 'ガイド: 機能拡張'], ['security-flows', '攻撃ごとの流れ']]],
+		['14. 判断と課題', [['decisions-overview', '概要'], ['decisions', '設計の判断'], ['tech-choices', '技術選定'], ['limits', '制限と残っている課題']]],
+		['15. その他', [['principles', '設計の考え方'], ['about-this-doc', 'この設計書の作り方'], ['smabo-ros-tuning', 'smabo-rosの調整'], ['algorithms', '付録：アルゴリズムと計算式']]],
 	] },
 ];
 
@@ -63,6 +64,7 @@ export const WHERE: Record<string, NodeKey[] | 'all'> = {
 	'external-programs': ['app', 'ext'], 'smabo-ros': ['ext'], 'smabo-ros-tuning': ['ext'],
 	app: ['app'], web: ['web'], sim: ['sim', 'app'],
 	mcu: ['mcu'], 'mcu-flows': ['mcu'], 'mcu-protocol': ['mcu', 'app'], 'mcu-config': ['mcu'], 'mcu-hardware': ['mcu'],
+	'hardware-overview': ['mcu'], 'hardware-files': ['mcu'], 'hardware-bom': ['mcu'], parts: ['mcu'], 'hardware-parts': ['mcu'], 'hardware-fit': ['mcu'], 'hardware-print': ['mcu'], 'hardware-verify': ['mcu'],
 	testing: 'all', coding: 'all', patterns: 'all', 'static-analysis': 'all',
 	'guide-flows': 'all', 'guide-flows-basic': 'all', 'guide-flows-transform': ['app', 'mcu', 'web'], 'guide-flows-extension': ['app', 'ext', 'mcu'], 'security-flows': 'all',
 	decisions: 'all', 'tech-choices': 'all', limits: 'all',
@@ -82,17 +84,17 @@ export const lit = (slug: string): NodeKey[] => {
 };
 
 // ── reading paths on the top page ──
-export const PATHS: { key: string; icon: string; label: string; who: string; steps: [string, string][] }[] = [
-	{ key: 'know', icon: '🤖', label: 'smabo を知りたい', who: '初めて読む人', steps: [
+export const PATHS: { key: string; label: string; who: string; steps: [string, string][] }[] = [
+	{ key: 'know', label: 'smabo を知りたい', who: '初めて読む人', steps: [
 		['usecases', '誰が何に使うか'], ['components', 'どんなコンポーネントでできているか'], ['communication', 'コンポーネントがどうつながるか'], ['screens', 'どんな画面があるか'], ['decisions', 'なぜこの作りにしたか'],
 	] },
-	{ key: 'use', icon: '🎮', label: '動かしたい', who: 'smabo を使う人', steps: [
+	{ key: 'use', label: '動かしたい', who: 'smabo を使う人', steps: [
 		['environment', '要る機器と版'], ['deployment', 'どこで何が動くか'], ['startup', '起動の順番'], ['screens', '画面の使い方'], ['robot-info', '走行・アーム・センサー'], ['llm', 'LLM と話す'],
 	] },
-	{ key: 'connect', icon: '🔌', label: 'プログラムをつなぎたい', who: '外部のプログラムを作る人', steps: [
+	{ key: 'connect', label: 'プログラムをつなぎたい', who: '外部のプログラムを作る人', steps: [
 		['communication', 'つなぎ先とプロトコル'], ['connect', 'つないでから流れ始めるまで'], ['routing', '誰に配られ、どの指令が通るか'], ['topics', 'トピックとメッセージの一覧'], ['external-programs', '作り方とテンプレート'], ['smabo-ros', '実例: smabo-ros'],
 	] },
-	{ key: 'fix', icon: '🛠️', label: 'コンポーネントを直したい', who: 'smabo のコンポーネントを直す人', steps: [
+	{ key: 'fix', label: 'コンポーネントを直したい', who: 'smabo のコンポーネントを直す人', steps: [
 		['components', 'コンポーネントの役割と境目'], ['app', 'smabo-app の中'], ['web', 'smabo-web の中'], ['mcu', 'マイコンの中'], ['testing', 'テストのしかた'], ['coding', '書き方の決まり'],
 	] },
 ];

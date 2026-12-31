@@ -40,7 +40,7 @@ smaboは、**信頼できる人だけが使う Wi-Fi** の中で動かす前提�
 
 境目を越えるところで、何を確かめるかの図です（@fig-h38）。
 
-![家のWi-Fiの中のsmabo-web・プログラムは認証なしで通し、サーバーとマイコンの間は暗号化しない。インターネットのほかのサイトのページは、OriginとHostを確かめて403で断る。LLMのサービスへはhttps（設定のアドレスによる）。APIキーはスマホのKeystore・Keychainで暗号化する](/images/design/trust_boundary.drawio.svg)
+![家のWi-Fiの中のsmabo-web・プログラムは認証なしで通し、サーバーとマイコンの間は暗号化しない。インターネットのほかのサイトのページは、OriginとHostを確かめて403で断る。LLMのサービスへはhttps（設定のアドレスによる）。APIキーはスマホのKeystore・Keychainで暗号化する](/images/design/trust-boundary.drawio.svg)
 
 : 信頼の境目 {#fig-h38}
 

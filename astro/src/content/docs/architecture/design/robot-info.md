@@ -18,7 +18,7 @@ description: "ロボットを動かす機器やセンサーが変わっても、
 
 位置・向き・大きさは、どの情報でも `base_link` から同じ向きで測ります（@fig-g63）。
 
-![上から見たsmabo。base_linkは本体の箱の底の中心で、前がx、左がy、左回りが正。車輪の間隔はdc.wheel_separation、本体の端はbodyのfront・back・left・right、距離センサーはx・y・yawで書く。LiDARの生の角度はlidar.clockwiseとangle_offsetで、左回りが正の角度に直す](/images/design/robot_frames.drawio.svg)
+![上から見たsmabo。base_linkは本体の箱の底の中心で、前がx、左がy、左回りが正。車輪の間隔はdc.wheel_separation、本体の端はbodyのfront・back・left・right、距離センサーはx・y・yawで書く。LiDARの生の角度はlidar.clockwiseとangle_offsetで、左回りが正の角度に直す](/images/design/robot-frames.drawio.svg)
 
 : 位置と向きの測り方 {#fig-g63}
 
@@ -30,7 +30,7 @@ description: "ロボットを動かす機器やセンサーが変わっても、
 代わりに、機器が自分で送り、サーバーがまとめて配る2つの情報を読みます。
 この情報が届く前と後で何が変わるかは、[ロボットの機器](/architecture/design/routing/#ロボットの機器)の図にあります（@fig-c43）。
 
-![smabo-mcuやほかの機器が /joint_infoと /mobile_robot_infoを送り、サーバーがまとめて配る。関節の一覧はLLMのツール・smabo-web・画像処理の追従・外部のプログラム、走行の情報はLLMのツール・オドメトリー・smabo-web・外部のプログラムが使う](/images/design/robot_info_flow.drawio.svg)
+![smabo-mcuやほかの機器が /joint_infoと /mobile_robot_infoを送り、サーバーがまとめて配る。関節の一覧はLLMのツール・smabo-web・画像処理の追従・外部のプログラム、走行の情報はLLMのツール・オドメトリー・smabo-web・外部のプログラムが使う](/images/design/robot-info-flow.drawio.svg)
 
 : 共通の情報の流れ {#fig-c43}
 
@@ -53,7 +53,7 @@ description: "ロボットを動かす機器やセンサーが変わっても、
 
 @fig-g79に、アームの形のたどり方を示します。
 
-![右横から見たsmaboのアーム。base_linkから ① arm_joint_1（xyz 0.010 0 0.105、縦の軸）、② arm_joint_2（xyz 0 0 0.0365、前後に倒す軸）とたどる。続けて ③ arm_joint_3（xyz 0 0 0.0515）、④ 手先（xyz 0.0125 0.0012 0.06745）とたどる。次の段は、回ったあとの向きで進む](/images/design/robot_arm.drawio.svg)
+![右横から見たsmaboのアーム。base_linkから ① arm_joint_1（xyz 0.010 0 0.105、縦の軸）、② arm_joint_2（xyz 0 0 0.0365、前後に倒す軸）とたどる。続けて ③ arm_joint_3（xyz 0 0 0.0515）、④ 手先（xyz 0.0125 0.0012 0.06745）とたどる。次の段は、回ったあとの向きで進む](/images/design/robot-arm.drawio.svg)
 
 : アームの形のたどり方 {#fig-g79}
 

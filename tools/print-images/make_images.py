@@ -1,7 +1,7 @@
-"""Render the guides' print images (astro/public/images/*_print_*) from the STEP files.
+"""Render the guides' print images (astro/public/images/*-print-*) from the STEP files.
 
     python make_images.py                 # every image in orientations.json
-    python make_images.py arm_ neck_      # only images whose name contains one of these
+    python make_images.py arm- neck-      # only images whose name contains one of these
 
 orientations.json maps each image name to its STEP file (relative to
 smabo-hardware/step/) and the rotation R that puts the part in its print

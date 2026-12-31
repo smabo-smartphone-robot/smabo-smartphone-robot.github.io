@@ -25,11 +25,11 @@ Specifically, you will:
 
 - Modify the 3D model to fit your smartphone
 
-    ![Adjusting inner extrude](/images/base_long_inner_extrude.jpg)
+    ![Adjusting inner extrude](/images/base-long-inner-extrude.jpg)
 
 - Print base parts with a 3D printer
 
-    ![Printed base](/images/base_print_base.jpg)
+    ![Printed base](/images/base-print-base.jpg)
 
 ## Required Parts
 
@@ -84,27 +84,27 @@ Import "smabo-hardware/step/smart\_phone/smartphone\_long\_width\_75\_height\_11
 
 :::note[Fusion 360 step-by-step]
 Click "Upload" in the left panel.<br />
-![Fusion upload](/images/base_fusion_upload.jpg)
+![Fusion upload](/images/base-fusion-upload.jpg)
 
 Click "Select Files".<br />
-![Fusion select files](/images/base_fusion_select_files.jpg)
+![Fusion select files](/images/base-fusion-select-files.jpg)
 
 Select "smartphone\_long\_width\_75\_height\_11.step".<br />
-![Fusion select long step](/images/base_fusion_select_long_step.jpg)
+![Fusion select long step](/images/base-fusion-select-long-step.jpg)
 
 After the import completes, open smartphone\_long\_width\_75\_height\_11.
 
 Select the outer face and click "Extrude".<br />
-![Long outer extrude](/images/base_long_outer_extrude.jpg)
+![Long outer extrude](/images/base-long-outer-extrude.jpg)
 
 Set the length to (phone long side / 2) + 3 + 1.<br />
-![Long outer length](/images/base_long_outer_length.jpg)
+![Long outer length](/images/base-long-outer-length.jpg)
 
 Select the inner face and click "Extrude".<br />
-![Long inner extrude](/images/base_long_inner_extrude.jpg)
+![Long inner extrude](/images/base-long-inner-extrude.jpg)
 
 Set the length to (phone long side / 2) + 1.<br />
-![Long inner length](/images/base_long_inner_length.jpg)
+![Long inner length](/images/base-long-inner-length.jpg)
 :::
 
 <br />
@@ -115,16 +115,16 @@ Also adjust the distance from the top to the bottom face of the clamp section to
 
 :::note[Fusion 360 step-by-step]
 Select the top face and click "Extrude".<br />
-![Long top extrude](/images/base_long_top_extrude.jpg)
+![Long top extrude](/images/base-long-top-extrude.jpg)
 
 Set the length to phone thickness + 1 + 3.<br />
-![Long top length](/images/base_long_top_length.jpg)
+![Long top length](/images/base-long-top-length.jpg)
 
 Select the bottom face and click "Extrude".<br />
-![Long bottom extrude](/images/base_long_bottom_extrude.jpg)
+![Long bottom extrude](/images/base-long-bottom-extrude.jpg)
 
 Set the length to phone thickness + 1.<br />
-![Long bottom length](/images/base_long_bottom_length.jpg)
+![Long bottom length](/images/base-long-bottom-length.jpg)
 :::
 
 #### Top/Bottom Mounting Parts
@@ -153,7 +153,7 @@ Once you have finished resizing, export the parts as STL files.
 
 :::note[Fusion 360 step-by-step]
 From the top menu, choose File → Export.<br />
-![Fusion export menu](/images/base_fusion_export_menu.jpg)
+![Fusion export menu](/images/base-fusion-export-menu.jpg)
 
 Set the following options and click "Export" to save the file:
 
@@ -161,7 +161,7 @@ Set the following options and click "Export" to save the file:
 - Type: STL
 - Location: any folder you like
 
-![Fusion export settings](/images/base_fusion_export_settings.jpg)
+![Fusion export settings](/images/base-fusion-export-settings.jpg)
 :::
 
 ## 3D Printing Parts
@@ -181,11 +181,11 @@ Print the following parts oriented as shown in the images.
 - Always enable support material.
 :::
 
-- smabo-hardware/stl/base/base.stl
+- smabo-hardware/stl/base/base.stl × 4
 
     <br />
 
-    ![base.stl](/images/base_print_base.jpg)
+    ![base.stl](/images/base-print-base.jpg)
 
 <br />
 
@@ -193,7 +193,7 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![cover_back_bread_board.stl](/images/base_print_cover_back_bread_board.jpg)
+    ![cover_back_bread_board.stl](/images/base-print-cover-back-bread-board.jpg)
 
 <br />
 
@@ -201,7 +201,7 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![cover_smartphone_base.stl](/images/base_print_cover_smartphone_base.jpg)
+    ![cover_smartphone_base.stl](/images/base-print-cover-smartphone-base.jpg)
 
 <br />
 
@@ -210,7 +210,7 @@ Print the following parts oriented as shown in the images.
 
         <br />
 
-        ![smartphone_long part](/images/base_print_smartphone_long.jpg)
+        ![smartphone_long part](/images/base-print-smartphone-long.jpg)
 
 <br />
 
@@ -219,7 +219,13 @@ Print the following parts oriented as shown in the images.
 
         <br />
 
-        ![smartphone_short part](/images/base_print_smartphone_short.jpg)
+        ![smartphone_short part](/images/base-print-smartphone-short.jpg)
+
+<br />
+
+- smabo-hardware/stl/base/half\_wall\_plate.stl × 6
+    - Each hole is closed with two of them, so print six
+    ![3D-printed half_wall_plate](/images/base-print-half-wall-plate.jpg)
 
 ## Assembly
 
@@ -248,7 +254,7 @@ There is no wiring this time.
 ## Finished Result
 
 The completed base looks like this:<br />
-![Completed base](/images/base_complete.jpg)
+![Completed base](/images/base-complete.jpg)
 
 ## Operation
 

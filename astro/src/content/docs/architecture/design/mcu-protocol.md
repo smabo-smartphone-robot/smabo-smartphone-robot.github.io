@@ -16,7 +16,7 @@ description: "マイコンが受け取る・送るメッセージと、設定の
 
 @fig-p52に、マイコンがサーバーとやり取りするものを示します。
 
-![マイコンはWebSocketで /cmd_vel・/joint_trajectory・/joint_command・/emergency_stop・/ping・/server/infoを受け取り、/joint_states・/odom・/scan・/range・/sensor_values・/battery_state・/diagnostics・/joint_info・/mobile_robot_info・/sensor_info・/config・/hello・/pong・noticeを送る。設定とモードは、サーバーからRESTで受ける（GET・POST /config、POST /mode、GET /status）。smabo-webからの指令と設定も、サーバーが中継する](/images/design/mcu_io.drawio.svg)
+![マイコンはWebSocketで /cmd_vel・/joint_trajectory・/joint_command・/emergency_stop・/ping・/server/infoを受け取り、/joint_states・/odom・/scan・/range・/sensor_values・/battery_state・/diagnostics・/joint_info・/mobile_robot_info・/sensor_info・/config・/hello・/pong・noticeを送る。設定とモードは、サーバーからRESTで受ける（GET・POST /config、POST /mode、GET /status）。smabo-webからの指令と設定も、サーバーが中継する](/images/design/mcu-io.drawio.svg)
 
 : マイコンがやり取りするもの {#fig-p52}
 
@@ -196,7 +196,7 @@ description: "マイコンが受け取る・送るメッセージと、設定の
 
 ```json
 {"servos": {"behavior": "random",
-            "random_groups": [{"name": "neck", "joints": ["head_pan"], "interval": [1.0, 3.0]}]}}
+            "random_groups": [{"name": "neck", "joints": ["head_pan", "head_tilt"], "interval": [1.0, 3.0]}]}}
 ```
 
 ```json

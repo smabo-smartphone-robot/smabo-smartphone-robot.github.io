@@ -1,6 +1,6 @@
 # ガイドの印刷パーツ画像の作り方
 
-各ガイドの「パーツの印刷」に載せている画像（`astro/public/images/*_print_*`）は、
+各ガイドの「パーツの印刷」に載せている画像（`astro/public/images/*-print-*`）は、
 smabo-hardware の **STEP ファイル**から、このフォルダのスクリプトで描いています。
 ガイドの文章に書くファイル名は `.stl` のままです。
 
@@ -67,13 +67,13 @@ STEP を更新したときも、これを実行すれば同じ向き・同じ見
 
 ## 部品を追加する・向きを変える
 
-1. ガイドに `- smabo-hardware/stl/…/部品名.stl` と画像 `![…](/images/ガイド名_print_部品名.png)` を書く。
+1. ガイドに `- smabo-hardware/stl/…/部品名.stl` と画像 `![…](/images/ガイド名-print-部品名.png)` を書く。
 2. 向きを決める。
    - 参考画像（スライサーのスクリーンショットなど）がある場合：
      ```bash
-     # parts.json: {"ガイド名_print_部品名.png": {"step": "/abs/path/部品名.step"}}
+     # parts.json: {"ガイド名-print-部品名.png": {"step": "/abs/path/部品名.step"}}
      .venv/bin/python search.py parts.json 参考画像のフォルダ candidates.json
-     .venv/bin/python compare.py top candidates.json 参考画像のフォルダ top.jpg ガイド名_print_部品名.png
+     .venv/bin/python compare.py top candidates.json 参考画像のフォルダ top.jpg ガイド名-print-部品名.png
      ```
      `top.jpg` の左端が参考画像、右に候補 #0〜#4 が並びます。
      板のように裏表でシルエットが同じ部品は順位が当てにならないので、必ず目で選びます。

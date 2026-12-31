@@ -25,9 +25,9 @@ description: "必要な構成：smabo-app + smabo-mcu + smabo-ros"
 具体的には、以下の内容を実施します。
 
 - SLAMの実施
-    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav_slam_real.mp4" type="video/mp4"></video>
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav-slam-real.mp4" type="video/mp4"></video>
 - ナビゲーションの実施
-    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav_goal_real.mp4" type="video/mp4"></video>
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav-goal-real.mp4" type="video/mp4"></video>
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
@@ -61,17 +61,17 @@ description: "必要な構成：smabo-app + smabo-mcu + smabo-ros"
 :::
 
 - smabo-hardware/stl/lidar/ld19/ld19_base.stl
-    ![3DプリントしたLD19の土台パーツld19_base](/images/nav_print_ld19_base.png)
+    ![3DプリントしたLD19の土台パーツld19_base](/images/nav-print-ld19-base.png)
 
 <br>
 
 - smabo-hardware/stl/lidar/ld19/ld19_stopper1.stl
-    ![3DプリントしたLD19固定パーツld19_stopper1](/images/nav_print_ld19_stopper1.png)
+    ![3DプリントしたLD19固定パーツld19_stopper1](/images/nav-print-ld19-stopper1.png)
 
 <br>
 
 - smabo-hardware/stl/lidar/ld19/ld19_stopper2.stl
-    ![3DプリントしたLD19固定パーツld19_stopper2](/images/nav_print_ld19_stopper2.png)
+    ![3DプリントしたLD19固定パーツld19_stopper2](/images/nav-print-ld19-stopper2.png)
 
 ## 組み立て手順
 
@@ -90,7 +90,7 @@ description: "必要な構成：smabo-app + smabo-mcu + smabo-ros"
 :::caution[ブレッドボードの+極について]
 SAD101購入時についていた、<strong class="red">+極のジャンプワイヤーは必ず外してください</strong>。
 ついたままだと、<strong class="red">ESP32, アクチュエータが破損する</strong>可能性があります。
-![ブレッドボード中央のジャンプワイヤーを外す](/images/mcu_breadboard_remove_jumper.png)
+![ブレッドボード中央のジャンプワイヤーを外す](/images/mcu-breadboard-remove-jumper.png)
 :::
 
 <br>
@@ -164,7 +164,7 @@ ESP32-DevKitC（config.esp32-classic.jsonに記載のデフォルト設定の場
 
 今回作成したロボットの完成形は下図のようになります。
 
-![LiDAR LD19を載せたナビゲーションロボットの完成形](/images/nav_complete.jpg)
+![LiDAR LD19を載せたナビゲーションロボットの完成形](/images/nav-complete.jpg)
 
 ## 動作手順
 
@@ -176,7 +176,7 @@ ESP32-DevKitC（config.esp32-classic.jsonに記載のデフォルト設定の場
 
 <br>
 
-次に、smabo-webの「設定（Config）」タブにて
+次に、smabo-webの「設定」タブにて
 
 - 「dc_drive」と、その中の「encoder」
 - 「lidar」
@@ -187,26 +187,26 @@ ESP32-DevKitC（config.esp32-classic.jsonに記載のデフォルト設定の場
 
 SLAMの手順を説明します。
 
-smabo-rosの操作画面の「ナビゲーション（Navigation）」タブで、「Nav2 を開始（Start Nav2）」をクリックし、「Nav2 実行中、地図なし（Nav2 running, no map）」と表示されるまで待ちます。
+smabo-rosの操作画面の「ナビゲーション」タブで、「Nav2 を開始」をクリックし、「Nav2 実行中、地図なし」と表示されるまで待ちます。
 
-smabo-rosの操作画面の「ナビゲーション（Navigation）」タブの「SLAM」にて、「SLAM を開始（Start SLAM）」をクリックします。
+smabo-rosの操作画面の「ナビゲーション」タブの「SLAM」にて、「SLAM を開始」をクリックします。
 
-![smabo-rosの操作画面のNavigation/SLAMタブ。「Start SLAM」ボタンを赤枠で囲んだ画面](/images/nav_slam_start.png)
-
-<br>
-
-smabo-webの「走行（Drive）」タブにて、コントローラーでsmaboを操作して、地図を作成します。
-  - smabo-web（「走行（Drive）」タブ）とsmabo-rosの操作画面（「ナビゲーション（Navigation）」タブ）をブラウザで左右に並べると、smaboを操作しながら、地図の作成状況を確認できます。
-
-![左側にsmabo-webの「Drive」タブ、右側にsmabo-rosの操作画面の「Navigation」タブを並べ、Viewに作成途中の地図が表示されている画面](/images/nav_slam_drive_split.png)
-
+![smabo-rosの操作画面のNavigation/SLAMタブ。「Start SLAM」ボタンを赤枠で囲んだ画面](/images/nav-slam-start.png)
 
 <br>
 
+smabo-webの「走行」タブにて、コントローラーでsmaboを操作して、地図を作成します。
+  - smabo-web（「走行」タブ）とsmabo-rosの操作画面（「ナビゲーション」タブ）をブラウザで左右に並べると、smaboを操作しながら、地図の作成状況を確認できます。
 
-地図が完成したら、任意の地図名を入力して「保存（Save）」をクリックします。
+![左側にsmabo-webの「走行」タブ、右側にsmabo-rosの操作画面の「ナビゲーション」タブを並べ、「表示」に作成途中の地図が表示されている画面](/images/nav-slam-drive-split.png)
 
-![smabo-rosの操作画面のNavigation/SLAMタブ。地図名の入力欄と「Save」ボタンを赤枠で囲んだ画面](/images/nav_slam_save.png)
+
+<br>
+
+
+地図が完成したら、任意の地図名を入力して「保存」をクリックします。
+
+![smabo-rosの操作画面のナビゲーション/SLAMタブ。地図名の入力欄と「保存」ボタンを赤枠で囲んだ画面](/images/nav-slam-save.png)
 
 
 
@@ -214,20 +214,20 @@ smabo-webの「走行（Drive）」タブにて、コントローラーでsmabo�
 <br>
 <br>
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav_slam_real.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav-slam-real.mp4" type="video/mp4"></video>
 
 ### ナビゲーション
 
-smabo-rosの操作画面の「ナビゲーション（Navigation）」タブの「ナビゲーション（Navigation）」にて、先ほど作成したマップを選択し、「ナビゲーションを開始（Start Navigation）」をクリックします。
+smabo-rosの操作画面の「ナビゲーション」タブの「ナビゲーション」にて、先ほど作成したマップを選択し、「ナビゲーションを開始」をクリックします。
 
-![smabo-rosの操作画面のNavigation/Navigationタブ。マップ名の選択欄と「Start Navigation」ボタンを赤枠で囲んだ画面](/images/nav_nav_start.png)
+![smabo-rosの操作画面のナビゲーション/ナビゲーションタブ。マップ名の選択欄と「ナビゲーションを開始」ボタンを赤枠で囲んだ画面](/images/nav-nav-start.png)
 
 <br>
 
 
-「表示（View）」の「Nav2 のゴール（Nav2 Goal）」ボタンをクリックします。
+「表示」の「Nav2 のゴール」ボタンをクリックします。
 
-![smabo-rosの操作画面のNavigationタブ。Viewの「Nav2 Goal」ボタンを赤枠で囲んだ画面](/images/nav_goal_button.png)
+![smabo-rosの操作画面のナビゲーションタブ。「表示」の「Nav2 のゴール」ボタンを赤枠で囲んだ画面](/images/nav-goal-button.png)
 
 <br>
 
@@ -236,15 +236,15 @@ smabo-rosの操作画面の「ナビゲーション（Navigation）」タブの�
   - 矢印の位置：ゴール位置
   - 矢印の向き：ゴールした後にsmaboのむく方向
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav_goal_web.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav-goal-web.mp4" type="video/mp4"></video>
 
 :::note
-地図上のsmaboの自己位置がずれた場合は「位置の推定（Pose Estimate）」にて、自己位置を補正できます。
+地図上のsmaboの自己位置がずれた場合は「位置の推定」にて、自己位置を補正できます。
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav_pose_estimate_web.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav-pose-estimate-web.mp4" type="video/mp4"></video>
 :::
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav_goal_real.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav-goal-real.mp4" type="video/mp4"></video>
 
 
 ## 次回

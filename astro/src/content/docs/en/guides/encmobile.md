@@ -24,7 +24,7 @@ This page explains how to implement the "Encoder Mobile Robot" feature.
 Specifically, you will:
 
 - Estimate the distance traveled with encoder DC motors (odometry)
-    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/encmobile_drive_real.mp4" type="video/mp4"></video>
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/encmobile-drive-real.mp4" type="video/mp4"></video>
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
@@ -61,22 +61,22 @@ Print the following parts oriented as shown in the images.
 :::
 
 - smabo-hardware/stl/mobile\_robot/DG01D-E/DG1D-E\_bottom.stl
-    ![3D-printed encoder mobile robot part DG1D-E_bottom](/images/encmobile_print_DG1D-E_bottom.png)
+    ![3D-printed encoder mobile robot part DG1D-E_bottom](/images/encmobile-print-DG1D-E-bottom.png)
 
 <br />
 
 - smabo-hardware/stl/mobile\_robot/DG01D-E/DG01D-E\_stopper1\_L.stl
-    ![3D-printed left motor stopper DG01D-E_stopper1_L](/images/encmobile_print_DG01D-E_stopper1_L.png)
+    ![3D-printed left motor stopper DG01D-E_stopper1_L](/images/encmobile-print-DG01D-E-stopper1-L.png)
 
 <br />
 
 - smabo-hardware/stl/mobile\_robot/DG01D-E/DG01D-E\_stopper1\_R.stl
-    ![3D-printed right motor stopper DG01D-E_stopper1_R](/images/encmobile_print_DG01D-E_stopper1_R.png)
+    ![3D-printed right motor stopper DG01D-E_stopper1_R](/images/encmobile-print-DG01D-E-stopper1-R.png)
 
 <br />
 
 - smabo-hardware/stl/mobile\_robot/DG01D-E/DG01D-E\_stopper2\_LR.stl
-    ![3D-printed motor stopper DG01D-E_stopper2_LR](/images/encmobile_print_DG01D-E_stopper2_LR.png)
+    ![3D-printed motor stopper DG01D-E_stopper2_LR](/images/encmobile-print-DG01D-E-stopper2-LR.png)
 
 ## Assembly
 
@@ -94,12 +94,12 @@ Note: the video also includes parts printed in previous steps.
 The assembly video does not show how to attach the DG01D-E motors and the universal caster S, so the steps are described here.
 
 First, attach the universal caster S to "dc\_motor\_caster.stl" as shown below.
-![dc_motor_caster before attaching the caster](/images/dc_motor_caster_before.jpg)
-![dc_motor_caster with the caster attached](/images/dc_motor_caster_after.jpg)
+![dc_motor_caster before attaching the caster](/images/dc-motor-caster-before.jpg)
+![dc_motor_caster with the caster attached](/images/dc-motor-caster-after.jpg)
 
 Next, fix the DG01D-E motors to "DG1D-E\_bottom.stl" using "DG01D-E\_stopper1\_L.stl", "DG01D-E\_stopper1\_R.stl" and "DG01D-E\_stopper2\_LR.stl".
 
-![DG1D-E_bottom with the DG01D-E motors fixed by DG01D-E_stopper1_L, stopper1_R and stopper2_LR](/images/encmobile_dg01de_fixed.jpg)
+![DG1D-E_bottom with the DG01D-E motors fixed by DG01D-E_stopper1_L, stopper1_R and stopper2_LR](/images/encmobile-dg01de-fixed.jpg)
 
 :::
 
@@ -108,7 +108,7 @@ Next, fix the DG01D-E motors to "DG1D-E\_bottom.stl" using "DG01D-E\_stopper1\_L
 :::caution[About the breadboard + rail]
 Always <strong class="red">remove the + rail jumper wire that came with the SAD101</strong>.
 Leaving it in may <strong class="red">damage the ESP32 and actuators</strong>.
-![Remove the jumper wire from the middle of the breadboard](/images/mcu_breadboard_remove_jumper.png)
+![Remove the jumper wire from the middle of the breadboard](/images/mcu-breadboard-remove-jumper.png)
 :::
 
 <br />
@@ -185,14 +185,14 @@ However, the colors of the included cable seem to differ between units, so
 
 Note: connecting it in reverse order may damage the DG01D-E.
 
-![DG01D-E with the cable plugged in, seen from the direction to check the cable order](/images/encmobile_dg01de_cable.jpg)
+![DG01D-E with the cable plugged in, seen from the direction to check the cable order](/images/encmobile-dg01de-cable.jpg)
 :::
 
 ## Finished Result
 
 The completed robot looks like this.
 
-![The finished encoder mobile robot](/images/encmobile_complete.jpg)
+![The finished encoder mobile robot](/images/encmobile-complete.jpg)
 
 ## Operation
 
@@ -211,18 +211,18 @@ In the 'Config' tab of smabo-web, enable:
 - 'dc\_drive', and
 - 'encoder' inside 'dc\_drive'
 
-![Enabling dc_drive and the encoder inside it in the smabo-web Config tab](/images/encmobile_config_encoder_enable.png)
+![Enabling dc_drive and the encoder inside it in the smabo-web Config tab](/images/encmobile-config-encoder-enable-en.png)
 
 ### Checking It Works
 
 In the 'Drive' tab, drive smabo with the controller. It works if:
 - the 'Position' values and the track in the 'Trail Map' change to follow smabo's actual position
 
-![Position and Trail Map in the smabo-web Drive tab](/images/encmobile_drive_odom.png)
+![Position and Trail Map in the smabo-web Drive tab](/images/encmobile-drive-odom-en.png)
 
 <br />
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/encmobile_drive_real.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/encmobile-drive-real.mp4" type="video/mp4"></video>
 
 ## Next
 

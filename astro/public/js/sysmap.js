@@ -39,17 +39,27 @@
       x: 20, y: 240, w: 960, h: 316, lblBottom: true, lblX: 800 },
   ];
 
+  /* The same line icons as the roadmap (roadmap.js ICONS): Tabler Icons v3.62.0
+     (MIT, Copyright (c) 2020-2026 Paweł Kuna), outline, 24×24 grid, and smabo's own
+     "pc-smabo" (a PC wired to smabo). Drawn as strokes by .sys-icon. */
+  var ICONS = {
+    "cpu": ["M5 6a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -12", "M9 9h6v6h-6l0 -6", "M3 10h2", "M3 14h2", "M10 3v2", "M14 3v2", "M21 10h-2", "M21 14h-2", "M14 21v-2", "M10 21v-2"],
+    "device-desktop": ["M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10", "M7 20h10", "M9 16v4", "M15 16v4"],
+    "device-mobile": ["M6 5a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-14", "M11 4h2", "M12 17v.01"],
+    "pc-smabo": ["M3 5a1 1 0 0 1 1 -1h8a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1z", "M2 15h12", "M15 13h5a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-5a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2z", "M16 16.5h.01", "M19 16.5h.01", "M8 12v3", "M13 8h3a2 2 0 0 1 2 2v3"]
+  };
+
   var NODES = [
-    { id: "web",   icon: "🖥️", label: "smabo-web",   sub: "ブラウザ",       subEn: "Browser",
+    { id: "web",   icon: "device-desktop", label: "smabo-web",   sub: "ブラウザ",       subEn: "Browser",
       role: "smaboへの制御指示、センサ値の可視化", roleEn: "Commands to smabo, sensor visualization",
       x: 40,  y: 60,  w: 420, h: 120 },
-    { id: "app",   icon: "📱", label: "smabo-app",   sub: "スマートフォン", subEn: "Smartphone",
+    { id: "app",   icon: "device-mobile", label: "smabo-app",   sub: "スマートフォン", subEn: "Smartphone",
       role: ["smaboの顔、スマホセンサ値の送信、", "画像処理・音声処理、サーバー（通信の中継）"], roleEn: ["smabo's face, phone sensor data,", "image & audio processing, server (relay)"],
       x: 40,  y: 356, w: 420, h: 120 },
-    { id: "mcu",   icon: "🔌", label: "smabo-mcu",   sub: "マイコン",       subEn: "Microcontroller",
+    { id: "mcu",   icon: "cpu", label: "smabo-mcu",   sub: "マイコン",       subEn: "Microcontroller",
       role: "アクチュエータの制御、センサ値の送信", roleEn: "Actuator control, sensor data",
       x: 640, y: 356, w: 320, h: 120 },
-    { id: "ros",   icon: "🤖", label: "smabo-ros",   sub: "PC/SBC",         subEn: "PC/SBC",
+    { id: "ros",   icon: "pc-smabo", label: "smabo-ros",   sub: "PC/SBC",         subEn: "PC/SBC",
       role: "機能拡張（ナビゲーション、動作計画）", roleEn: "Extensions (navigation, motion planning)",
       x: 40,  y: 586, w: 420, h: 120 },
   ];
@@ -135,6 +145,20 @@
     if (anchor) t.setAttribute("text-anchor", anchor);
     t.textContent = str;
     return t;
+  }
+  /* A line icon (ICONS) of size px, its top-left corner at x, y. */
+  function icon(key, x, y, px) {
+    var g = el("g", { class: "sys-icon", transform: "translate(" + x + " " + y + ") scale(" + px / 24 + ")" });
+    ICONS[key].forEach(function (d) { g.appendChild(el("path", { d: d })); });
+    return g;
+  }
+  /* An icon and a label side by side, centred together on cx; y is the text's baseline.
+   * The width of the text is guessed from textWidth (13px bold), scaled to fs. */
+  function labelWithIcon(parent, cx, y, key, label, cls, fs) {
+    var px = Math.round(fs * 1.2), gap = Math.round(fs * 0.4);
+    var w = textWidth(label) * fs / 13, x0 = cx - (px + gap + w) / 2;
+    parent.appendChild(icon(key, x0, y - fs * 0.36 - px / 2, px));
+    parent.appendChild(text(x0 + px + gap, y, label, cls, "start"));
   }
   function arrowMarker(id, cls) {
     var mk = el("marker", { id: id, viewBox: "0 0 10 10", refX: 9, refY: 5,
@@ -230,7 +254,7 @@
       {
         /* role: one line, or several (an array) when it is long */
         var role = [].concat(isEn && n.roleEn ? n.roleEn : n.role), top = cy - 18 - (role.length - 1) * 9;
-        g.appendChild(text(cx, top, n.icon + "  " + n.label, "sys-node__label", "middle"));
+        labelWithIcon(g, cx, top, n.icon, n.label, "sys-node__label", 17);
         g.appendChild(text(cx, top + 23, (isEn && n.subEn ? n.subEn : n.sub), "sys-node__sub", "middle"));
         role.forEach(function (r, i) { g.appendChild(text(cx, top + 46 + i * 18, r, "sys-node__role", "middle")); });
       }
@@ -254,10 +278,11 @@
     });
     svg.appendChild(defs);
 
-    function box(x, y, w, h, title, sub, cls) {
+    function box(x, y, w, h, title, sub, cls, ic) {
       var g = el("g", { class: "sys-node" + (cls ? " " + cls : "") });
       g.appendChild(el("rect", { class: "sys-node__box", x: x, y: y, width: w, height: h, rx: 12, ry: 12 }));
-      g.appendChild(text(x + w / 2, y + h / 2 - (sub ? 4 : -5), title, "sys-dt__title", "middle"));
+      if (ic) labelWithIcon(g, x + w / 2, y + h / 2 - (sub ? 4 : -5), ic, title, "sys-dt__title", 15);
+      else g.appendChild(text(x + w / 2, y + h / 2 - (sub ? 4 : -5), title, "sys-dt__title", "middle"));
       if (sub) g.appendChild(text(x + w / 2, y + h / 2 + 16, sub, "sys-node__sub", "middle"));
       svg.appendChild(g);
     }
@@ -281,12 +306,15 @@
 
     /* top: smabo itself, in one frame */
     group(40, 16, 740, 84, null, "sys-dt__group--ext");
-    box(60,  32, 400, 52, "📱 smabo-app", null);
-    box(480, 32, 280, 52, "🔌 smabo-mcu", null);
+    box(60,  32, 400, 52, "smabo-app", null, null, "device-mobile");
+    box(480, 32, 280, 52, "smabo-mcu", null, null, "cpu");
 
     /* the smabo-ros frame */
     svg.appendChild(el("rect", { class: "sys-dt__frame", x: 24, y: 150, width: 1152, height: 346, rx: 18, ry: 18 }));
-    svg.appendChild(text(44, 182, "🤖  smabo-ros", "sys-node__label sys-dt__frame-label", "start"));
+    var fl = el("g", { class: "sys-dt__frame-label" });
+    fl.appendChild(icon("pc-smabo", 44, 162, 20));
+    fl.appendChild(text(72, 182, "smabo-ros", "sys-node__label sys-dt__frame-label", "start"));
+    svg.appendChild(fl);
     svg.appendChild(text(1158, 182, "PC", "sys-node__sub", "end"));
 
     /* everything that comes in is converted, then it is ROS 2 */

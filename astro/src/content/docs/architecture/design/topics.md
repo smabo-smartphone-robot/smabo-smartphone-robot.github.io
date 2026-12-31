@@ -707,6 +707,20 @@ LiDARの距離。反射のない方向はnull（ROS 2では +Inf）。smabo-web�
              "hardware_id": "smabo-mcu", "values": []}]}
 ```
 
+smabo-mcuは、ランダムのグループの関節を誰が動かしているかも、レベル0の `<ホスト名>: random motion` で送る。変わったときだけ送る（@tbl-q38）。smabo-webのサーボタブとヘッダーが、これで表示を変える。
+
+| 項目 | 型と単位 | 意味 |
+|---|---|---|
+| `status[].values[].key` | `string` | 関節の名前 |
+| `status[].values[].value` | `string` | `random`（ランダムが動かす）か `paused <秒>`（指令が来たので待っている。あと何秒でランダムに戻るか。切り上げ） |
+
+: /diagnosticsのrandom motion {#tbl-q38}
+
+```json
+{"status": [{"level": 0, "name": "smabo-mcu: random motion", "message": "OK", "hardware_id": "smabo-mcu",
+             "values": [{"key": "head_pan", "value": "paused 2"}, {"key": "head_tilt", "value": "random"}]}]}
+```
+
 ## 顔と声
 
 表情・目線・読み上げ・音声認識です。

@@ -37,7 +37,7 @@ def part(n,m=WHITE,pre=None):
     if pre: o.data.transform(pre)
     o.data.transform(F); o.matrix_world=Matrix.Identity(4); o.data.materials.clear(); o.data.materials.append(m); o.name=n; smooth(o); return o
 T_=Matrix.Translation; RX=lambda d:Matrix.Rotation(math.radians(d),4,'X')
-for n in('arm__base__1','main__cover_back_bread_board__1','main__cover_smartphone_base__1','main__smartphone_long_width_75_height_11__1','main__smartphone_long_width_75_height_11__2','main__smartphone_short_width_37_height_11__1','main__smartphone_short_width_37_height_11__2'): part(n)
+for n in('../guides/base/base__1','../guides/base/base__2','../guides/base/base__3','../guides/base/base__4','main__cover_back_bread_board__1','main__cover_smartphone_base__1','main__smartphone_long_width_75_height_11__1','main__smartphone_long_width_75_height_11__2','main__smartphone_short_width_37_height_11__1','main__smartphone_short_width_37_height_11__2'): part(n)
 def cyl(r,d,loc,m,rot=(math.pi/2,0,0),v=96,bev=0):
     bpy.ops.mesh.primitive_cylinder_add(radius=r,depth=d,location=loc,rotation=rot,vertices=v); o=bpy.context.object; o.data.materials.append(m); smooth(o)
     if bev:
@@ -91,9 +91,10 @@ R2,R3=turn(J2,.1415),turn(J3,.193)
 for o in link2: o.matrix_world=R2@o.matrix_world
 for o in link3: o.matrix_world=R2@R3@o.matrix_world
 arm=base+link1+link2+link3
-# plain covers where nothing is mounted (padding_plate: inside z<0, outside z>0)
-lid=part('pad__padding_plate__1',pre=T_((0,0,100)))
-sideL=part('pad__padding_plate__1',pre=T_((0,0,0))@RX(90)); sideR=part('pad__padding_plate__1',pre=T_((0,100,100))@RX(-90))
+# plain covers where nothing is mounted: two half_wall_plate per hole (inside z<0, outside z>0)
+def halves(pre): return [part(f'pad__half_wall_plate__{k}',pre=pre) for k in (1,2)]
+lid=halves(T_((0,0,100)))
+sideL=halves(T_((0,0,0))@RX(90)); sideR=halves(T_((0,100,100))@RX(-90))
 mount=[part(f'main__{n}__1') for n in('ld19_base','ld19_stopper1','ld19_stopper2')]
 LB=mat('lb',(.016,.016,.018),.38)
 lidar=[box((.038,.038,.0205),(0,0,.105+.01025),LB,.004),cyl(.0170,.0035,(0,0,.1270),LB,rot=(0,0,0)),cyl(.0183,.0115,(0,0,.1344),LB,rot=(0,0,0),bev=.0018)]
@@ -106,7 +107,7 @@ sc.render.engine='CYCLES'; sc.cycles.samples=int(os.environ.get('N','64')); sc.c
 sc.render.resolution_x,sc.render.resolution_y=900,720; sc.view_settings.view_transform='Standard'
 
 # ── the three pictures: what each notice tells, drawn on the robot ──
-G=dict(wheels=wheels,arm=arm,lidar=lidar+mount,lid=[lid],sides=[sideL,sideR])
+G=dict(wheels=wheels,arm=arm,lidar=lidar+mount,lid=lid,sides=sideL+sideR)
 p3=tuple(R2@Vector((.01,.030,.193)))
 arc=[(.01+.088*math.sin(math.radians(a)),.030,.1415+.088*math.cos(math.radians(a))) for a in range(-90,91,6)]
 VIEWS=dict(

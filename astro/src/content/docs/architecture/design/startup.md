@@ -67,7 +67,7 @@ sequenceDiagram
 
 @fig-d18に、アプリの中で動くものを示します。
 
-![smabo-appの1つのプロセスの中で、顔の画面・設定の画面と、画像処理・音声が、アプリのクライアントを通してサーバーsmabo_server（9090）につながる。サーバーはLLMの会話ホストとMCPを持つ。スマホの設定APIは8081](/images/design/app_process.drawio.svg)
+![smabo-appの1つのプロセスの中で、顔の画面・設定の画面と、画像処理・音声が、アプリのクライアントを通してサーバーsmabo_server（9090）につながる。サーバーはLLMの会話ホストとMCPを持つ。スマホの設定APIは8081](/images/design/app-process.drawio.svg)
 
 : アプリの中で動くもの {#fig-d18}
 

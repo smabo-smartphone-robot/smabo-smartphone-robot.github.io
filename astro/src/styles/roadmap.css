@@ -79,7 +79,9 @@
 }
 .node__label { fill: var(--ink); font-size: 14px; font-weight: 700; pointer-events: none; }
 .node__sub   { fill: var(--muted); font-size: 11px; font-weight: 600; pointer-events: none; }
-.node__icon  { font-size: 18px; pointer-events: none; }
+.node__icon  { fill: none; stroke: var(--indigo); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.node.is-hover .node__icon  { stroke: #fff; }
+.node.is-prereq .node__icon { stroke: var(--indigo-dark); }
 
 /* hover relationships */
 .rmap--hovering .node { opacity: 0.32; transition: opacity 0.18s ease, transform 0.15s ease; }

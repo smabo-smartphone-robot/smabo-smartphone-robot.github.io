@@ -22,7 +22,7 @@ http://smabo-app.local:9090/
 
 You can also open smabo-web from the "Open smabo-web" button in smabo-app.
 
-![The "Open smabo-web" button on smabo-app's settings screen](/images/app_open_web.png)
+![The "Open smabo-web" button on smabo-app's settings screen](/images/app-open-web.png)
 
 :::note
 smabo-app does not run in the background, but when you open smabo-web with the "Open smabo-web" button, smabo-web opens inside smabo-app, so the connection is kept.
@@ -32,19 +32,19 @@ smabo-app does not run in the background, but when you open smabo-web with the "
 
 When you open smabo-web, "Connected to smabo-app" should appear in the bottom-right corner.
 
-![Connection status in the bottom-right of smabo-web](/images/web_app_connected_en.png)
+![Connection status in the bottom-right of smabo-web](/images/web-app-connected-en.png)
 
 ## smabo-app <-> smabo-mcu Connection Check
 
 In the "smabo-mcu" box at the top of the smabo-app screen, the "WebSocket" lamp should turn green.
 
-![The 'WebSocket' lamp turned green in the 'smabo-mcu' box at the top of the smabo-app screen](/images/app_mcu_connected_en.png)
+![The 'WebSocket' lamp turned green in the 'smabo-mcu' box at the top of the smabo-app screen](/images/app-mcu-connected-en.png)
 
 ## smabo-web <-> smabo-mcu Connection Check
 
 In the "Config" tab, under "Microcontroller (smabo-mcu)" > "smabo-mcu connection check", click the "Ping" button next to "REST (web↔smabo-mcu)". If "OK" is displayed, the connection is working.
 
-![REST connectivity check from smabo-web to smabo-mcu (OK)](/images/mcu_web_rest_ping_en.png)
+![REST connectivity check from smabo-web to smabo-mcu (OK)](/images/mcu-web-rest-ping-en.png)
 
 ## Launch smabo-ros
 
@@ -72,4 +72,4 @@ http://localhost:9091/
 
 Open smabo-web's connection check. If `smabo-ros-bridge` is listed under "Everyone connected", the connection is working.
 
-!['smabo-ros-bridge' under 'Everyone connected' in smabo-web's connection check](/images/web_ext_connected_en.png)
+!['smabo-ros-bridge' under 'Everyone connected' in smabo-web's connection check](/images/web-ext-connected-en.png)

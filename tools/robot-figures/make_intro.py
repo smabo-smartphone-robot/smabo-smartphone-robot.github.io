@@ -32,6 +32,10 @@ phone,PH,EYES,HANDS,NF,WHEELS,J1,J2,J3,LH=r.phone,r.PH,r.EYES,r.HANDS,r.NF,r.WHE
 
 # ── the scenes (frames at 24 fps) ──
 T=dict(open=1,phone=60,hand=150,neck=226,mobile=302,arm=388,nav=474,end=599); END=689   # each form about 3-3.5 s
+# The neck is shown longer (NECK_MORE frames), so it can move as slowly as smabo-mcu's random motion. The scene is
+# built on the timeline above, then every key after NECK_CUT moves NECK_MORE later (time_stretch below): the frames
+# before the neck and after it stay as they were, so their rendered frames can be kept (renamed) when only the neck changes.
+NECK_CUT,NECK_MORE=296,72
 sc.frame_start,sc.frame_end=1,END
 for n,f in (('はじめ',1),('スマホを取り付ける',T['phone']),('ハンド',T['hand']),('首振り',T['neck']),('移動ロボット',T['mobile']),
             ('ロボットアーム',T['arm']),('ナビゲーション',T['nav']),('おわり',T['end'])): sc.timeline_markers.new(n,frame=f)
@@ -79,8 +83,6 @@ def rot(P,axis,frames_deg,interp='BEZIER'):
     for f,d in frames_deg: kf(P,'rotation_euler',f,math.radians(d),axis,interp)
 t=T['hand']+22
 for P,sgn in HANDS: rot(P,1,[(t,0),(t+8,-50*sgn),(t+16,10*sgn),(t+24,-50*sgn),(t+32,10*sgn),(t+42,0)])
-t=T['neck']+22
-rot(BODY,2,[(t,0),(t+12,35),(t+28,-35),(t+40,0)])
 R=.0325
 def drive(g,path):   # path: (frame, x, y, yaw deg) of the body; the wheels turn with the distance
     dist=0; last=None
@@ -110,6 +112,41 @@ for f,z,x,s in ((1,.06,0,1),(T['phone'],.06,0,.85),(T['hand']+20,.07,0,.95),(T['
     cam.location=Vector((.62,.5,.3))*s; kf(cam,'location',f,cam.location.copy())
 # keep looking at the robot when it drives: the target follows the body's x, y
 ca=AIM.constraints.new('COPY_LOCATION'); ca.target=BODY; ca.use_z=False; ca.use_offset=True; ca.influence=.7
+
+def time_stretch():
+    """Every key after NECK_CUT moves NECK_MORE frames later. The handles are frozen first, so the curves keep their
+    shapes; the camera's slow turn (two keys, from the first frame to the last) is baked frame by frame first, so it
+    only pauses during the added frames."""
+    fc=next(c for c in RIG.animation_data.action.fcurves if c.data_path=='rotation_euler' and c.array_index==2)
+    vals=[(f,fc.evaluate(f)) for f in range(1,END+1)]
+    while len(fc.keyframe_points): fc.keyframe_points.remove(fc.keyframe_points[0])
+    for f,v in vals: kf(RIG,'rotation_euler',f,v,2,'LINEAR')
+    for a in bpy.data.actions:
+        for c in a.fcurves:
+            c.update()
+            for k in c.keyframe_points: k.handle_left_type=k.handle_right_type='FREE'
+            for k in c.keyframe_points:
+                if k.co.x>NECK_CUT:
+                    for v in (k.co,k.handle_left,k.handle_right): v.x+=NECK_MORE
+    for m in sc.timeline_markers:
+        if m.frame>NECK_CUT: m.frame+=NECK_MORE
+time_stretch()
+T={k:(v+NECK_MORE if v>NECK_CUT else v) for k,v in T.items()}; END+=NECK_MORE; sc.frame_end=END
+
+# the neck: smabo-mcu's random motion (random_motion.py, its defaults in config.py's neck group). Each move is
+# 3-30° sideways and 2-6° up or down, both joints at once, each as fast as a head turns that far
+# (peak 13.2 + 1.27 × degrees, deg/s) on the minimum-jerk curve, then a hold (1-5 s, 0.6 × after a glance).
+# Pan on 本体, tilt on 首_チルト (- looks up), within the tilt's default range (-10..10).
+def mj(t):   # servo_controller.smooth
+    return t*t*t*(10+t*(-15+6*t))
+def move(P,axis,f0,a,b):
+    n=max(2,round(FPS*1.875*abs(b-a)/(13.2+1.27*abs(b-a))))
+    for k in range(n+1): kf(P,'rotation_euler',f0+k,math.radians(a+(b-a)*mj(k/n)),axis,'LINEAR')
+    return f0+n
+t=T['neck']+24
+kf(BODY,'rotation_euler',t,0,2); kf(r.NT,'rotation_euler',t,0,1)
+for f0,(p0,p1),(q0,q1) in ((t,(0,22),(0,-4)),(t+53,(22,-8),(-4,2)),(t+98,(-8,0),(2,0))):   # a glance, another, back
+    move(BODY,2,f0,p0,p1); move(r.NT,1,f0,q0,q1)
 
 # ── captions: text strips in the video editor of the scene "動画", over the 3D frames (edit the words there) ──
 mv,caption=movie(sc,OUT,END)

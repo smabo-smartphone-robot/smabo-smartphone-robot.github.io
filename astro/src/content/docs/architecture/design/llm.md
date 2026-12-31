@@ -18,7 +18,7 @@ description: "LLMと会話し、LLMの判断でロボットを動かすしくみ
 LLMを使うための部品は、サーバー（`smabo_server` の `llm/`）にあります。スマホの中のサーバーでも、PCで `dart run smabo_server` したサーバーでも同じです。
 LLMが決めるのは「何をするか」だけで、動かし方・速さの上限・止める条件は、サーバーとマイコンが持ちます（@fig-f41）。
 
-![声と文字は会話ホスト（agent.dart）へ、外のAIアプリはMCPサーバー（mcp.dart）へ届く。どちらもツールの層（tools.dart）を通してsmabo-app・ロボットを動かす機器・外部のプログラムを使う。会話ホストはLLMのサービスとHTTPで話す](/images/design/llm_structure.drawio.svg)
+![声と文字は会話ホスト（agent.dart）へ、外のAIアプリはMCPサーバー（mcp.dart）へ届く。どちらもツールの層（tools.dart）を通してsmabo-app・ロボットを動かす機器・外部のプログラムを使う。会話ホストはLLMのサービスとHTTPで話す](/images/design/llm-structure.drawio.svg)
 
 : LLMとMCPのしくみ {#fig-f41}
 

@@ -20,7 +20,7 @@ description: "実機の代わりをするシミュレーターの、中の作り
 
 @fig-f80に、smabo-mcuの写しを示します。
 
-![smabo-mcuのdrive_diff.py・dc_motors.py・config.py・wheel_publisher.pyの写しがsmabo-simのfirmware（DiffKinematics・DriveFirmware）・config・robot.py。tests/test_firmware_parity.pyが両方を読み込んで比べる。smabo-simは実機と同じトピックとRESTでサーバーとつながる](/images/design/sim_copies.drawio.svg)
+![smabo-mcuのdrive_diff.py・dc_motors.py・config.py・wheel_publisher.pyの写しがsmabo-simのfirmware（DiffKinematics・DriveFirmware）・config・robot.py。tests/test_firmware_parity.pyが両方を読み込んで比べる。smabo-simは実機と同じトピックとRESTでサーバーとつながる](/images/design/sim-copies.drawio.svg)
 
 : smabo-mcuの写し {#fig-f80}
 
@@ -28,7 +28,7 @@ description: "実機の代わりをするシミュレーターの、中の作り
 
 @fig-n98に、smabo-simの部品を示します。
 
-![smabo-simは、サーバーにWebSocketでつなぐ2つのかわりを持つ。smabo-mcuのかわりはrobot.py・firmware.py・エンジン（kinematicかmujoco）、smabo-appのかわりはphone/ の顔・声・カメラ・設定。エンジンはワールド（world.py）とモデル（models.py）を使う。HTTPは :80のRESTと :8090の /view・/phone](/images/design/sim_parts.drawio.svg)
+![smabo-simは、サーバーにWebSocketでつなぐ2つのかわりを持つ。smabo-mcuのかわりはrobot.py・firmware.py・エンジン（kinematicかmujoco）、smabo-appのかわりはphone/ の顔・声・カメラ・設定。エンジンはワールド（world.py）とモデル（models.py）を使う。HTTPは :80のRESTと :8090の /view・/phone](/images/design/sim-parts.drawio.svg)
 
 : smabo-simの部品 {#fig-n98}
 
