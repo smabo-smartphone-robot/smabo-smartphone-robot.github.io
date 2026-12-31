@@ -25,7 +25,7 @@ description: "ガイドと設計書を載せているこのサイトの作りで
 | 役割 | 使っているもの | 場所 |
 |---|---|---|
 | ページの生成 | Astro（静的サイトジェネレーター）とStarlight（文書サイトのテーマ） | `astro/astro.config.mjs` |
-| 言語 | 英語が既定（`/`）、日本語は `/ja/`。英語の版がないページは、日本語の内容を出す。言語の切り替えは、同じページの別の言語へのリンク | `astro/src/content/docs/` と `ja/` |
+| 言語 | 英語が既定（`/`）、日本語は `/ja/`。日本語の版がないページは、英語の内容を出す。言語の切り替えは、同じページの別の言語へのリンク | `astro/src/content/docs/` と `ja/` |
 | 公開 | `main` に入ると、GitHub Actionsでビルドし、GitHub Pagesに置く | `.github/workflows/deploy.yml` |
 | 検査 | プルリクエストごとに、JavaScriptのテスト、設計書の文章の検査（textlint）、ビルドを動かす | `.github/workflows/check.yml` |
 | リンク切れ | ページの間のリンクと見出しへのリンクが切れていると、ビルドが止まる（starlight-links-validator） | `astro.config.mjs` |

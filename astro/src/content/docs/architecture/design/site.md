@@ -25,7 +25,7 @@ The site's repository is `smabo-smartphone-robot.github.io`, and the site itself
 | Role | What is used | Where |
 |---|---|---|
 | Page generation | Astro (static site generator) and Starlight (documentation site theme) | `astro/astro.config.mjs` |
-| Language | English is the default (`/`), Japanese is `/ja/`. Pages without an English version show the Japanese content. The language switch is a link to the same page in the other language | `astro/src/content/docs/` and `ja/` |
+| Language | English is the default (`/`), Japanese is `/ja/`. Pages without a Japanese version show the English content. The language switch is a link to the same page in the other language | `astro/src/content/docs/` and `ja/` |
 | Publishing | When something lands on `main`, GitHub Actions builds it and puts it on GitHub Pages | `.github/workflows/deploy.yml` |
 | Checks | For each pull request, it runs the JavaScript tests, the design document text checks (textlint) and the build | `.github/workflows/check.yml` |
 | Broken links | The build stops if links between pages or links to headings are broken (starlight-links-validator) | `astro.config.mjs` |
