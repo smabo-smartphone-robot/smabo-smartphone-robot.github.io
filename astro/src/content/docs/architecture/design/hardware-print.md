@@ -1,57 +1,57 @@
 ---
-title: "材料と印刷"
-description: "部品の材料、印刷の設定、印刷の向きの決め方です。"
+title: "Material and printing"
+description: "The parts' material, the print settings, and how the print orientation is chosen."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 材料はPLA。決まった設定でスライスした値を、材料の量と向きの根拠にする。
-- 印刷はサポート材ありで行い、はめ込みの凸部を横向きにすることを最優先にする。
-- 向きは、下に置く面6通りをスライスして比べ、材料で選ぶ。
+- The material is PLA. Values sliced with fixed settings are the basis for material amounts and orientations.
+- Parts are printed with supports, and putting the snap-fit pins sideways comes first.
+- The orientation is chosen by slicing the six possible bottom faces and comparing the material.
 
 </div>
 
-## 材料と設定
+## Material and settings
 
-@tbl-hw10に、材料と印刷の設定をまとめます。
-この設定は、材料の量と向きを計算するときの条件です。
-使う人のプリンターに合わせて変えてかまいません。
+@tbl-hw10 lists the material and print settings.
+These settings are the conditions used to calculate material amounts and orientations.
+Change them to suit your printer.
 
-| 項目 | 値 | 根拠 |
+| Item | Value | Basis |
 |---|---|---|
-| 材料 | PLA（Creality Hyper PLA、直径1.75 mm） | 開発で印刷に使っている材料 |
-| プリンター | Creality K1C、ノズル0.4 mm | 開発で使っているプリンター |
-| 品質の設定 | 0.20mm Standard | Creality PrintのK1C用の設定の1つ |
-| サポート材 | あり（自動、角度30°） | ガイドの印刷の注意に、サポート材は必ずONにする、と書いてある |
-| スライサー | OrcaSlicer 2.5.4 | Creality Print 6.3.0はコマンドラインで動かすと落ちるため、同じ設定を読み込んだ |
+| Material | PLA (Creality Hyper PLA, 1.75 mm diameter) | The material used for printing during development |
+| Printer | Creality K1C, 0.4 mm nozzle | The printer used during development |
+| Quality setting | 0.20mm Standard | One of Creality Print's settings for the K1C |
+| Supports | On (automatic, 30° angle) | The guides' printing notes say to always turn supports on |
+| Slicer | OrcaSlicer 2.5.4 | Creality Print 6.3.0 crashes when run from the command line, so the same settings were loaded |
 
-: 材料と印刷の設定 {#tbl-hw10}
+: Material and print settings {#tbl-hw10}
 
-## 印刷の向き
+## Print orientation
 
-@tbl-hw11に、印刷の向きの決め方をまとめます。
+@tbl-hw11 lists how the print orientation is chosen.
 
-| 決めたこと | 理由 | 根拠 |
+| Decision | Reason | Basis |
 |---|---|---|
-| はめ込みの凸部を横向きにすることを、最優先にする | 凸部が層の間で折れないようにする | ガイドの印刷の注意 |
-| 下に置く面を6通り試し、凸部が下を向く面は外す | 凸部を横向きにしたうえで、ほかの条件で選ぶ | 部品ごとにスライスして比べた |
-| 残った向きのうち、材料（サポート材込み）が少ない向きにする | 材料を少なくする | スライサーの値で比べた |
-| ガイドの画像は、選んだ向きで描く | 読む人が、画像のとおりに置けばよいようにする | ガイドの画像は、`tools/print-images/` で描く |
+| Putting the snap-fit pins sideways comes first | So the pins do not break between layers | The guides' printing notes |
+| Try the six bottom faces, and drop those where a pin points down | Choose by the other conditions once the pins are sideways | Each part was sliced and compared |
+| Of the remaining orientations, use the one with the least material (including supports) | Use less material | Compared by the slicer's values |
+| The guide images are drawn in the chosen orientation | So readers just place the part as in the image | The guide images are drawn with `tools/print-images/` |
 
-: 印刷の向きの決め方 {#tbl-hw11}
+: How the print orientation is chosen {#tbl-hw11}
 
-## 材料を減らすときの決まり
+## Rules for reducing material
 
-部品の中を抜くと、形の体積は減ります。
-ただし、くぼみにサポート材が入ると、印刷に使う材料はかえって増えます。
-@tbl-hw12に、材料を減らすときの決まりをまとめます。
+Hollowing out a part reduces the shape's volume.
+But if supports fill the hollow, the material used for printing goes up instead.
+@tbl-hw12 lists the rules for reducing material.
 
-| 決めたこと | 理由 | 根拠 |
+| Decision | Reason | Basis |
 |---|---|---|
-| 減ったかどうかは、スライサーの値で決める | 形の体積とサポート材の量は、向きで大きく変わる | 形の体積が減っても、サポート材で材料が増える形がある |
-| スライサーで材料が増える形にはしない | 削っても得にならない | スライサーの値で比べる |
-| 外から見える面の部品は、中が見えるように削らない | ロボットの中が外から見えないようにする | [3Dプリントの部品](/architecture/design/parts/)の決まり |
+| Whether it went down is decided by the slicer's values | The shape's volume and the amount of support change a lot with orientation | Some shapes use more material because of supports even when their volume goes down |
+| Do not use shapes that use more material in the slicer | Cutting gains nothing | Compared by the slicer's values |
+| Parts with surfaces seen from outside are not cut so the inside shows | So the inside of the robot is not visible from outside | The rules of [3D-printed parts](/architecture/design/parts/) |
 
-: 材料を減らすときの決まり {#tbl-hw12}
+: Rules for reducing material {#tbl-hw12}

@@ -1,21 +1,21 @@
 ---
-title: "画面の概要"
-description: "画面の章で扱うことと、ページの一覧です。"
+title: "Screens: overview"
+description: "What the screens chapter covers, and its pages."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- smabo-app・smabo-web・smabo-ros・smabo-simの画面の一覧。
-- 画面の移り方、共通の決まり、各画面の中身。
+- The list of screens in smabo-app, smabo-web, smabo-ros and smabo-sim.
+- How you move between screens, the rules they share, and what is on each one.
 
 </div>
 
-## この章で扱うこと
+## What this chapter covers
 
-使う人が見る画面を書きます。画面を作るプログラムの中の作りは、9. コンポーネントの中にあります。
+The screens that users see. How the programs behind the screens are built is in 9. Inside the components.
 
-## ページの一覧
+## Pages
 
-画面の一覧、移り方、各画面の中身は、画面仕様にまとめています。
+The list of screens, how you move between them, and what is on each one are all on the Screens page.

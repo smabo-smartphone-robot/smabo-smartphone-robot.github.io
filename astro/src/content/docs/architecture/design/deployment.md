@@ -1,120 +1,120 @@
 ---
-title: "動かす場所の構成"
-description: "どのプログラムが、どの機器のどのポートで動くかの一覧です。"
+title: "Deployment"
+description: "Which program runs on which device and port."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 必要なのは、スマホ・マイコン・ブラウザーの3つ。全部を同じWi-Fiにつなぐ。
-- PCが要るのは、ナビゲーションと動作計画（smabo-ros）か、シミュレーターを使うときだけ。
-- 覚えるアドレスは `http://smabo-app.local:9090/` の1つ。
+- You need three things: a phone, a microcontroller and a browser, all on the same Wi-Fi.
+- A PC is needed only for navigation and motion planning (smabo-ros) or the simulator.
+- The one address to remember is `http://smabo-app.local:9090/`.
 
 </div>
 
-## 全体の配置
+## Overall layout
 
-点線の枠は、使うときだけ足すものです（@fig-e61）。
+Dashed boxes are added only when used (@fig-e61).
 
-![同じWi-Fiに、スマホのsmabo-app（サーバー9090、スマホの設定8081）、ロボットのsmabo-mcu（設定80）を置く。ブラウザーのsmabo-webとPCのsmabo-ros（任意。rosbridge 9090、操作画面9091）を置く。LLMのサービス（任意）はクラウドかPC](/images/design/deployment.drawio.svg)
+![On the same Wi-Fi: smabo-app on the phone (server 9090, phone settings 8081) and smabo-mcu on the robot (settings 80). smabo-web in a browser and smabo-ros on a PC (optional; rosbridge 9090, control screen 9091). The LLM service (optional) is in the cloud or on a PC](/images/design/deployment.drawio.svg)
 
-: 全体の配置 {#fig-e61}
+: Overall layout {#fig-e61}
 
-## 使い方ごとに要るもの
+## What each use needs
 
-@tbl-j2に、使い方ごとに要るものをまとめます。
+@tbl-j2 lists what each use needs.
 
-| 使い方 | スマホ | マイコン | PC |
+| Use | Phone | Microcontroller | PC |
 |---|---|---|---|
-| 顔・センサー・画像処理・音声 | smabo-app | ― | ― |
-| 走行・アーム・首・手 | smabo-app | smabo-mcu | ― |
-| LLMとの会話 | smabo-app | ― | ローカルのLLMを使うときだけ |
-| ナビゲーション・動作計画 | smabo-app | smabo-mcu | smabo-ros |
-| 実機なしで試す | ― | ― | サーバー（`dart run smabo_server`）とsmabo-sim |
+| Face, sensors, image processing, voice | smabo-app | ― | ― |
+| Driving, arm, neck, hand | smabo-app | smabo-mcu | ― |
+| Talking with the LLM | smabo-app | ― | Only for a local LLM |
+| Navigation, motion planning | smabo-app | smabo-mcu | smabo-ros |
+| Trying it without the robot | ― | ― | The server (`dart run smabo_server`) and smabo-sim |
 
-: 使い方ごとに要るもの {#tbl-j2}
+: What each use needs {#tbl-j2}
 
-操作と設定には、どの使い方でもブラウザー（smabo-web）を使います。
+For operation and settings, every use goes through a browser (smabo-web).
 
-## ポート
+## Ports
 
-@tbl-k81に、ポートをまとめます。
+@tbl-k81 lists the ports.
 
-| 動く場所 | ポート | 中身 | つなぐ相手 |
+| Runs on | Port | What | Connected from |
 |---|---|---|---|
-| スマホ（smabo-app） | 9090 | サーバー。WebSocket、smabo-webの画面、設定の中継（`/devices/…`）、LLMの設定（`/llm/…`）、MCP（`/mcp`） | 全部のコンポーネント |
-| スマホ（smabo-app） | 8081 | スマホの設定と表情のREST API | サーバー（smabo-webからは中継で届く） |
-| スマホ（smabo-app） | 5353（UDP） | 名前（`smabo-app.local`）の問い合わせに答えるmDNS | マイコン・ブラウザー |
-| マイコン | 80 | 設定とモードのREST API | サーバー（smabo-webからは中継で届く） |
-| PC（smabo-ros） | 9090 | rosbridge | smabo-rosの操作画面 |
-| PC（smabo-ros） | 9091 | smabo-rosの操作画面 | ブラウザー |
-| PC（smabo-sim） | 80（使えないときは8080） | マイコンの代わりのREST API | サーバー |
-| PC（smabo-sim） | 8081 | スマホの代わりのREST API | サーバー |
-| PC（smabo-sim） | 8090 | シミュレーターの表示 | ブラウザー |
+| Phone (smabo-app) | 9090 | The server. WebSocket, smabo-web's screens, config relay (`/devices/…`), LLM settings (`/llm/…`), MCP (`/mcp`) | All components |
+| Phone (smabo-app) | 8081 | REST API for the phone's settings and expressions | The server (smabo-web reaches it through the relay) |
+| Phone (smabo-app) | 5353 (UDP) | mDNS answering queries for the name (`smabo-app.local`) | Microcontroller, browser |
+| Microcontroller | 80 | REST API for settings and modes | The server (smabo-web reaches it through the relay) |
+| PC (smabo-ros) | 9090 | rosbridge | smabo-ros's control screen |
+| PC (smabo-ros) | 9091 | smabo-ros's control screen | Browser |
+| PC (smabo-sim) | 80 (8080 when 80 is not available) | REST API standing in for the microcontroller | The server |
+| PC (smabo-sim) | 8081 | REST API standing in for the phone | The server |
+| PC (smabo-sim) | 8090 | The simulator's view | Browser |
 
-: ポート {#tbl-k81}
+: Ports {#tbl-k81}
 
-- マイコンとsmabo-rosは、自分からサーバーへつなぎに行く。サーバーのアドレスだけを設定すれば動く。
-- カメラの映像（WebRTC）は、つなぐたびに空いているポートを使う。
-- 1台のPCでサーバー（`dart run smabo_server`）とsmabo-rosを両方動かすと、`9090` が重なる。サーバーに `--port` で別の番号を付ける。
+- The microcontroller and smabo-ros connect to the server themselves. Setting just the server's address is enough.
+- The camera video (WebRTC) uses a free port each time it connects.
+- Running both the server (`dart run smabo_server`) and smabo-ros on one PC makes `9090` clash. Give the server another number with `--port`.
 
-## 名前
+## Names
 
-@tbl-h44に、名前をまとめます。
+@tbl-h44 lists the names.
 
-| 名前 | 指すもの | 決める所 |
+| Name | Points to | Set by |
 |---|---|---|
-| `smabo-app.local` | スマホ（サーバー） | smabo-appがmDNSで答える |
-| `smabo-mcu` | マイコンのホスト名 | マイコンの設定の `wifi.hostname` |
+| `smabo-app.local` | The phone (server) | smabo-app answers over mDNS |
+| `smabo-mcu` | The microcontroller's host name | `wifi.hostname` in the microcontroller's settings |
 
-: 名前 {#tbl-h44}
+: Names {#tbl-h44}
 
-## PCのコンテナ
+## Containers on the PC
 
-smabo-rosは、ROS 2 Jazzyの3つのコンテナで動きます（`docker-compose.yml`）（@tbl-d34）。
+smabo-ros runs in three ROS 2 Jazzy containers (`docker-compose.yml`) (@tbl-d34).
 
-| コンテナ | 中身 | 要るとき |
+| Container | What | Needed for |
 |---|---|---|
-| `core` | サーバーとの橋渡し、rosbridge、操作画面 | いつも |
-| `nav` | Nav2、地図の作成と自己位置推定 | ナビゲーション |
-| `plan` | MoveIt2 | 動作計画 |
+| `core` | Bridge to the server, rosbridge, control screen | Always |
+| `nav` | Nav2, map making and localization | Navigation |
+| `plan` | MoveIt 2 | Motion planning |
 
-: PCのコンテナ {#tbl-d34}
+: Containers on the PC {#tbl-d34}
 
-3つともPCのネットワークをそのまま使い（hostネットワーク）、`ROS_DOMAIN_ID` を合わせてROS 2で話します。
+All three use the PC's network directly (host network) and talk over ROS 2 with the same `ROS_DOMAIN_ID`.
 
-## データの保存場所
+## Where data is kept
 
-データベースは使わず、動く場所ごとにファイルなどへ保存します（@tbl-c47）。
+There is no database; each place keeps its data in files and the like (@tbl-c47).
 
-| データ | 保存場所 |
+| Data | Kept in |
 |---|---|
-| スマホの設定・表情 | スマホのsmabo-appの中 |
-| LLMのAPIキー | スマホのKeystore（Android）・Keychain（iOS） |
-| マイコンの設定（Wi-Fi・ピン・関節など） | マイコンの `config.json` |
-| 画面の並び・接続先など | ブラウザーのlocalStorage |
-| 地図 | PCの `~/smabo-maps` |
-| 追加したロボットのモデル | PCの `~/smabo-robot` |
+| Phone settings, expressions | Inside smabo-app on the phone |
+| LLM API keys | The phone's Keystore (Android) or Keychain (iOS) |
+| Microcontroller settings (Wi-Fi, pins, joints and so on) | The microcontroller's `config.json` |
+| Screen layout, connection target and so on | The browser's localStorage |
+| Maps | `~/smabo-maps` on the PC |
+| Added robot models | `~/smabo-robot` on the PC |
 
-: データの保存場所 {#tbl-c47}
+: Where data is kept {#tbl-c47}
 
-PCでサーバーを動かすときのLLMの設定は、`--llm-config` で指定したファイルに保存します。
+When the server runs on a PC, the LLM settings are saved in the file given with `--llm-config`.
 
-## 止まったとき
+## When something stops
 
-@tbl-e21に、止まったときをまとめます。
+@tbl-e21 lists what happens when something stops.
 
-| 止まったもの | 起きること |
+| What stopped | What happens |
 |---|---|
-| スマホ（アプリを閉じた・スリープした） | 全部の通信が止まる。マイコンは[`dc.cmd_timeout`](/architecture/design/mcu-config/)で車輪を止め、3秒ごとにつなぎ直す |
-| マイコン | 走行・アーム・LiDARが使えない。顔・音声・画像処理・LLMとの会話は動く |
-| smabo-webを閉じた | その画面の操作権がなくなる。ほかは動く |
-| smabo-ros | ナビゲーションと動作計画が使えない。ほかは動く |
-| LLMのサービス | 会話ができない。音声認識と手動の操作は動く |
+| The phone (app closed or asleep) | All communication stops. The microcontroller stops the wheels after [`dc.cmd_timeout`](/architecture/design/mcu-config/) and reconnects every 3 seconds |
+| The microcontroller | Driving, the arm and LiDAR cannot be used. Face, voice, image processing and talking with the LLM still work |
+| smabo-web closed | That screen loses control. The rest keeps working |
+| smabo-ros | Navigation and motion planning cannot be used. The rest keeps working |
+| The LLM service | No conversation. Speech recognition and manual operation still work |
 
-: 止まったとき {#tbl-e21}
+: When something stops {#tbl-e21}
 
-どのコンポーネントも、相手が戻れば自動でつなぎ直します。
+Every component reconnects automatically when the other side comes back.
 
-できないことと、まだ確かめていないことは、[制限と残っている課題](/architecture/design/limits/)にあります。
+What it cannot do, and what has not been checked yet, is in [Limits and open issues](/architecture/design/limits/).

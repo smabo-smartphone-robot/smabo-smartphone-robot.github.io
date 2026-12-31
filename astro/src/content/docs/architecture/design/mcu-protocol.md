@@ -1,101 +1,101 @@
 ---
-title: "マイコンの通信"
-description: "マイコンが受け取る・送るメッセージと、設定のREST APIです。"
+title: "The microcontroller's communication"
+description: "The messages the microcontroller receives and sends, and its settings REST API."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 指令はWebSocketで受け、設定とモードはRESTで受ける。
-- 受け取るのは走行・サーボ・止める・確認用の6つ。送るのは角度・オドメトリー・距離・センサーの値・電池・今の設定など。
-- 距離の「反射なし」「何もない」は `null`。
-- 項目・単位・JSONの例は[トピックとメッセージ](/architecture/design/topics/)にあり、ここにはマイコンでの動きを書く。
+- Commands come in over WebSocket, and settings and modes over REST.
+- It receives six things: driving, servos, stopping and checks. It sends angles, odometry, distances, sensor values, battery, the current settings and so on.
+- "No reflection" and "nothing there" for distances are `null`.
+- Fields, units and JSON examples are in [Topics and messages](/architecture/design/topics/); this page describes what the microcontroller does.
 
 </div>
 
-@fig-p52に、マイコンがサーバーとやり取りするものを示します。
+@fig-p52 shows what the microcontroller exchanges with the server.
 
-![マイコンはWebSocketで /cmd_vel・/joint_trajectory・/joint_command・/emergency_stop・/ping・/server/infoを受け取り、/joint_states・/odom・/scan・/range・/sensor_values・/battery_state・/diagnostics・/joint_info・/mobile_robot_info・/sensor_info・/config・/hello・/pong・noticeを送る。設定とモードは、サーバーからRESTで受ける（GET・POST /config、POST /mode、GET /status）。smabo-webからの指令と設定も、サーバーが中継する](/images/design/mcu-io.drawio.svg)
+![The microcontroller receives /cmd_vel, /joint_trajectory, /joint_command, /emergency_stop, /ping and /server/info over WebSocket, and sends /joint_states, /odom, /scan, /range, /sensor_values, /battery_state, /diagnostics, /joint_info, /mobile_robot_info, /sensor_info, /config, /hello, /pong and notices. Settings and modes come from the server over REST (GET and POST /config, POST /mode, GET /status). Commands and settings from smabo-web are also relayed by the server](/images/design/mcu-io.drawio.svg)
 
-: マイコンがやり取りするもの {#fig-p52}
+: What the microcontroller exchanges {#fig-p52}
 
-## 接続情報
+## Connection information
 
-@tbl-h47に、接続情報をまとめます。
+@tbl-h47 lists the connection information.
 
-| 項目 | 値 |
+| Item | Value |
 |---|---|
-| WebSocket | RFC 6455（テキストフレーム）。マイコンが **クライアント**としてサーバー（smabo-app）へ接続 |
-| 接続先 | `ws://<server-host>:<port>`（`server.host` / `server.port`、既定ポート `9090`） |
-| フォーマット | UTF-8 JSON、1メッセージ = 1フレーム |
-| 認証 | なし（信頼済みLAN内利用前提） |
-| REST API | `http://<マイコンの IP>:<http.port>/`（既定80）。設定とモード（[REST API](#rest-api設定とモード)） |
+| WebSocket | RFC 6455 (text frames). The microcontroller connects to the server (smabo-app) as a **client** |
+| Where it connects | `ws://<server-host>:<port>` (`server.host` / `server.port`, default port `9090`) |
+| Format | UTF-8 JSON, 1 message = 1 frame |
+| Authentication | None (meant for use on a trusted LAN) |
+| REST API | `http://<microcontroller IP>:<http.port>/` (default 80). Settings and modes ([REST API](#rest-api-settings-and-modes)) |
 
-: 接続情報 {#tbl-h47}
+: Connection information {#tbl-h47}
 
-> 以下「サーバー → マイコン」「マイコン → サーバー」の publish は、smabo-web などとの論理的な送受信を
-> サーバーが中継したものです（物理的な接続先は常にサーバー）。
+> Below, publishes "server → microcontroller" and "microcontroller → server" are logical exchanges with smabo-web and others,
+> relayed by the server (the physical peer is always the server).
 >
-> マイコンが送る `/joint_info`・`/mobile_robot_info`・`/sensor_info` のサーバーでの扱いは、[ロボットの機器](/architecture/design/routing/#ロボットの機器)にあります。
-> トピック名は、送るときも受け取るときも同じです（マイコンが送る `/odom` は、smabo-web にも `/odom` で届く）。
+> How the server handles the `/joint_info`, `/mobile_robot_info` and `/sensor_info` the microcontroller sends is in [The robot's devices](/architecture/design/routing/#the-robots-devices).
+> Topic names are the same for sending and receiving (the `/odom` the microcontroller sends also reaches smabo-web as `/odom`).
 
-## サーバー → マイコン（受信）
+## Server → microcontroller (receiving)
 
-マイコンが処理するのは `publish` だけで、ほかのopは無視します（設定とモードはRESTで受けます）。
+The microcontroller handles only `publish` and ignores other ops (settings and modes come over REST).
 
-### `/cmd_vel`（走行制御）
+### `/cmd_vel` (driving control)
 
-項目と例： [`/cmd_vel`](/architecture/design/topics/#cmd_vel)
+Fields and example: [`/cmd_vel`](/architecture/design/topics/#cmd_vel)
 
-> `dc.cmd_timeout` 秒以内に次のメッセージが届かない場合、モーターは自動停止します。
-> 開ループ（`dc_drive`）では、`max_linear` / `max_angular` から決まる `_full_duty_speed()` が duty 1.0 です。
+> If the next message does not arrive within `dc.cmd_timeout` seconds, the motors stop automatically.
+> In open loop (`dc_drive`), `_full_duty_speed()`, decided by `max_linear` / `max_angular`, is duty 1.0.
 
-### `/joint_trajectory`（サーボ制御）
+### `/joint_trajectory` (servo control)
 
-項目と例： [`/joint_trajectory`](/architecture/design/topics/#joint_trajectory)
+Fields and example: [`/joint_trajectory`](/architecture/design/topics/#joint_trajectory)
 
-> - `joint_names` で対象サーボを指定。`servos.joints` に登録されていない名前と、`enabled=false` の関節は無視される
-> - `positions` の単位は **ラジアン**（ROS 標準）
-> - 1 点・複数点どちらも `load_trajectory()` で統一処理される
-> - 各点は `time_from_start` を絶対時刻に変換してキューに積み、`run()` ループで到達時刻になったら `_target` を更新する
-> - 1 点で `time_from_start=0` の場合は次の `run()` tick（≤20ms）で即時適用される
-> - `max_speed` (deg/s) による速度制限でなめらかに追従します（`0` = 即時移動）
-> - `behavior` が `"random"` の場合でも手動コマンドは受け付けます（次のランダム発火で上書きされる）
-> - 最後の点の角度を `last_angle` としてすぐ保存し、電源を切っても次の起動でその角度に戻る
+> - `joint_names` gives the target servos. Names not registered in `servos.joints` and joints with `enabled=false` are ignored
+> - The unit of `positions` is **radians** (ROS standard)
+> - Single and multiple points are handled the same way by `load_trajectory()`
+> - Each point's `time_from_start` is converted to an absolute time and queued, and the `run()` loop updates `_target` when that time is reached
+> - A single point with `time_from_start=0` is applied at the next `run()` tick (≤20 ms)
+> - It follows smoothly within the speed limit of `max_speed` (deg/s) (`0` = move at once)
+> - Manual commands are accepted even when `behavior` is `"random"` (overwritten at the next random firing)
+> - The angle of the last point is saved at once as `last_angle`, so it returns to that angle at the next startup even after power is cut
 
-### `/joint_command`（速さで動かすサーボ）
+### `/joint_command` (velocity-controlled servos)
 
-項目と例： [`/joint_command`](/architecture/design/topics/#joint_command)
+Fields and example: [`/joint_command`](/architecture/design/topics/#joint_command)
 
-> - `"mode": "velocity"` の関節（360°サーボ）だけが受ける。ほかの名前は無視される
-> - パルスの範囲の真ん中が停止、両端がどちら向きにも最大の速さ（`max_speed`）
-> - 0.5秒指令が届かないと止まる（車輪と同じ決まり）
+> - Only joints with `"mode": "velocity"` (360° servos) receive it. Other names are ignored
+> - The middle of the pulse range is stop, and both ends are the top speed (`max_speed`) in each direction
+> - It stops if no command arrives for 0.5 seconds (the same rule as the wheels)
 
-### `/emergency_stop`（止める）
+### `/emergency_stop` (stopping)
 
-項目と例： [`/emergency_stop`](/architecture/design/topics/#emergency_stop)
+Fields and example: [`/emergency_stop`](/architecture/design/topics/#emergency_stop)
 
-> - `true` で車輪を止め、サーボをその場で止め、速さで動かすサーボも止める
-> - `false` が来るまで、`/cmd_vel`・`/joint_trajectory`・`/joint_command` を受けない
-> - 止めたときと解除したときは、noticeでsmabo-webに知らせる。ソフトウェアの停止で、安全機能ではない
+> - `true` stops the wheels, holds the servos where they are, and stops velocity-controlled servos too
+> - Until `false` comes, `/cmd_vel`, `/joint_trajectory` and `/joint_command` are not accepted
+> - Stopping and releasing are announced to smabo-web with a notice. It is a software stop, not a safety function
 
-### `/ping`（疎通確認）
+### `/ping` (connectivity check)
 
-項目と例： [`/ping`](/architecture/design/topics/#ping)
+Fields and example: [`/ping`](/architecture/design/topics/#ping)
 
-→ マイコンは同じ `data` を `/pong` で返します。
+→ The microcontroller returns the same `data` on `/pong`.
 
-### `/server/info`（プロトコルの確認）
+### `/server/info` (checking the protocol)
 
-項目と例： [`/server/info`](/architecture/design/topics/#serverinfo)
+Fields and example: [`/server/info`](/architecture/design/topics/#serverinfo)
 
-> プロトコル番号がマイコンの `protocol_gen.PROTOCOL_VERSION` と違うとき、マイコンは notice で警告します（同じ警告は 1 回だけ）。
+> When the protocol number differs from the microcontroller's `protocol_gen.PROTOCOL_VERSION`, the microcontroller warns with a notice (each warning only once).
 
-## マイコン → サーバー（送信）
+## Microcontroller → server (sending)
 
-**接続直後**（`ServerLink.handshake`）: 送るトピックを `advertise`、読むトピックを `subscribe` します。そのあと、
-`/hello`、`/joint_info`・`/mobile_robot_info`・`/sensor_info`、`/config` の順に送ります。
+**Right after connecting** (`ServerLink.handshake`): it `advertise`s the topics it sends and `subscribe`s to the topics it reads. Then it sends
+`/hello`, `/joint_info`, `/mobile_robot_info`, `/sensor_info` and `/config`, in that order.
 
 ```json
 {"op": "advertise", "topic": "/odom", "type": "nav_msgs/msg/Odometry"}
@@ -104,95 +104,95 @@ description: "マイコンが受け取る・送るメッセージと、設定の
 
 ### `/joint_states` — `sensor_msgs/JointState`
 
-項目と例： [`/joint_states`](/architecture/design/topics/#joint_states)
+Fields and example: [`/joint_states`](/architecture/design/topics/#joint_states)
 
-> `position` の単位は **ラジアン**（ROS 標準）。サーボはデフォルト **20 Hz** で送信。
-> `servos.joint_states_rate` で変更可（`0` で無効）。`modes.servos = true` のときのみ送信。
-> 車輪（`<車輪の名前>_wheel_joint`）は、`/odom` と同じ周期で、角度と速さ（rad/s）を別の `/joint_states` で送ります。
+> The unit of `position` is **radians** (ROS standard). Servos send at **20 Hz** by default.
+> It can be changed with `servos.joint_states_rate` (`0` disables it). Sent only when `modes.servos = true`.
+> The wheels (`<wheel name>_wheel_joint`) send their angle and speed (rad/s) in a separate `/joint_states`, at the same rate as `/odom`.
 
 ### `/odom` — `nav_msgs/Odometry`
 
-項目と例： [`/odom`](/architecture/design/topics/#odom)
+Fields and example: [`/odom`](/architecture/design/topics/#odom)
 
-> エンコーダーで測った車輪の速さから体の速度を出し、マイコンが積分して送ります（`odom.py`）。サーバーはそのまま配ります。
-> デフォルト **20 Hz** で送信（`encoder.publish_rate`）。`encoder_drive` モードが無効のときは送信しません。
-> covariance と frame 名は、設定の `encoder.covariance.*`・`encoder.odom_frame`・`encoder.base_frame` から付けます。
+> The body velocity is worked out from the wheel speeds measured by the encoders, and the microcontroller integrates it and sends it (`odom.py`). The server delivers it as it is.
+> Sent at **20 Hz** by default (`encoder.publish_rate`). Not sent when `encoder_drive` mode is disabled.
+> The covariance and frame names come from `encoder.covariance.*`, `encoder.odom_frame` and `encoder.base_frame` in the settings.
 
 ### `/scan` — `sensor_msgs/LaserScan`
 
-項目と例： [`/scan`](/architecture/design/topics/#scan)
+Fields and example: [`/scan`](/architecture/design/topics/#scan)
 
-> 1 回転ごとに、`lidar.bins` 個の距離を送ります。`modes.lidar = true` のときのみ。角度はロボットの向き（反時計回りが正）に変換済みで、
-> `lidar.clockwise` と `lidar.angle_offset` で LiDAR の向きを合わせます（オフセットは `angle_min` に入る）。
-> `ranges` は測った順（1 周の始まり＝生の角度 0 から）で、`header.stamp` は 1 周の始まり（マイコンの時計）です。
-> 時計回りの LiDAR（既定）では `angle_increment` が負になります。
+> For each turn, it sends `lidar.bins` distances. Only when `modes.lidar = true`. Angles are already converted to the robot's direction (counterclockwise positive), and
+> `lidar.clockwise` and `lidar.angle_offset` match the LiDAR's direction (the offset goes into `angle_min`).
+> `ranges` are in the order measured (from the start of the turn = raw angle 0), and `header.stamp` is the start of the turn (microcontroller clock).
+> For a clockwise LiDAR (the default), `angle_increment` is negative.
 
 ### `/range` — `sensor_msgs/Range`
 
-項目と例： [`/range`](/architecture/design/topics/#range)
+Fields and example: [`/range`](/architecture/design/topics/#range)
 
-> 設定の `sensors` にあるセンサーごとに、`rate`（既定 10 Hz）で送ります。`header.frame_id` は設定に書いた名前です。
-> 範囲内に何もないときは `range` が `null` に、当たっているときは 0 になります。センサーが答えないときは送りません。
+> For each sensor in `sensors` in the settings, it sends at `rate` (10 Hz by default). `header.frame_id` is the name written in the settings.
+> When nothing is within range, `range` is `null`; when something is touching, it is 0. Nothing is sent when the sensor does not answer.
 
 ### `/sensor_values` — `smabo_interfaces/SensorValues`
 
-項目と例： [`/sensor_values`](/architecture/design/topics/#sensor_values)
+Fields and example: [`/sensor_values`](/architecture/design/topics/#sensor_values)
 
-> 距離でない値を返すセンサーのドライバー（`UNITS` を持つもの）の値を、`rate` ごとに送ります。
-> 値の名前は `<センサーの名前>/<値の名前>`、`device` はマイコンのホスト名です。
+> The values of sensor drivers that return values other than distance (those with `UNITS`) are sent every `rate`.
+> Value names are `<sensor name>/<value name>`, and `device` is the microcontroller's host name.
 
 ### `/battery_state` — `sensor_msgs/BatteryState`
 
-項目と例： [`/battery_state`](/architecture/design/topics/#battery_state)
+Fields and example: [`/battery_state`](/architecture/design/topics/#battery_state)
 
-> 設定の `batteries` にある電池ごとに、既定0.2 Hzで送ります。`location` は設定に書いた名前です。
-> 残り（`percentage`）は `full` と `empty` の電圧から出します。既定は空で、何も送りません。
+> For each battery in `batteries` in the settings, it sends at 0.2 Hz by default. `location` is the name written in the settings.
+> The remaining charge (`percentage`) is worked out from the `full` and `empty` voltages. The default is empty, so nothing is sent.
 
 ### `/diagnostics` — `diagnostic_msgs/DiagnosticArray`
 
-項目と例： [`/diagnostics`](/architecture/design/topics/#diagnostics)
+Fields and example: [`/diagnostics`](/architecture/design/topics/#diagnostics)
 
-> 部品（ドライバー）が読めなくなったときにレベル2で、また読めるようになったときにレベル0で送ります。
+> Sent at level 2 when a part (driver) can no longer be read, and at level 0 when it can be read again.
 
-### `/joint_info`・`/mobile_robot_info`・`/sensor_info`
+### `/joint_info`, `/mobile_robot_info`, `/sensor_info`
 
-項目と例： [`/joint_info`](/architecture/design/topics/#joint_info)・[`/mobile_robot_info`](/architecture/design/topics/#mobile_robot_info)・[`/sensor_info`](/architecture/design/topics/#sensor_info)
+Fields and examples: [`/joint_info`](/architecture/design/topics/#joint_info), [`/mobile_robot_info`](/architecture/design/topics/#mobile_robot_info), [`/sensor_info`](/architecture/design/topics/#sensor_info)
 
-> サーバーへの接続のたびと、REST で設定・モードが変わるたびに送ります。設定から共通の形を作るのは `robot_info.py` です。
-> 何が入るかは[関節・走行・センサーの共通の情報](/architecture/design/robot-info/)にあります。
+> Sent each time it connects to the server and each time settings or modes change over REST. `robot_info.py` makes the shared form from the settings.
+> What they contain is in [Shared information for joints, driving and sensors](/architecture/design/robot-info/).
 
 ### `/config` — `std_msgs/String`
 
-項目と例： [`/config`](/architecture/design/topics/#config)
+Fields and example: [`/config`](/architecture/design/topics/#config)
 
-> 上の 3 つと同じときに送ります。smabo-web の設定画面が、変更の知らせとして受け取ります。サーバーは読みません。
-> どのプログラムも受け取れるため、Wi-Fi は含めません。
+> Sent at the same times as the three above. smabo-web's settings screen receives it as a notice of change. The server does not read it.
+> Any program can receive it, so Wi-Fi is not included.
 
 ### `/hello` — `smabo_interfaces/Hello` / `/pong` — `std_msgs/String`
 
-項目と例： [`/hello`](/architecture/design/topics/#hello)・[`/pong`](/architecture/design/topics/#pong)
+Fields and examples: [`/hello`](/architecture/design/topics/#hello), [`/pong`](/architecture/design/topics/#pong)
 
-### `notice` — お知らせ（smabo-webに表示）
+### `notice` — notices (shown in smabo-web)
 
 ```json
 {"op": "notice", "message": "Rebooting to apply pin/hw changes: dc.pins"}
 ```
 
-> 再起動の予告（約 500 ms 後に再起動。再起動にかかる時間は約 3–5 秒）と、プロトコル番号の不一致の警告に使います。
+> Used to announce a restart (it restarts after about 500 ms; restarting takes about 3–5 seconds) and to warn about a protocol number mismatch.
 
-## REST API（設定とモード）
+## REST API (settings and modes)
 
-`http_server.py` の `ConfigHTTPServer` です。smabo-webはサーバー（smabo-app）の `/devices/smabo-mcu/…` 経由で呼びます（@tbl-m48）。
+This is `ConfigHTTPServer` in `http_server.py`. smabo-web calls it through the server's (smabo-app's) `/devices/smabo-mcu/…` (@tbl-m48).
 
-| メソッド・パス | 本文 | 応答 | 内容 |
+| Method, path | Body | Response | What it does |
 |---|---|---|---|
-| `GET /config` | ― | 全設定（JSON） | `wifi.password` は `"****"` |
-| `POST /config` | 設定の部分パッチ | `{"ok": true}` | deep-mergeして保存。ピン・バス系の変更は[再起動](/architecture/design/mcu-config/#強制再起動machinereset) |
-| `POST /mode` | モードの部分指定 | `{"ok": true}` | サブシステムの有効・無効（[モード切り替え](/architecture/design/mcu-flows/#モード切り替え)） |
-| `GET /status` | なし | `{"servo_driver", "lidar", "encoders", "sensors", "modes"}` | 部品の接続状態。確かめられないものは `null` |
-| `OPTIONS *` | ― | 204 | CORSの事前確認 |
+| `GET /config` | ― | All settings (JSON) | `wifi.password` is `"****"` |
+| `POST /config` | A partial patch of the settings | `{"ok": true}` | Deep-merges and saves. Pin and bus changes [restart it](/architecture/design/mcu-config/#forced-restart-machinereset) |
+| `POST /mode` | Partial modes | `{"ok": true}` | Enables or disables subsystems ([Switching modes](/architecture/design/mcu-flows/#switching-modes)) |
+| `GET /status` | None | `{"servo_driver", "lidar", "encoders", "sensors", "modes"}` | Connection state of the parts. What cannot be checked is `null` |
+| `OPTIONS *` | ― | 204 | CORS preflight |
 
-: REST API（設定とモード）{#tbl-m48}
+: REST API (settings and modes) {#tbl-m48}
 
 ```json
 {"servos": {"behavior": "random",
@@ -203,7 +203,7 @@ description: "マイコンが受け取る・送るメッセージと、設定の
 {"servos": true, "encoder_drive": true, "lidar": true}
 ```
 
-> - `POST /config` は送った部分だけを deep-merge します（省略したキーは変更なし）。`wifi.password` が `"****"` のときは無視するので、`GET` した内容をそのまま送り返してもパスワードは消えません。
-> - `POST /mode` の `modes` は部分指定可。未指定のモードは現在値を維持する。`dc_drive` と `encoder_drive` は同時 `true` にできません（`encoder_drive` が優先）。
-> - 本文が JSON でなければ 400、知らないパスは 404。
-> - ブラウザーからは、LAN の中で開いたページだけが呼べます（その `Origin` を CORS で許可）。ほかのサイトのページには 403 を返す。
+> - `POST /config` deep-merges only the part sent (keys left out are unchanged). `wifi.password` is ignored when it is `"****"`, so sending back what `GET` returned does not erase the password.
+> - `modes` in `POST /mode` can be partial. Modes not given keep their current value. `dc_drive` and `encoder_drive` cannot both be `true` (`encoder_drive` wins).
+> - 400 if the body is not JSON, 404 for unknown paths.
+> - From a browser, only pages opened inside the LAN can call it (that `Origin` is allowed with CORS). Pages from other sites get 403.

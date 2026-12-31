@@ -1,21 +1,21 @@
 ---
-title: "機能の概要"
-description: "機能の章で扱うことと、ページの一覧です。"
+title: "Features: overview"
+description: "What the features chapter covers, and its pages."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 関節・走行・センサーの情報。
-- 画像処理・音声・LLMとMCP。
+- Information on joints, driving and sensors.
+- Image processing, speech, and LLM and MCP.
 
 </div>
 
-## この章で扱うこと
+## What this chapter covers
 
-機能ごとに、どのコンポーネントが何をし、どう動くかを書きます。計算式の中身は、14. その他の付録にあります。
+For each feature, which component does what, and how it works. The formulas themselves are in the appendix in 15. Other.
 
-## ページの一覧
+## Pages
 
-関節・走行・センサーから、画像処理、音声、LLMとMCPへと、ロボットの体に近い機能から順に並べています。
+The pages go from the features closest to the robot's body to the others: joints, driving and sensors, then image processing, speech, and LLM and MCP.

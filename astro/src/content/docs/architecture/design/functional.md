@@ -1,147 +1,147 @@
 ---
-title: "機能要件"
-description: "smaboができることを、分野ごとに番号を付けて並べた一覧です。"
+title: "Functional requirements"
+description: "What smabo can do, numbered and listed by area."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 機能は10の分野、全部で40個。番号（FR-xx）で呼べる。
-- どのコンポーネントが受け持つかと、くわしい説明のページを並べている。
-- 「任意」の機能は、使うときだけコンポーネントを足す（LLMのサービス・smabo-ros）。
+- 40 features in 10 areas, each with a number (FR-xx) to refer to it by.
+- Each lists the component in charge and the page with the details.
+- "Optional" features add a component only when used (an LLM service, smabo-ros).
 
 </div>
 
-機能要件は、システムが「何をするか」です。どれだけ速く・安全に動くかは[非機能要件](/architecture/design/non-functional/)に、誰がどう使うかは[ユースケース](/architecture/design/usecases/)にあります。
-列の「コンポーネント」は、その機能を主に受け持つものです。
+Functional requirements are "what the system does". How fast and safely it works is in [Non-functional requirements](/architecture/design/non-functional/), and who uses it how is in [Use cases](/architecture/design/usecases/).
+The "Component" column is the one mainly in charge of the feature.
 
-## 接続と中継
+## Connection and relay
 
-@tbl-d18に、接続と中継をまとめます。
+@tbl-d18 lists connection and relay.
 
-| ID | 機能 | コンポーネント | くわしい説明 |
+| ID | Feature | Component | Details |
 |---|---|---|---|
-| FR-01 | スマホの中でサーバーを動かし、全部のコンポーネントをつなぐ（`:9090`、rosbridge v2.0互換） | smabo-app | [通信のしくみ](/architecture/design/communication/) |
-| FR-02 | 送られたトピックを、受け取りを申し込んだ相手に届ける | smabo-app | [サーバーの振り分け](/architecture/design/routing/#サーバーの振り分け) |
-| FR-03 | `smabo-app.local` の名前で、サーバーを見つけられるようにする（mDNS） | smabo-app | [動かす場所の構成](/architecture/design/deployment/) |
-| FR-04 | 操縦できるブラウザーを1つに決め、引き継げるようにする（操作権） | smabo-app | [操作権](/architecture/design/routing/#操作権同時に操縦できるのは1つのブラウザーだけ) |
-| FR-05 | 機器の設定（REST）を、サーバーの `/devices/…` から中継する | smabo-app | [設定の中継](/architecture/design/config-relay/#設定の中継) |
-| FR-06 | つながっているものの一覧を知らせる | smabo-app | [通信のしくみ](/architecture/design/communication/) |
+| FR-01 | Run the server inside the phone and connect every component (`:9090`, compatible with rosbridge v2.0) | smabo-app | [How communication works](/architecture/design/communication/) |
+| FR-02 | Deliver each topic sent to those who subscribed to it | smabo-app | [The server's routing](/architecture/design/routing/#the-servers-routing) |
+| FR-03 | Make the server findable by the name `smabo-app.local` (mDNS) | smabo-app | [Deployment](/architecture/design/deployment/) |
+| FR-04 | Decide the one browser that can drive, and let it be handed over (control) | smabo-app | [Control](/architecture/design/routing/#control-only-one-browser-can-drive-at-a-time) |
+| FR-05 | Relay the devices' settings (REST) from the server's `/devices/…` | smabo-app | [Config relay](/architecture/design/config-relay/#config-relay) |
+| FR-06 | Tell the list of what is connected | smabo-app | [How communication works](/architecture/design/communication/) |
 
-: 接続と中継 {#tbl-d18}
+: Connection and relay {#tbl-d18}
 
-## 走行
+## Driving
 
-@tbl-j79に、走行をまとめます。
+@tbl-j79 lists driving.
 
-| ID | 機能 | コンポーネント | くわしい説明 |
+| ID | Feature | Component | Details |
 |---|---|---|---|
-| FR-07 | ブラウザーのキーとコントローラーで、台車を走らせる（`/cmd_vel`） | smabo-web・smabo-mcu | [走行のキー操作](/architecture/design/web/#走行driveタブのキー操作) |
-| FR-08 | 指令がとぎれたら、機器が自分で車輪を止める（デッドマン） | smabo-mcu | [マイコンの動き](/architecture/design/mcu-flows/) |
-| FR-09 | 車輪の回転からオドメトリーを求める（`/odom`） | smabo-mcu | [関節・走行・センサー](/architecture/design/robot-info/) |
-| FR-10 | 走行の種類（エンコーダーの有無・駆動の方式）を、設定で選べるようにする | smabo-mcu | [マイコンの設定](/architecture/design/mcu-config/) |
+| FR-07 | Drive the base with the browser's keys and a controller (`/cmd_vel`) | smabo-web, smabo-mcu | [Driving keys](/architecture/design/web/#driving-keys-drive-tab) |
+| FR-08 | When commands stop, the device stops the wheels by itself (dead man) | smabo-mcu | [The microcontroller's behavior](/architecture/design/mcu-flows/) |
+| FR-09 | Work out odometry from the wheel rotation (`/odom`) | smabo-mcu | [Joints, driving and sensors](/architecture/design/robot-info/) |
+| FR-10 | Let the kind of driving (with or without encoders, the drive type) be chosen in the settings | smabo-mcu | [The microcontroller's settings](/architecture/design/mcu-config/) |
 
-: 走行 {#tbl-j79}
+: Driving {#tbl-j79}
 
-## 関節
+## Joints
 
-@tbl-g5に、関節をまとめます。
+@tbl-g5 lists joints.
 
-| ID | 機能 | コンポーネント | くわしい説明 |
+| ID | Feature | Component | Details |
 |---|---|---|---|
-| FR-11 | アーム・首・ハンドの関節を、軌道で動かす（`/joint_trajectory`） | smabo-web・smabo-mcu | [マイコンの通信](/architecture/design/mcu-protocol/) |
-| FR-12 | 関節の一覧と今の角度を知らせる（`/joint_info`・`/joint_states`） | smabo-app・smabo-mcu | [関節・走行・センサー](/architecture/design/robot-info/) |
-| FR-13 | 関節の角度を保存し、次の起動で戻す | smabo-mcu | [マイコンの構成](/architecture/design/mcu/) |
-| FR-14 | 決めた関節を、ランダムに動かす | smabo-mcu | [マイコンの設定](/architecture/design/mcu-config/) |
+| FR-11 | Move the arm, neck and hand joints along a trajectory (`/joint_trajectory`) | smabo-web, smabo-mcu | [The microcontroller's communication](/architecture/design/mcu-protocol/) |
+| FR-12 | Tell the list of joints and their current angles (`/joint_info`, `/joint_states`) | smabo-app, smabo-mcu | [Joints, driving and sensors](/architecture/design/robot-info/) |
+| FR-13 | Save the joint angles and restore them at the next startup | smabo-mcu | [The microcontroller's structure](/architecture/design/mcu/) |
+| FR-14 | Move chosen joints at random | smabo-mcu | [The microcontroller's settings](/architecture/design/mcu-config/) |
 
-: 関節 {#tbl-g5}
+: Joints {#tbl-g5}
 
-## 顔と声
+## Face and voice
 
-@tbl-d80に、顔と声をまとめます。
+@tbl-d80 lists face and voice.
 
-| ID | 機能 | コンポーネント | くわしい説明 |
+| ID | Feature | Component | Details |
 |---|---|---|---|
-| FR-15 | スマホの画面に目を出し、まばたきと視線を動かす | smabo-app | [各コンポーネントの中身](/architecture/design/app/) |
-| FR-16 | 表情を変え、結果を同じidで返す | smabo-app | [トピックとメッセージ](/architecture/design/topics/#robot_faceexpression) |
-| FR-17 | 表情を作り、編集する | smabo-app・smabo-web | [smaboの顔](/guides/smabo_face/) |
-| FR-18 | 文章を読み上げ、結果を同じidで返す | smabo-app | [音声](/architecture/design/speech/) |
-| FR-19 | 話した言葉を文字にする（スマホ・LLMのサービス・機能拡張から選ぶ） | smabo-app | [音声](/architecture/design/speech/) |
+| FR-15 | Show eyes on the phone's screen, and move the blinking and gaze | smabo-app | [Inside each component](/architecture/design/app/) |
+| FR-16 | Change the expression and return the result with the same id | smabo-app | [Topics and messages](/architecture/design/topics/#robot_faceexpression) |
+| FR-17 | Make and edit expressions | smabo-app, smabo-web | [smabo's Face](/guides/smabo_face/) |
+| FR-18 | Read text aloud and return the result with the same id | smabo-app | [Speech](/architecture/design/speech/) |
+| FR-19 | Turn spoken words into text (chosen from the phone, an LLM service or an extension) | smabo-app | [Speech](/architecture/design/speech/) |
 
-: 顔と声 {#tbl-d80}
+: Face and voice {#tbl-d80}
 
-## センサー
+## Sensors
 
-@tbl-e28に、センサーをまとめます。
+@tbl-e28 lists sensors.
 
-| ID | 機能 | コンポーネント | くわしい説明 |
+| ID | Feature | Component | Details |
 |---|---|---|---|
-| FR-20 | スマホのIMU・GPSを送る | smabo-app | [トピックとメッセージ](/architecture/design/topics/#センサー) |
-| FR-21 | スマホのカメラの映像を、WebRTCでブラウザーに送る | smabo-app・smabo-web | [ガイドの流れ: 基礎](/architecture/design/guide-flows-basic/) |
-| FR-22 | LiDARの1周分を送る（`/scan`） | smabo-mcu | [マイコンの通信](/architecture/design/mcu-protocol/) |
-| FR-23 | 距離センサーの値と位置を送る（`/range`・`/sensor_info`） | smabo-mcu | [関節・走行・センサー](/architecture/design/robot-info/) |
-| FR-24 | センサーごとに、送るかどうかを切り替える | smabo-app | [スマホのセンサー](/guides/smabo_sensors/) |
+| FR-20 | Send the phone's IMU and GPS | smabo-app | [Topics and messages](/architecture/design/topics/#sensors) |
+| FR-21 | Send the phone camera's video to the browser over WebRTC | smabo-app, smabo-web | [Guide flows: Basics](/architecture/design/guide-flows-basic/) |
+| FR-22 | Send one turn of the LiDAR (`/scan`) | smabo-mcu | [The microcontroller's communication](/architecture/design/mcu-protocol/) |
+| FR-23 | Send the range sensors' values and positions (`/range`, `/sensor_info`) | smabo-mcu | [Joints, driving and sensors](/architecture/design/robot-info/) |
+| FR-24 | Switch sending on or off for each sensor | smabo-app | [Phone Sensors](/guides/smabo_sensors/) |
 
-: センサー {#tbl-e28}
+: Sensors {#tbl-e28}
 
-## 画像処理
+## Image processing
 
-@tbl-k91に、画像処理をまとめます。
+@tbl-k91 lists image processing.
 
-| ID | 機能 | コンポーネント | くわしい説明 |
+| ID | Feature | Component | Details |
 |---|---|---|---|
-| FR-25 | カメラの画像から、顔・色・ArUcoマーカー・QRコードを見つける | smabo-app | [画像処理](/architecture/design/vision/) |
-| FR-26 | 見つけた物を、目で追う・首を向ける・体を向ける | smabo-app | [画像処理](/architecture/design/vision/) |
+| FR-25 | Find faces, colors, ArUco markers and QR codes in the camera image | smabo-app | [Image processing](/architecture/design/vision/) |
+| FR-26 | Follow what was found with the eyes, or turn the neck or body to it | smabo-app | [Image processing](/architecture/design/vision/) |
 
-: 画像処理 {#tbl-k91}
+: Image processing {#tbl-k91}
 
-## LLMとMCP
+## LLM and MCP
 
-@tbl-m33に、LLMとMCPをまとめます。
+@tbl-m33 lists LLM and MCP.
 
-| ID | 機能 | コンポーネント | くわしい説明 |
+| ID | Feature | Component | Details |
 |---|---|---|---|
-| FR-27 | 声か文字で話しかけると、LLMが答えを考えて話す | smabo-app（任意でLLMのサービス） | [LLMとMCP](/architecture/design/llm/) |
-| FR-28 | LLMがツールでロボットを動かし、状態を読む | smabo-app | [LLMとMCP](/architecture/design/llm/) |
-| FR-29 | MCPに対応したアプリに、同じツールを出す（`/mcp`） | smabo-app | [LLMとMCP](/architecture/design/llm/) |
-| FR-30 | LLMとMCPに許可することを、利用者が選ぶ | smabo-web・smabo-app | [LLMとMCP](/architecture/design/llm/) |
-| FR-31 | 外部のプログラムが、ツールを足せるようにする | smabo-app | [LLMとMCP](/architecture/design/llm/) |
+| FR-27 | When spoken to by voice or text, the LLM works out an answer and says it | smabo-app (an LLM service, optional) | [LLM and MCP](/architecture/design/llm/) |
+| FR-28 | The LLM moves the robot and reads its state with tools | smabo-app | [LLM and MCP](/architecture/design/llm/) |
+| FR-29 | Offer the same tools to apps that support MCP (`/mcp`) | smabo-app | [LLM and MCP](/architecture/design/llm/) |
+| FR-30 | The user chooses what the LLM and MCP are allowed to do | smabo-web, smabo-app | [LLM and MCP](/architecture/design/llm/) |
+| FR-31 | Let external programs add tools | smabo-app | [LLM and MCP](/architecture/design/llm/) |
 
-: LLMとMCP {#tbl-m33}
+: LLM and MCP {#tbl-m33}
 
-## 設定
+## Settings
 
-@tbl-d62に、設定をまとめます。
+@tbl-d62 lists settings.
 
-| ID | 機能 | コンポーネント | くわしい説明 |
+| ID | Feature | Component | Details |
 |---|---|---|---|
-| FR-32 | マイコンとスマホの設定を、ブラウザーから読み書きする | smabo-web | [設定の中継](/architecture/design/config-relay/#設定の中継) |
-| FR-33 | マイコンのWi-Fiの設定を、Bluetoothで送る | smabo-web・smabo-mcu | [マイコンの設定](/architecture/design/mcu-config/) |
-| FR-34 | ブラウザーで選んだ状態を、読み込み直しても戻す | smabo-web | [リロード後の状態保持](/architecture/design/web/#リロード後の状態保持) |
-| FR-35 | 画面を日本語と英語で出す | smabo-app・smabo-web | [画面仕様](/architecture/design/screens/) |
+| FR-32 | Read and write the microcontroller's and phone's settings from a browser | smabo-web | [Config relay](/architecture/design/config-relay/#config-relay) |
+| FR-33 | Send the microcontroller's Wi-Fi settings over Bluetooth | smabo-web, smabo-mcu | [The microcontroller's settings](/architecture/design/mcu-config/) |
+| FR-34 | Restore what was chosen in the browser after a reload | smabo-web | [Keeping the state after a reload](/architecture/design/web/#keeping-the-state-after-a-reload) |
+| FR-35 | Show the screens in Japanese and English | smabo-app, smabo-web | [Screens](/architecture/design/screens/) |
 
-: 設定 {#tbl-d62}
+: Settings {#tbl-d62}
 
-## ナビゲーションと動作計画（任意）
+## Navigation and motion planning (optional)
 
-@tbl-f38に、ナビゲーションと動作計画（任意）をまとめます。
+@tbl-f38 lists navigation and motion planning (optional).
 
-| ID | 機能 | コンポーネント | くわしい説明 |
+| ID | Feature | Component | Details |
 |---|---|---|---|
-| FR-36 | 地図を作り（SLAM）、保存する | smabo-ros | [smabo-ros](/architecture/design/smabo-ros/) |
-| FR-37 | 地図の上で、目的地まで走る（Nav2） | smabo-ros | [smabo-ros](/architecture/design/smabo-ros/) |
-| FR-38 | アームの軌道を計画し、実行する（MoveIt2） | smabo-ros | [smabo-ros](/architecture/design/smabo-ros/) |
+| FR-36 | Make a map (SLAM) and save it | smabo-ros | [smabo-ros](/architecture/design/smabo-ros/) |
+| FR-37 | Drive to a goal on the map (Nav2) | smabo-ros | [smabo-ros](/architecture/design/smabo-ros/) |
+| FR-38 | Plan and run the arm's trajectory (MoveIt 2) | smabo-ros | [smabo-ros](/architecture/design/smabo-ros/) |
 
-: ナビゲーションと動作計画（任意）{#tbl-f38}
+: Navigation and motion planning (optional) {#tbl-f38}
 
-## 開発の支え
+## Development support
 
-@tbl-m60に、開発の支えをまとめます。
+@tbl-m60 lists development support.
 
-| ID | 機能 | コンポーネント | くわしい説明 |
+| ID | Feature | Component | Details |
 |---|---|---|---|
-| FR-39 | 実機の代わりに、マイコンとスマホの動きをまねる | smabo-sim | [各コンポーネントの中身](/architecture/design/sim/) |
-| FR-40 | トピックと型を1か所に書き、各リポジトリーの写しを生成する | smabo-protocol | [各コンポーネントの中身](/architecture/design/components/#smabo-protocol) |
+| FR-39 | Imitate the microcontroller and phone in place of the real robot | smabo-sim | [Inside each component](/architecture/design/sim/) |
+| FR-40 | Write topics and types in one place, and generate the copies in each repository | smabo-protocol | [Inside each component](/architecture/design/components/#smabo-protocol) |
 
-: 開発の支え {#tbl-m60}
+: Development support {#tbl-m60}

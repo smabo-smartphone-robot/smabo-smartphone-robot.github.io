@@ -1,296 +1,268 @@
 ---
-title: "ベースパーツの作成"
-description: "自分のスマホに合わせて固定用パーツを調整し、ベースパーツを3Dプリントして組み立てます。"
+title: "Base Parts"
+description: "Customize and 3D-print the base parts to fit your smartphone, then assemble smabo's body."
 ---
 
-## ロードマップ
+## Roadmap
 
-本ページは、以下ロードマップ「ベースパーツの作成」のガイドページです。
+This page is the guide for the 'Base Parts' node on the roadmap below.
 
-また、本ページは「[smabo-web](/guides/smabo-web/)」のガイドを実施している前提で話を進めます。
+This guide assumes you have completed the [smabo-web](/guides/smabo-web/) guide.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="baseparts"
-       aria-label="smabo 製作ガイドのロードマップ図（ベースパーツの作成をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (Base Parts highlighted)"></svg>
 </div>
 
-## 概要
+## Overview
 
-本ページでは「ベースパーツの作成」手順について解説します。
+This page explains how to create the base parts.
 
-<br>
+<br />
 
-具体的には、以下の内容を実施します。
+Specifically, you will:
 
-- 自分のスマホのサイズに合わせた3Dモデルの修正
-![Fusionでスマホ長手方向の内側面をExtrudeしてサイズを合わせる](/images/base-long-inner-extrude.jpg)
+- Modify the 3D model to fit your smartphone
 
-- ベースパーツの3Dプリンタによる印刷
-![3Dプリンタで印刷したsmaboのベースパーツ](/images/base-print-base.jpg)
+    ![Adjusting inner extrude](/images/base-long-inner-extrude.jpg)
 
-## 必要パーツ
+- Print base parts with a 3D printer
 
-本機能の実装に必要なパーツを以下に記載します。
+    ![Printed base](/images/base-print-base.jpg)
 
-| 部品名 | 商品URL | 備考 |
+## Required Parts
+
+The following parts are required to implement this feature.
+
+| Part | Product URL | Notes |
 | --- | --- | --- |
-| スマートフォン | - | お手持ちのスマートフォン |
+| Smartphone | \- | Your own smartphone |
 
-## smabo-hardwareリポジトリのダウンロード
+## Downloading the smabo-hardware Repository
 
-最初に、
-- smaboで使用する「3Dパーツのstl, stepファイル」
+First, download the smabo-hardware repository, which contains:
 
-が管理された、以下のsmabo-hardwareリポジトリをPCにダウンロードします。
+- STL and STEP files for 3D parts used in smabo
 
-https://github.com/smabo-smartphone-robot/smabo-hardware
+[https://github.com/smabo-smartphone-robot/smabo-hardware](https://github.com/smabo-smartphone-robot/smabo-hardware)
 
-> smabo-hardwareリポジトリは、全てのパーツが格納されており、今後も使用するので、管理しやすい場所にDLしてください。
+> The smabo-hardware repository contains all parts. Download it to a convenient location — you'll use it throughout the build.
 
-## スマホ固定用パーツの修正
+## Adjusting Smartphone Mounting Parts
 
-smaboでは、スマートフォンを固定することができますが、スマホのサイズは人それぞれ異なるため、ここでは
+smabo can hold your smartphone, but phone sizes vary from person to person. This section explains how to adjust the mounting parts to fit your phone.
 
-- スマホ固定用パーツのサイズの修正手順
+### Measuring Your Smartphone
 
-について解説します。
+First, measure your smartphone's:
 
-### スマホのサイズ計測
+- Long side
+- Short side
+- Thickness (measure the thickest point if the camera protrudes)
 
-最初に、お手持ちのスマホの
-- 長手方向
-- 短手方向
-- 厚み（カメラが出っ張っている場合は、一番分厚い箇所）
+Measure in millimeters. If you use a case, measure with the case on.
 
-を「mm単位」で計測してください（カバーをつけている場合は、カバー込みのサイズ）。
-
-:::note[ノギス]
-計測の際は、「公式サイトのカタログスペックを確認する」「定規で測る」などの方法がありますが、
-- ノギスを使用する
-
-という方法もおすすめです。
-<br>
-ノギスは、定規よりも高精度にサイズを計測できる道具です。
-ロボットの作成ではよく使用するので、興味がある方は購入を検討ください。
+:::note[Caliper]
+You can check the manufacturer's spec sheet, use a ruler, or — recommended — use a caliper.<br />
+A caliper is a precision measuring tool that gives more accurate readings than a ruler. It is commonly used in robot building. If you don't have one, consider purchasing one.
 :::
 
-### パーツの寸法修正
+### Adjusting Part Dimensions
 
-次に、各パーツをお手持ちのスマホに合わせて寸法を修正する手順を説明します。
+Next, follow these steps to resize each part to match your phone.
 
-:::note[CADソフト]
-使用するCADソフトはなんでも良いですが、ここではfusion360を使用する場合の手順を補足欄に記載します。
+:::note[CAD software]
+Any CAD software works. Fusion 360 steps are shown as an example in the notes below.
 :::
 
-#### 左右固定用パーツ
+#### Left/Right Mounting Parts
 
-「smabo-hardware/step/smart_phone/smartphone_long_width_75_height_11.step」をインポートし、「パーツの先端〜内側面」までの長さが
-- 「スマホの長手方向/2」+ 1mm
+Import "smabo-hardware/step/smart\_phone/smartphone\_long\_width\_75\_height\_11.step" and adjust so the distance from part tip to inner face equals:
 
-になるように調整します。
+- (phone long side / 2) + 1 mm
 
-:::note[fusion360の場合の具体的な手順]
-左側タブの「Upload」をクリックします。
-![Fusionの左側タブの「Upload」ボタン](/images/base-fusion-upload.jpg)
+:::note[Fusion 360 step-by-step]
+Click "Upload" in the left panel.<br />
+![Fusion upload](/images/base-fusion-upload.jpg)
 
-<br>
+Click "Select Files".<br />
+![Fusion select files](/images/base-fusion-select-files.jpg)
 
-「Select Files」をクリックします。
-![Fusionのアップロード画面の「Select Files」](/images/base-fusion-select-files.jpg)
+Select "smartphone\_long\_width\_75\_height\_11.step".<br />
+![Fusion select long step](/images/base-fusion-select-long-step.jpg)
 
-<br>
+After the import completes, open smartphone\_long\_width\_75\_height\_11.
 
-「smartphone_long_width_75_height_11.step」を選択します。
-![smartphone_long_width_75_height_11.stepを選択する画面](/images/base-fusion-select-long-step.jpg)
+Select the outer face and click "Extrude".<br />
+![Long outer extrude](/images/base-long-outer-extrude.jpg)
 
-<br>
+Set the length to (phone long side / 2) + 3 + 1.<br />
+![Long outer length](/images/base-long-outer-length.jpg)
 
-インポートが完了したら、smartphone_long_width_75_height_11を開きます。
+Select the inner face and click "Extrude".<br />
+![Long inner extrude](/images/base-long-inner-extrude.jpg)
 
-<br>
-
-外側面を選択した状態で「Extrude」をクリックします。
-![Fusionでスマホ長手方向の外側面を選択してExtrude](/images/base-long-outer-extrude.jpg)
-
-<br>
-
-長さを「スマホの長手方向/2」 + 3 + 1 に設定します。
-![外側面のExtrude長さを「スマホの長手方向/2 + 3 + 1」に設定](/images/base-long-outer-length.jpg)
-
-<br>
-
-同様に内側面を選択した状態で「Extrude」をクリックします。
-![Fusionでスマホ長手方向の内側面をExtrudeしてサイズを合わせる](/images/base-long-inner-extrude.jpg)
-
-<br>
-
-長さを「スマホの長手方向/2」 +  1 に設定します。
-![内側面のExtrude長さを「スマホの長手方向/2 + 1」に設定](/images/base-long-inner-length.jpg)
+Set the length to (phone long side / 2) + 1.<br />
+![Long inner length](/images/base-long-inner-length.jpg)
 :::
 
-<br>
+<br />
 
-<br>
+Also adjust the distance from the top to the bottom face of the clamp section to:
 
-また、「固定部の上側面〜下側面」までの長さは
-- 「スマホの厚み」+ 1mm
+- phone thickness + 1 mm
 
-になるように調整します。
+:::note[Fusion 360 step-by-step]
+Select the top face and click "Extrude".<br />
+![Long top extrude](/images/base-long-top-extrude.jpg)
 
-:::note[fusion360の場合の具体的な手順]
-上面を選択し、「Extrude」をクリックします。
-![Fusionで上面を選択してExtrude](/images/base-long-top-extrude.jpg)
+Set the length to phone thickness + 1 + 3.<br />
+![Long top length](/images/base-long-top-length.jpg)
 
-<br>
+Select the bottom face and click "Extrude".<br />
+![Long bottom extrude](/images/base-long-bottom-extrude.jpg)
 
-長さを「スマホの厚さ」+ 1 + 3 に設定します。
-![上面のExtrude長さを「スマホの厚さ + 1 + 3」に設定](/images/base-long-top-length.jpg)
-
-<br>
-
-下面を選択し、「Extrude」をクリックします。
-![Fusionで下面を選択してExtrude](/images/base-long-bottom-extrude.jpg)
-
-<br>
-
-長さを「スマホの厚さ」+ 1 に設定します。
-![下面のExtrude長さを「スマホの厚さ + 1」に設定](/images/base-long-bottom-length.jpg)
+Set the length to phone thickness + 1.<br />
+![Long bottom length](/images/base-long-bottom-length.jpg)
 :::
 
-#### 上下固定用パーツ
+#### Top/Bottom Mounting Parts
 
-「smabo-hardware/step/smart_phone/smartphone_short_width_37_height_11.step」をインポートし、「パーツの先端〜内側面」までの長さが
-- 「スマホの短手方向/2」+ 1mm
+Import "smabo-hardware/step/smart\_phone/smartphone\_short\_width\_37\_height\_11.step" and adjust so the distance from part tip to inner face equals:
 
-になるように調整します。
+- (phone short side / 2) + 1 mm
 
-:::note[fusion360の場合の具体的な手順]
-「左右固定用パーツ」の時と同様の手順で、「スマホの短手方向」を基準にサイズを調整します。
+:::note[Fusion 360 step-by-step]
+Follow the same steps as for the Left/Right Mounting Parts, using the phone's short side as the reference dimension.
 :::
 
-<br>
+<br />
 
-<br>
+Also adjust the clamp height:
 
-また、「固定部の上側面〜下側面」までの長さは
-- 「スマホの厚み」+ 1mm
+- phone thickness + 1 mm
 
-になるように調整します。
-
-:::note[fusion360の場合の具体的な手順]
-「左右固定用パーツ」の時と同様の手順でサイズを調整します。
+:::note[Fusion 360 step-by-step]
+Follow the same steps as for the Left/Right Mounting Parts.
 :::
 
-### パーツのエクスポート
+### Exporting the Parts
 
-パーツのサイズ調整が完了したら、stlファイルとしてエクスポートします。
+Once you have finished resizing, export the parts as STL files.
 
-:::note[fusion360の場合の具体的な手順]
-左上から「File」->「Export」を選択します。
-![Fusionの「File」→「Export」メニュー](/images/base-fusion-export-menu.jpg)
+:::note[Fusion 360 step-by-step]
+From the top menu, choose File → Export.<br />
+![Fusion export menu](/images/base-fusion-export-menu.jpg)
 
-<br>
+Set the following options and click "Export" to save the file:
 
-それぞれ、以下のように設定し「Export」を選択し、ファイルをエクスポートします。
-- Name：任意の名称
-- Type：stl
-- Location：任意の場所
+- Name: any name you like
+- Type: STL
+- Location: any folder you like
 
-![FusionのExport設定（Typeをstlに指定）](/images/base-fusion-export-settings.jpg)
+![Fusion export settings](/images/base-fusion-export-settings.jpg)
 :::
 
-## パーツの印刷
+## 3D Printing Parts
 
-今回、新たに追加されるパーツを3Dプリンタで印刷します。
+Print the newly added parts on your 3D printer.
 
-> 3Dプリンタは機種によって「印刷する際に使用するソフト」が異なるため、ここでは具体的な設定手順ではなく、ポイントのみを記載します。
+> Because slicer software varies by printer model, only key points are noted here rather than step-by-step slicer instructions.
 
-<br>
+<br />
 
-<br>
+<br />
 
-以下のパーツを図の向きに設定して、印刷してください。
+Print the following parts oriented as shown in the images.
 
-:::note[印刷の際の注意点]
-- パーツのつけ外しの際に、根本から折れにくくするため、凸部は横向きにして印刷
-- サポート材は必ずONにした状態で印刷
+:::note[Printing tips]
+- Orient convex protrusions sideways to prevent fractures at the base when attaching/detaching.
+- Always enable support material.
 :::
 
 - smabo-hardware/stl/base/base.stl × 4
-    ![3Dプリンタで印刷したsmaboのベースパーツ](/images/base-print-base.jpg)
 
-<br>
+    <br />
 
-- smabo-hardware/stl/base/cover_back_bread_board.stl
-    ![3Dプリントしたcover_back_bread_board（背面カバー）](/images/base-print-cover-back-bread-board.jpg)
+    ![base.stl](/images/base-print-base.jpg)
 
-<br>
+<br />
 
-- smabo-hardware/stl/smart_phone/cover_smartphone_base.stl
-    ![3Dプリントしたcover_smartphone_base](/images/base-print-cover-smartphone-base.jpg)
+- smabo-hardware/stl/base/cover\_back\_bread\_board.stl
 
-<br>
+    <br />
 
-- smabo-hardware/stl/smart_phone/smartphone_long_width_75_height_11.stl（元サイズからお持ちのスマホ用に調整したもの） × 2
-  - 左右で同じパーツを使用するため2つ印刷します
-    ![3Dプリントしたsmartphone_long（スマホ固定パーツ・長辺用）](/images/base-print-smartphone-long.jpg)
+    ![cover_back_bread_board.stl](/images/base-print-cover-back-bread-board.jpg)
 
-<br>
+<br />
 
-- smabo-hardware/stl/smart_phone/smartphone_short_width_37_height_11.stl（元サイズからお持ちのスマホ用に調整したもの）× 2
-  - 上下で同じパーツを使用するため2つ印刷します
-    ![3Dプリントしたsmartphone_short（スマホ固定パーツ・短辺用）](/images/base-print-smartphone-short.jpg)
+- smabo-hardware/stl/smart\_phone/cover\_smartphone\_base.stl
 
-<br>
+    <br />
 
-- smabo-hardware/stl/base/half_wall_plate.stl × 6
-  - 1つの穴を2枚でふさぐため6つ印刷します
-    ![3Dプリントしたhalf_wall_plate](/images/base-print-half-wall-plate.jpg)
+    ![cover_smartphone_base.stl](/images/base-print-cover-smartphone-base.jpg)
 
-## 組み立て手順
+<br />
 
-以下動画のように、必要パーツを組み立てます。
+- smabo-hardware/stl/smart\_phone/smartphone\_long\_width\_75\_height\_11.stl (adjusted from original size for your phone) × 2
+    - Print 2 copies — same part used on the left and right.
 
-※ 動画には、前回までに印刷したパーツも含まれます
+        <br />
+
+        ![smartphone_long part](/images/base-print-smartphone-long.jpg)
+
+<br />
+
+- smabo-hardware/stl/smart\_phone/smartphone\_short\_width\_37\_height\_11.stl (adjusted from original size for your phone) × 2
+    - Print 2 copies — same part used on the top and bottom.
+
+        <br />
+
+        ![smartphone_short part](/images/base-print-smartphone-short.jpg)
+
+<br />
+
+- smabo-hardware/stl/base/half\_wall\_plate.stl × 6
+    - Each hole is closed with two of them, so print six
+    ![3D-printed half_wall_plate](/images/base-print-half-wall-plate.jpg)
+
+## Assembly
+
+Assemble the required parts as shown in the video below.
+
+Note: the video also includes parts printed in previous steps.
 
 <p>
-  <iframe src="/assembly_movie/base.html" title="ベースパーツ 組み立て手順"
+  <iframe src="/assembly_movie/base.html" title="Base Parts Assembly"
           loading="lazy" allowfullscreen
           style="width:100%; height:520px; max-height:80vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#0a0e16;"></iframe>
 </p>
 
-:::note[組み立ての際のポイント]
-上下のパーツに関しては、頻繁に取り外しをする想定ならば
-- 下のパーツだけ取り付けて、スマホはスライドしてつけ外しする
-
-ような形にしてもOKです。
-（この場合、もちろん上下逆さまにひっくり返すとスマホが落ちるので注意してください）。
+:::note[Assembly tip]
+If you plan to remove your phone frequently, you can leave only the bottom part installed and slide the phone in and out from the top. Note that if the robot is inverted the phone will fall out in this configuration.
 :::
 
-### スマホの取り付け
+### Attaching Your Smartphone
 
-スマホがちゃんと取り付けられるか確認しましょう。
+Verify that your smartphone fits securely.
 
-## 配線
+## Wiring
 
-今回、配線はありません。
+There is no wiring this time.
 
+## Operation
 
-## 動作手順
+There is no operation this time.
 
-今回、動作手順はありません。
+## Next
 
-## 次回
-
-次回は、以下ロードマップの
+Next, follow the guide for:
 
 - [smabo-mcu](/guides/smabo-mcu/)
-
-について解説します。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="mcu"
-       aria-label="smabo 製作ガイドのロードマップ図（次回：smabo-mcu をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (next: smabo-mcu highlighted)"></svg>
 </div>

@@ -1,133 +1,133 @@
 ---
-title: "振り分けと操作権"
-description: "サーバーが、届いたトピックを誰に配り、どの指令を通すかの決まりです。"
+title: "Routing and control"
+description: "The rules for whom the server delivers each topic to, and which commands it lets through."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 誰に届くかは、受け取る側が申し込んで決める。サーバーは、申し込んだ全員に配る。
-- 操縦できるブラウザーは1つだけ。停止は誰からでも通る。
+- Who receives what is decided by the receiving side subscribing. The server delivers to everyone who subscribed.
+- Only one browser can drive. Stops get through from anyone.
 
 </div>
 
-## サーバーの振り分け
+## The server's routing
 
-誰に届くかは、受け取る側が決めます。サーバーは、届いたトピックを、`subscribe` で申し込んだ全員に配ります。送り手自身には戻しません（`smabo_server` の `router.dart`）（@fig-j84）。
+Who receives a topic is decided by the receiver. The server delivers each topic it gets to everyone who asked for it with `subscribe`. It does not send it back to the sender itself (`router.dart` in `smabo_server`) (@fig-j84).
 
 <pre class="mermaid">
 flowchart TD
-    p["トピックが届く"] --&gt; a{"サーバーだけが&lt;br/&gt;送るものか"}
-    a -- "はい" --&gt; x["捨てる"]
-    a -- "いいえ" --&gt; c{"操縦する画面からの&lt;br/&gt;走行・サーボの指令か"}
-    c -- "はい" --&gt; o{"操作権があるか"}
-    o -- "いいえ" --&gt; x
-    o -- "はい" --&gt; d["申し込んだ全員に配る"]
-    c -- "いいえ" --&gt; d
+    p["A topic arrives"] --&gt; a{"Is it one only&lt;br/&gt;the server sends?"}
+    a -- "Yes" --&gt; x["Drop it"]
+    a -- "No" --&gt; c{"A driving or servo command&lt;br/&gt;from a screen that drives?"}
+    c -- "Yes" --&gt; o{"Does it have control?"}
+    o -- "No" --&gt; x
+    o -- "Yes" --&gt; d["Deliver to everyone who subscribed"]
+    c -- "No" --&gt; d
 </pre>
 
-: サーバーの振り分けの流れ {#fig-j84}
+: Flow of the server's routing {#fig-j84}
 
-- `/cmd_vel` などの指令も同じように配るので、どのプログラムも、誰が送った指令でも読める（操作権で止められた指令は届かない）。
-- smaboのプログラムが使うトピックは、[トピックとメッセージ](/architecture/design/topics/#一覧)にある。ほかのトピックも配る。
+- Commands such as `/cmd_vel` are delivered the same way, so any program can read commands sent by anyone (commands stopped by control do not arrive).
+- The topics smabo's programs use are in [Topics and messages](/architecture/design/topics/#list). Other topics are delivered too.
 
-この形は、MQTTのブローカーが、申し込んだ相手に配るのと同じ考え方です。
+This is the same idea as an MQTT broker delivering to those who subscribed.
 
-次のものは、配るほかに、サーバーが自分でも使います（@tbl-c29）。
+The following are also used by the server itself besides being delivered (@tbl-c29).
 
-| トピック | サーバーがすること |
+| Topic | What the server does |
 |---|---|
-| `/hello` | 名前と版を `/server/clients` に載せ、プロトコル番号を確かめる |
-| `/joint_info`・`/mobile_robot_info`・`/sensor_info` | 機器ごとの分を1つにまとめて配る |
-| 機器の `/joint_states`・`/odom`・`/scan`・`/range` | LLMのツールが、動いた量や障害物を知るために使う。`/joint_states` の車輪は、`get_status` でどの車輪が回ったかを伝えるのにも使う |
-| `/speech/audio` | idを付けて、音声認識をするプログラムに渡す（[音声](/architecture/design/speech/)） |
-| `/tools/list`・`/tools/result`・`/llm/prompt` | LLMとツールのために受け取る |
+| `/hello` | Puts the name and version in `/server/clients` and checks the protocol number |
+| `/joint_info`, `/mobile_robot_info`, `/sensor_info` | Combines each device's part into one and delivers it |
+| A device's `/joint_states`, `/odom`, `/scan`, `/range` | Used by the LLM's tools to know how far things moved and where obstacles are. The wheels in `/joint_states` are also used in `get_status` to tell which wheels turned |
+| `/speech/audio` | Adds an id and passes it to the program that does speech recognition ([Speech](/architecture/design/speech/)) |
+| `/tools/list`, `/tools/result`, `/llm/prompt` | Received for the LLM and tools |
 
-: トピックごとにサーバーがすること {#tbl-c29}
+: What the server does with each topic {#tbl-c29}
 
-### ロボットの機器
+### The robot's devices
 
-サーバーは、`/joint_info`・`/mobile_robot_info`・`/sensor_info` のどれかを送った接続を、ロボットの機器として扱います（`robot.dart`）。マイコンも、自作のプログラムも同じです。
+The server treats a connection that sent any of `/joint_info`, `/mobile_robot_info` or `/sensor_info` as a robot device (`robot.dart`). The microcontroller and your own programs are treated the same.
 
-この3つは、機器が自分のことを知らせる「お知らせ」で、機器の**仕様書**にあたります。指令や測った値を通すかどうかには使いません。
-サーバーや画面が、位置を計算したり、動かせる範囲を示したり、障害物の場所を求めたりするために使います（@fig-f37）。
+These three are "announcements" in which a device tells about itself; they are the device's **specification sheet**. They are not used to decide whether commands or measured values get through.
+The server and screens use them to calculate position, show the range things can move in, and work out where obstacles are (@fig-f37).
 
-![お知らせは許可証ではなく仕様書。/cmd_velで走る、/joint_trajectoryで動かす、/scan・/rangeの値を配ることは、届く前からできる。届くと、それぞれで次のことができるようになる。/mobile_robot_infoで位置の計算とLLMの走行、/joint_infoでアームタブのつまみとLLMの関節の操作、/sensor_infoで障害物の場所の正しい計算](/images/design/robot-parts.drawio.svg)
+![Announcements are a specification sheet, not a permit. Driving with /cmd_vel, moving with /joint_trajectory and delivering /scan and /range values all work before they arrive. Once they arrive, each enables the following: /mobile_robot_info enables position calculation and LLM driving, /joint_info the Arm tab's sliders and LLM joint control, /sensor_info correct calculation of obstacle positions](/images/design/robot-parts.drawio.svg)
 
-: お知らせでできるようになること {#fig-f37}
+: What announcements enable {#fig-f37}
 
-- 指令で実際に動くのは、機器の側でその機能がオンのとき。
-- LLMが体を動かすには、smabo-webの設定の「ロボットを動かす」もオンにする。
-- 3つの中身は、[関節と移動ロボットの共通の情報](/architecture/design/robot-info/#しくみ)にある。
+- Commands actually move things only when the feature is on on the device's side.
+- For the LLM to move the body, "Move the robot" in smabo-web's settings must also be on.
+- What the three contain is in [Shared information for joints and mobile robots](/architecture/design/robot-info/#how-it-works).
 
-- サーバーが計算に使う `/odom`・`/joint_states`・`/scan`・`/range` は、機器が送ったものだけ。
-- ほかのプログラムが送ったときは、申し込んだ相手に配るだけ。
-- 機器が切れると、その機器の情報は消える。
+- The `/odom`, `/joint_states`, `/scan` and `/range` the server uses for calculations are only those sent by devices.
+- When other programs send them, they are only delivered to those who subscribed.
+- When a device disconnects, its information disappears.
 
-@fig-n9に、お知らせの有無による違いを示します。
+@fig-n9 shows the difference announcements make.
 
-![走らせる機器は /mobile_robot_infoを送ったので、サーバーはその /odomをLLMのツールにも使って配る。何も知らせていない自作のプログラムの /scanは、そのまま配るだけ](/images/design/robot-data.drawio.svg)
+![The driving device sent /mobile_robot_info, so the server also uses its /odom for the LLM's tools as it delivers it. /scan from your own program that announced nothing is only delivered as it is](/images/design/robot-data.drawio.svg)
 
-: お知らせの有無による違い {#fig-n9}
+: The difference announcements make {#fig-n9}
 
-### 機器が複数あるとき
+### With more than one device
 
-走行（`/cmd_vel`）とサーボ（`/joint_trajectory`）の指令は、つながっているすべての機器に届きます。機器は、自分に関係のない指令（持っていない関節など）を無視します。
+Driving (`/cmd_vel`) and servo (`/joint_trajectory`) commands reach every connected device. Each device ignores commands that do not concern it (joints it does not have and so on).
 
-## 自分で作ったプログラム
+## Your own programs
 
-smaboのプログラムと同じアドレスにつなぎ、同じトピックを使えます。独自のトピックも通るので、自作のプログラムどうしでもやり取りできます。
-作り方とテンプレートは、[外部のプログラムの作り方](/architecture/design/external-programs/)にあります。
+They can connect to the same address as smabo's programs and use the same topics. Topics of their own get through too, so your own programs can also talk to each other.
+How to write them, and the template, are in [Writing external programs](/architecture/design/external-programs/).
 
-どのプログラムにも、次の決まりがあります（@tbl-m90）。
+Every program has the following rules (@tbl-m90).
 
-| トピック | 決まり |
+| Topic | Rule |
 |---|---|
-| `/server/info`・`/server/clients`・`/tools/call`・`/tools/cancel`・`/tools/status`・`/llm/response`・`/camera/snapshot` | サーバーだけが送る。ほかが送ると捨てる |
-| `/hello`・`/tools/list`・`/tools/result`・`/llm/prompt`・`/camera/snapshot/result` | サーバーだけが受け取る。申し込んでも届かない |
-| スマホの設定で「外部に送らない」と選んだもの（例: `/speech_to_text`） | controlの `join` を送った画面にだけ届く |
+| `/server/info`, `/server/clients`, `/tools/call`, `/tools/cancel`, `/tools/status`, `/llm/response`, `/camera/snapshot` | Only the server sends them. Dropped if anyone else sends them |
+| `/hello`, `/tools/list`, `/tools/result`, `/llm/prompt`, `/camera/snapshot/result` | Only the server receives them. Subscribing does not deliver them |
+| Those chosen as "do not send out" in the phone's settings (for example `/speech_to_text`) | Reach only the screens that sent control `join` |
 
-: 自分で作ったプログラム {#tbl-m90}
+: Your own programs {#tbl-m90}
 
-## 操作権（同時に操縦できるのは1つのブラウザーだけ）
+## Control (only one browser can drive at a time)
 
-複数のsmabo-web（タブ・人）が同時にロボットを見られます。ただし、走行（`/cmd_vel`）とアーム
-（`/joint_trajectory`）を送れるのは、その時点で**操作権を持つ 1 つのブラウザー**だけです。
-この決まりは `smabo_server` の `control.dart` にあります。2つのジョイスティックが互いの指令を打ち消し合うのを防ぎます。
+Several smabo-web instances (tabs, people) can watch the robot at once. But driving (`/cmd_vel`) and the arm
+(`/joint_trajectory`) can be sent only by **the one browser that has control** at that moment.
+This rule is in `control.dart` in `smabo_server`. It keeps two joysticks from canceling out each other's commands.
 
-- 対象は、controlの `join` を送った画面。smabo-webはつなぐたびに送る。
-- 誰も操作権を持っていなければ、最初に走行かアームの指令を送ったブラウザーが、そのまま操作権を得る。
-- 誰かが持っている間、ほかのブラウザーの指令は捨てられる。ほかのブラウザーには「（名前）が操作中です」と「操作を引き継ぐ」ボタン（`{"op":"control","action":"claim"}`）が出て、押すとすぐ操作権が移る。
-- 停止（速度0の `/cmd_vel`）は誰からでも通る（操作権は取らない）。
-- 操作権は `{"op":"control","action":"release"}`、タブを閉じる、接続が切れる、のいずれかで手放される。
-- 操作権が移るとき（手放されたときも）、サーバーはロボットを止め（速度0の `/cmd_vel`）、`join` した全部の画面に今の持ち主を知らせる（`control` のnotice）。
+- It applies to screens that sent control `join`. smabo-web sends it each time it connects.
+- If nobody has control, the first browser to send a driving or arm command gets control right away.
+- While someone has it, other browsers' commands are dropped. Other browsers show "(name) is driving" and a "Take control" button (`{"op":"control","action":"claim"}`), and pressing it moves control at once.
+- A stop (`/cmd_vel` with speed 0) gets through from anyone (it does not take control).
+- Control is given up by `{"op":"control","action":"release"}`, closing the tab, or the connection dropping.
+- When control moves (including when it is given up), the server stops the robot (`/cmd_vel` with speed 0) and tells every screen that sent `join` who has it now (a `control` notice).
 
-操作権は、`join` した画面どうしの決まりです。画面と、`join` していないプログラムの間に、優先順位はありません。
+Control is a rule among the screens that sent `join`. There is no priority between screens and programs that did not send `join`.
 
-同時に送ると、両方の指令が機器に届きます。ナビゲーション中は手動で動かさないなど、使う人が気をつけます。
+If both send at once, both commands reach the device. Users have to take care, for example by not moving it by hand during navigation.
 
-LLMのツールは、人の操作で止まります。体を動かすツール（[LLM と MCP](/architecture/design/llm/#しくみ)）の実行中に、ブラウザーから走行かサーボの指令（停止を含む）が来ると、そのツールを止めます（@fig-g93）。
+The LLM's tools stop on a person's operation. If a driving or servo command (including a stop) comes from a browser while a tool that moves the body ([LLM and MCP](/architecture/design/llm/#how-it-works)) is running, that tool is stopped (@fig-g93).
 
-![空きのときに走行かアームの指令を送った画面が操縦中になる。ほかの画面が操作を引き継ぐか、手放すと、ロボットを止めてから移る。操縦中でない画面の指令は捨てるが、停止は通す](/images/design/control-right.drawio.svg)
+![The screen that sends a driving or arm command while nobody has control becomes the driver. When another screen takes control or it is given up, the robot is stopped before control moves. Commands from screens that are not driving are dropped, but stops get through](/images/design/control-right.drawio.svg)
 
-: 操作権（同時に操縦できるのは1つのブラウザーだけ）{#fig-g93}
+: Control (only one browser can drive at a time) {#fig-g93}
 
-## 結果の返る指令
+## Commands with a result
 
-`/speech/say`（発話）と `/robot_face/expression`（表情）は、idを付けて送る指令です（protocol.jsonの `commands`）。
+`/speech/say` (speaking) and `/robot_face/expression` (expression) are commands sent with an id (`commands` in protocol.json).
 
-- 受け手（smabo-app）は、同じidで結果のトピックに `CommandResult`（`id`・`status`・`reason`）を返す。
-- statusはROS 2のアクションに合わせて、accepted・succeeded・aborted・rejected。
-- idのない指令は受け付けません。
+- The receiver (smabo-app) returns a `CommandResult` (`id`, `status`, `reason`) on the result topic with the same id.
+- status follows ROS 2 actions: accepted, succeeded, aborted, rejected.
+- Commands without an id are not accepted.
 
-@tbl-f89に、結果の返る指令をまとめます。
+@tbl-f89 lists the commands with a result.
 
-| 指令 | 送る項目 | 結果 | 結果の例 |
+| Command | Fields sent | Result | Example results |
 |---|---|---|---|
-| `/speech/say` | `id`・`text` | `/speech/say/result` | accepted（話し始めた）→ succeeded（話し終えた）。別の発話で止まるとaborted（preempted）、TTSがオフならrejected（tts_off）、同じ文の繰り返しはrejected（repeated）、空ならrejected（empty） |
-| `/robot_face/expression` | `id`・`name` | `/robot_face/expression/result` | succeeded。知らない名前はrejected（unknown_name）、空ならrejected（empty） |
+| `/speech/say` | `id`, `text` | `/speech/say/result` | accepted (started speaking) → succeeded (finished speaking). aborted (preempted) if stopped by another utterance, rejected (tts_off) if TTS is off, rejected (repeated) for repeating the same sentence, rejected (empty) if empty |
+| `/robot_face/expression` | `id`, `name` | `/robot_face/expression/result` | succeeded. rejected (unknown_name) for an unknown name, rejected (empty) if empty |
 
-: 結果の返る指令 {#tbl-f89}
+: Commands with a result {#tbl-f89}
 
-結果は、申し込んだ全員に届きます。smabo-rosの `server_bridge` は、これをROS 2のアクション（`/smabo/say`・`/smabo/set_expression`）にします。
+Results reach everyone who subscribed. smabo-ros's `server_bridge` turns them into ROS 2 actions (`/smabo/say`, `/smabo/set_expression`).

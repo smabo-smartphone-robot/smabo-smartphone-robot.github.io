@@ -1,22 +1,22 @@
 ---
-title: "通信の概要"
-description: "通信の章で扱うことと、ページの一覧です。"
+title: "Communication: overview"
+description: "What the communication chapter covers, and its pages."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- コンポーネントがどうつながり、指令とデータがどこを通るか。
-- サーバーがトピックを誰に配り、どの指令を通すか。
-- 設定の中継と、トピックの一覧。
+- How the components connect, and which way commands and data go.
+- Whom the server hands each topic to, and which commands it lets through.
+- The config relay, and the list of topics.
 
 </div>
 
-## この章で扱うこと
+## What this chapter covers
 
-コンポーネントどうしの約束を書きます。ここを変えると、相手の側も直す必要があります。
+What the components agree on with each other. Changing anything here means changing the other side too.
 
-## ページの一覧
+## Pages
 
-通信のしくみで全体の流れをつかみ、つなぐときの流れ、振り分けと操作権、設定の中継の順に読むと分かりやすくなります。トピックとメッセージは、調べるときに使う一覧です。
+It reads best in this order: How communication works for the overall flow, then Connecting, Routing and control, and Config relay. Topics and messages is a list to look things up in.

@@ -1,21 +1,21 @@
 ---
-title: "要件の概要"
-description: "要件の章で扱うことと、ページの一覧です。"
+title: "Requirements: overview"
+description: "What the requirements chapter covers, and its pages."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 誰がsmaboを使って何をするかと、できるべきこと。
-- 止まり方・速さ・安全などの決まりと、動かす環境、合わせている規格。
+- Who uses smabo for what, and what it must be able to do.
+- The rules on stopping, speed, safety and so on, the environment it runs in, and the standards it follows.
 
 </div>
 
-## この章で扱うこと
+## What this chapter covers
 
-smaboが何のためにあり、何ができるべきかを書きます。どう作ったかは、3章からの章にあります。
+What smabo is for and what it must be able to do. How it is built is in the chapters from 3 on.
 
-## ページの一覧
+## Pages
 
-まずユースケースで、誰がsmaboをどう使うかを確かめます。そこから機能要件と非機能要件を決め、動かす環境と、関係する規格をまとめます。
+First, the use cases show who uses smabo and how. From them come the functional and non-functional requirements, followed by the environment it runs in and the standards that apply.

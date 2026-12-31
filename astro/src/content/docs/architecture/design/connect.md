@@ -1,91 +1,91 @@
 ---
-title: "つなぐときの流れ"
-description: "コンポーネントがサーバーにつないでから、データが流れ始めるまでの流れと、名前の決まりです。"
+title: "The connection flow"
+description: "The flow from a component connecting to the server until data starts flowing, and the naming rules."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- つなぐ相手は選ばないが、名前・トピック・メッセージの形には決まりがある。
+- The server does not choose who connects, but there are rules for names, topics and the shape of messages.
 
 </div>
 
-## つなぐときの流れ
+## The connection flow
 
-どのプログラムも、同じアドレス `ws://<スマホ>:9090` につなぎます。サーバーは、つないできたのがsmaboのプログラムか自作のプログラムかを区別しません。
-その代わり、どのプログラムも同じ決まりに合わせます（[決まっていることと、自由なこと](#決まっていることと自由なこと)）。
+Every program connects to the same address, `ws://<phone>:9090`. The server does not tell whether what connected is one of smabo's programs or your own.
+Instead, every program follows the same rules ([What is fixed and what is free](#what-is-fixed-and-what-is-free)).
 
-1. 送るトピックを `advertise`、読むトピックを `subscribe` する。申し込んだトピックだけが届く。
-2. `/hello` を1回publishする：`{"client": 名前, "version": x.y.z, "protocol": N, "http_port": P}`。`http_port` は設定のREST APIの番号で、なければ省く。
-3. サーバーは、つながった直後に `/server/info` を送る。プロトコル番号が違えば、サーバーと各クライアントの両方が警告する。
-4. ロボットの機器は、自分が動かせるものを `/joint_info`・`/mobile_robot_info`・`/sensor_info` で知らせる（[ロボットの機器](/architecture/design/routing/#ロボットの機器)）。
-5. 人が操縦する画面は、`{"op":"control","action":"join"}` を送る（[操作権](/architecture/design/routing/#操作権同時に操縦できるのは1つのブラウザーだけ)）。
+1. `advertise` the topics to send and `subscribe` to the topics to read. Only subscribed topics arrive.
+2. Publish `/hello` once: `{"client": name, "version": x.y.z, "protocol": N, "http_port": P}`. `http_port` is the port of the settings REST API; leave it out if there is none.
+3. The server sends `/server/info` right after connecting. If the protocol numbers differ, both the server and the client warn.
+4. Robot devices tell what they can move with `/joint_info`, `/mobile_robot_info` and `/sensor_info` ([The robot's devices](/architecture/design/routing/#the-robots-devices)).
+5. Screens a person drives from send `{"op":"control","action":"join"}` ([Control](/architecture/design/routing/#control-only-one-browser-can-drive-at-a-time)).
 
-サーバーは5秒ごとにWebSocketのpingを送るので、電源を切ったマイコンもおよそ10秒で切断として検知します（@fig-j17）。
+The server sends a WebSocket ping every 5 seconds, so even a microcontroller whose power was cut is detected as disconnected in about 10 seconds (@fig-j17).
 
 <pre class="mermaid">
 sequenceDiagram
-    participant c asつなぐプログラム
-    participant srv asサーバー（smabo-app）
+    participant c as Connecting program
+    participant srv as Server (smabo-app)
 
-    c-&gt;&gt;srv: ws://スマホ:9090に接続
-    srv-&gt;&gt;c: /server/info（サーバーのプロトコル番号と版）
+    c-&gt;&gt;srv: Connect to ws://phone:9090
+    srv-&gt;&gt;c: /server/info (the server's protocol number and version)
     c-&gt;&gt;srv: advertise / subscribe
-    c-&gt;&gt;srv: /hello（名前・版・プロトコル番号）
-    Note over srv: 番号が違えば警告する
-    optロボットの機器
-        c-&gt;&gt;srv: /joint_info・/mobile_robot_info・/sensor_info
+    c-&gt;&gt;srv: /hello (name, version, protocol number)
+    Note over srv: Warn if the number differs
+    opt Robot devices
+        c-&gt;&gt;srv: /joint_info, /mobile_robot_info, /sensor_info
     end
-    opt人が操縦する画面
-        c-&gt;&gt;srv: controlのjoin
+    opt Screens a person drives from
+        c-&gt;&gt;srv: control join
     end
 </pre>
 
-: つなぐときの流れ {#fig-j17}
+: The connection flow {#fig-j17}
 
-### 例: マイコンをつなぐとき
+### Example: connecting the microcontroller
 
-両手（サーボ2つ）、エンコーダー付きの車輪、LiDARを付けたsmaboを例にします。
-スマホ（サーバー）とsmabo-webは、もうつながっているものとします。
+The example is smabo with both hands (two servos), wheels with encoders, and a LiDAR.
+The phone (server) and smabo-web are assumed to be connected already.
 
-すべて、最初につないだ1本のWebSocketの中を流れます。`/odom` などはURLのパスではなく、メッセージの中に書く名前です。
-1つのメッセージで1つのトピックのことだけを伝え、何をしたいかは `op` に書きます（@tbl-n81）。
+Everything flows through the one WebSocket opened at first. Names like `/odom` are not URL paths but names written inside the messages.
+Each message tells about only one topic, and what it wants is written in `op` (@tbl-n81).
 
-| `op` | 意味 | 回数 |
+| `op` | Meaning | How often |
 |---|---|---|
-| `advertise` | このトピックをこれから送る（予告） | つないだときに、トピックごとに1回 |
-| `subscribe` | このトピックを受け取りたい（申し込み） | つないだときに、トピックごとに1回 |
-| `publish` | このトピックでデータを送る | 送るたび |
+| `advertise` | It will send this topic from now on (an announcement) | Once per topic on connecting |
+| `subscribe` | It wants to receive this topic (a subscription) | Once per topic on connecting |
+| `publish` | Send data on this topic | Each time it sends |
 
-: opの種類 {#tbl-n81}
+: Kinds of op {#tbl-n81}
 
-「送る」「受け取る」は、マイコンから見た向きです。サーバーは、`subscribe` している相手にだけ配ります（@tbl-m66）。
+"Send" and "receive" are seen from the microcontroller. The server delivers only to those who `subscribe` (@tbl-m66).
 
-| トピック | マイコンの登録 | 流れ |
+| Topic | Microcontroller registers | Flow |
 |---|---|---|
-| `/joint_states`（関節の角度） | `advertise` | マイコン → サーバー → 申し込んだsmabo-app |
-| `/scan`（まわりの距離） | `advertise` | マイコン → サーバー → 申し込んだsmabo-web |
-| `/cmd_vel`（走行の指令） | `subscribe` | smabo-web → サーバー → 申し込んだマイコン |
+| `/joint_states` (joint angles) | `advertise` | Microcontroller → server → smabo-app, which subscribed |
+| `/scan` (distances around it) | `advertise` | Microcontroller → server → smabo-web, which subscribed |
+| `/cmd_vel` (driving commands) | `subscribe` | smabo-web → server → the microcontroller, which subscribed |
 
-: マイコンが登録するトピック {#tbl-m66}
+: Topics the microcontroller registers {#tbl-m66}
 
-#### 全体の流れ
+#### Overall flow
 
-「サーバー」はsmabo-appの中で動いているもの、「smabo-app」は顔やセンサーの部分です。どちらも同じスマホの中にあります（@fig-k89）。
+"Server" is what runs inside smabo-app, and "smabo-app" is the face and sensor part. Both are inside the same phone (@fig-k89).
 
 <pre class="mermaid">
 sequenceDiagram
     participant esp as smabo-mcu
-    participant srv asサーバー
+    participant srv as Server
     participant app as smabo-app
     participant web as smabo-web
 
-    Note over esp,web: ① 接続する
-    esp-&gt;&gt;srv: ws://スマホ:9090に接続
-    srv-&gt;&gt;esp: 接続を受け付ける
-    srv-&gt;&gt;esp: /server/info&lt;br/&gt;（プロトコル番号8）
-    Note over esp,web: ② 送るトピックを予告する（advertise、13通）
+    Note over esp,web: ① Connect
+    esp-&gt;&gt;srv: Connect to ws://phone:9090
+    srv-&gt;&gt;esp: Accept the connection
+    srv-&gt;&gt;esp: /server/info&lt;br/&gt;(protocol number 8)
+    Note over esp,web: ② Announce the topics to send (advertise, 13 messages)
     esp-&gt;&gt;srv: advertise /config
     esp-&gt;&gt;srv: advertise /joint_info
     esp-&gt;&gt;srv: advertise /mobile_robot_info
@@ -99,86 +99,86 @@ sequenceDiagram
     esp-&gt;&gt;srv: advertise /diagnostics
     esp-&gt;&gt;srv: advertise /pong
     esp-&gt;&gt;srv: advertise /hello
-    Note over esp,web: ③ 受け取るトピックを申し込む（subscribe、6通）
+    Note over esp,web: ③ Subscribe to the topics to receive (subscribe, 6 messages)
     esp-&gt;&gt;srv: subscribe /cmd_vel
     esp-&gt;&gt;srv: subscribe /joint_trajectory
     esp-&gt;&gt;srv: subscribe /ping
     esp-&gt;&gt;srv: subscribe /server/info
     esp-&gt;&gt;srv: subscribe /emergency_stop
     esp-&gt;&gt;srv: subscribe /joint_command
-    Note over esp,web: ④ 名乗って、自分の情報を知らせる（publish、5通）
-    esp-&gt;&gt;srv: /hello&lt;br/&gt;（smabo-mcu、8、80番）
-    Note over srv: 番号が同じか確かめる
-    esp-&gt;&gt;srv: /joint_info&lt;br/&gt;（left_hand・right_hand）
-    Note over srv: ロボットの機器として扱う
+    Note over esp,web: ④ Introduce itself and tell about itself (publish, 5 messages)
+    esp-&gt;&gt;srv: /hello&lt;br/&gt;(smabo-mcu, 8, port 80)
+    Note over srv: Check the number matches
+    esp-&gt;&gt;srv: /joint_info&lt;br/&gt;(left_hand, right_hand)
+    Note over srv: Treat it as a robot device
     srv-&gt;&gt;app: /joint_info
     srv-&gt;&gt;web: /joint_info
-    esp-&gt;&gt;srv: /mobile_robot_info&lt;br/&gt;（車輪の間隔0.13 mなど）
+    esp-&gt;&gt;srv: /mobile_robot_info&lt;br/&gt;(wheel spacing 0.13 m and so on)
     srv-&gt;&gt;web: /mobile_robot_info
-    esp-&gt;&gt;srv: /sensor_info&lt;br/&gt;（laserの位置と向き）
-    Note over srv: 障害物の計算に使う
-    esp-&gt;&gt;srv: /config&lt;br/&gt;（設定、Wi-Fiを除く）
+    esp-&gt;&gt;srv: /sensor_info&lt;br/&gt;(laser position and direction)
+    Note over srv: Used for obstacle calculations
+    esp-&gt;&gt;srv: /config&lt;br/&gt;(settings, without Wi-Fi)
     srv-&gt;&gt;web: /config
-    srv-&gt;&gt;app: /server/clients&lt;br/&gt;（マイコンが増えた）
-    srv-&gt;&gt;web: /server/clients&lt;br/&gt;（マイコンが増えた）
-    Note over esp,web: ⑤ 測った値を送り続ける
-    loop 1秒に20回
-    Note over esp: 車輪の回転を積分して位置にする
-    esp-&gt;&gt;srv: /odom（位置と向き）
+    srv-&gt;&gt;app: /server/clients&lt;br/&gt;(a microcontroller was added)
+    srv-&gt;&gt;web: /server/clients&lt;br/&gt;(a microcontroller was added)
+    Note over esp,web: ⑤ Keep sending measured values
+    loop 20 times a second
+    Note over esp: Integrate the wheel rotation into a position
+    esp-&gt;&gt;srv: /odom (position and heading)
     srv-&gt;&gt;web: /odom
-    esp-&gt;&gt;srv: /joint_states&lt;br/&gt;（車輪の角度と速さ）
+    esp-&gt;&gt;srv: /joint_states&lt;br/&gt;(wheel angles and speeds)
     srv-&gt;&gt;web: /joint_states
     end
-    loop 1秒に20回
-    esp-&gt;&gt;srv: /joint_states&lt;br/&gt;（関節の角度）
+    loop 20 times a second
+    esp-&gt;&gt;srv: /joint_states&lt;br/&gt;(joint angles)
     srv-&gt;&gt;app: /joint_states
     end
-    loop LiDARが1周するたび
-    esp-&gt;&gt;srv: /scan&lt;br/&gt;（まわりの距離）
+    loop Each LiDAR turn
+    esp-&gt;&gt;srv: /scan&lt;br/&gt;(distances around it)
     srv-&gt;&gt;web: /scan
     end
-    opt画面で接続の確認を押したとき
+    opt When the connection check is pressed on the screen
     web-&gt;&gt;srv: /ping
     srv-&gt;&gt;esp: /ping
     esp-&gt;&gt;srv: /pong
     srv-&gt;&gt;web: /pong
     end
-    Note over esp,web: ⑥ 走る（ジョイスティックを前へ）
-    web-&gt;&gt;srv: /cmd_vel（前へ0.1 m/s）
-    Note over srv: 空いているので操作権を渡す
-    srv-&gt;&gt;web: controlのnotice（あなたが操作中）
-    srv-&gt;&gt;esp: /cmd_vel（前へ0.1 m/s）
-    loop倒している間、0.08秒ごと
-    web-&gt;&gt;srv: /cmd_vel（前へ0.1 m/s）
-    srv-&gt;&gt;esp: /cmd_vel（前へ0.1 m/s）
-    Note over esp: 車輪を回す
-    esp-&gt;&gt;srv: /odom&lt;br/&gt;（前へ0.005 mずつ進む）
+    Note over esp,web: ⑥ Drive (push the joystick forward)
+    web-&gt;&gt;srv: /cmd_vel (forward 0.1 m/s)
+    Note over srv: Nobody has control, so give it
+    srv-&gt;&gt;web: control notice (you are driving)
+    srv-&gt;&gt;esp: /cmd_vel (forward 0.1 m/s)
+    loop Every 0.08 s while pushed
+    web-&gt;&gt;srv: /cmd_vel (forward 0.1 m/s)
+    srv-&gt;&gt;esp: /cmd_vel (forward 0.1 m/s)
+    Note over esp: Turn the wheels
+    esp-&gt;&gt;srv: /odom&lt;br/&gt;(moving forward 0.005 m at a time)
     srv-&gt;&gt;web: /odom
-    esp-&gt;&gt;srv: /joint_states&lt;br/&gt;（車輪の速さ3.3 rad/s）
+    esp-&gt;&gt;srv: /joint_states&lt;br/&gt;(wheel speed 3.3 rad/s)
     srv-&gt;&gt;web: /joint_states
     end
-    Note over esp,web: ⑦ 止まる（ジョイスティックを離す）
-    web-&gt;&gt;srv: /cmd_vel（速度0）
-    srv-&gt;&gt;esp: /cmd_vel（速度0）
-    Note over esp: 止まる&lt;br/&gt;（指令が&lt;br/&gt;dc.cmd_timeoutの間&lt;br/&gt;途切れても止まる）
-    Note over esp,web: ⑧ マイコンの電源を切る
-    Note over srv: 5秒ごとのpingに&lt;br/&gt;返事がなく、約10秒で&lt;br/&gt;切断とみなす
-    Note over srv: 予告・申し込み・&lt;br/&gt;機器の情報を忘れる
-    srv-&gt;&gt;app: /server/clients&lt;br/&gt;（マイコンが消えた）
-    srv-&gt;&gt;web: /server/clients&lt;br/&gt;（マイコンが消えた）
+    Note over esp,web: ⑦ Stop (let go of the joystick)
+    web-&gt;&gt;srv: /cmd_vel (speed 0)
+    srv-&gt;&gt;esp: /cmd_vel (speed 0)
+    Note over esp: Stop&lt;br/&gt;(it also stops if commands&lt;br/&gt;stop for&lt;br/&gt;dc.cmd_timeout)
+    Note over esp,web: ⑧ Cut the microcontroller's power
+    Note over srv: No reply to the ping&lt;br/&gt;every 5 s; treated as&lt;br/&gt;disconnected in about 10 s
+    Note over srv: Forget its announcements,&lt;br/&gt;subscriptions and&lt;br/&gt;device information
+    srv-&gt;&gt;app: /server/clients&lt;br/&gt;(the microcontroller is gone)
+    srv-&gt;&gt;web: /server/clients&lt;br/&gt;(the microcontroller is gone)
 </pre>
 
-: 全体の流れ {#fig-k89}
+: Overall flow {#fig-k89}
 
-- ①〜④でマイコンが送るのは、全部で24通。Wi-Fiが切れてつなぎ直したときは、①から送り直す。
-- `/range` は予告だけで、距離センサーを足していなければ値は送りません。
-- `/sensor_info` は誰も申し込んでいないので、配らない。サーバーだけが使う。
-- サーバーが配るのとマイコンが送るのは同時に進むので、④の順番は少し前後する。
-- 図では省いていますが、`/server/clients` は、機器が新しいトピックを初めて送ったときにも届く。
+- In ① to ④ the microcontroller sends 24 messages in all. When Wi-Fi drops and it reconnects, it sends again from ①.
+- `/range` is only announced; no values are sent unless a range sensor is added.
+- Nobody subscribes to `/sensor_info`, so it is not delivered. Only the server uses it.
+- The server delivering and the microcontroller sending happen at the same time, so the order in ④ shifts a little.
+- Though left out of the diagram, `/server/clients` also arrives when a device sends a new topic for the first time.
 
-#### メッセージの中身
+#### What the messages contain
 
-**① サーバーからの `/server/info`**
+**① `/server/info` from the server**
 
 ```json
 {"op": "publish", "topic": "/server/info",
@@ -186,12 +186,12 @@ sequenceDiagram
          "version": "0.4.0", "in_app": true}}
 ```
 
-`protocol` が自分と同じ7なので、そのまま続けます。違えば警告を出します。
-サーバーはつながった直後に送りますが、マイコンは待たずに申し込みを始めるので、届く順番は前後します。
+`protocol` is the same as its own (8), so it carries on. If it differs, it warns.
+The server sends this right after connecting, but the microcontroller starts subscribing without waiting, so the order of arrival shifts.
 
-**②③ 予告と申し込み**
+**②③ Announcements and subscriptions**
 
-中括弧1つが1通です。19通のうち、4通を載せます。
+Each pair of braces is one message. Four of the 19 are shown.
 
 ```json
 {"op": "advertise", "topic": "/odom",
@@ -204,16 +204,16 @@ sequenceDiagram
  "type": "trajectory_msgs/msg/JointTrajectory"}
 ```
 
-全部では、次のとおりです（@tbl-g78）。
+All of them are as follows (@tbl-g78).
 
-| 種類 | トピック |
+| Kind | Topics |
 |---|---|
-| 予告（`advertise`、13通） | `/hello`、`/joint_info`・`/mobile_robot_info`・`/sensor_info`（自分の情報）、`/odom`・`/joint_states`・`/scan`・`/range`・`/sensor_values`（測った値）、`/battery_state`・`/diagnostics`（電池と部品の状態）、`/config`（設定）、`/pong`（応答の確認） |
-| 申し込み（`subscribe`、6通） | `/cmd_vel`（走行）、`/joint_trajectory`（サーボ）、`/joint_command`（速さで動かすサーボ）、`/emergency_stop`（止める）、`/ping`（応答の確認）、`/server/info` |
+| Announcements (`advertise`, 13 messages) | `/hello`, `/joint_info`, `/mobile_robot_info`, `/sensor_info` (about itself), `/odom`, `/joint_states`, `/scan`, `/range`, `/sensor_values` (measured values), `/battery_state`, `/diagnostics` (battery and part status), `/config` (settings), `/pong` (response check) |
+| Subscriptions (`subscribe`, 6 messages) | `/cmd_vel` (driving), `/joint_trajectory` (servos), `/joint_command` (velocity-controlled servos), `/emergency_stop` (stopping), `/ping` (response check), `/server/info` |
 
-: つないだときに送るメッセージ {#tbl-g78}
+: Messages sent on connecting {#tbl-g78}
 
-**④ 名乗る（`/hello`）**
+**④ Introducing itself (`/hello`)**
 
 ```json
 {"op": "publish", "topic": "/hello",
@@ -221,17 +221,17 @@ sequenceDiagram
          "protocol": 8, "http_port": 80}}
 ```
 
-`http_port` の80は、「設定を変えるときは、私の80番のREST APIに送ってください」という意味です。
-ほかのプログラムの名乗り方は、次のとおりです（@tbl-n62）。
+`http_port` 80 means "to change my settings, send them to my REST API on port 80".
+Other programs introduce themselves as follows (@tbl-n62).
 
-| プログラム | `/hello` の中身 |
+| Program | What `/hello` contains |
 |---|---|
 | smabo-app | `{"client": "smabo-app", "version": "0.10.0", "protocol": 8, "http_port": 8081}` |
-| smabo-web | `{"client": "smabo-web", "version": "0.10.0", "protocol": 8}`（REST APIを持たないので `http_port` はない） |
+| smabo-web | `{"client": "smabo-web", "version": "0.10.0", "protocol": 8}` (it has no REST API, so no `http_port`) |
 
-: プログラムごとの/helloの中身 {#tbl-n62}
+: What /hello contains for each program {#tbl-n62}
 
-**④ 自分が動かせるものを知らせる**
+**④ Telling what it can move**
 
 ```json
 {"op": "publish", "topic": "/joint_info",
@@ -250,10 +250,10 @@ sequenceDiagram
  "msg": {"sensors": [{"name": "laser", "x": 0.0, "y": 0.0, "yaw": 0.0}]}}
 ```
 
-角度はrad、長さはm、速度はm/sとrad/sです（見やすいように角度を丸め、`covariance` を省いています）。
-続けて、設定（Wi-Fiを除く）を `/config` で送ります。
+Angles are in rad, lengths in m, and speeds in m/s and rad/s (angles are rounded for readability, and `covariance` is left out).
+Next, it sends its settings (without Wi-Fi) on `/config`.
 
-ここまでで、サーバーはマイコンをロボットの機器として扱い、つながっているものの一覧（`/server/clients`）に載せます。
+By now, the server treats the microcontroller as a robot device and puts it in the list of what is connected (`/server/clients`).
 
 ```json
 {"name": "smabo-mcu", "version": "0.3.0", "protocol": 8,
@@ -265,9 +265,9 @@ sequenceDiagram
            "/emergency_stop", "/joint_command"]}
 ```
 
-`publishes` は、予告したものではなく、実際に送ったトピックです。
+`publishes` are the topics actually sent, not those announced.
 
-**⑥ 指令と測った値**
+**⑥ Commands and measured values**
 
 ```json
 {"op": "publish", "topic": "/cmd_vel",
@@ -279,49 +279,49 @@ sequenceDiagram
          "position": [12.6, 13.1], "velocity": [3.3, 3.3]}}
 ```
 
-トピックごとの送り手と受け手、項目の意味は、[トピックとメッセージ](/architecture/design/topics/)にあります。
+The senders and receivers of each topic, and what the fields mean, are in [Topics and messages](/architecture/design/topics/).
 
-### 決まっていることと、自由なこと
+### What is fixed and what is free
 
-サーバーは、つなぐ相手を制限しません。ただし、**何でもよいわけではありません**。
+The server does not restrict who connects. But **not just anything goes**.
 
-名前は、送る側と受け取る側の約束です。何という名前かよりも、両方が同じ名前・同じ形を使うことが大事です。
-smaboが使っている名前は、すでに決まった約束なので、それに合わせます（@tbl-j80）。
+Names are a promise between sender and receiver. What matters is not which name is used but that both sides use the same name and the same shape.
+The names smabo uses are already agreed promises, so follow them (@tbl-j80).
 
-| 項目 | 決まり | 合わせないと |
+| Item | Rule | If not followed |
 |---|---|---|
-| つなぐ先 | `ws://<スマホ>:9090` | つながらない |
-| メッセージの形 | `op`・`topic`・`msg` のJSON | サーバーが捨てる |
-| smaboのトピック | 名前・型・単位を[トピックとメッセージ](/architecture/design/topics/)に合わせる | 相手が読めない。違う動きをすることもある |
-| プロトコル番号 | サーバーと同じ番号 | 警告が出る。動く保証がない |
-| 名前 | [名前の決まり](#名前の決まり)に合わせる | 設定が別の機器に届く、設定画面が使えない |
+| Where to connect | `ws://<phone>:9090` | It does not connect |
+| Shape of messages | JSON with `op`, `topic`, `msg` | The server drops it |
+| smabo's topics | Match the names, types and units in [Topics and messages](/architecture/design/topics/) | The other side cannot read it. It may also behave differently |
+| Protocol number | The same number as the server | A warning appears. There is no guarantee it works |
+| Names | Follow [the naming rules](#naming-rules) | Settings reach another device, or the settings screen cannot be used |
 
-: 決まっていることと、自由なこと {#tbl-j80}
+: What is fixed and what is free {#tbl-j80}
 
-自由に決めてよいのは、自分で作ったプログラムの名前と、自分のプログラムどうしで使う独自のトピックです。どちらも、smaboが使っている名前は避けます。
+What you may decide freely are the names of your own programs and topics of your own used between your programs. For both, avoid the names smabo uses.
 
-この決まりは、間違いを防ぐための約束です。サーバーは強制しないので、悪意のある操作は防げません。信頼できるWi-Fiの中で使います（[セキュリティー](/architecture/design/security/)）。
+These rules are promises to prevent mistakes. The server does not enforce them, so malicious operation cannot be prevented. Use it within a trusted Wi-Fi network ([Security](/architecture/design/security/)).
 
-### 名前の決まり
+### Naming rules
 
-`/hello` の名前は、**設定の宛先を選ぶ目印**です。登録は要りませんが、次の決まりを守ります。
+The name in `/hello` is **a marker for choosing where settings go**. No registration is needed, but keep the following rules.
 
-1. **smabo の名前は、ほかのプログラムでは使わない。** `smabo-app`・`smabo-web`・`smabo-mcu`・`smabo-ros-bridge` の4つ。
-2. **マイコンの代わりになる機器は、`smabo-mcu` と名乗る。** smabo-webの設定画面は、この名前の相手を探す。設定のREST APIも、マイコンと同じ形にする。設定画面を使わないなら、ほかの名前でよい。
-3. **設定の REST API を持つものどうしで、名前を重ねない。** 重なると、設定は最後につないだほうへ届く。smabo-webはREST APIを持たないので、いくつ開いてもよい。
-4. **名前は変えない。** 起動するたびに変わると、宛先として使えない。
-5. **小文字の英数字とハイフンで付ける**（例： `my-robot-arm`）。`/devices/<名前>/…` のURLに入るため。
+1. **Do not use smabo's names in other programs.** These are the four `smabo-app`, `smabo-web`, `smabo-mcu` and `smabo-ros-bridge`.
+2. **A device that stands in for the microcontroller calls itself `smabo-mcu`.** smabo-web's settings screen looks for a peer with this name. Make the settings REST API the same shape as the microcontroller's too. If you do not use the settings screen, another name is fine.
+3. **Do not share a name among things that have a settings REST API.** If they share one, settings go to the last one to connect. smabo-web has no REST API, so any number can be open.
+4. **Do not change the name.** If it changes at every startup, it cannot be used as a destination.
+5. **Use lowercase letters, digits and hyphens** (for example `my-robot-arm`), because it goes into the URL `/devices/<name>/…`.
 
-サーバーは、守られているかを確かめません。守らなくてもつながりますが、設定の宛先が決まらなくなります。
+The server does not check whether these are kept. It connects even if they are not, but the destination of settings becomes undecided.
 
-名前を使うのは、次の3か所だけです。トピックの送受信、走行やサーボ、ロボットの機器としての扱いは、名前では変わりません（@tbl-h28）。
+Names are used in only three places. Sending and receiving topics, driving and servos, and being treated as a robot device do not change with the name (@tbl-h28).
 
-| 使う所 | 内容 |
+| Where it is used | Description |
 |---|---|
-| 表示 | smabo-webの「接続」と、サーバーのログに出る。`/hello` を送らなければ、IPアドレスが出る |
-| 設定の中継先 | `/devices/<名前>/…` で、その名前のプログラムのREST APIに届く（[設定の中継](/architecture/design/config-relay/#設定の中継)） |
-| プロトコル番号の警告 | 番号の違うプログラムの名前を出す |
+| Display | Shown under "Connection" in smabo-web and in the server's log. Without `/hello`, the IP address is shown |
+| Config relay destination | `/devices/<name>/…` reaches the REST API of the program with that name ([Config relay](/architecture/design/config-relay/#config-relay)) |
+| Protocol number warning | Shows the name of the program whose number differs |
 
-: 名前の決まり {#tbl-h28}
+: Naming rules {#tbl-h28}
 
-サーバーは、つながっているものの一覧を `/server/clients` で配ります（項目は[/server/clients](/architecture/design/topics/#serverclients)）。
+The server delivers the list of what is connected on `/server/clients` (fields in [/server/clients](/architecture/design/topics/#serverclients)).

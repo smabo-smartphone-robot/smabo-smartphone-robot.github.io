@@ -1,182 +1,182 @@
 ---
-title: "トピックとメッセージ"
-description: "サーバーを通るデータの一覧と、1つずつの項目・単位・JSONの例です。"
+title: "Topics and messages"
+description: "The list of data passing through the server, with each one's fields, units and JSON examples."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- トピックは全部で46個。8つの用途に分けた。
-- 先に[一覧](#一覧)、そのあとに1つずつの説明（送る側と受け取る側・項目・例）がある。
-- 形はROS 2のrosbridgeと同じJSON。ROSの標準の型があるものは標準の型、ないものはsmabo専用の型（`smabo_interfaces`）を使う。
+- There are 46 topics in all, divided into 8 uses.
+- The [list](#list) comes first, followed by a description of each one (sender and receiver, fields, example).
+- The format is the same JSON as ROS 2's rosbridge. Where a standard ROS type exists it is used; otherwise smabo's own types (`smabo_interfaces`) are used.
 
 </div>
 
-## 表の見方
+## Reading the tables
 
-@tbl-c73に、表の見方をまとめます。
+@tbl-c73 explains how to read the tables.
 
-| 名前 | 意味 |
+| Name | Meaning |
 |---|---|
-| web | smabo-web（ブラウザー） |
-| app | smabo-appの顔・センサー・画像処理 |
+| web | smabo-web (browser) |
+| app | smabo-app's face, sensors and image processing |
 | mcu | smabo-mcu |
-| 外部 | smaboに足してつなぐプログラム。表はsmabo-rosが使うもの |
-| server | サーバー自身 |
+| external | Programs added to and connected with smabo. The tables show what smabo-ros uses |
+| server | The server itself |
 
-: 表の見方 {#tbl-c73}
+: Reading the tables {#tbl-c73}
 
-> 表は、smabo の各プログラムがどれを使うかの一覧で、制限ではありません。どのプログラムも、[サーバー専用のもの](/architecture/design/routing/#自分で作ったプログラム)を除くすべてのトピックと、独自のトピックを使えます。
-> 読むには、つないだあとに `subscribe` で申し込みます。申し込んだ相手にだけ届き、自分が送ったものは自分には戻りません。
+> The tables list which of smabo's programs use which topics; they are not restrictions. Every program can use all topics except [the server-only ones](/architecture/design/routing/#your-own-programs), and topics of its own.
+> To read a topic, sign up with `subscribe` after connecting. It reaches only those who signed up, and what you send does not come back to you.
 
-## 共通の決まり
+## Shared rules
 
-rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の中身だけを書いています。
+The JSON is compatible with rosbridge v2.0. The examples on this page show only the contents of `msg` below.
 
 ```json
 {"op": "publish", "topic": "/cmd_vel", "msg": {"linear": {"x": 0.2}, "angular": {"z": 0.3}}}
 ```
 
-@tbl-n84に、共通の決まりをまとめます。
+@tbl-n84 lists the shared rules.
 
-| 決まり | 内容 |
+| Rule | Contents |
 |---|---|
-| 型 | 項目の決まったメッセージは、ROSの標準の型かsmabo専用の型（`smabo_interfaces`。一次情報はsmabo-protocolの `messages.json`）で送る |
-| 省いた項目 | 型の既定値（0・false・空の文字列・空の一覧）と同じ。違うものは表に書いた |
-| 時刻と座標 | すべての `header` は `{"stamp": {"sec": <int>, "nanosec": <int>}, "frame_id": <string>}` 形式 |
-| 単位 | m・rad・秒。向きはxが前、yが左、zが上（REP-103） |
-| `uint8[]` | 音声や写真のデータ。base64の文字列で送る |
-| `std_msgs/String` | 中にJSONや文字を入れるのは、機器やファームウェアごとに項目が違う設定（`/config`・`/phone/config`・`/vision/config`・`/vision/config/set`）、往復の確認（`/ping`・`/pong`）だけ |
-| `id` | 依頼と結果を結び付ける文字列。結果は同じ `id` で返る |
+| Types | Messages with fixed fields are sent as standard ROS types or smabo's own types (`smabo_interfaces`; the source of truth is `messages.json` in smabo-protocol) |
+| Omitted fields | The same as the type's default (0, false, empty string, empty list). Exceptions are written in the tables |
+| Time and coordinates | Every `header` has the form `{"stamp": {"sec": <int>, "nanosec": <int>}, "frame_id": <string>}` |
+| Units | m, rad, seconds. Directions: x forward, y left, z up (REP-103) |
+| `uint8[]` | Audio and photo data. Sent as a base64 string |
+| `std_msgs/String` | JSON or text inside is used only for settings whose fields differ per device or firmware (`/config`, `/phone/config`, `/vision/config`, `/vision/config/set`) and for round-trip checks (`/ping`, `/pong`) |
+| `id` | A string tying a request to its result. The result comes back with the same `id` |
 
-: 共通の決まり {#tbl-n84}
+: Shared rules {#tbl-n84}
 
-## 一覧
+## List
 
-トピックの名前を押すと、くわしい説明に移ります。
+Pressing a topic name moves to its detailed description.
 
-@tbl-c22に、走行と関節をまとめます。
+@tbl-c22 lists driving and joints.
 
-| トピック | 内容 | 送る | 受け取る |
+| Topic | Contents | Sent by | Received by |
 |---|---|---|---|
-| [`/cmd_vel`](#cmd_vel) | 走行指令（速度と角速度） | web, app, 外部 | mcu, 外部 |
-| [`/odom`](#odom) | 車輪の速度から積分した自己位置 | mcu | web, server, 外部 |
-| [`/joint_trajectory`](#joint_trajectory) | サーボの軌道 | web, app, 外部 | mcu, 外部 |
-| [`/joint_states`](#joint_states) | 関節の角度と速さ（サーボと車輪） | mcu | web, app, server, 外部 |
-| [`/joint_command`](#joint_command) | 速さで動かす関節の指令 | web, 外部 | mcu, 外部 |
-| [`/emergency_stop`](#emergency_stop) | 止める・止めるのをやめる | web, server, 外部 | web, mcu, server, 外部 |
+| [`/cmd_vel`](#cmd_vel) | Driving command (velocity and angular velocity) | web, app, external | mcu, external |
+| [`/odom`](#odom) | Position integrated from wheel speeds | mcu | web, server, external |
+| [`/joint_trajectory`](#joint_trajectory) | Servo trajectory | web, app, external | mcu, external |
+| [`/joint_states`](#joint_states) | Joint angles and speeds (servos and wheels) | mcu | web, app, server, external |
+| [`/joint_command`](#joint_command) | Commands for joints moved by speed | web, external | mcu, external |
+| [`/emergency_stop`](#emergency_stop) | Stop, or stop stopping | web, server, external | web, mcu, server, external |
 
-: 走行と関節 {#tbl-c22}
+: Driving and joints {#tbl-c22}
 
-@tbl-f69に、ロボットの情報をまとめます。
+@tbl-f69 lists robot information.
 
-| トピック | 内容 | 送る | 受け取る |
+| Topic | Contents | Sent by | Received by |
 |---|---|---|---|
-| [`/mobile_robot_info`](#mobile_robot_info) | 走行の情報（今走れるか・動いた量を測れるか・速さの上限・車輪の間隔と半径・車体の大きさ） | mcu, server | web, server, 外部 |
-| [`/joint_info`](#joint_info) | 関節の一覧と、わかるときはアームの形 | mcu, server | web, app, server, 外部 |
-| [`/sensor_info`](#sensor_info) | 距離を測るセンサーの取り付け位置 | mcu, server | server, 外部 |
-| [`/cameras`](#cameras) | カメラの一覧と取り付け位置 | app, server | web, server, 外部 |
+| [`/mobile_robot_info`](#mobile_robot_info) | Driving information (whether it can drive now, whether it can measure how far it moved, speed limits, wheel spacing and radius, body size) | mcu, server | web, server, external |
+| [`/joint_info`](#joint_info) | List of joints and, when known, the arm's shape | mcu, server | web, app, server, external |
+| [`/sensor_info`](#sensor_info) | Mounting positions of distance-measuring sensors | mcu, server | server, external |
+| [`/cameras`](#cameras) | List of cameras and their mounting positions | app, server | web, server, external |
 
-: ロボットの情報 {#tbl-f69}
+: Robot information {#tbl-f69}
 
-@tbl-c62に、センサーをまとめます。
+@tbl-c62 lists sensors.
 
-| トピック | 内容 | 送る | 受け取る |
+| Topic | Contents | Sent by | Received by |
 |---|---|---|---|
-| [`/scan`](#scan) | LiDARの距離 | mcu | web, server, 外部 |
-| [`/range`](#range) | 距離センサー1つの値 | mcu | web, server, 外部 |
-| [`/imu/data`](#imudata) | スマホのIMU | app | web, server, 外部 |
-| [`/gps/fix`](#gpsfix) | スマホのGPS | app | web, server, 外部 |
-| [`/sensor_values`](#sensor_values) | どの種類のセンサーの値でも（名前・値・単位） | mcu | web, server, 外部 |
-| [`/battery_state`](#battery_state) | 電池の状態 | app, mcu | web, server, 外部 |
-| [`/diagnostics`](#diagnostics) | 部品の状態と問題 | mcu | web, server, 外部 |
+| [`/scan`](#scan) | LiDAR distances | mcu | web, server, external |
+| [`/range`](#range) | The value of one range sensor | mcu | web, server, external |
+| [`/imu/data`](#imudata) | The phone's IMU | app | web, server, external |
+| [`/gps/fix`](#gpsfix) | The phone's GPS | app | web, server, external |
+| [`/sensor_values`](#sensor_values) | Values from any kind of sensor (name, value, unit) | mcu | web, server, external |
+| [`/battery_state`](#battery_state) | Battery state | app, mcu | web, server, external |
+| [`/diagnostics`](#diagnostics) | Part status and problems | mcu | web, server, external |
 
-: センサー {#tbl-c62}
+: Sensors {#tbl-c62}
 
-@tbl-f21に、顔と声をまとめます。
+@tbl-f21 lists face and voice.
 
-| トピック | 内容 | 送る | 受け取る |
+| Topic | Contents | Sent by | Received by |
 |---|---|---|---|
-| [`/robot_face/expression`](#robot_faceexpression) | 表情の切り替え | web, 外部 | app, 外部 |
-| [`/robot_face/expression/result`](#robot_faceexpressionresult) | /robot_face/expressionの結果 | app | web, server, 外部 |
-| [`/robot_face/look_at`](#robot_facelook_at) | 目で追う先 | web, 外部 | app, 外部 |
-| [`/speech/say`](#speechsay) | 読み上げ | web, 外部 | app, 外部 |
-| [`/speech/say/result`](#speechsayresult) | /speech/sayの結果 | app | web, server, 外部 |
-| [`/speech/audio`](#speechaudio) | 録音した音声（WAV） | app | server, 外部 |
-| [`/speech_to_text`](#speech_to_text) | 音声認識の結果 | app, server, 外部 | web, server, 外部 |
+| [`/robot_face/expression`](#robot_faceexpression) | Switching the expression | web, external | app, external |
+| [`/robot_face/expression/result`](#robot_faceexpressionresult) | Result of /robot_face/expression | app | web, server, external |
+| [`/robot_face/look_at`](#robot_facelook_at) | Where the eyes follow | web, external | app, external |
+| [`/speech/say`](#speechsay) | Reading aloud | web, external | app, external |
+| [`/speech/say/result`](#speechsayresult) | Result of /speech/say | app | web, server, external |
+| [`/speech/audio`](#speechaudio) | Recorded audio (WAV) | app | server, external |
+| [`/speech_to_text`](#speech_to_text) | Speech recognition result | app, server, external | web, server, external |
 
-: 顔と声 {#tbl-f21}
+: Face and voice {#tbl-f21}
 
-@tbl-k47に、カメラと画像処理をまとめます。
+@tbl-k47 lists camera and image processing.
 
-| トピック | 内容 | 送る | 受け取る |
+| Topic | Contents | Sent by | Received by |
 |---|---|---|---|
-| [`/vision/config`](#visionconfig) | 画像処理の設定（JSON） | app | web, server, 外部 |
-| [`/vision/config/set`](#visionconfigset) | 画像処理の設定を変える依頼 | web | app |
-| [`/vision/detections`](#visiondetections) | 画像処理の検出結果 | app | web, server, 外部 |
-| [`/vision/markers`](#visionmarkers) | カメラに写っているARマーカー番号・QRの内容 | app | web, 外部 |
-| [`/camera/snapshot`](#camerasnapshot) | カメラの写真を1枚求める | server | app |
-| [`/camera/snapshot/result`](#camerasnapshotresult) | /camera/snapshotの結果 | app | server |
-| [`/webrtc/preview`](#webrtcpreview) | プレビュー映像の開始・停止（web → カメラの送り手） | web | app, server |
-| [`/webrtc/preview/offer`](#webrtcpreviewoffer) | WebRTCのシグナリング（カメラの送り手 = app → web） | app | web |
-| [`/webrtc/preview/answer`](#webrtcpreviewanswer) | WebRTCのシグナリング（web → カメラの送り手） | web | app |
-| [`/webrtc/preview/ice_candidate`](#webrtcpreviewice_candidate) | WebRTCのシグナリング（web → カメラの送り手） | web | app |
-| [`/webrtc/offer`](#webrtcoffer) | WebRTCのシグナリング（app → 外部のプログラム） | app | 外部 |
-| [`/webrtc/answer`](#webrtcanswer) | WebRTCのシグナリング（外部のプログラム → app） | 外部 | app |
-| [`/webrtc/ice_candidate`](#webrtcice_candidate) | WebRTCのシグナリング（app → 外部のプログラム） | app | 外部 |
+| [`/vision/config`](#visionconfig) | Image processing settings (JSON) | app | web, server, external |
+| [`/vision/config/set`](#visionconfigset) | Request to change image processing settings | web | app |
+| [`/vision/detections`](#visiondetections) | Image processing detections | app | web, server, external |
+| [`/vision/markers`](#visionmarkers) | AR marker numbers and QR contents seen by the camera | app | web, external |
+| [`/camera/snapshot`](#camerasnapshot) | Ask for one photo from the camera | server | app |
+| [`/camera/snapshot/result`](#camerasnapshotresult) | Result of /camera/snapshot | app | server |
+| [`/webrtc/preview`](#webrtcpreview) | Start or stop the preview video (web → camera sender) | web | app, server |
+| [`/webrtc/preview/offer`](#webrtcpreviewoffer) | WebRTC signaling (camera sender = app → web) | app | web |
+| [`/webrtc/preview/answer`](#webrtcpreviewanswer) | WebRTC signaling (web → camera sender) | web | app |
+| [`/webrtc/preview/ice_candidate`](#webrtcpreviewice_candidate) | WebRTC signaling (web → camera sender) | web | app |
+| [`/webrtc/offer`](#webrtcoffer) | WebRTC signaling (app → external program) | app | external |
+| [`/webrtc/answer`](#webrtcanswer) | WebRTC signaling (external program → app) | external | app |
+| [`/webrtc/ice_candidate`](#webrtcice_candidate) | WebRTC signaling (app → external program) | app | external |
 
-: カメラと画像処理 {#tbl-k47}
+: Camera and image processing {#tbl-k47}
 
-@tbl-e14に、LLMとツールをまとめます。
+@tbl-e14 lists LLM and tools.
 
-| トピック | 内容 | 送る | 受け取る |
+| Topic | Contents | Sent by | Received by |
 |---|---|---|---|
-| [`/llm/prompt`](#llmprompt) | LLMの会話ホストに、声を通さずに文字で話しかける | 外部 | server |
-| [`/llm/response`](#llmresponse) | 会話ホストの答え | server | web, 外部 |
-| [`/tools/list`](#toolslist) | 外部のプログラムがLLM用のツールを登録する | 外部 | server |
-| [`/tools/status`](#toolsstatus) | /tools/listの結果 | server | 外部 |
-| [`/tools/call`](#toolscall) | 登録したツールの呼び出し | server | 外部 |
-| [`/tools/result`](#toolsresult) | /tools/callの結果 | 外部 | server |
-| [`/tools/cancel`](#toolscancel) | 実行中のツールをやめてほしい | server | 外部 |
+| [`/llm/prompt`](#llmprompt) | Talk to the LLM conversation host in text, without voice | external | server |
+| [`/llm/response`](#llmresponse) | The conversation host's answer | server | web, external |
+| [`/tools/list`](#toolslist) | An external program registers tools for the LLM | external | server |
+| [`/tools/status`](#toolsstatus) | Result of /tools/list | server | external |
+| [`/tools/call`](#toolscall) | Calling a registered tool | server | external |
+| [`/tools/result`](#toolsresult) | Result of /tools/call | external | server |
+| [`/tools/cancel`](#toolscancel) | Asks for a running tool to stop | server | external |
 
-: LLMとツール {#tbl-e14}
+: LLM and tools {#tbl-e14}
 
-@tbl-k92に、設定をまとめます。
+@tbl-k92 lists settings.
 
-| トピック | 内容 | 送る | 受け取る |
+| Topic | Contents | Sent by | Received by |
 |---|---|---|---|
-| [`/config`](#config) | マイコンの今の設定（Wi-Fiを除くJSON） | mcu | web, 外部 |
-| [`/phone/config`](#phoneconfig) | スマホの設定の全体（JSON） | app | web, 外部 |
+| [`/config`](#config) | The microcontroller's current settings (JSON without Wi-Fi) | mcu | web, external |
+| [`/phone/config`](#phoneconfig) | The phone's whole settings (JSON) | app | web, external |
 
-: 設定 {#tbl-k92}
+: Settings {#tbl-k92}
 
-@tbl-h65に、接続をまとめます。
+@tbl-h65 lists connection.
 
-| トピック | 内容 | 送る | 受け取る |
+| Topic | Contents | Sent by | Received by |
 |---|---|---|---|
-| [`/hello`](#hello) | 自己紹介（名前・版・プロトコル番号・RESTの番号） | web, app, mcu, 外部 | server |
-| [`/server/info`](#serverinfo) | サーバー（smabo-app）のプロトコル番号と版 | server | web, app, mcu, 外部 |
-| [`/server/clients`](#serverclients) | つながっているものの一覧 | server | web, app |
-| [`/ping`](#ping) | WebSocketの往復確認（web → マイコン） | web | mcu |
-| [`/pong`](#pong) | /pingの応答（マイコン → web） | mcu | web |
+| [`/hello`](#hello) | Self-introduction (name, version, protocol number, REST port) | web, app, mcu, external | server |
+| [`/server/info`](#serverinfo) | The server's (smabo-app's) protocol number and version | server | web, app, mcu, external |
+| [`/server/clients`](#serverclients) | List of what is connected | server | web, app |
+| [`/ping`](#ping) | WebSocket round-trip check (web → microcontroller) | web | mcu |
+| [`/pong`](#pong) | Reply to /ping (microcontroller → web) | mcu | web |
 
-: 接続 {#tbl-h65}
+: Connection {#tbl-h65}
 
-## 走行と関節
+## Driving and joints
 
-走らせる・腕や首を動かす指令と、その結果の値です。
+Commands to drive and to move the arms and neck, and the resulting values.
 
 ### /cmd_vel
 
-**送る**: web・app・外部 ／ **受け取る**: mcu・外部<br/>**型**: `geometry_msgs/msg/Twist`
+**Sent by**: web, app, external / **Received by**: mcu, external<br/>**Type**: `geometry_msgs/msg/Twist`
 
-走行指令（速度と角速度）（@tbl-j19）。
+Driving command (velocity and angular velocity) (@tbl-j19).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `linear.x` | `float64` m/s | 前進速度 |
-| `angular.z` | `float64` rad/s | 旋回速度（反時計回りが正） |
+| `linear.x` | `float64` m/s | Forward speed |
+| `angular.z` | `float64` rad/s | Turning speed (counterclockwise positive) |
 
 : /cmd_vel {#tbl-j19}
 
@@ -187,21 +187,21 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 }
 ```
 
-> 動かし続けるには、送り続けます。とぎれると、走らせる機器が止まります（マイコンでは[`dc.cmd_timeout` 秒](/architecture/design/mcu-protocol/#cmd_vel走行制御)）。
+> To keep moving, keep sending. If it stops, the driving device stops (on the microcontroller, after [`dc.cmd_timeout` seconds](/architecture/design/mcu-protocol/#cmd_vel-driving-control)).
 
 ### /odom
 
-**送る**: mcu ／ **受け取る**: web・server・外部<br/>**型**: `nav_msgs/msg/Odometry`
+**Sent by**: mcu / **Received by**: web, server, external<br/>**Type**: `nav_msgs/msg/Odometry`
 
-車輪の速度から積分した自己位置。動いた量を測れる機器（smabo-mcu）が自分で積分して送り、サーバーはそれを配る（@tbl-f71）。
+Position integrated from wheel speeds. The device that can measure how far it moved (smabo-mcu) integrates and sends it itself, and the server delivers it (@tbl-f71).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `header` | `std_msgs/Header` | 時刻と、座標の名前（`frame_id` は `odom`） |
-| `child_frame_id` | `string` | 本体の座標の名前 |
-| `pose.pose` | `geometry_msgs/Pose` m | 位置と向き（向きは四元数） |
-| `twist.twist` | `geometry_msgs/Twist` m/s・rad/s | 今の速度と角速度 |
-| `pose.covariance`・`twist.covariance` | `float64[36]` | どのくらい確かか（分散） |
+| `header` | `std_msgs/Header` | Time and the coordinate frame name (`frame_id` is `odom`) |
+| `child_frame_id` | `string` | Name of the body's coordinate frame |
+| `pose.pose` | `geometry_msgs/Pose` m | Position and orientation (orientation as a quaternion) |
+| `twist.twist` | `geometry_msgs/Twist` m/s, rad/s | Current velocity and angular velocity |
+| `pose.covariance`, `twist.covariance` | `float64[36]` | How certain it is (variance) |
 
 : /odom {#tbl-f71}
 
@@ -211,37 +211,37 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
   "child_frame_id": "base_link",
   "pose":  {"pose":  {"position": {"x": 0.0, "y": 0.0, "z": 0.0},
                       "orientation": {"x": 0.0, "y": 0.0, "z": 0.0, "w": 1.0}},
-            "covariance": ["…6×6 行優先 36 要素…"]},
+            "covariance": ["…6×6 row-major, 36 elements…"]},
   "twist": {"twist": {"linear":  {"x": 0.0, "y": 0.0, "z": 0.0},
                       "angular": {"x": 0.0, "y": 0.0, "z": 0.0}},
-            "covariance": ["…6×6 行優先 36 要素…"]}
+            "covariance": ["…6×6 row-major, 36 elements…"]}
 }
 ```
 
-> `covariance`（各 36 要素）と frame 名は、smabo-mcu では設定の `encoder.*` から付けます（`odom.py`）。smabo-ros の中では、`odom_node` がこの `/odom` の時刻を ROS の時刻に付け直し、`/odom` と tf を出します。
-> スマホの設定で「オドメトリー (/odom)」を外部に送らないときは、smabo-ros を `odom_source:=ros` で起動すると、`odom_node` が `/joint_states` の車輪の角度と `/mobile_robot_info`（車輪の関節の名前・半径・間隔など）から同じ計算をします（smabo-mcu と smabo-ros の計算が同じ結果になることは、smabo-protocol の `odometry_cases.json` で確かめています）。
+> On smabo-mcu, `covariance` (36 elements each) and the frame names come from the `encoder.*` settings (`odom.py`). Inside smabo-ros, `odom_node` restamps this `/odom` with ROS time and publishes `/odom` and tf.
+> When the phone settings do not send "Odometry (/odom)" outside, starting smabo-ros with `odom_source:=ros` makes `odom_node` do the same calculation from the wheel angles in `/joint_states` and from `/mobile_robot_info` (wheel joint names, radius, spacing and so on). That smabo-mcu and smabo-ros calculate the same result is checked with `odometry_cases.json` in smabo-protocol.
 
 ### /joint_trajectory
 
-**送る**: web・app・外部 ／ **受け取る**: mcu・外部<br/>**型**: `trajectory_msgs/msg/JointTrajectory`
+**Sent by**: web, app, external / **Received by**: mcu, external<br/>**Type**: `trajectory_msgs/msg/JointTrajectory`
 
-サーボの軌道（@tbl-e47）。
+Servo trajectory (@tbl-e47).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `joint_names` | `string[]` | 動かす関節の名前。名前は `/joint_info` で知らせたもの |
+| `joint_names` | `string[]` | Names of the joints to move, as announced in `/joint_info` |
 
-: /joint_trajectoryの項目 {#tbl-e47}
+: Fields of /joint_trajectory {#tbl-e47}
 
-`points[]` の中身は@tbl-k44のとおりです。
+The contents of `points[]` are as in @tbl-k44.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `positions` | `float64[]` rad | 目標の角度。`joint_names` と同じ順 |
-| `velocities` | `float64[]` rad/s | 空でよい |
-| `time_from_start` | `Duration` s | 軌道の始まりからの時間（[マイコンでの扱い](/architecture/design/limits/)） |
+| `positions` | `float64[]` rad | Goal angles, in the same order as `joint_names` |
+| `velocities` | `float64[]` rad/s | May be empty |
+| `time_from_start` | `Duration` s | Time from the start of the trajectory ([how the microcontroller handles it](/architecture/design/limits/)) |
 
-: points[]の項目 {#tbl-k44}
+: Fields of points[] {#tbl-k44}
 
 ```json
 {
@@ -256,21 +256,21 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 }
 ```
 
-> マイコンでの動かし方（知らない関節・速度の制限・複数の点）は[サーボ制御](/architecture/design/mcu-protocol/#joint_trajectoryサーボ制御)にあります。
+> How the microcontroller moves them (unknown joints, speed limits, multiple points) is in [Servo control](/architecture/design/mcu-protocol/#joint_trajectory-servo-control).
 
 ### /joint_states
 
-**送る**: mcu ／ **受け取る**: web・app・server・外部<br/>**型**: `sensor_msgs/msg/JointState`
+**Sent by**: mcu / **Received by**: web, app, server, external<br/>**Type**: `sensor_msgs/msg/JointState`
 
-サーボと車輪の角度（@tbl-k62）。車輪は、エンコーダーがあるときに `/odom` と同じ周期で送る。名前は `/mobile_robot_info` の `wheel_joints`（`left_wheel_joint` など）で、ROS 2のjoint_state_broadcasterと同じ形にする。
+Servo and wheel angles (@tbl-k62). Wheels are sent at the same rate as `/odom` when there are encoders. Their names are `wheel_joints` in `/mobile_robot_info` (`left_wheel_joint` and so on), in the same shape as ROS 2's joint_state_broadcaster.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `header` | `std_msgs/Header` | 時刻と、座標の名前 |
-| `name` | `string[]` | 関節の名前 |
-| `position` | `float64[]` rad | 角度。`name` と同じ順。サーボを実際に測った角度か、指令した角度かは `/joint_info` の `reads_position` でわかる。車輪は起動してから回った角度 |
-| `velocity` | `float64[]` rad/s | 車輪の速さ。サーボは0を送る |
-| `effort` | `float64[]` | マイコンは0を送るか、省く |
+| `header` | `std_msgs/Header` | Time and the coordinate frame name |
+| `name` | `string[]` | Joint names |
+| `position` | `float64[]` rad | Angles, in the same order as `name`. Whether a servo's angle is actually measured or commanded is told by `reads_position` in `/joint_info`. For wheels, the angle turned since startup |
+| `velocity` | `float64[]` rad/s | Wheel speeds. Servos send 0 |
+| `effort` | `float64[]` | The microcontroller sends 0 or omits it |
 
 : /joint_states {#tbl-k62}
 
@@ -285,7 +285,7 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 }
 ```
 
-車輪の例です。
+An example for wheels.
 
 ```json
 {
@@ -298,14 +298,14 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 
 ### /joint_command
 
-**送る**: web・外部 ／ **受け取る**: mcu・外部<br/>**型**: `sensor_msgs/msg/JointState`
+**Sent by**: web, external / **Received by**: mcu, external<br/>**Type**: `sensor_msgs/msg/JointState`
 
-速さで動かす関節（`/joint_info` の `command` が `velocity`。360°サーボなど）の指令（@tbl-q31）。0.5秒届かないと止まる。`/cmd_vel` と同じく、動かし続けるには送り続ける。
+Commands for joints moved by speed (`command` is `velocity` in `/joint_info`; 360° servos and so on) (@tbl-q31). It stops if nothing arrives for 0.5 seconds. As with `/cmd_vel`, keep sending to keep it moving.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `name` | `string[]` | 関節の名前 |
-| `velocity` | `float64[]` rad/s | 速さ。直動の関節はm/s。`name` と同じ順 |
+| `name` | `string[]` | Joint names |
+| `velocity` | `float64[]` rad/s | Speeds. m/s for prismatic joints. In the same order as `name` |
 
 : /joint_command {#tbl-q31}
 
@@ -313,17 +313,17 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 {"name": ["turntable"], "velocity": [1.5]}
 ```
 
-> サーバーのLLMは、ツール `spin_joint` で、決めた秒数だけ回して止めます（[LLMとMCP](/architecture/design/llm/)）。
+> The server's LLM turns it for a set number of seconds and stops with the tool `spin_joint` ([LLM and MCP](/architecture/design/llm/)).
 
 ### /emergency_stop
 
-**送る**: web・server・外部 ／ **受け取る**: web・mcu・server・外部<br/>**型**: `std_msgs/msg/Bool`
+**Sent by**: web, server, external / **Received by**: web, mcu, server, external<br/>**Type**: `std_msgs/msg/Bool`
 
-ロボットを止める（@tbl-q32）。`true` で止め、`false` が来るまで止めたままにする。だれでも送れる。サーバーは止めている間、`/cmd_vel`・`/joint_trajectory`・`/joint_command` を配らず、LLMの動くツールを断る。サーバーは今の値を配り直し、あとからつないだ相手にも渡す。
+Stops the robot (@tbl-q32). `true` stops it, and it stays stopped until `false` arrives. Anyone can send it. While stopped, the server does not deliver `/cmd_vel`, `/joint_trajectory` or `/joint_command`, and refuses the LLM's moving tools. The server re-delivers the current value, including to those who connect later.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `data` | `bool` | `true` で止める。`false` で止めるのをやめる |
+| `data` | `bool` | `true` stops. `false` stops stopping |
 
 : /emergency_stop {#tbl-q32}
 
@@ -331,50 +331,50 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
 {"data": true}
 ```
 
-> ソフトウェアの停止で、安全機能ではありません。Wi-Fiが切れると届かないので、ハードウェアの非常停止と組み合わせます（[制約](/architecture/design/limits/)）。
+> It is a stop in software, not a safety function. It does not arrive when Wi-Fi drops, so combine it with a hardware emergency stop ([Limits](/architecture/design/limits/)).
 
-## ロボットの情報
+## Robot information
 
-何が動かせて、どこにセンサーがあるかを知らせます。
+Tells what can be moved and where the sensors are.
 
 ### /mobile_robot_info
 
-**送る**: mcu・server ／ **受け取る**: web・server・外部<br/>**型**: `smabo_interfaces/msg/MobileRobotInfo`
+**Sent by**: mcu, server / **Received by**: web, server, external<br/>**Type**: `smabo_interfaces/msg/MobileRobotInfo`
 
-走行の情報（今走れるか・動いた量を測れるか・速さの上限・車輪の間隔と半径と関節・車体の大きさ）。走らせる機器が、つないだときと変わったときに送る。サーバーは、つながっている機器の分をまとめて配る。走らせる側（LLMのツール・オドメトリーの計算・smabo-web・smabo-ros）は、これを読む。front・back・left・rightは障害物の手前で止まるために使う（なければsmaboの大きさ）（@tbl-h19）。
+Driving information (whether it can drive now, whether it can measure how far it moved, speed limits, wheel spacing, radius and joints, body size). The driving device sends it on connecting and when it changes. The server gathers and delivers those of the connected devices. Whatever drives (LLM tools, odometry calculation, smabo-web, smabo-ros) reads it. front, back, left and right are used to stop before obstacles (smabo's size if absent) (@tbl-h19).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `enabled` | `bool` | 今 `/cmd_vel` で走れるか |
-| `measured` | `bool` | 実際に動いた量を測れるか（自分の `/odom` を送る） |
-| `max_linear` | `float64` m/s | 前進速度の上限 |
-| `max_angular` | `float64` rad/s | 旋回速度の上限 |
-| `max_lateral` | `float64` m/s | 横に動く速さの上限（`/cmd_vel` の `linear.y`）。0なら横に動けず、`linear.y` を無視する |
-| `min_turning_radius` | `float64` m | 曲がれるいちばん小さい円の半径。0ならその場で回れる（車の形の台車は回れない） |
-| `wheel_separation` | `float64` m | 左右の車輪の間隔 |
-| `wheel_radius` | `float64` m | 車輪の半径 |
-| `wheel_joints` | `string[]` | `/joint_states` で送る車輪の関節の名前。走らせ方の順で、2輪は左・右。空なら送らない |
-| `odom_frame` | `string` | `/odom` の座標の名前（smabo-rosが車輪の `/joint_states` から作るときも使う） |
-| `base_frame` | `string` | 本体の座標の名前 |
-| `covariance` | `OdomCovariance` | オドメトリーのばらつき（分散）。0は「わからない」で、0.001を使う |
-| `front` | `float64` m | `base_link` からロボットの前の端まで。前後左右は、4つともあるか、4つともないか |
-| `back` | `float64` m | 後ろの端まで |
-| `left` | `float64` m | 左の端まで |
-| `right` | `float64` m | 右の端まで |
+| `enabled` | `bool` | Whether it can drive with `/cmd_vel` now |
+| `measured` | `bool` | Whether it can measure how far it actually moved (sends its own `/odom`) |
+| `max_linear` | `float64` m/s | Forward speed limit |
+| `max_angular` | `float64` rad/s | Turning speed limit |
+| `max_lateral` | `float64` m/s | Sideways speed limit (`linear.y` of `/cmd_vel`). 0 means it cannot move sideways and ignores `linear.y` |
+| `min_turning_radius` | `float64` m | Radius of the smallest circle it can turn. 0 means it can turn in place (car-shaped bases cannot) |
+| `wheel_separation` | `float64` m | Spacing between the left and right wheels |
+| `wheel_radius` | `float64` m | Wheel radius |
+| `wheel_joints` | `string[]` | Names of the wheel joints sent in `/joint_states`, in driving order; left, right for two wheels. Not sent if empty |
+| `odom_frame` | `string` | Name of `/odom`'s coordinate frame (also used when smabo-ros builds it from the wheels' `/joint_states`) |
+| `base_frame` | `string` | Name of the body's coordinate frame |
+| `covariance` | `OdomCovariance` | Spread (variance) of the odometry. 0 means "unknown", and 0.001 is used |
+| `front` | `float64` m | From `base_link` to the robot's front edge. Front, back, left and right are either all present or all absent |
+| `back` | `float64` m | To the back edge |
+| `left` | `float64` m | To the left edge |
+| `right` | `float64` m | To the right edge |
 
-: /mobile_robot_infoの項目 {#tbl-h19}
+: Fields of /mobile_robot_info {#tbl-h19}
 
-`covariance` の中身は@tbl-h97のとおりです。
+The contents of `covariance` are as in @tbl-h97.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `pose_xx` | `float64` m² | 前後の位置 |
-| `pose_yy` | `float64` m² | 左右の位置 |
-| `pose_aa` | `float64` rad² | 向き |
-| `twist_vv` | `float64` (m/s)² | 速度 |
-| `twist_ww` | `float64` (rad/s)² | 角速度 |
+| `pose_xx` | `float64` m² | Forward-back position |
+| `pose_yy` | `float64` m² | Left-right position |
+| `pose_aa` | `float64` rad² | Heading |
+| `twist_vv` | `float64` (m/s)² | Velocity |
+| `twist_ww` | `float64` (rad/s)² | Angular velocity |
 
-: covarianceの項目 {#tbl-h97}
+: Fields of covariance {#tbl-h97}
 
 ```json
 {"enabled": true, "measured": true, "max_linear": 0.3, "max_angular": 1.5,
@@ -382,166 +382,166 @@ rosbridge v2.0互換のJSONです。このページの例は、次の `msg` の�
  "odom_frame": "odom", "base_frame": "base_footprint"}
 ```
 
-> 速さの上限・車輪の寸法・本体の大きさの 0（または省略）は「わからない」の意味です。
-> 使い方は[関節と移動ロボットの共通の情報](/architecture/design/robot-info/#しくみ)にあります。
+> 0 (or omitted) for speed limits, wheel dimensions and body size means "unknown".
+> How it is used is in [Shared information for joints and mobile robots](/architecture/design/robot-info/#how-it-works).
 
 ### /joint_info
 
-**送る**: mcu・server ／ **受け取る**: web・app・server・外部<br/>**型**: `smabo_interfaces/msg/JointInfo`
+**Sent by**: mcu, server / **Received by**: web, app, server, external<br/>**Type**: `smabo_interfaces/msg/JointInfo`
 
-関節の一覧と、わかるときはアームの形。関節を動かす機器が、つないだときと変わったときに送る。サーバーは、つながっている機器の分を1つにまとめて配る。関節を動かす側（LLMのツール・smabo-web・smabo-rosなど）は、これを読む。armsがあると、サーバーが手先の位置を計算し、LLMが手先を動かせる（@tbl-m24）。
+List of joints and, when known, the arm's shape. The device that moves joints sends it on connecting and when it changes. The server merges those of the connected devices into one and delivers it. Whatever moves joints (LLM tools, smabo-web, smabo-ros and so on) reads it. With arms, the server calculates the end effector position, and the LLM can move the end effector (@tbl-m24).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `enabled` | `bool` | 今 `/joint_trajectory` で動かせるか。省くと `true` |
-| `joints` | `Joint[]` | 関節の一覧 |
-| `arms` | `Arm[]` | アームの形。わかるときだけ |
+| `enabled` | `bool` | Whether it can be moved with `/joint_trajectory` now. `true` if omitted |
+| `joints` | `Joint[]` | List of joints |
+| `arms` | `Arm[]` | The arm's shape. Only when known |
 
-: /joint_infoの項目 {#tbl-m24}
+: Fields of /joint_info {#tbl-m24}
 
-`joints[]` の中身は@tbl-k88のとおりです。
+The contents of `joints[]` are as in @tbl-k88.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `name` | `string` | 関節の名前 |
-| `type` | `string` | `revolute`（回転）・`prismatic`（直動）・`continuous`（回り続ける。範囲なし）。空なら `revolute` |
-| `command` | `string` | `position`（`/joint_trajectory` で位置を指令）か `velocity`（`/joint_command` で速さを指令）。空なら `position` |
-| `min` | `float64` rad | 動く範囲の下限 |
-| `max` | `float64` rad | 動く範囲の上限 |
-| `has_home` | `bool` | `home` が入っているか |
-| `home` | `float64` rad | 休むときの位置 |
-| `has_last` | `bool` | `last` が入っているか |
-| `last` | `float64` rad | 最後にいた位置 |
-| `max_speed` | `float64` rad/s | 速さの上限。0は「わからない」 |
-| `enabled` | `bool` | 力が入っているか。`false` なら動かない。省くと `true` |
-| `reads_position` | `bool` | `/joint_states` が実際の位置か。`false` なら指令した位置 |
+| `name` | `string` | Joint name |
+| `type` | `string` | `revolute` (rotating), `prismatic` (linear), `continuous` (keeps turning; no range). `revolute` if empty |
+| `command` | `string` | `position` (position commanded with `/joint_trajectory`) or `velocity` (speed commanded with `/joint_command`). `position` if empty |
+| `min` | `float64` rad | Lower limit of the range of motion |
+| `max` | `float64` rad | Upper limit of the range of motion |
+| `has_home` | `bool` | Whether `home` is set |
+| `home` | `float64` rad | Resting position |
+| `has_last` | `bool` | Whether `last` is set |
+| `last` | `float64` rad | The last position it was at |
+| `max_speed` | `float64` rad/s | Speed limit. 0 means "unknown" |
+| `enabled` | `bool` | Whether it is powered. If `false`, it does not move. `true` if omitted |
+| `reads_position` | `bool` | Whether `/joint_states` is the actual position. If `false`, the commanded position |
 
-: joints[]の項目 {#tbl-k88}
+: Fields of joints[] {#tbl-k88}
 
-`arms[]` の中身は@tbl-g87のとおりです。
+The contents of `arms[]` are as in @tbl-g87.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `name` | `string` | アームの名前 |
-| `steps` | `ArmStep[]` | `base_link` から手先までの並び（URDFのjointと同じ意味） |
-| `gripper_joint` | `string` | グリッパーの関節の名前。空ならグリッパーなし |
-| `gripper_open` | `float64` rad | グリッパーを開いた位置 |
-| `gripper_closed` | `float64` rad | グリッパーを閉じた位置 |
-| `keep_out` | `Box[]` | アームを入れてはいけない箱の一覧 |
+| `name` | `string` | Arm name |
+| `steps` | `ArmStep[]` | The chain from `base_link` to the end effector (same meaning as URDF joints) |
+| `gripper_joint` | `string` | Name of the gripper joint. No gripper if empty |
+| `gripper_open` | `float64` rad | Gripper open position |
+| `gripper_closed` | `float64` rad | Gripper closed position |
+| `keep_out` | `Box[]` | List of boxes the arm must not enter |
 
-: arms[]の項目 {#tbl-g87}
+: Fields of arms[] {#tbl-g87}
 
-`arms[].steps[]` の中身は@tbl-h8のとおりです。
+The contents of `arms[].steps[]` are as in @tbl-h8.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `xyz` | `float64[3]` m | 前の段からの位置 |
-| `rpy` | `float64[3]` rad | 前の段からの向き |
-| `joint` | `string` | ここで動く関節の名前。空なら固定 |
-| `axis` | `float64[3]` | 関節が回る軸。すべて0ならz |
+| `xyz` | `float64[3]` m | Position from the previous step |
+| `rpy` | `float64[3]` rad | Orientation from the previous step |
+| `joint` | `string` | Name of the joint that moves here. Fixed if empty |
+| `axis` | `float64[3]` | Axis the joint turns around. z if all 0 |
 
-: arms[].steps[]の項目 {#tbl-h8}
+: Fields of arms[].steps[] {#tbl-h8}
 
-`arms[].keep_out[]` の中身は@tbl-d61のとおりです。
+The contents of `arms[].keep_out[]` are as in @tbl-d61.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `min` | `float64[3]` m | 箱の角の1つ（`base_link` から） |
-| `max` | `float64[3]` m | 向かい合う角 |
+| `min` | `float64[3]` m | One corner of the box (from `base_link`) |
+| `max` | `float64[3]` m | The opposite corner |
 
-: arms[].keep_out[]の項目 {#tbl-d61}
+: Fields of arms[].keep_out[] {#tbl-d61}
 
 ```json
 {"enabled": true, "joints": [{"name": "head_pan", "type": "revolute", "min": -1.57, "max": 1.57,
                               "max_speed": 1.57, "enabled": true, "reads_position": false}]}
 ```
 
-> 直動の関節では、rad のところが m になります。
-> 使い方は[関節と移動ロボットの共通の情報](/architecture/design/robot-info/#しくみ)にあります。
+> For prismatic joints, rad becomes m.
+> How it is used is in [Shared information for joints and mobile robots](/architecture/design/robot-info/#how-it-works).
 
 ### /sensor_info
 
-**送る**: mcu・server ／ **受け取る**: server・外部<br/>**型**: `smabo_interfaces/msg/SensorInfo`
+**Sent by**: mcu, server / **Received by**: server, external<br/>**Type**: `smabo_interfaces/msg/SensorInfo`
 
-距離を測るセンサーの取り付け位置。センサーを持つ機器が、つないだときと変わったときに送る。サーバーは、つながっている機器の分をまとめて配る（@tbl-m76）。
+Mounting positions of distance-measuring sensors. The device with the sensors sends it on connecting and when it changes. The server gathers and delivers those of the connected devices (@tbl-m76).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `sensors` | `Sensor[]` | センサーの一覧 |
+| `sensors` | `Sensor[]` | List of sensors |
 
-: /sensor_infoの項目 {#tbl-m76}
+: Fields of /sensor_info {#tbl-m76}
 
-`sensors[]` の中身は@tbl-m94のとおりです。
+The contents of `sensors[]` are as in @tbl-m94.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `name` | `string` | センサーの名前。`/range`・`/scan` の `header.frame_id` と同じにする |
-| `x` | `float64` m | `base_link` から前への位置 |
-| `y` | `float64` m | 左への位置 |
-| `z` | `float64` m | 上への位置。0は「わからない」 |
-| `yaw` | `float64` rad | 向き（左が正） |
-| `pitch` | `float64` rad | 下向きの傾き（下が正、REP 103のとおり）。0は水平 |
+| `name` | `string` | Sensor name. Make it the same as `header.frame_id` of `/range` and `/scan` |
+| `x` | `float64` m | Position forward from `base_link` |
+| `y` | `float64` m | Position to the left |
+| `z` | `float64` m | Position upward. 0 means "unknown" |
+| `yaw` | `float64` rad | Direction (left positive) |
+| `pitch` | `float64` rad | Downward tilt (down positive, per REP 103). 0 is level |
 
-: sensors[]の項目 {#tbl-m94}
+: Fields of sensors[] {#tbl-m94}
 
 ```json
 {"sensors": [{"name": "laser", "x": 0.0, "y": 0.0, "z": 0.12, "yaw": 0.0, "pitch": 0.0},
              {"name": "front", "x": 0.07, "y": 0.0, "z": 0.03, "yaw": 0.0, "pitch": 0.2}]}
 ```
 
-> 障害物の手前で止まるときの使い方は[距離センサーと障害物](/architecture/design/robot-info/#距離センサーと障害物range-sensor_info)にあります。
+> How it is used to stop before obstacles is in [Range sensors and obstacles](/architecture/design/robot-info/#range-sensors-and-obstacles-range-sensor_info).
 
 ### /cameras
 
-**送る**: app・server ／ **受け取る**: web・server・外部<br/>**型**: `smabo_interfaces/msg/Cameras`
+**Sent by**: app, server / **Received by**: web, server, external<br/>**Type**: `smabo_interfaces/msg/Cameras`
 
-カメラの一覧（@tbl-q33）。カメラを持つ機器（スマホは `phone`）が、つないだときと変わったときに送る。サーバーは、機器の分をまとめて配る。LLMのツール `look` は、ここの名前でカメラを選ぶ。
+List of cameras (@tbl-q33). The device with cameras (`phone` for the phone) sends it on connecting and when it changes. The server gathers and delivers those of the devices. The LLM tool `look` chooses a camera by the names here.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `cameras` | `Camera[]` | カメラの一覧 |
+| `cameras` | `Camera[]` | List of cameras |
 
-: /camerasの項目 {#tbl-q33}
+: Fields of /cameras {#tbl-q33}
 
-`cameras[]` の中身は@tbl-q34のとおりです。
+The contents of `cameras[]` are as in @tbl-q34.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `name` | `string` | `/camera/snapshot` で求める名前。スマホは `phone` |
-| `parent` | `string` | 付いている所。`base_link` か、アームの名前（手先といっしょに動く） |
-| `xyz` | `float64[3]` m | `parent` からの位置 |
-| `rpy` | `float64[3]` rad | `parent` からの向き。すべて0なら前（`base_link` のx軸）を見る |
-| `hfov` | `float64` rad | 横の画角。0は「わからない」 |
-| `width`・`height` | `uint32` px | 写真の画素数。0は「わからない」 |
-| `depth` | `string` | `rgbd` なら画素ごとの距離も測る。空なら測らない |
+| `name` | `string` | The name to ask for with `/camera/snapshot`. `phone` for the phone |
+| `parent` | `string` | Where it is attached. `base_link`, or an arm's name (moves with the end effector) |
+| `xyz` | `float64[3]` m | Position from `parent` |
+| `rpy` | `float64[3]` rad | Orientation from `parent`. If all 0, it looks forward (`base_link`'s x axis) |
+| `hfov` | `float64` rad | Horizontal field of view. 0 means "unknown" |
+| `width`, `height` | `uint32` px | Photo size in pixels. 0 means "unknown" |
+| `depth` | `string` | If `rgbd`, it also measures distance per pixel. Not measured if empty |
 
-: cameras[]の項目 {#tbl-q34}
+: Fields of cameras[] {#tbl-q34}
 
 ```json
 {"cameras": [{"name": "phone", "parent": "base_link", "hfov": 1.047}]}
 ```
 
-> スマホは、画角を画像処理の設定（既定60°）から付け、位置と向きは送りません。
+> The phone takes its field of view from the image processing settings (60° by default), and does not send position or orientation.
 
-## センサー
+## Sensors
 
-距離・傾き・位置の測定値です。
+Measured distance, tilt and position.
 
 ### /scan
 
-**送る**: mcu ／ **受け取る**: web・server・外部<br/>**型**: `sensor_msgs/msg/LaserScan`
+**Sent by**: mcu / **Received by**: web, server, external<br/>**Type**: `sensor_msgs/msg/LaserScan`
 
-LiDARの距離。反射のない方向はnull（ROS 2では +Inf）。smabo-webは「センサー」タブの点群に、サーバーは障害物の手前で止まるために使う（@tbl-j47）。
+LiDAR distances. Directions with no reflection are null (+Inf in ROS 2). smabo-web uses it for the point plot in the "Sensors" tab, and the server uses it to stop before obstacles (@tbl-j47).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `header` | `std_msgs/Header` | 1周の始まりの時刻（マイコンの時計）と、センサーの名前 |
-| `angle_min`・`angle_max` | `float32` rad | 最初と最後の点の向き。ロボットの向き（反時計回りが正）に直してある |
-| `angle_increment` | `float32` rad | 隣の点との角度 |
-| `time_increment` | `float32` s | 隣の点との時間 |
-| `scan_time` | `float32` s | 1周にかかった時間 |
-| `range_min`・`range_max` | `float32` m | 測れる範囲 |
-| `ranges` | `float32[]` m | 距離。測った順。`null` は反射なし |
+| `header` | `std_msgs/Header` | Time the sweep started (microcontroller clock) and the sensor name |
+| `angle_min`, `angle_max` | `float32` rad | Direction of the first and last points, converted to the robot's direction (counterclockwise positive) |
+| `angle_increment` | `float32` rad | Angle between neighboring points |
+| `time_increment` | `float32` s | Time between neighboring points |
+| `scan_time` | `float32` s | Time one sweep took |
+| `range_min`, `range_max` | `float32` m | Measurable range |
+| `ranges` | `float32[]` m | Distances, in measured order. `null` means no reflection |
 
 : /scan {#tbl-j47}
 
@@ -559,22 +559,22 @@ LiDARの距離。反射のない方向はnull（ROS 2では +Inf）。smabo-web�
 }
 ```
 
-> 例の `ranges` は、はじめの 4 個だけを書いています。
-> 時計回りの LiDAR（既定）では、`angle_increment` が負になります（上の例）。
+> The example's `ranges` shows only the first 4 values.
+> With a clockwise LiDAR (the default), `angle_increment` is negative (as above).
 
 ### /range
 
-**送る**: mcu ／ **受け取る**: web・server・外部<br/>**型**: `sensor_msgs/msg/Range`
+**Sent by**: mcu / **Received by**: web, server, external<br/>**Type**: `sensor_msgs/msg/Range`
 
-距離センサー 1つの値。header.frame_idはセンサーの名前（/sensor_infoのname）、rangeはm。nullかmax_range以上は「何もない」、0は「当たっている」（バンパーや、床がないことを知らせる段差センサーもこの形で送れる）。種類によらず、サーバーが障害物の手前で止まるために使う。1秒に5回以上送る（@tbl-n31）。
+The value of one range sensor. header.frame_id is the sensor name (name in /sensor_info), and range is in m. null or max_range and above means "nothing there", and 0 means "touching" (bumpers, and cliff sensors that report there is no floor, can also be sent in this form). Whatever the kind, the server uses it to stop before obstacles. Send it at least 5 times a second (@tbl-n31).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `header` | `std_msgs/Header` | 時刻と、センサーの名前（`frame_id`） |
-| `radiation_type` | `uint8` | センサーの種類。0は超音波、1は赤外線 |
-| `field_of_view` | `float32` rad | 見える角度の広さ |
-| `min_range`・`max_range` | `float32` m | 測れる範囲 |
-| `range` | `float32` m | 距離。`null` か `max_range` 以上は「何もない」、0は「当たっている」 |
+| `header` | `std_msgs/Header` | Time and the sensor name (`frame_id`) |
+| `radiation_type` | `uint8` | Kind of sensor. 0 ultrasound, 1 infrared |
+| `field_of_view` | `float32` rad | Width of the visible angle |
+| `min_range`, `max_range` | `float32` m | Measurable range |
+| `range` | `float32` m | Distance. `null` or `max_range` and above means "nothing there", 0 means "touching" |
 
 : /range {#tbl-n31}
 
@@ -591,17 +591,17 @@ LiDARの距離。反射のない方向はnull（ROS 2では +Inf）。smabo-web�
 
 ### /imu/data
 
-**送る**: app ／ **受け取る**: web・server・外部<br/>**型**: `sensor_msgs/msg/Imu`
+**Sent by**: app / **Received by**: web, server, external<br/>**Type**: `sensor_msgs/msg/Imu`
 
-スマホのIMU（@tbl-d85）。
+The phone's IMU (@tbl-d85).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `header` | `std_msgs/Header` | 時刻と、座標の名前（`frame_id` は `imu_link`） |
-| `orientation` | `geometry_msgs/Quaternion` | スマホの向き（四元数） |
-| `angular_velocity` | `geometry_msgs/Vector3` rad/s | 回る速さ |
-| `linear_acceleration` | `geometry_msgs/Vector3` m/s² | 加速度。重力を含む |
-| `〇〇_covariance` | `float64[9]` | ばらつき。0を送る |
+| `header` | `std_msgs/Header` | Time and the coordinate frame name (`frame_id` is `imu_link`) |
+| `orientation` | `geometry_msgs/Quaternion` | The phone's orientation (quaternion) |
+| `angular_velocity` | `geometry_msgs/Vector3` rad/s | Rotation speed |
+| `linear_acceleration` | `geometry_msgs/Vector3` m/s² | Acceleration, including gravity |
+| `…_covariance` | `float64[9]` | Spread. 0 is sent |
 
 : /imu/data {#tbl-d85}
 
@@ -619,18 +619,18 @@ LiDARの距離。反射のない方向はnull（ROS 2では +Inf）。smabo-web�
 
 ### /gps/fix
 
-**送る**: app ／ **受け取る**: web・server・外部<br/>**型**: `sensor_msgs/msg/NavSatFix`
+**Sent by**: app / **Received by**: web, server, external<br/>**Type**: `sensor_msgs/msg/NavSatFix`
 
-スマホのGPS（@tbl-m82）。
+The phone's GPS (@tbl-m82).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `header` | `std_msgs/Header` | 時刻と、座標の名前（`frame_id` は `gps`） |
-| `status` | `sensor_msgs/NavSatStatus` | `status` は0（FIX）、`service` は1（GPS） |
-| `latitude`・`longitude` | `float64` 度 | 緯度・経度 |
-| `altitude` | `float64` m | 高さ |
-| `position_covariance` | `float64[9]` m² | 対角は水平精度の二乗（`horizontalAccuracy²`）。例は精度5 mのとき |
-| `position_covariance_type` | `uint8` | 1（APPROXIMATED） |
+| `header` | `std_msgs/Header` | Time and the coordinate frame name (`frame_id` is `gps`) |
+| `status` | `sensor_msgs/NavSatStatus` | `status` is 0 (FIX), `service` is 1 (GPS) |
+| `latitude`, `longitude` | `float64` degrees | Latitude and longitude |
+| `altitude` | `float64` m | Altitude |
+| `position_covariance` | `float64[9]` m² | The diagonal is the horizontal accuracy squared (`horizontalAccuracy²`). The example is for 5 m accuracy |
+| `position_covariance_type` | `uint8` | 1 (APPROXIMATED) |
 
 : /gps/fix {#tbl-m82}
 
@@ -648,14 +648,14 @@ LiDARの距離。反射のない方向はnull（ROS 2では +Inf）。smabo-web�
 
 ### /sensor_values
 
-**送る**: mcu ／ **受け取る**: web・server・外部<br/>**型**: `smabo_interfaces/msg/SensorValues`
+**Sent by**: mcu / **Received by**: web, server, external<br/>**Type**: `smabo_interfaces/msg/SensorValues`
 
-どの種類のセンサーの値でも送れる（@tbl-q35）。温度や明るさなども、種類ごとにトピックの表へ足さずに送れる。smabo-webは送り元ごとに一覧で出し、サーバーはLLMの `get_status` に最新の値を出す。機能拡張も送れる。
+Values from any kind of sensor can be sent (@tbl-q35). Temperature, brightness and so on can be sent without adding a topic per kind to the tables. smabo-web lists them per sender, and the server gives the latest values to the LLM's `get_status`. Extensions can send it too.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `device` | `string` | 送り元（例：`smabo-mcu`、機能拡張の名前） |
-| `values` | `SensorValue[]` | 値の並び。各値は `name`（例：`temperature`）・`value`（`float64`）・`unit`（例：`C`・`%`・`lx`。空なら単位なし） |
+| `device` | `string` | The sender (e.g. `smabo-mcu`, an extension's name) |
+| `values` | `SensorValue[]` | The values. Each has `name` (e.g. `temperature`), `value` (`float64`) and `unit` (e.g. `C`, `%`, `lx`; no unit if empty) |
 
 : /sensor_values {#tbl-q35}
 
@@ -663,78 +663,78 @@ LiDARの距離。反射のない方向はnull（ROS 2では +Inf）。smabo-web�
 {"device": "smabo-mcu", "values": [{"name": "temperature", "value": 24.5, "unit": "C"}]}
 ```
 
-> サーバーは、送り元と値の名前ごとに最新の値を持ち、2分より古い値は出しません。
+> The server keeps the latest value per sender and value name, and does not give values older than 2 minutes.
 
 ### /battery_state
 
-**送る**: app・mcu ／ **受け取る**: web・server・外部<br/>**型**: `sensor_msgs/msg/BatteryState`
+**Sent by**: app, mcu / **Received by**: web, server, external<br/>**Type**: `sensor_msgs/msg/BatteryState`
 
-電池の状態（@tbl-q36）。どの電池かは `location` で見分ける。スマホは `phone`、ほかの機器は自分で決めた名前（例：`base`）にする。smabo-webのヘッダーとLLMの `get_status` が、場所ごとに出す。
+Battery state (@tbl-q36). Which battery is told by `location`: `phone` for the phone, and a name of the device's own choosing (e.g. `base`) for other devices. smabo-web's header and the LLM's `get_status` show them by location.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `voltage` | `float32` V | 電圧。わからなければNaN |
-| `percentage` | `float32` | 残り（0〜1）。わからなければNaN |
-| `power_supply_status` | `uint8` | 充電中か（0 わからない・1 充電中・2 放電中・3 充電していない・4 満充電） |
-| `present` | `bool` | 電池があるか |
-| `location` | `string` | どの電池か |
+| `voltage` | `float32` V | Voltage. NaN if unknown |
+| `percentage` | `float32` | Remaining (0–1). NaN if unknown |
+| `power_supply_status` | `uint8` | Whether charging (0 unknown, 1 charging, 2 discharging, 3 not charging, 4 full) |
+| `present` | `bool` | Whether there is a battery |
+| `location` | `string` | Which battery |
 
-: /battery_stateのおもな項目 {#tbl-q36}
+: Main fields of /battery_state {#tbl-q36}
 
 ```json
 {"voltage": 7.9, "percentage": 0.79, "power_supply_status": 2, "present": true, "location": "base"}
 ```
 
-> smabo-mcuは、設定の `batteries` にある電池の電圧を読んで送ります（[マイコンの設定](/architecture/design/mcu-config/)）。既定は空で、何も送りません。
+> smabo-mcu reads and sends the voltage of the batteries in its `batteries` setting ([Microcontroller settings](/architecture/design/mcu-config/)). The default is empty, so it sends nothing.
 
 ### /diagnostics
 
-**送る**: mcu ／ **受け取る**: web・server・外部<br/>**型**: `diagnostic_msgs/msg/DiagnosticArray`
+**Sent by**: mcu / **Received by**: web, server, external<br/>**Type**: `diagnostic_msgs/msg/DiagnosticArray`
 
-部品の状態と問題（@tbl-q37）。smabo-webのログとLLMの `get_status` が、警告以上を出す。レベル0が来ると消す。
+Part status and problems (@tbl-q37). smabo-web's log and the LLM's `get_status` show warnings and worse. Level 0 clears them.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `status[].level` | `byte` | 0 OK・1 警告・2 エラー・3 古い |
-| `status[].name` | `string` | 部品の名前 |
-| `status[].message` | `string` | 説明 |
-| `status[].hardware_id` | `string` | 送った機器 |
+| `status[].level` | `byte` | 0 OK, 1 warning, 2 error, 3 stale |
+| `status[].name` | `string` | Part name |
+| `status[].message` | `string` | Description |
+| `status[].hardware_id` | `string` | The device that sent it |
 
-: /diagnosticsのおもな項目 {#tbl-q37}
+: Main fields of /diagnostics {#tbl-q37}
 
 ```json
 {"status": [{"level": 2, "name": "smabo-mcu: encoder driver", "message": "OSError: ...",
              "hardware_id": "smabo-mcu", "values": []}]}
 ```
 
-smabo-mcuは、ランダムのグループの関節を誰が動かしているかも、レベル0の `<ホスト名>: random motion` で送る。変わったときだけ送る（@tbl-q38）。smabo-webのサーボタブとヘッダーが、これで表示を変える。
+smabo-mcu also sends who is moving the joints of random motion groups, as level 0 `<host name>: random motion`, only when it changes (@tbl-q38). smabo-web's Servo tab and header change their display with it.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `status[].values[].key` | `string` | 関節の名前 |
-| `status[].values[].value` | `string` | `random`（ランダムが動かす）か `paused <秒>`（指令が来たので待っている。あと何秒でランダムに戻るか。切り上げ） |
+| `status[].values[].key` | `string` | Joint name |
+| `status[].values[].value` | `string` | `random` (random motion moves it) or `paused <seconds>` (waiting because a command came; seconds until random motion resumes, rounded up) |
 
-: /diagnosticsのrandom motion {#tbl-q38}
+: random motion in /diagnostics {#tbl-q38}
 
 ```json
 {"status": [{"level": 0, "name": "smabo-mcu: random motion", "message": "OK", "hardware_id": "smabo-mcu",
              "values": [{"key": "head_pan", "value": "paused 2"}, {"key": "head_tilt", "value": "random"}]}]}
 ```
 
-## 顔と声
+## Face and voice
 
-表情・目線・読み上げ・音声認識です。
+Expressions, gaze, reading aloud and speech recognition.
 
 ### /robot_face/expression
 
-**送る**: web・外部 ／ **受け取る**: app・外部<br/>**型**: `smabo_interfaces/msg/ExpressionCommand`
+**Sent by**: web, external / **Received by**: app, external<br/>**Type**: `smabo_interfaces/msg/ExpressionCommand`
 
-表情の切り替え。結果は /robot_face/expression/resultに同じidで返る（@tbl-g29）。
+Switching the expression. The result comes back on /robot_face/expression/result with the same id (@tbl-g29).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `id` | `string` | 重ならない文字列 |
-| `name` | `string` | 表情の名前 |
+| `id` | `string` | A unique string |
+| `name` | `string` | Expression name |
 
 : /robot_face/expression {#tbl-g29}
 
@@ -742,19 +742,19 @@ smabo-mcuは、ランダムのグループの関節を誰が動かしている�
 {"id": "web-1", "name": "Angry"}
 ```
 
-> 名前は大文字小文字と前後の空白を区別せずに照らし合わせます。知らない名前では表示は変わらず、`/robot_face/expression/result` に rejected（unknown_name）が返ります。表情の名前は smabo-app の中で重ならないようになっています。
+> Names are matched ignoring case and leading and trailing spaces. With an unknown name the display does not change, and rejected (unknown_name) comes back on `/robot_face/expression/result`. Expression names are kept unique within smabo-app.
 
 ### /robot_face/expression/result
 
-**送る**: app ／ **受け取る**: web・server・外部<br/>**型**: `smabo_interfaces/msg/CommandResult`
+**Sent by**: app / **Received by**: web, server, external<br/>**Type**: `smabo_interfaces/msg/CommandResult`
 
-/robot_face/expressionの結果。statusはsucceeded・rejected（reason: unknown_name・empty）（@tbl-k20）。
+Result of /robot_face/expression. status is succeeded or rejected (reason: unknown_name, empty) (@tbl-k20).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `id` | `string` | `/robot_face/expression` の `id` |
-| `status` | `string` | 結果。上の説明のどれか |
-| `reason` | `string` | できなかった理由 |
+| `id` | `string` | The `id` of `/robot_face/expression` |
+| `status` | `string` | The result; one of those above |
+| `reason` | `string` | Why it could not be done |
 
 : /robot_face/expression/result {#tbl-k20}
 
@@ -764,15 +764,15 @@ smabo-mcuは、ランダムのグループの関節を誰が動かしている�
 
 ### /robot_face/look_at
 
-**送る**: web・外部 ／ **受け取る**: app・外部<br/>**型**: `geometry_msgs/msg/PoseStamped`
+**Sent by**: web, external / **Received by**: app, external<br/>**Type**: `geometry_msgs/msg/PoseStamped`
 
-目で追う先（@tbl-f17）。
+Where the eyes follow (@tbl-f17).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `header` | `std_msgs/Header` | 時刻と、座標の名前（`frame_id` は `base_link`） |
-| `pose.position` | `geometry_msgs/Point` m | 見る先。xが前、yが左、zが上 |
-| `pose.orientation` | `geometry_msgs/Quaternion` | 使わない |
+| `header` | `std_msgs/Header` | Time and the coordinate frame name (`frame_id` is `base_link`) |
+| `pose.position` | `geometry_msgs/Point` m | Where to look. x forward, y left, z up |
+| `pose.orientation` | `geometry_msgs/Quaternion` | Not used |
 
 : /robot_face/look_at {#tbl-f17}
 
@@ -786,37 +786,37 @@ smabo-mcuは、ランダムのグループの関節を誰が動かしている�
 }
 ```
 
-> `position` を方向ベクトルとして解釈します（REP-103: x=前 / y=左 / z=上）。
-> smabo-app は `gazeX = -y/x`・`gazeY = -z/x` で画面上の視線方向へ変換します（`pose` 無しの bare `Pose` も受理）。
+> `position` is interpreted as a direction vector (REP-103: x = forward / y = left / z = up).
+> smabo-app converts it to the on-screen gaze direction with `gazeX = -y/x` and `gazeY = -z/x` (a bare `Pose` without `pose` is also accepted).
 
 ### /speech/say
 
-**送る**: web・外部 ／ **受け取る**: app・外部<br/>**型**: `smabo_interfaces/msg/SayCommand`
+**Sent by**: web, external / **Received by**: app, external<br/>**Type**: `smabo_interfaces/msg/SayCommand`
 
-読み上げ。結果は /speech/say/resultに同じidで返る（@tbl-f40）。
+Reading aloud. The result comes back on /speech/say/result with the same id (@tbl-f40).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `id` | `string` | 重ならない文字列 |
-| `text` | `string` | 読み上げる文 |
+| `id` | `string` | A unique string |
+| `text` | `string` | The sentence to read aloud |
 
 : /speech/say {#tbl-f40}
 
 ```json
-{"id": "web-2", "text": "こんにちは"}
+{"id": "web-2", "text": "Hello"}
 ```
 
 ### /speech/say/result
 
-**送る**: app ／ **受け取る**: web・server・外部<br/>**型**: `smabo_interfaces/msg/CommandResult`
+**Sent by**: app / **Received by**: web, server, external<br/>**Type**: `smabo_interfaces/msg/CommandResult`
 
-/speech/sayの結果（@tbl-f24）。statusは4つ。accepted（話し始めた）・succeeded（話し終えた）。aborted（別の発話で止まった。reason: preempted）。rejected（話さなかった。reason: tts_off・repeated・empty）。
+Result of /speech/say (@tbl-f24). There are 4 statuses: accepted (started speaking), succeeded (finished speaking), aborted (stopped by another utterance; reason: preempted), and rejected (did not speak; reason: tts_off, repeated, empty).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `id` | `string` | `/speech/say` の `id` |
-| `status` | `string` | 結果。上の説明のどれか |
-| `reason` | `string` | できなかった理由 |
+| `id` | `string` | The `id` of `/speech/say` |
+| `status` | `string` | The result; one of those above |
+| `reason` | `string` | Why it could not be done |
 
 : /speech/say/result {#tbl-f24}
 
@@ -826,81 +826,81 @@ smabo-mcuは、ランダムのグループの関節を誰が動かしている�
 
 ### /speech/audio
 
-**送る**: app ／ **受け取る**: server・外部<br/>**型**: `smabo_interfaces/msg/SpeechAudio`
+**Sent by**: app / **Received by**: server, external<br/>**Type**: `smabo_interfaces/msg/SpeechAudio`
 
-録音した音声（WAV）。スマホで「音声データを外部に送る」を選んだとき、または音声認識をする場所に「機能拡張に送る」を選んだとき。idが付いているものは音声認識の依頼で、受け取ったプログラムは文字にして同じidで /speech_to_textに返す（@tbl-h66）。
+Recorded audio (WAV). Sent when the phone is set to send audio data outside, or when "Send to an extension" is chosen as where speech recognition is done. One with an id is a speech recognition request: the receiving program turns it into text and returns it on /speech_to_text with the same id (@tbl-h66).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `id` | `string` | 入っていれば、音声認識の依頼。空なら知らせるだけで、返事は要らない |
-| `data` | `uint8[]` | WAVファイル（16 kHz・モノラル） |
-| `language` | `string` | 聞き取る言語（例: `ja_JP`）。空は「わからない」 |
+| `id` | `string` | If set, a speech recognition request. If empty, only a notice; no reply is needed |
+| `data` | `uint8[]` | WAV file (16 kHz, mono) |
+| `language` | `string` | Language to recognize (e.g. `ja_JP`). Empty means "unknown" |
 
 : /speech/audio {#tbl-h66}
 
 ```json
-{"data": "<base64 エンコードした 16kHz モノラル WAV>"}
-{"id": "stt-1a2b-1", "data": "<同じ>", "language": "ja_JP"}
+{"data": "<base64-encoded 16 kHz mono WAV>"}
+{"id": "stt-1a2b-1", "data": "<same>", "language": "ja_JP"}
 ```
 
-> `data` は `uint8[]`（rosbridge では base64 文字列）。中身は自己記述的な WAV（ヘッダーに
-> フォーマット / サンプルレート / チャンネルを持つ）、`language` は聞き取る言語です。`id` は、サーバーが文字を待っているときだけ付きます
-> （音声認識をする場所に「機能拡張に送る」を選んだとき）。外部のプログラムは同じ `id` で `/speech_to_text` に返します。
+> `data` is `uint8[]` (a base64 string in rosbridge). Its content is a self-describing WAV (the header holds
+> the format, sample rate and channels), and `language` is the language to recognize. `id` is set only while the server is waiting for text
+> (when "Send to an extension" is chosen as where speech recognition is done). The external program returns it on `/speech_to_text` with the same `id`.
 
 ### /speech_to_text
 
-**送る**: app・server・外部 ／ **受け取る**: web・server・外部<br/>**型**: `smabo_interfaces/msg/SpeechText`
+**Sent by**: app, server, external / **Received by**: web, server, external<br/>**Type**: `smabo_interfaces/msg/SpeechText`
 
-音声認識の結果。LLMのオン・オフに関係なく流れる。LLMがオンなら、サーバーが同じ文字をLLMの会話ホストにも渡す（/llm/promptに送り直すと2回答える）。idが空なら知らせるだけ（スマホのOSの認識など）。/speech/audioのidを付けたものは音声認識の依頼への返事で、60秒以内の1回だけ受け取る。失敗したらerrorに理由を入れる（@tbl-f12）。
+Speech recognition result. It flows whether the LLM is on or off. When the LLM is on, the server also passes the same text to the LLM conversation host (resending it to /llm/prompt makes it answer twice). An empty id is only a notice (recognition by the phone's OS and so on). One carrying the id of /speech/audio is the reply to a speech recognition request, and only one within 60 seconds is accepted. On failure, error holds the reason (@tbl-f12).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `id` | `string` | 答える `/speech/audio` の `id`。空なら知らせるだけ |
-| `text` | `string` | 聞き取った文字。空なら何も聞こえなかった |
-| `error` | `string` | 失敗した理由。空なら失敗していない |
+| `id` | `string` | The `id` of the `/speech/audio` it answers. If empty, only a notice |
+| `text` | `string` | The recognized text. Empty means nothing was heard |
+| `error` | `string` | Why it failed. Empty means it did not fail |
 
 : /speech_to_text {#tbl-f12}
 
 ```json
-{"text": "こんにちは"}
-{"id": "stt-1a2b-1", "text": "こんにちは"}
+{"text": "Hello"}
+{"id": "stt-1a2b-1", "text": "Hello"}
 {"id": "stt-1a2b-2", "text": "", "error": "no model"}
 ```
 
-> `id` がなければ（空なら）、認識した文字を知らせるだけです。`/speech/audio` の `id` を付けたものは音声認識の依頼への返事で、
-> 失敗したときは `error` に理由を入れます。
+> Without an `id` (if empty), it only reports the recognized text. One carrying the `id` of `/speech/audio` is the reply to a speech recognition request;
+> on failure, `error` holds the reason.
 
-## カメラと画像処理
+## Camera and image processing
 
-画像処理の設定と結果、写真、映像をつなぐためのやりとりです。
+Image processing settings and results, photos, and the exchanges that connect video.
 
-### カメラの映像（WebRTC）
+### Camera video (WebRTC)
 
-カメラ映像はWebRTCでsmabo-appから直接送られます。映像メディア本体は
-P2P（ローカルWi-Fiのホスト候補のみ、STUN/TURNなし）で流れ、`/camera/image/compressed`
-のようなWebSocketトピックは使用しません。シグナリング（SDP / ICE交換）だけがサーバーの
-WebSocketを経由します（@tbl-k65）。
+Camera video is sent directly from smabo-app over WebRTC. The video media itself
+flows P2P (local Wi-Fi host candidates only, no STUN/TURN), and WebSocket topics like
+`/camera/image/compressed` are not used. Only signaling (SDP / ICE exchange) goes through the server's
+WebSocket (@tbl-k65).
 
-| 相手 | 使うトピック |
+| Peer | Topics used |
 |---|---|
-| smabo-webのプレビュー | `/webrtc/preview` と、`/webrtc/preview/…` の3つ |
-| 外部のプログラム（例: smabo-ros） | `/webrtc/offer`・`/webrtc/answer`・`/webrtc/ice_candidate` |
+| smabo-web's preview | `/webrtc/preview` and the three `/webrtc/preview/…` |
+| External programs (e.g. smabo-ros) | `/webrtc/offer`, `/webrtc/answer`, `/webrtc/ice_candidate` |
 
-: カメラの映像（WebRTC）{#tbl-k65}
+: Camera video (WebRTC) {#tbl-k65}
 
-> smabo-web がプレビューを ON にしている間だけ、smabo-app は web へ映像を送ります。検出枠は smabo-web が
-> `/vision/detections` から重ねて描きます。smabo-ros へは、ブリッジがつながっていて、スマホの設定（カメラ）の
-> 「送信するデータ」で「映像」がオンのときだけ送ります。
+> smabo-app sends video to web only while smabo-web has the preview on. smabo-web draws detection boxes over it
+> from `/vision/detections`. Video goes to smabo-ros only while the bridge is connected and "Video" is on under
+> "Data to send" in the phone settings (camera).
 
 ### /vision/config
 
-**送る**: app ／ **受け取る**: web・server・外部<br/>**型**: `std_msgs/msg/String`
+**Sent by**: app / **Received by**: web, server, external<br/>**Type**: `std_msgs/msg/String`
 
-画像処理の今の設定（JSON）。カメラの持ち主が、つないだときと変わったときに送る。あとから申し込んだ相手にも、サーバーが最後のものを渡す（@tbl-n48）。
+The current image processing settings (JSON). The camera's owner sends it on connecting and when it changes. The server also hands the last one to those who sign up later (@tbl-n48).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `data` | `string` | 設定の全体のJSON文字列 |
+| `data` | `string` | JSON string of the whole settings |
 
 : /vision/config {#tbl-n48}
 
@@ -908,17 +908,17 @@ WebSocketを経由します（@tbl-k65）。
 {"data": "{\"enabled\": true, \"mode\": \"face\", \"capture_fps\": 30}"}
 ```
 
-> 項目は[制御メッセージ](/architecture/design/vision/#制御メッセージvisionconfig)にあります。例は一部の項目だけを書いています。
+> The fields are in [Control messages](/architecture/design/vision/#control-message-visionconfig). The example shows only some fields.
 
 ### /vision/config/set
 
-**送る**: web ／ **受け取る**: app<br/>**型**: `std_msgs/msg/String`
+**Sent by**: web / **Received by**: app<br/>**Type**: `std_msgs/msg/String`
 
-画像処理の設定を変えてほしい（変える項目だけのJSON）。カメラの持ち主が受け取って反映し、/vision/configで今の設定を送る（@tbl-j97）。
+A request to change image processing settings (JSON of only the fields to change). The camera's owner receives and applies it, and sends the current settings on /vision/config (@tbl-j97).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `data` | `string` | 変える項目だけのJSON文字列 |
+| `data` | `string` | JSON string of only the fields to change |
 
 : /vision/config/set {#tbl-j97}
 
@@ -926,38 +926,38 @@ WebSocketを経由します（@tbl-k65）。
 {"data": "{\"mode\": \"face\"}"}
 ```
 
-> 項目は[制御メッセージ](/architecture/design/vision/#制御メッセージvisionconfig)にあります。
+> The fields are in [Control messages](/architecture/design/vision/#control-message-visionconfig).
 
 ### /vision/detections
 
-**送る**: app ／ **受け取る**: web・server・外部<br/>**型**: `vision_msgs/msg/Detection2DArray`
+**Sent by**: app / **Received by**: web, server, external<br/>**Type**: `vision_msgs/msg/Detection2DArray`
 
-画像処理の検出結果（@tbl-g75）。
+Image processing detections (@tbl-g75).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `header` | `std_msgs/Header` | 時刻と、座標の名前（`frame_id` は `camera_optical_frame`） |
-| `source_img_width`・`source_img_height` | `int` 画素 | 検出に使った画像の大きさ |
+| `header` | `std_msgs/Header` | Time and the coordinate frame name (`frame_id` is `camera_optical_frame`) |
+| `source_img_width`, `source_img_height` | `int` px | Size of the image used for detection |
 
-: /vision/detectionsの項目 {#tbl-g75}
+: Fields of /vision/detections {#tbl-g75}
 
-`detections[]` の中身は@tbl-h57のとおりです。
+The contents of `detections[]` are as in @tbl-h57.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `bbox.center.position` | `vision_msgs/Point2D` 画素 | 枠の中心（**画素**座標） |
-| `bbox.size_x`・`size_y` | `float64` 画素 | 枠の幅と高さ |
+| `bbox.center.position` | `vision_msgs/Point2D` px | Center of the box (**pixel** coordinates) |
+| `bbox.size_x`, `size_y` | `float64` px | Width and height of the box |
 
-: detections[]の項目 {#tbl-h57}
+: Fields of detections[] {#tbl-h57}
 
-`detections[].results[]` の中身は@tbl-g54のとおりです。
+The contents of `detections[].results[]` are as in @tbl-g54.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `hypothesis.class_id` | `string` | AR=マーカー番号、color=色名、face=`"face"`、qr=内容 |
-| `hypothesis.score` | `float64` 0〜1 | 確からしさ |
+| `hypothesis.class_id` | `string` | AR = marker number, color = color name, face = `"face"`, qr = contents |
+| `hypothesis.score` | `float64` 0–1 | Confidence |
 
-: detections[].results[]の項目 {#tbl-g54}
+: Fields of detections[].results[] {#tbl-g54}
 
 ```json
 {
@@ -972,17 +972,17 @@ WebSocketを経由します（@tbl-k65）。
 }
 ```
 
-> `source_img_width/height` は標準外の補助フィールド（消費側が画素→正規化する手掛かり）。
+> `source_img_width/height` are non-standard helper fields (a hint for receivers to normalize from pixels).
 
 ### /vision/markers
 
-**送る**: app ／ **受け取る**: web・外部<br/>**型**: `smabo_interfaces/msg/Markers`
+**Sent by**: app / **Received by**: web, external<br/>**Type**: `smabo_interfaces/msg/Markers`
 
-カメラに写っているARマーカー番号・QRの内容（@tbl-f19）。
+AR marker numbers and QR contents seen by the camera (@tbl-f19).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `values` | `string[]` | ARマーカーの番号と、QRの内容 |
+| `values` | `string[]` | AR marker numbers and QR contents |
 
 : /vision/markers {#tbl-f19}
 
@@ -992,14 +992,14 @@ WebSocketを経由します（@tbl-k65）。
 
 ### /camera/snapshot
 
-**送る**: server ／ **受け取る**: app<br/>**型**: `smabo_interfaces/msg/CameraSnapshot`
+**Sent by**: server / **Received by**: app<br/>**Type**: `smabo_interfaces/msg/CameraSnapshot`
 
-カメラの写真を1枚求める。サーバーのLLMのツールlookが使う。サーバーだけが送れる。結果は /camera/snapshot/resultに同じidで返す（@tbl-g58）。そのカメラを `/cameras` で知らせた機器が答える。
+Asks for one photo from the camera. Used by the server's LLM tool look. Only the server can send it. The result is returned on /camera/snapshot/result with the same id (@tbl-g58). The device that announced the camera in `/cameras` answers.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `id` | `string` | 重ならない文字列 |
-| `camera` | `string` | `/cameras` の名前。空ならスマホのカメラ |
+| `id` | `string` | A unique string |
+| `camera` | `string` | A name from `/cameras`. The phone's camera if empty |
 
 : /camera/snapshot {#tbl-g58}
 
@@ -1009,35 +1009,35 @@ WebSocketを経由します（@tbl-k65）。
 
 ### /camera/snapshot/result
 
-**送る**: app ／ **受け取る**: server<br/>**型**: `smabo_interfaces/msg/CameraSnapshotResult`
+**Sent by**: app / **Received by**: server<br/>**Type**: `smabo_interfaces/msg/CameraSnapshotResult`
 
-/camera/snapshotの結果。statusはsucceeded（dataは長い辺が768 pxまでのJPEG）・rejected（reason: camera_off）・aborted。サーバーだけが受け取り、ほかには配らない（@tbl-f60）。
+Result of /camera/snapshot. status is succeeded (data is a JPEG with its long side up to 768 px), rejected (reason: camera_off) or aborted. Only the server receives it, and it is not delivered to anyone else (@tbl-f60).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `id` | `string` | `/camera/snapshot` の `id` |
-| `status` | `string` | 結果。上の説明のどれか |
-| `reason` | `string` | できなかった理由 |
-| `mime` | `string` | 画像の種類（`image/jpeg`） |
-| `data` | `uint8[]` | 画像のファイル |
+| `id` | `string` | The `id` of `/camera/snapshot` |
+| `status` | `string` | The result; one of those above |
+| `reason` | `string` | Why it could not be done |
+| `mime` | `string` | Image type (`image/jpeg`) |
+| `data` | `uint8[]` | The image file |
 
 : /camera/snapshot/result {#tbl-f60}
 
 ```json
-{"id": "server-12", "status": "succeeded", "mime": "image/jpeg", "data": "<base64 エンコードした JPEG>"}
+{"id": "server-12", "status": "succeeded", "mime": "image/jpeg", "data": "<base64-encoded JPEG>"}
 {"id": "server-13", "status": "rejected", "reason": "camera_off"}
 ```
 
 ### /webrtc/preview
 
-**送る**: web ／ **受け取る**: app・server<br/>**型**: `smabo_interfaces/msg/CameraPreview`
+**Sent by**: web / **Received by**: app, server<br/>**Type**: `smabo_interfaces/msg/CameraPreview`
 
-プレビュー映像の開始・停止（smabo-web → カメラの送り手）（@tbl-j78）。
+Starts or stops the preview video (smabo-web → camera sender) (@tbl-j78).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `enabled` | `bool` | `true` で開始、`false` で停止 |
-| `peer` | `string` | smabo-webのタブごとの文字列 |
+| `enabled` | `bool` | `true` starts, `false` stops |
+| `peer` | `string` | A string per smabo-web tab |
 
 : /webrtc/preview {#tbl-j78}
 
@@ -1047,15 +1047,15 @@ WebSocketを経由します（@tbl-k65）。
 
 ### /webrtc/preview/offer
 
-**送る**: app ／ **受け取る**: web<br/>**型**: `smabo_interfaces/msg/SessionDescription`
+**Sent by**: app / **Received by**: web<br/>**Type**: `smabo_interfaces/msg/SessionDescription`
 
-WebRTCのシグナリング（カメラの送り手 = smabo-app → smabo-web）（@tbl-g94）。
+WebRTC signaling (camera sender = smabo-app → smabo-web) (@tbl-g94).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
 | `type` | `string` | `offer` |
-| `sdp` | `string` | WebRTCが作ったSDP |
-| `peer` | `string` | smabo-webのタブごとの文字列 |
+| `sdp` | `string` | The SDP WebRTC made |
+| `peer` | `string` | A string per smabo-web tab |
 
 : /webrtc/preview/offer {#tbl-g94}
 
@@ -1065,15 +1065,15 @@ WebRTCのシグナリング（カメラの送り手 = smabo-app → smabo-web）
 
 ### /webrtc/preview/answer
 
-**送る**: web ／ **受け取る**: app<br/>**型**: `smabo_interfaces/msg/SessionDescription`
+**Sent by**: web / **Received by**: app<br/>**Type**: `smabo_interfaces/msg/SessionDescription`
 
-WebRTCのシグナリング（smabo-web → カメラの送り手）（@tbl-g41）。
+WebRTC signaling (smabo-web → camera sender) (@tbl-g41).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
 | `type` | `string` | `answer` |
-| `sdp` | `string` | WebRTCが作ったSDP |
-| `peer` | `string` | smabo-webのタブごとの文字列 |
+| `sdp` | `string` | The SDP WebRTC made |
+| `peer` | `string` | A string per smabo-web tab |
 
 : /webrtc/preview/answer {#tbl-g41}
 
@@ -1083,34 +1083,34 @@ WebRTCのシグナリング（smabo-web → カメラの送り手）（@tbl-g41�
 
 ### /webrtc/preview/ice_candidate
 
-**送る**: web ／ **受け取る**: app<br/>**型**: `smabo_interfaces/msg/IceCandidate`
+**Sent by**: web / **Received by**: app<br/>**Type**: `smabo_interfaces/msg/IceCandidate`
 
-WebRTCのシグナリング（smabo-web → カメラの送り手）（@tbl-g60）。
+WebRTC signaling (smabo-web → camera sender) (@tbl-g60).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `candidate` | `string` | WebRTCが作った、つなぐ先の候補 |
-| `sdp_mid` | `string` | どの映像の候補か（名前） |
-| `sdp_mline_index` | `int32` | どの映像の候補か（番号） |
-| `peer` | `string` | smabo-webのタブごとの文字列 |
+| `candidate` | `string` | A connection candidate WebRTC made |
+| `sdp_mid` | `string` | Which media the candidate is for (name) |
+| `sdp_mline_index` | `int32` | Which media the candidate is for (number) |
+| `peer` | `string` | A string per smabo-web tab |
 
 : /webrtc/preview/ice_candidate {#tbl-g60}
 
 ```json
-{"candidate": "candidate:1 1 udp 2122260223 192.168.1.20 51234 typ host", "sdp_mid": "0", "sdp_mline_index": 0, "peer": "web-1a2b"}
+{"candidate": "candidate:1 1 udp 2122260223 192.0.2.20 51234 typ host", "sdp_mid": "0", "sdp_mline_index": 0, "peer": "web-1a2b"}
 ```
 
 ### /webrtc/offer
 
-**送る**: app ／ **受け取る**: 外部<br/>**型**: `smabo_interfaces/msg/SessionDescription`
+**Sent by**: app / **Received by**: external<br/>**Type**: `smabo_interfaces/msg/SessionDescription`
 
-WebRTCのシグナリング（smabo-app → 映像を受け取るプログラム）。これに申し込んだ相手がいると、映像を送る（@tbl-j93）。
+WebRTC signaling (smabo-app → the program receiving video). When someone has signed up for it, video is sent (@tbl-j93).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
 | `type` | `string` | `offer` |
-| `sdp` | `string` | WebRTCが作ったSDP |
-| `peer` | `string` | 使わない（空） |
+| `sdp` | `string` | The SDP WebRTC made |
+| `peer` | `string` | Not used (empty) |
 
 : /webrtc/offer {#tbl-j93}
 
@@ -1120,15 +1120,15 @@ WebRTCのシグナリング（smabo-app → 映像を受け取るプログラム
 
 ### /webrtc/answer
 
-**送る**: 外部 ／ **受け取る**: app<br/>**型**: `smabo_interfaces/msg/SessionDescription`
+**Sent by**: external / **Received by**: app<br/>**Type**: `smabo_interfaces/msg/SessionDescription`
 
-WebRTCのシグナリング（映像を受け取るプログラム → smabo-app）（@tbl-c53）。
+WebRTC signaling (the program receiving video → smabo-app) (@tbl-c53).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
 | `type` | `string` | `answer` |
-| `sdp` | `string` | WebRTCが作ったSDP |
-| `peer` | `string` | 使わない（空） |
+| `sdp` | `string` | The SDP WebRTC made |
+| `peer` | `string` | Not used (empty) |
 
 : /webrtc/answer {#tbl-c53}
 
@@ -1136,107 +1136,107 @@ WebRTCのシグナリング（映像を受け取るプログラム → smabo-app
 {"type": "answer", "sdp": "v=0…"}
 ```
 
-> smabo-ros は、自分の ICE 候補を SDP に同梱します（non-trickle）。
+> smabo-ros bundles its own ICE candidates into the SDP (non-trickle).
 
 ### /webrtc/ice_candidate
 
-**送る**: app ／ **受け取る**: 外部<br/>**型**: `smabo_interfaces/msg/IceCandidate`
+**Sent by**: app / **Received by**: external<br/>**Type**: `smabo_interfaces/msg/IceCandidate`
 
-WebRTCのシグナリング（smabo-app → 映像を受け取るプログラム）（@tbl-e65）。
+WebRTC signaling (smabo-app → the program receiving video) (@tbl-e65).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `candidate` | `string` | WebRTCが作った、つなぐ先の候補 |
-| `sdp_mid` | `string` | どの映像の候補か（名前） |
-| `sdp_mline_index` | `int32` | どの映像の候補か（番号） |
-| `peer` | `string` | 使わない（空） |
+| `candidate` | `string` | A connection candidate WebRTC made |
+| `sdp_mid` | `string` | Which media the candidate is for (name) |
+| `sdp_mline_index` | `int32` | Which media the candidate is for (number) |
+| `peer` | `string` | Not used (empty) |
 
 : /webrtc/ice_candidate {#tbl-e65}
 
 ```json
-{"candidate": "candidate:1 1 udp 2122260223 192.168.1.20 51234 typ host", "sdp_mid": "0", "sdp_mline_index": 0}
+{"candidate": "candidate:1 1 udp 2122260223 192.0.2.20 51234 typ host", "sdp_mid": "0", "sdp_mline_index": 0}
 ```
 
-## LLMとツール
+## LLM and tools
 
-文字での会話と、外部のプログラムのツールです。
+Text conversation, and tools from external programs.
 
-ツールの登録から呼び出しまでの流れは、[外部のプログラムのツール](/architecture/design/llm/#外部のプログラムのツール)にあります。
+The flow from registering a tool to calling it is in [Tools from external programs](/architecture/design/llm/#tools-from-external-programs).
 
 ### /llm/prompt
 
-**送る**: 外部 ／ **受け取る**: server<br/>**型**: `smabo_interfaces/msg/LlmPrompt`
+**Sent by**: external / **Received by**: server<br/>**Type**: `smabo_interfaces/msg/LlmPrompt`
 
-LLMの会話ホストに、声を通さずに文字で話しかける。返事は /llm/responseに同じidで返る。同じプログラムからの同じidは、返事をしてから60秒後まで処理しない（返事が済んでいれば同じ返事をもう一度送る）。もう一度頼むときは新しいidにする（失敗の返事も同じ扱い。idは重ならない文字列（UUIDなど）にする）。idがなければ毎回処理する。声で話すかは会話ホストの設定どおり（話す）（@tbl-e70）。
+Talks to the LLM conversation host in text, without voice. The reply comes back on /llm/response with the same id. The same id from the same program is not processed again until 60 seconds after the reply (if the reply is done, the same reply is sent again). To ask again, use a new id (failure replies are treated the same; make the id a unique string such as a UUID). Without an id, it is processed every time. Whether it speaks aloud follows the conversation host's setting (it speaks) (@tbl-e70).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `id` | `string` | 重ならない文字列。空なら毎回処理する |
-| `text` | `string` | 話しかける文 |
+| `id` | `string` | A unique string. If empty, processed every time |
+| `text` | `string` | The sentence to say |
 
 : /llm/prompt {#tbl-e70}
 
 ```json
-{"id": "6f1c…", "text": "こんにちは"}
+{"id": "6f1c…", "text": "Hello"}
 ```
 
-> `id` は、依頼と返事を結び付け、同じ依頼を 2 回処理しないためのものです。同じプログラムから同じ `id` がもう一度届いたら、処理せずに、
-> 前の返事をもう一度送ります（返事から 60 秒まで。処理中なら、終わったときの返事だけ）。もう一度頼むときは新しい `id` にします。
-> 断られた依頼（LLM がオフ、多すぎる）は、同じ `id` で送り直せます。`id` は、頼んだプログラムへの返事にだけ付きます。
-> `id` を省いてもよく、そのときは毎回処理します。
+> `id` ties a request to its reply and keeps the same request from being processed twice. When the same `id` arrives again from the same program, it is not processed;
+> the previous reply is sent again (up to 60 seconds after the reply; if still processing, only the reply when it finishes). To ask again, use a new `id`.
+> Refused requests (LLM off, too many) can be resent with the same `id`. `id` is attached only to the reply to the program that asked.
+> `id` may be omitted, and then it is processed every time.
 
 ### /llm/response
 
-**送る**: server ／ **受け取る**: web・外部<br/>**型**: `smabo_interfaces/msg/LlmResponse`
+**Sent by**: server / **Received by**: web, external<br/>**Type**: `smabo_interfaces/msg/LlmResponse`
 
-会話ホストの答え。1回の話しかけごとに1つ。idは /llm/promptのもので、頼んだプログラムにだけ付けて送る（声のときはサーバーが付け、全員に送る）。textは返事の文（ツールを使ったあとの文も含めてつなげたもの）（@tbl-j98）。
+The conversation host's answer, one per utterance. id is the one from /llm/prompt, attached only when sending to the program that asked (for voice, the server sets it and sends to everyone). text is the reply (including text after using tools, joined together) (@tbl-j98).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `id` | `string` | `/llm/prompt` の `id`。声のときはサーバーが付ける |
-| `prompt` | `string` | 答える相手の文 |
-| `via` | `string` | `speech`（声）か `text`（文字） |
-| `text` | `string` | 返事の文 |
-| `ok` | `bool` | 答えられたか |
-| `error` | `string` | `ok` が `false` のときの理由 |
+| `id` | `string` | The `id` of `/llm/prompt`. For voice, the server sets it |
+| `prompt` | `string` | The sentence being answered |
+| `via` | `string` | `speech` (voice) or `text` |
+| `text` | `string` | The reply |
+| `ok` | `bool` | Whether it could answer |
+| `error` | `string` | The reason when `ok` is `false` |
 
 : /llm/response {#tbl-j98}
 
 ```json
-{"id": "6f1c…", "prompt": "こんにちは", "via": "text", "text": "こんにちは、元気だよ。", "ok": true}
+{"id": "6f1c…", "prompt": "Hello", "via": "text", "text": "Hello, I'm doing well.", "ok": true}
 ```
 
 ### /tools/list
 
-**送る**: 外部 ／ **受け取る**: server<br/>**型**: `smabo_interfaces/msg/ToolList`
+**Sent by**: external / **Received by**: server<br/>**Type**: `smabo_interfaces/msg/ToolList`
 
-プログラムがLLM用のツールを登録する。送るたびに、そのプログラムのツールの一覧を置き換える（空で全部消す）。切れると消える。movesがtrueのツール（省いたときもtrue）は体を動かすツールとして扱い、サーバーの設定で体を動かすことを許したときだけ使える。1度に1つだけ動き、止めるときは /tools/cancelが届く。結果は /tools/status（@tbl-m17）。
+A program registers tools for the LLM. Each send replaces that program's list of tools (empty removes them all). They disappear when it disconnects. Tools with moves true (also true when omitted) are treated as tools that move the body, and can be used only when the server's settings allow moving the body. Only one runs at a time, and /tools/cancel arrives to stop it. The result is /tools/status (@tbl-m17).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `id` | `string` | `/tools/status` に同じものが返る。省ける |
-| `tools` | `Tool[]` | ツールの一覧 |
+| `id` | `string` | The same comes back on `/tools/status`. May be omitted |
+| `tools` | `Tool[]` | List of tools |
 
-: /tools/listの項目 {#tbl-m17}
+: Fields of /tools/list {#tbl-m17}
 
-`tools[]` の中身は@tbl-h45のとおりです。
+The contents of `tools[]` are as in @tbl-h45.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `name` | `string` | 名前。英数字と `_`・`.`・`-` で1〜64文字 |
-| `description` | `string` | 何をするか、いつ使うか。LLMが読む |
-| `input_schema` | `string` | 引数のJSON Schemaを文字列にしたもの。空なら引数なし |
-| `moves` | `bool` | 体を動かすツールか。省くと `true` |
-| `timeout_s` | `float64` s | 結果を待つ時間。0なら30秒 |
+| `name` | `string` | Name. 1–64 characters of letters, digits, `_`, `.` and `-` |
+| `description` | `string` | What it does and when to use it. The LLM reads it |
+| `input_schema` | `string` | The arguments' JSON Schema as a string. No arguments if empty |
+| `moves` | `bool` | Whether it moves the body. `true` if omitted |
+| `timeout_s` | `float64` s | How long to wait for the result. 30 seconds if 0 |
 
-: tools[]の項目 {#tbl-h45}
+: Fields of tools[] {#tbl-h45}
 
 ```json
 {
   "id": "1",
   "tools": [{
     "name": "get_temperature",
-    "description": "部屋の温度を返す。",
+    "description": "Returns the room temperature.",
     "input_schema": "{\"type\": \"object\", \"properties\": {}}",
     "moves": false,
     "timeout_s": 5.0
@@ -1246,26 +1246,26 @@ LLMの会話ホストに、声を通さずに文字で話しかける。返事�
 
 ### /tools/status
 
-**送る**: server ／ **受け取る**: 外部<br/>**型**: `smabo_interfaces/msg/ToolListStatus`
+**Sent by**: server / **Received by**: external<br/>**Type**: `smabo_interfaces/msg/ToolListStatus`
 
-/tools/listの結果。reasonはinvalid（書き方が違う）・duplicate（同じ名前がもうある）（@tbl-m56）。
+Result of /tools/list. reason is invalid (wrongly written) or duplicate (the same name already exists) (@tbl-m56).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `id` | `string` | `/tools/list` の `id` |
-| `accepted` | `string[]` | 登録したツールの名前 |
-| `rejected` | `ToolRejection[]` | 断ったツール |
+| `id` | `string` | The `id` of `/tools/list` |
+| `accepted` | `string[]` | Names of the registered tools |
+| `rejected` | `ToolRejection[]` | Refused tools |
 
-: /tools/statusの項目 {#tbl-m56}
+: Fields of /tools/status {#tbl-m56}
 
-`rejected[]` の中身は@tbl-j29のとおりです。
+The contents of `rejected[]` are as in @tbl-j29.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `name` | `string` | ツールの名前 |
-| `reason` | `string` | 断った理由 |
+| `name` | `string` | Tool name |
+| `reason` | `string` | Why it was refused |
 
-: rejected[]の項目 {#tbl-j29}
+: Fields of rejected[] {#tbl-j29}
 
 ```json
 {"id": "1", "accepted": ["get_temperature"], "rejected": []}
@@ -1274,15 +1274,15 @@ LLMの会話ホストに、声を通さずに文字で話しかける。返事�
 
 ### /tools/call
 
-**送る**: server ／ **受け取る**: 外部<br/>**型**: `smabo_interfaces/msg/ToolCall`
+**Sent by**: server / **Received by**: external<br/>**Type**: `smabo_interfaces/msg/ToolCall`
 
-登録したツールの呼び出し。同じidで /tools/resultに返す（@tbl-m31）。
+Calls a registered tool. Return the result on /tools/result with the same id (@tbl-m31).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `id` | `string` | 呼び出しごとの文字列 |
-| `name` | `string` | ツールの名前 |
-| `args` | `string` | 引数のJSONを文字列にしたもの。`input_schema` に合う |
+| `id` | `string` | A string per call |
+| `name` | `string` | Tool name |
+| `args` | `string` | The arguments' JSON as a string. Matches `input_schema` |
 
 : /tools/call {#tbl-m31}
 
@@ -1292,33 +1292,33 @@ LLMの会話ホストに、声を通さずに文字で話しかける。返事�
 
 ### /tools/result
 
-**送る**: 外部 ／ **受け取る**: server<br/>**型**: `smabo_interfaces/msg/ToolResult`
+**Sent by**: external / **Received by**: server<br/>**Type**: `smabo_interfaces/msg/ToolResult`
 
-/tools/callの結果。contentはLLMに返す文（@tbl-j88）。
+Result of /tools/call. content is the text returned to the LLM (@tbl-j88).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `id` | `string` | `/tools/call` の `id` |
-| `status` | `string` | `succeeded`・`aborted`・`rejected` |
-| `reason` | `string` | できなかった理由 |
-| `content` | `string` | LLMに返す文 |
+| `id` | `string` | The `id` of `/tools/call` |
+| `status` | `string` | `succeeded`, `aborted`, `rejected` |
+| `reason` | `string` | Why it could not be done |
+| `content` | `string` | Text returned to the LLM |
 
 : /tools/result {#tbl-j88}
 
 ```json
-{"id": "server-7", "status": "succeeded", "content": "24.5 度"}
+{"id": "server-7", "status": "succeeded", "content": "24.5 degrees"}
 ```
 
 ### /tools/cancel
 
-**送る**: server ／ **受け取る**: 外部<br/>**型**: `smabo_interfaces/msg/ToolCancel`
+**Sent by**: server / **Received by**: external<br/>**Type**: `smabo_interfaces/msg/ToolCancel`
 
-実行中のツールをやめてほしい。受け取ったら、体を動かしているものをすぐに止める。サーバーはもう結果を待っていない（@tbl-e46）。
+Asks for a running tool to stop. On receiving it, stop whatever is moving the body at once. The server is no longer waiting for the result (@tbl-e46).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `id` | `string` | やめる `/tools/call` の `id` |
-| `reason` | `string` | やめる理由。`stopped`（停止）・`timeout`（時間切れ）・`driven_from_browser`（人の操作）など |
+| `id` | `string` | The `id` of the `/tools/call` to stop |
+| `reason` | `string` | Why it stops: `stopped` (stop), `timeout` (time ran out), `driven_from_browser` (a person took control) and so on |
 
 : /tools/cancel {#tbl-e46}
 
@@ -1326,19 +1326,19 @@ LLMの会話ホストに、声を通さずに文字で話しかける。返事�
 {"id": "server-7", "reason": "stopped"}
 ```
 
-## 設定
+## Settings
 
-機器の今の設定です。変わったことを、設定画面が知るために使います。
+Devices' current settings. Used so the settings screen learns of changes.
 
 ### /config
 
-**送る**: mcu ／ **受け取る**: web・外部<br/>**型**: `std_msgs/msg/String`
+**Sent by**: mcu / **Received by**: web, external<br/>**Type**: `std_msgs/msg/String`
 
-smabo-mcuの今の設定（Wi-Fiを除くJSON）。変わったとき。設定画面が読み直すために使う。サーバーは読まない。項目はファームウェアで変わるので、型は付けていない（@tbl-j54）。
+smabo-mcu's current settings (JSON without Wi-Fi), sent when they change. Used by the settings screen to reload. The server does not read it. The fields change with the firmware, so no type is given (@tbl-j54).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `data` | `string` | 設定の全体のJSON文字列（Wi-Fiを除く） |
+| `data` | `string` | JSON string of the whole settings (without Wi-Fi) |
 
 : /config {#tbl-j54}
 
@@ -1346,17 +1346,17 @@ smabo-mcuの今の設定（Wi-Fiを除くJSON）。変わったとき。設定�
 {"data": "{\"modes\": {\"servos\": true, \"lidar\": false}}"}
 ```
 
-> 例は一部の項目だけを書いています。項目は[マイコンの設定](/architecture/design/mcu-config/)、変え方は[REST API](/architecture/design/mcu-protocol/#rest-api設定とモード)にあります。
+> The example shows only some fields. The fields are in [Microcontroller settings](/architecture/design/mcu-config/), and how to change them is in [REST API](/architecture/design/mcu-protocol/#rest-api-settings-and-modes).
 
 ### /phone/config
 
-**送る**: app ／ **受け取る**: web・外部<br/>**型**: `std_msgs/msg/String`
+**Sent by**: app / **Received by**: web, external<br/>**Type**: `std_msgs/msg/String`
 
-smabo-appの設定の全体（JSON）。変わったとき。設定画面が読み直すために使う。サーバーは読まない（@tbl-k22）。
+smabo-app's whole settings (JSON), sent when they change. Used by the settings screen to reload. The server does not read it (@tbl-k22).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `data` | `string` | 設定の全体のJSON文字列 |
+| `data` | `string` | JSON string of the whole settings |
 
 : /phone/config {#tbl-k22}
 
@@ -1364,24 +1364,24 @@ smabo-appの設定の全体（JSON）。変わったとき。設定画面が読�
 {"data": "{\"sensors\": {\"imu\": {\"enabled\": true, \"rate_hz\": 100}}}"}
 ```
 
-> 例は一部の項目だけを書いています。変えるときは、スマホの REST API に送ります（[設定の中継](/architecture/design/config-relay/#設定の中継)）。
+> The example shows only some fields. To change them, send to the phone's REST API ([Config relay](/architecture/design/config-relay/#config-relay)).
 
-## 接続
+## Connection
 
-つながったときの確認と、往復の確認です。
+Checks on connecting, and round-trip checks.
 
 ### /hello
 
-**送る**: web・app・mcu・外部 ／ **受け取る**: server<br/>**型**: `smabo_interfaces/msg/Hello`
+**Sent by**: web, app, mcu, external / **Received by**: server<br/>**Type**: `smabo_interfaces/msg/Hello`
 
-つないだあとに1回送る自己紹介（名前・版・プロトコル番号・設定のREST APIのポート）。送らなくてもつながり、その場合はアドレスで表示される。名前は表示と、RESTの中継のアドレス（/devices/<名前>/…）だけに使い、扱いは変わらない（@tbl-g43）。
+A self-introduction sent once after connecting (name, version, protocol number, port of the settings REST API). It connects without it, and is then shown by its address. The name is used only for display and for the REST relay address (/devices/<name>/…); handling does not change (@tbl-g43).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `client` | `string` | 名前 |
-| `version` | `string` | 版。表示用 |
-| `protocol` | `int32` | プロトコル番号 |
-| `http_port` | `int32` | 設定のREST APIの番号。0か省略なら、ない |
+| `client` | `string` | Name |
+| `version` | `string` | Version. For display |
+| `protocol` | `int32` | Protocol number |
+| `http_port` | `int32` | Port of the settings REST API. None if 0 or omitted |
 
 : /hello {#tbl-g43}
 
@@ -1389,21 +1389,21 @@ smabo-appの設定の全体（JSON）。変わったとき。設定画面が読�
 {"client": "smabo-mcu", "version": "0.3.0", "protocol": 8, "http_port": 80}
 ```
 
-> 互換性を決めるのは `protocol` だけで、`version` は表示用です。
-> 名前の付け方は[名前の決まり](/architecture/design/connect/#名前の決まり)にあります。
+> Only `protocol` decides compatibility; `version` is for display.
+> How to name it is in [Naming rules](/architecture/design/connect/#naming-rules).
 
 ### /server/info
 
-**送る**: server ／ **受け取る**: web・app・mcu・外部<br/>**型**: `smabo_interfaces/msg/ServerInfo`
+**Sent by**: server / **Received by**: web, app, mcu, external<br/>**Type**: `smabo_interfaces/msg/ServerInfo`
 
-サーバー（smabo-app）のプロトコル番号と版。つないだときに届く（@tbl-d47）。
+The server's (smabo-app's) protocol number and version. Arrives on connecting (@tbl-d47).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `protocol` | `int32` | プロトコル番号 |
-| `server` | `string` | サーバーの名前 |
-| `version` | `string` | 版。表示用 |
-| `in_app` | `bool` | サーバーがsmabo-appの中で動いているか（PCで `dart run` したときはfalse） |
+| `protocol` | `int32` | Protocol number |
+| `server` | `string` | Server name |
+| `version` | `string` | Version. For display |
+| `in_app` | `bool` | Whether the server runs inside smabo-app (false when run with `dart run` on a PC) |
 
 : /server/info {#tbl-d47}
 
@@ -1413,31 +1413,31 @@ smabo-appの設定の全体（JSON）。変わったとき。設定画面が読�
 
 ### /server/clients
 
-**送る**: server ／ **受け取る**: web・app<br/>**型**: `smabo_interfaces/msg/ServerClients`
+**Sent by**: server / **Received by**: web, app<br/>**Type**: `smabo_interfaces/msg/ServerClients`
 
-つながっているものの一覧（名前・版・プロトコル番号・アドレス・REST APIのポート・つないだ時刻・ロボットの機器として扱っているか・送ったトピック・申し込んだトピック）。申し込んだときと、変わったときに届く（@tbl-k76）。
+List of what is connected (name, version, protocol number, address, REST API port, time connected, whether treated as a robot device, topics sent, topics signed up for). Arrives on signing up and when it changes (@tbl-k76).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `clients` | `Client[]` | つながっているものの一覧 |
+| `clients` | `Client[]` | List of what is connected |
 
-: /server/clientsの項目 {#tbl-k76}
+: Fields of /server/clients {#tbl-k76}
 
-`clients[]` の中身は@tbl-k12のとおりです。
+The contents of `clients[]` are as in @tbl-k12.
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `name` | `string` | `/hello` の名前。名乗っていなければアドレス |
-| `version` | `string` | 版 |
-| `protocol` | `int32` | プロトコル番号。0は「言っていない」 |
-| `addr` | `string` | つないできたアドレス |
-| `http_port` | `int32` | 設定のREST APIの番号。0なら、ない |
-| `since` | `float64` s | つないだ時刻（UNIX時間） |
-| `robot` | `bool` | ロボットの機器として扱っているか |
-| `publishes` | `string[]` | 送ったトピック |
-| `reads` | `string[]` | 申し込んだトピック |
+| `name` | `string` | The name from `/hello`. The address if it has not introduced itself |
+| `version` | `string` | Version |
+| `protocol` | `int32` | Protocol number. 0 means "not stated" |
+| `addr` | `string` | The address it connected from |
+| `http_port` | `int32` | Port of the settings REST API. None if 0 |
+| `since` | `float64` s | Time connected (UNIX time) |
+| `robot` | `bool` | Whether it is treated as a robot device |
+| `publishes` | `string[]` | Topics sent |
+| `reads` | `string[]` | Topics signed up for |
 
-: clients[]の項目 {#tbl-k12}
+: Fields of clients[] {#tbl-k12}
 
 ```json
 {"clients": [{"name": "smabo-mcu", "version": "0.3.0", "protocol": 8, "addr": "192.0.2.10", "http_port": 80,
@@ -1446,41 +1446,41 @@ smabo-appの設定の全体（JSON）。変わったとき。設定画面が読�
 
 ### /ping
 
-**送る**: web ／ **受け取る**: mcu<br/>**型**: `std_msgs/msg/String`
+**Sent by**: web / **Received by**: mcu<br/>**Type**: `std_msgs/msg/String`
 
-WebSocketの往復確認（smabo-web → smabo-mcu）（@tbl-m25）。
+WebSocket round-trip check (smabo-web → smabo-mcu) (@tbl-m25).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `data` | `string` | 照らし合わせるための文字列 |
+| `data` | `string` | A string to match against |
 
 : /ping {#tbl-m25}
 
 ```json
-{"data": "<往復照合用トークン>"}
+{"data": "<round-trip matching token>"}
 ```
 
 ### /pong
 
-**送る**: mcu ／ **受け取る**: web<br/>**型**: `std_msgs/msg/String`
+**Sent by**: mcu / **Received by**: web<br/>**Type**: `std_msgs/msg/String`
 
-/pingの応答（smabo-mcu → smabo-web）（@tbl-g22）。
+Reply to /ping (smabo-mcu → smabo-web) (@tbl-g22).
 
-| 項目 | 型と単位 | 意味 |
+| Field | Type and unit | Meaning |
 |---|---|---|
-| `data` | `string` | 届いた `/ping` と同じ文字列 |
+| `data` | `string` | The same string as the `/ping` received |
 
 : /pong {#tbl-g22}
 
 ```json
-{"data": "<受け取った /ping のトークン>"}
+{"data": "<token of the /ping received>"}
 ```
 
-## 一次情報
+## Source of truth
 
-トピック・型・送り手・受け手は **smabo-protocol の `protocol.json`** が一次情報です（プロトコル8）。型の中身（項目と説明）は `messages.json` にあります。
+The source of truth for topics, types, senders and receivers is **`protocol.json` in smabo-protocol** (protocol 8). The contents of the types (fields and descriptions) are in `messages.json`.
 
-- `gen.py` が各リポジトリー向けの写しを作る。smabo-sim・smabo-mcu・smabo-rosはPython、smabo-webはTypeScript、smabo-appはDart。各リポジトリーのCIが写しの古さを検出する。
-- 「server」は、サーバー自身が作って送る、または受け取って使うトピック。
-- 「外部」は、サーバーにつなぐ外部のプログラム（例： smabo-ros）。
-- 受け取ると申し込んだ相手がいないトピックは、捨てられる。
+- `gen.py` makes copies for each repository: Python for smabo-sim, smabo-mcu and smabo-ros, TypeScript for smabo-web, Dart for smabo-app. Each repository's CI detects outdated copies.
+- "server" means topics the server itself makes and sends, or receives and uses.
+- "external" means external programs that connect to the server (e.g. smabo-ros).
+- Topics with nobody signed up to receive them are discarded.

@@ -1,179 +1,179 @@
 ---
-title: "smaboの設計書"
-description: "smaboがどう動くかを、全体の形からコンポーネントの中身まで順に説明します。"
+title: "smabo design document"
+description: "How smabo works, from the overall shape down to the inside of each component."
 ---
 
 import PageToc from '../../../components/PageToc.astro';
 
 <div class="dhero shell">
 <div class="dhero-text">
-<p class="dhero-kicker"><span class="eyebrow">smaboの設計書</span></p>
-<p class="dhero-title">スマホが頭脳の、小さなロボット</p>
-<p class="dhero-sub">スマホのsmabo-appの中でサーバーが動き、ほかのコンポーネントは全部そこにつながります。この設計書は、その作りを全体からコンポーネントの中まで説明します。</p>
+<p class="dhero-kicker"><span class="eyebrow">smabo design document</span></p>
+<p class="dhero-title">A small robot with a phone for a brain</p>
+<p class="dhero-sub">The server runs inside smabo-app on the phone, and every other component connects to it. This document explains how it is built, from the whole down to the inside of each component.</p>
 </div>
-<img src="/images/arm-complete.webp" alt="アームを付けたsmabo。スマホの画面に目が映っている" />
+<img src="/images/arm-complete.webp" alt="smabo with the arm attached, eyes shown on the phone's screen" />
 </div>
 
 <PageToc variant="box" />
 
-## 全体の構成
+## Overall structure
 
-smaboは、スマホを頭脳にした小さなロボットです。スマホの **smabo-app** の中で**サーバー**が動き、ほかのコンポーネントは全部そこにWebSocketでつながります。
-指令とデータは必ずサーバーを通るので、コンポーネントはサーバーの場所だけを知っていれば動きます（カメラの映像だけは、WebRTCでスマホから画面へ直接送ります）。
+smabo is a small robot with a phone for a brain. The **server** runs inside **smabo-app** on the phone, and every other component connects to it over WebSocket.
+Commands and data always go through the server, so a component only needs to know where the server is (only the camera video goes straight from the phone to the screen, over WebRTC).
 
-やり取りの決まりは、rosbridge v2.0互換のJSONです。データはトピック（データの種類ごとの名前）に分け、サーバーは、届いたトピックを申し込んだ全員に配ります。
-トピックと型はsmabo-protocolの1か所に書き、名前と型はROS 2でよく使われるものに合わせます。
-設定だけは各機器のREST APIで読み書きし、smabo-webからの読み書きはサーバーが中継します。
+The messages follow JSON compatible with rosbridge v2.0. Data is split into topics (one name per kind of data), and the server hands each topic that arrives to everyone who subscribed to it.
+Topics and types are written in one place, smabo-protocol, and their names and types follow the ones commonly used in ROS 2.
+Only the settings are read and written through each device's REST API; reads and writes from smabo-web are relayed by the server.
 
 <div class="ccards ccards-links">
-<a class="ccard" href="/architecture/design/communication-overview/"><span class="ccard-t"><strong>4. 通信</strong><span class="ccard-k">章の概要</span></span></a>
+<a class="ccard" href="/architecture/design/communication-overview/"><span class="ccard-t"><strong>4. Communication</strong><span class="ccard-k">Chapter overview</span></span></a>
 </div>
 
-@fig-o11に、コンポーネントと、それぞれが動く場所を示します。
+@fig-o11 shows the components and where each one runs.
 
-![smaboの絵。スマホにsmabo-app、ロボットの中のマイコンにsmabo-mcuが入る。smabo-webはPCかタブレットのブラウザー、smabo-ros（任意）はPCかSBCで動く](/images/design/overall-look.drawio.svg)
+![A picture of smabo. smabo-app is on the phone and smabo-mcu on the microcontroller inside the robot. smabo-web runs in a browser on a PC or tablet, and smabo-ros (optional) on a PC or SBC](/images/design/overall-look.drawio.svg)
 
-: コンポーネントと、動く場所 \{#fig-o11\}
+: The components, and where they run \{#fig-o11\}
 
-@fig-o12に、コンポーネントを3つのまとまりに分けて示します。
+@fig-o12 shows the components in three groups.
 
-![smabo本体はsmabo-appとsmabo-mcu。外部ツールのsmabo-webと、機能拡張のsmabo-ros（任意）は、smabo-appとつながる。LLMのサービス（任意）へは、smabo-appからつなぐ](/images/design/overall-blocks.drawio.svg)
+![The smabo body is smabo-app and smabo-mcu. The external tool smabo-web and the extension smabo-ros (optional) connect to smabo-app. smabo-app connects to an LLM service (optional)](/images/design/overall-blocks.drawio.svg)
 
-: 本体・外部ツール・機能拡張 \{#fig-o12\}
+: Body, external tool and extensions \{#fig-o12\}
 
-- **smabo本体**: smabo-appとsmabo-mcu。これだけで基本機能が動く。
-- **外部ツール**: smabo-web。画面はスマホの中のサーバーが配るので、ブラウザーで開くだけで使える。
-- **機能拡張**: smabo-rosなど。使うときだけ足す。
+- **smabo body**: smabo-app and smabo-mcu. These alone run the basic features.
+- **External tool**: smabo-web. Its screens are served by the server in the phone, so you only open them in a browser.
+- **Extensions**: smabo-ros and others. Added only when used.
 
-それぞれの役割・動く場所・起動の順番は、3章の全体の構成にあります。
+The role of each, where it runs and the startup order are in chapter 3, Overall structure.
 
 <div class="ccards ccards-links">
-<a class="ccard" href="/architecture/design/structure-overview/"><span class="ccard-t"><strong>3. 全体の構成</strong><span class="ccard-k">章の概要</span></span></a>
+<a class="ccard" href="/architecture/design/structure-overview/"><span class="ccard-t"><strong>3. Overall structure</strong><span class="ccard-k">Chapter overview</span></span></a>
 </div>
 
-全部のコンポーネントを、同じWi-Fiにつなぎます。認証はないので、信頼できる人だけが使うWi-Fiの中で使います。
-この形にした理由は、判断と課題の章にあります。
+All the components join the same Wi-Fi. There is no authentication, so use it only on a Wi-Fi network used by people you trust.
+The reasons for this choice are in the decisions and issues chapter.
 
 <div class="ccards ccards-links">
-<a class="ccard" href="/architecture/design/security-overview/"><span class="ccard-t"><strong>5. セキュリティー</strong><span class="ccard-k">章の概要</span></span></a>
-<a class="ccard" href="/architecture/design/decisions-overview/"><span class="ccard-t"><strong>14. 判断と課題</strong><span class="ccard-k">章の概要</span></span></a>
+<a class="ccard" href="/architecture/design/security-overview/"><span class="ccard-t"><strong>5. Security</strong><span class="ccard-k">Chapter overview</span></span></a>
+<a class="ccard" href="/architecture/design/decisions-overview/"><span class="ccard-t"><strong>14. Decisions and issues</strong><span class="ccard-k">Chapter overview</span></span></a>
 </div>
 
-## コンポーネント
+## Components
 
-全体の構成の各コンポーネントを、3つのまとまりごとに示します。
-中の作りは、コンポーネントの中とマイコンの中の章にあります。
+The components of the overall structure, by group.
+How they are built inside is in the chapters Inside the components and Inside the microcontroller.
 
 <div class="ccards ccards-links">
-<a class="ccard" href="/architecture/design/inside-overview/"><span class="ccard-t"><strong>9. コンポーネントの中</strong><span class="ccard-k">章の概要</span></span></a>
-<a class="ccard" href="/architecture/design/mcu-overview/"><span class="ccard-t"><strong>10. マイコンの中</strong><span class="ccard-k">章の概要</span></span></a>
-<a class="ccard" href="/architecture/design/hardware-overview/"><span class="ccard-t"><strong>11. ハードウェア</strong><span class="ccard-k">章の概要</span></span></a>
+<a class="ccard" href="/architecture/design/inside-overview/"><span class="ccard-t"><strong>9. Inside the components</strong><span class="ccard-k">Chapter overview</span></span></a>
+<a class="ccard" href="/architecture/design/mcu-overview/"><span class="ccard-t"><strong>10. Inside the microcontroller</strong><span class="ccard-k">Chapter overview</span></span></a>
+<a class="ccard" href="/architecture/design/hardware-overview/"><span class="ccard-t"><strong>11. Hardware</strong><span class="ccard-k">Chapter overview</span></span></a>
 </div>
 
-### smabo本体（基本機能）
+### smabo body (basic features)
 
-smaboの基本機能は、smabo-appとsmabo-mcuでできています（@fig-o13）。
+smabo's basic features are made of smabo-app and smabo-mcu (@fig-o13).
 
-![smabo本体のsmabo-appとsmabo-mcuを強調した図。smabo-appはサーバー・顔・スマホのセンサー・LLMのクライアント・画像処理・音声、smabo-mcuはモーターとサーボを動かし、センサーを読む](/images/design/overall-basic.drawio.svg)
+![smabo-app and smabo-mcu of the smabo body highlighted. smabo-app has the server, face, phone sensors, LLM client, image processing and speech; smabo-mcu drives the motors and servos and reads the sensors](/images/design/overall-basic.drawio.svg)
 
-: 基本機能を受け持つコンポーネント \{#fig-o13\}
+: The components behind the basic features \{#fig-o13\}
 
-基本の機能（走行・アーム・表情・発話・センサーの表示・設定・カメラ・音声認識・画像処理）は、smabo-appとsmabo-mcuだけで動きます。
-LLMとの会話には、LLMのサービスを足します。
+The basic features (driving, the arm, expressions, speaking, showing sensors, settings, the camera, speech recognition and image processing) run on smabo-app and smabo-mcu alone.
+Talking with an LLM adds an LLM service.
 
-smabo-mcuは、動かせるもの・測れるものをサーバーに知らせます。マイコン以外の機器も、同じ形でつなげます。
-安全の決まり（速さの上限や止める条件）は、サーバーとマイコンが持ちます。走行の指令が途切れたら、マイコンが自分で車輪を止めます。
+smabo-mcu tells the server what it can move and what it can measure. Devices other than microcontrollers connect the same way.
+The safety rules (speed limits and the conditions for stopping) are held by the server and the microcontroller. If driving commands stop arriving, the microcontroller stops the wheels by itself.
 
 <div class="ccards ccards-links">
-<a class="ccard" href="/architecture/design/features-overview/"><span class="ccard-t"><strong>6. 機能</strong><span class="ccard-k">章の概要</span></span></a>
-<a class="ccard" href="/architecture/design/requirements-overview/"><span class="ccard-t"><strong>2. 要件</strong><span class="ccard-k">章の概要</span></span></a>
+<a class="ccard" href="/architecture/design/features-overview/"><span class="ccard-t"><strong>6. Features</strong><span class="ccard-k">Chapter overview</span></span></a>
+<a class="ccard" href="/architecture/design/requirements-overview/"><span class="ccard-t"><strong>2. Requirements</strong><span class="ccard-k">Chapter overview</span></span></a>
 </div>
 
 <div class="ccards">
-<a class="ccard" href="/architecture/design/app/"><span class="ccard-t"><strong>smabo-app</strong><span class="ccard-k">smabo本体・スマホ</span></span><img src="/images/design/screens/app-face.png" alt="smabo-appの顔の画面。目が2つ映っている" loading="lazy" /></a>
-<a class="ccard" href="/architecture/design/mcu/"><span class="ccard-t"><strong>smabo-mcu</strong><span class="ccard-k">smabo本体・マイコン</span></span><img src="/images/mcu-assembly-points.jpg" alt="ロボットの中のマイコン・PCA9685・TB6612FNG" loading="lazy" /></a>
+<a class="ccard" href="/architecture/design/app/"><span class="ccard-t"><strong>smabo-app</strong><span class="ccard-k">smabo body · phone</span></span><img src="/images/design/screens/app-face.png" alt="smabo-app's face screen, showing two eyes" loading="lazy" /></a>
+<a class="ccard" href="/architecture/design/mcu/"><span class="ccard-t"><strong>smabo-mcu</strong><span class="ccard-k">smabo body · microcontroller</span></span><img src="/images/mcu-assembly-points.jpg" alt="The microcontroller, PCA9685 and TB6612FNG inside the robot" loading="lazy" /></a>
 </div>
 
-### 外部ツール
+### External tool
 
-smabo-webを使うと、smaboの設定の変更と、センサーの値の表示や手で動かすなどの基本的な操作を、ブラウザーからできます（@fig-o14）。
-smabo-webの画面は、スマホの中のサーバーが配ります。
+With smabo-web you can change smabo's settings and do the basic operations, such as showing sensor values and moving it by hand, from a browser (@fig-o14).
+smabo-web's screens are served by the server in the phone.
 
-![外部ツールのsmabo-webを強調した図。smabo-webは設定・センサーの表示・手で動かすを受け持ち、smabo-appとつながる](/images/design/overall-tool.drawio.svg)
+![The external tool smabo-web highlighted. smabo-web handles settings, showing sensors and moving by hand, and connects to smabo-app](/images/design/overall-tool.drawio.svg)
 
-: 外部ツールのsmabo-web \{#fig-o14\}
+: The external tool smabo-web \{#fig-o14\}
 
-操縦できるのは、1つの画面だけです。ほかの画面は、引き継ぐまで見るだけになります。画面での操作ごとの流れは、シーケンス図集で追えます。
+Only one screen can drive the robot. The other screens only watch until they take over. The flow of each operation on the screens can be followed in the sequence diagrams.
 
 <div class="ccards ccards-links">
-<a class="ccard" href="/architecture/design/screens-overview/"><span class="ccard-t"><strong>7. 画面</strong><span class="ccard-k">章の概要</span></span></a>
-<a class="ccard" href="/architecture/design/flows-overview/"><span class="ccard-t"><strong>13. シーケンス図集</strong><span class="ccard-k">章の概要</span></span></a>
+<a class="ccard" href="/architecture/design/screens-overview/"><span class="ccard-t"><strong>7. Screens</strong><span class="ccard-k">Chapter overview</span></span></a>
+<a class="ccard" href="/architecture/design/flows-overview/"><span class="ccard-t"><strong>13. Sequence diagrams</strong><span class="ccard-k">Chapter overview</span></span></a>
 </div>
 
 <div class="ccards">
-<a class="ccard" href="/architecture/design/web/"><span class="ccard-t"><strong>smabo-web</strong><span class="ccard-k">外部ツール・ブラウザー</span></span><img src="/images/design/screens/web-drive.png" alt="smabo-webの走行の画面" loading="lazy" /></a>
+<a class="ccard" href="/architecture/design/web/"><span class="ccard-t"><strong>smabo-web</strong><span class="ccard-k">External tool · browser</span></span><img src="/images/design/screens/web-drive.png" alt="smabo-web's driving screen" loading="lazy" /></a>
 </div>
 
-### 機能拡張
+### Extensions
 
-smaboは、トピックのやり取りを通じて、機能を足せます（@fig-o15）。
-例はsmabo-rosで、ナビゲーション（Nav2）と動作計画（MoveIt 2）を足します。ほかのプログラムも、同じ方法でつなげます。
+Features can be added to smabo by exchanging topics (@fig-o15).
+The example is smabo-ros, which adds navigation (Nav2) and motion planning (MoveIt 2). Other programs connect the same way.
 
-![機能拡張のsmabo-ros（任意）を強調した図。smabo-rosはROS 2との連携・Nav2・MoveIt 2を受け持ち、smabo-appとつながる](/images/design/overall-ext.drawio.svg)
+![The extension smabo-ros (optional) highlighted. smabo-ros handles working with ROS 2, Nav2 and MoveIt 2, and connects to smabo-app](/images/design/overall-ext.drawio.svg)
 
-: 機能拡張のsmabo-ros \{#fig-o15\}
+: The extension smabo-ros \{#fig-o15\}
 
 <div class="ccards ccards-links">
-<a class="ccard" href="/architecture/design/extension-overview/"><span class="ccard-t"><strong>8. 外部のプログラム</strong><span class="ccard-k">章の概要</span></span></a>
+<a class="ccard" href="/architecture/design/extension-overview/"><span class="ccard-t"><strong>8. External programs</strong><span class="ccard-k">Chapter overview</span></span></a>
 </div>
 
 <div class="ccards">
-<a class="ccard" href="/architecture/design/smabo-ros/"><span class="ccard-t"><strong>smabo-ros</strong><span class="ccard-k">機能拡張・PCかSBC（任意）</span></span><img src="/images/design/screens/ros-nav.png" alt="smabo-rosのNavigationの画面。地図とロボットの位置" loading="lazy" /></a>
+<a class="ccard" href="/architecture/design/smabo-ros/"><span class="ccard-t"><strong>smabo-ros</strong><span class="ccard-k">Extension · PC or SBC (optional)</span></span><img src="/images/design/screens/ros-nav.png" alt="smabo-ros's Navigation screen, with the map and the robot's position" loading="lazy" /></a>
 </div>
 
-### 開発用のコンポーネント
+### Components for development
 
-ロボットを動かすときには使わず、作るときと試すときに使うコンポーネントです。作るときに守る決まりは、開発の決まりの章にあります。
+Components not used when running the robot, but when building and testing it. The rules to follow when building are in the development rules chapter.
 
 <div class="ccards ccards-links">
-<a class="ccard" href="/architecture/design/development-overview/"><span class="ccard-t"><strong>12. 開発の決まり</strong><span class="ccard-k">章の概要</span></span></a>
+<a class="ccard" href="/architecture/design/development-overview/"><span class="ccard-t"><strong>12. Development rules</strong><span class="ccard-k">Chapter overview</span></span></a>
 </div>
 
 <div class="ccards">
-<a class="ccard" href="/architecture/design/sim/"><span class="ccard-t"><strong>smabo-sim</strong><span class="ccard-k">開発用・PC</span></span><img src="/images/design/screens/sim-phone.png" alt="smabo-simのスマホの代わりの画面。目が2つ映っている" loading="lazy" /></a>
-<a class="ccard" href="/architecture/design/components/#smabo-protocol"><span class="ccard-t"><strong>smabo-protocol</strong><span class="ccard-k">開発用</span></span></a>
-<a class="ccard" href="/architecture/design/external-programs/"><span class="ccard-t"><strong>smabo-extension-template</strong><span class="ccard-k">開発用</span></span></a>
+<a class="ccard" href="/architecture/design/sim/"><span class="ccard-t"><strong>smabo-sim</strong><span class="ccard-k">Development · PC</span></span><img src="/images/design/screens/sim-phone.png" alt="smabo-sim's stand-in phone screen, showing two eyes" loading="lazy" /></a>
+<a class="ccard" href="/architecture/design/components/#smabo-protocol"><span class="ccard-t"><strong>smabo-protocol</strong><span class="ccard-k">Development</span></span></a>
+<a class="ccard" href="/architecture/design/external-programs/"><span class="ccard-t"><strong>smabo-extension-template</strong><span class="ccard-k">Development</span></span></a>
 </div>
 
-## 用語集
+## Glossary
 
-@tbl-h37に、この設計書で使う言葉をまとめます。
+@tbl-h37 lists the words used in this document.
 
-| 言葉 | 意味 |
+| Word | Meaning |
 |---|---|
-| コンポーネント | smaboを作る、別々に作って動かすプログラム。smabo-app・smabo-web・smabo-mcu・smabo-rosなど |
-| smabo本体 | smabo-appとsmabo-mcu。これだけで基本機能が動く |
-| 外部ツール | ブラウザーから使うsmabo-web。設定・センサーの表示・手で動かす |
-| 機能拡張 | トピックのやり取りで、本体を変えずに機能を足すこと。例はsmabo-ros |
-| サーバー | smabo-appの中で動く中継役（`smabo_server`、`:9090`）。PCでも動かせる |
-| 外部のプログラム | サーバーに足してつなぐプログラム。例はsmabo-ros |
-| トピック | データの種類ごとの名前（例: 走行の指令は `/cmd_vel`） |
-| ロボットの機器 | 自分が動かせるもの・測れるものを、サーバーに知らせたプログラム。例はsmabo-mcu。短く「機器」とも書く |
-| 操作権 | ロボットを操縦できる、ただ1つの画面（ブラウザー）の権利 |
-| デッドマン | 指令が途絶えたら、マイコンが自分で車輪を止めるしくみ |
+| Component | A program that makes up smabo, built and run on its own: smabo-app, smabo-web, smabo-mcu, smabo-ros and so on |
+| smabo body | smabo-app and smabo-mcu. These alone run the basic features |
+| External tool | smabo-web, used from a browser: settings, showing sensors, moving by hand |
+| Extension | Adding features by exchanging topics, without changing the body. The example is smabo-ros |
+| Server | The relay running inside smabo-app (`smabo_server`, `:9090`). It can also run on a PC |
+| External program | A program added to the server. The example is smabo-ros |
+| Topic | The name of a kind of data (e.g. driving commands are `/cmd_vel`) |
+| Robot device | A program that has told the server what it can move and measure. The example is smabo-mcu. Also just "device" |
+| Control | The right of the one screen (browser) that can drive the robot |
+| Dead man | The microcontroller stopping the wheels by itself when commands stop arriving |
 
-: この設計書で使う言葉 \{#tbl-h37\}
+: Words used in this document \{#tbl-h37\}
 
-## 基本の情報
+## Basic information
 
-@tbl-m67に、設計書の基本の情報をまとめます。
+@tbl-m67 gives the basic information about this document.
 
-| 項目 | 内容 |
+| Item | Value |
 |---|---|
-| 対象 | smabo-app・smabo-web・smabo-mcu・smabo-ros・smabo-sim・smabo-protocol・smabo-extension-template |
-| 通信プロトコル | rosbridge v2.0互換のWebSocket JSON（プロトコル8） |
-| 設定 | 各機器のREST API。smabo-webからは、サーバーの `/devices/…` を通る |
-| 認証 | なし（家などのLANの中で使う前提。ペアリングやパスワードはない） |
-| 更新日 | 2026-12-22 |
+| Scope | smabo-app, smabo-web, smabo-mcu, smabo-ros, smabo-sim, smabo-protocol, smabo-extension-template |
+| Protocol | WebSocket JSON compatible with rosbridge v2.0 (protocol 8) |
+| Settings | Each device's REST API. From smabo-web they go through the server's `/devices/…` |
+| Authentication | None (meant for use inside a home LAN or similar; no pairing or passwords) |
+| Updated | 2026-12-22 |
 
-: 設計書の基本の情報 \{#tbl-m67\}
+: Basic information about this document \{#tbl-m67\}

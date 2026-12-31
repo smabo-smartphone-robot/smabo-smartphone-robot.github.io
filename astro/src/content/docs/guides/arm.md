@@ -1,287 +1,282 @@
 ---
-title: "ロボットアーム"
-description: "必要な構成：smabo-app + smabo-mcu"
+title: "Robot Arm"
+description: "Required setup: smabo-app + smabo-mcu"
 ---
 
-## ロードマップ
+## Roadmap
 
-本ページは、以下ロードマップ「ロボットアーム」のガイドページです。
+This page is the guide for the 'Robot Arm' node on the roadmap below.
 
-また、本ページは「[smabo-mcu](/guides/smabo-mcu/)」のガイドを実施している前提で話を進めます。
+This guide assumes you have completed the [smabo-mcu](/guides/smabo-mcu/) setup.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="arm"
-       aria-label="smabo 製作ガイドのロードマップ図（ロボットアーム をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (Robot Arm highlighted)"></svg>
 </div>
 
-## 概要
+## Overview
 
-本ページでは「ロボットアーム機能」について解説します。
+This page explains the Robot Arm feature.
 
-具体的には、以下の内容を実施します。
-- ロボットアームのコントローラー制御
+Specifically, you will implement:
+
+- Manual controller control of the robot arm
+
     <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-arm-manual.mp4" type="video/mp4"></video>
 
-## 必要パーツ
+## Required Parts
 
-「[smabo-mcu](/guides/smabo-mcu/)」のパーツに加えて、以下のパーツが必要です。
+In addition to the parts from [smabo-mcu](/guides/smabo-mcu/), you need the following.
 
-| 部品名 | 商品URL | 備考 |
-| --- | --- | --- |
-| SG90 × 4 | [link](https://akizukidenshi.com/catalog/g/gM-08761/) | 互換品でも良いですが、ホーンのサイズが純正と異なる場合は、パーツにうまくはまりません。<br>そのため、ホーンを削るか、3Dモデルの修正が発生する可能性があります。 |
-
-## パーツの印刷
-
-今回、新たに追加されるパーツを3Dプリンタで印刷します。
-
-> 3Dプリンタは機種によって「印刷する際に使用するソフト」が異なるため、ここでは具体的な設定手順ではなく、ポイントのみを記載します。
-
-<br>
-
-以下のパーツを図の向きに設定して、印刷してください。
-
-:::note[印刷の際の注意点]
-- パーツのつけ外しの際に、根本から折れにくくするため、凸部は横向きにして印刷
-- サポート材は必ずONにした状態で印刷
+:::note[Buying outside Japan]
+The links go to shops in Japan and are only examples. These are common parts: search for the name or model number in the first column at a shop near you.
 :::
 
-- smabo-hardware/stl/arm/sg90/sg90_1_L.stl
-    ![alt text](/images/arm-print-sg90-1-l.png)
+| Part | Example (Japanese shop) | Notes |
+| --- | --- | --- |
+| SG90 × 4 | [link](https://akizukidenshi.com/catalog/g/gM-08761/) | Compatible alternatives OK, but if the horn size differs from the genuine part, the printed parts will not fit well.<br>In that case, you may need to trim the horn or modify the 3D model. |
 
-<br>
 
-- smabo-hardware/stl/arm/sg90/sg90_1_R.stl
-    ![alt text](/images/arm-print-sg90-1-r.png)
+## 3D Printing Parts
 
-<br>
+Print the newly added parts on your 3D printer.
 
-- smabo-hardware/stl/arm/sg90/sg90_2.stl
-    ![alt text](/images/arm-print-sg90-2.png)
+> Because slicer software varies by printer model, only key points are noted here rather than step-by-step slicer instructions.
 
-<br>
+<br />
 
-- smabo-hardware/stl/arm/sg90/sg90_3_concave.stl
-  ![alt text](/images/arm-print-sg90-3-concave.png)
+Print the following parts oriented as shown in the images.
 
-<br>
+:::note[Printing tips]
+- Orient convex protrusions sideways to prevent fractures at the base when attaching/detaching.
+- Always enable support material.
+:::
 
-- smabo-hardware/stl/arm/sg90/sg90_3_convex.stl
-    ![alt text](/images/arm-print-sg90-3-convex.png)
+- smabo-hardware/stl/arm/sg90/sg90\_1\_L.stl
+    ![sg90_1_L](/images/arm-print-sg90-1-l.png)
 
-<br>
+<br />
 
-- smabo-hardware/stl/arm/sg90/sg90_4_concave.stl
-    ![alt text](/images/arm-print-sg90-4-concave.png)
+- smabo-hardware/stl/arm/sg90/sg90\_1\_R.stl
+    ![sg90_1_R](/images/arm-print-sg90-1-r.png)
 
-<br>
+<br />
 
-- smabo-hardware/stl/arm/sg90/sg90_4_convex.stl
-    ![alt text](/images/arm-print-sg90-4-convex.png)
+- smabo-hardware/stl/arm/sg90/sg90\_2.stl
+    ![sg90_2](/images/arm-print-sg90-2.png)
 
-<br>
+<br />
 
-- smabo-hardware/stl/arm/sg90/sg90_5_concave.stl
-    ![alt text](/images/arm-print-sg90-5-concave.png)
+- smabo-hardware/stl/arm/sg90/sg90\_3\_concave.stl
+    ![sg90_3_concave](/images/arm-print-sg90-3-concave.png)
 
-<br>
+<br />
 
-- smabo-hardware/stl/arm/sg90/sg90_5_convex.stl
-    ![alt text](/images/arm-print-sg90-5-convex.png)
+- smabo-hardware/stl/arm/sg90/sg90\_3\_convex.stl
+    ![sg90_3_convex](/images/arm-print-sg90-3-convex.png)
 
-<br>
+<br />
 
-- smabo-hardware/stl/arm/sg90/sg90_5_hand.stl
-    ![alt text](/images/arm-print-sg90-5-hand.png)
+- smabo-hardware/stl/arm/sg90/sg90\_4\_concave.stl
+    ![sg90_4_concave](/images/arm-print-sg90-4-concave.png)
 
-<br>
+<br />
 
-- smabo-hardware/stl/base/pca9685_stopper_l.stl
-  - 背面でpca9685を固定していた時と同じパーツを使用します。
-    ![](/images/mcu-print-pca9685-stopper-l.png)
+- smabo-hardware/stl/arm/sg90/sg90\_4\_convex.stl
+    ![sg90_4_convex](/images/arm-print-sg90-4-convex.png)
 
-<br>
+<br />
 
-- smabo-hardware/stl/base/pca9685_stopper_r_top.stl × 2
-  - 背面でpca9685を固定していた時と同じパーツを使用します。
-  - 左右で同じパーツを使用するため、2つ印刷します
-    ![](/images/mcu-print-pca9685-stopper-r-top.png)
+- smabo-hardware/stl/arm/sg90/sg90\_5\_concave.stl
+    ![sg90_5_concave](/images/arm-print-sg90-5-concave.png)
 
-## 組み立て手順
+<br />
 
-以下動画のように、必要パーツを組み立てます。
+- smabo-hardware/stl/arm/sg90/sg90\_5\_convex.stl
+    ![sg90_5_convex](/images/arm-print-sg90-5-convex.png)
 
-※ 動画には、前回までに印刷したパーツも含まれます
+<br />
+
+- smabo-hardware/stl/arm/sg90/sg90\_5\_hand.stl
+    ![sg90_5_hand](/images/arm-print-sg90-5-hand.png)
+
+<br />
+
+- smabo-hardware/stl/base/pca9685\_stopper\_l.stl
+
+    - The same part that held the PCA9685 on the back.
+
+    ![pca9685_stopper_l](/images/mcu-print-pca9685-stopper-l.png)
+
+<br />
+
+- smabo-hardware/stl/base/pca9685\_stopper\_r\_top.stl × 2
+
+    - The same part that held the PCA9685 on the back.
+    - The same part is used on the left and right, so print 2.
+
+    ![pca9685_stopper_r_top](/images/mcu-print-pca9685-stopper-r-top.png)
+
+## Assembly
+
+Assemble the required parts as shown in the video below.
+
+Note: the video also includes parts printed in previous steps.
 
 <p>
-  <iframe src="/assembly_movie/smabo_arm.html" title="ロボットアーム 組み立て手順"
+  <iframe src="/assembly_movie/smabo_arm.html" title="Robot Arm Assembly"
           loading="lazy" allowfullscreen
           style="width:100%; height:520px; max-height:80vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#0a0e16;"></iframe>
 </p>
 
-:::note[組み立ての際のポイント]
-組み立て動画では、SG90、pca9685の取り付け手順は分からないため、以下に記載します。
+:::note[Assembly tips]
+The assembly video does not show how to attach the SG90 servos and the PCA9685, so the steps are described here.
 
-
-なお、各関節の可動範囲は下動画のようになるため、参考にしながら組み立ててください。
+The range of motion of each joint is shown below; use it as a reference while assembling.
 <p>
-  <iframe src="/assembly_movie/arm_joint_range.html" title="ロボットアーム 可動範囲"
+  <iframe src="/assembly_movie/arm_joint_range.html" title="Robot Arm Range of Motion"
           loading="lazy" allowfullscreen
           style="width:100%; height:520px; max-height:80vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#0a0e16;"></iframe>
 </p>
 
-<br>
+<br />
 
-下図のように「sg90_1_L」と「sg90_1_R」でsg90を固定し、ボディに取り付けます。
-（凹んでいる部分に、ケーブルが通るように取り付けてください）
+Fix an SG90 between sg90\_1\_L and sg90\_1\_R as shown, then attach the assembly to the body.
+(Route the cable through the recessed part.)
 
-![alt text](/images/arm-assemble-sg90-1.webp)
-![alt text](/images/arm-assemble-sg90-1-body.webp)
+![sg90_1 holding an SG90](/images/arm-assemble-sg90-1.webp)
+![sg90_1 attached to the body](/images/arm-assemble-sg90-1-body.webp)
 
-<br>
+<br />
 
-smaboの背面に設置されていたpca9685のサーボモータドライバを、「pca9685_stopper_l.stl」「pca9685_stopper_r_top.stl × 2」でsmaboの上部に付け替えます（ケーブルの長さが足りないため）。
+Move the PCA9685 servo driver from the back of smabo to the top using pca9685\_stopper\_l.stl and pca9685\_stopper\_r\_top.stl × 2 (the cables are not long enough otherwise).
 
-![alt text](/images/arm-assemble-pca9685-top.webp)
+![PCA9685 moved to the top](/images/arm-assemble-pca9685-top.webp)
 
-<br>
+<br />
 
+Slide sg90\_2 over from the top and fit the horn in. No tools required, but you may optionally screw the horn to the servo using the included screws.
 
-「sg90_2」を上から被せてホーンをはめ込みます（工具不要でも組み立て可能ですが、SG90に付属のネジでホーンとサーボを固定してもOKです）。
+![sg90_2 fitted on the horn](/images/arm-assemble-sg90-2.webp)
 
-![alt text](/images/arm-assemble-sg90-2.webp)
+<br />
 
+Assemble the arm body.
+Combine sg90\_3\_concave with sg90\_3\_convex, sg90\_4\_concave with sg90\_4\_convex, and sg90\_5\_concave with sg90\_5\_convex to build the arm body.
 
-<br>
+![sg90_3 assembled](/images/arm-assemble-sg90-3.webp)
+![sg90_4 assembled](/images/arm-assemble-sg90-4.webp)
+![sg90_5 assembled](/images/arm-assemble-sg90-5.webp)
 
+<br />
 
+Attach the hand.
+Attach sg90\_5\_hand.
 
-アームの本体部分を組み立てます。
-「sg90_3_concave」と「sg90_3_convex」、「sg90_4_concave」と「sg90_4_convex」、「sg90_5_concave」と「sg90_5_convex」をそれぞれ組み合わせて、アームの本体部分を作ります。
+![sg90_5_hand attached](/images/arm-assemble-hand.webp)
 
+<br />
 
-![alt text](/images/arm-assemble-sg90-3.webp)
-![alt text](/images/arm-assemble-sg90-4.webp)
-![alt text](/images/arm-assemble-sg90-5.webp)
-
-<br>
-
-ハンドを取り付けます。
-「sg90_5_hand」を取り付けます。
-
-![alt text](/images/arm-assemble-hand.webp)
-
-<br>
-
-最後に、ボディにアームを取り付けます。
-![alt text](/images/arm-complete.webp)
-
-
-
+Finally, attach the arm to the body.
+![Arm attached to the body](/images/arm-complete.webp)
 :::
 
-## 配線
+## Wiring
 
-下記表の内容に従って、配線します。
+Wire according to the tables below.
 
-※ 下記表において、「接続先1」と「接続先2」は、両者が回路的に直接繋がっていることを指します。
+In the tables below, "Point A" and "Point B" are directly connected in the circuit.
 
-### 乾電池
+### Battery
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| 乾電池バッテリーボックスの+極 | ブレッドボードの+極の<strong class="red">右側</strong> | 以降、右側を6V電圧として扱うため注意 |
-| 乾電池バッテリーボックスの-極 | ブレッドボードの-極 | - |
+| Battery box (+) | Breadboard + rail (<strong class="red">right</strong> side) | From here on, the right side is the 6 V rail |
+| Battery box (-) | Breadboard - rail | \- |
 
 ### ESP32
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| ESP32の3.3V | ブレッドボードの+極の<strong class="red">左側</strong> | 以降、左側を3.3V電圧として扱うため注意 |
-| ESP32のGND | ブレッドボードの-極 | - |
+| ESP32 3.3V | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 3.3 V rail |
+| ESP32 GND | Breadboard - rail | \- |
 
 ### PCA9685
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| PCA9685のV+ | ブレッドボードの+極の<strong class="red">右側</strong> | サーボの電源（6V） |
-| PCA9685のVCC | ブレッドボードの+極の<strong class="red">左側</strong> | ロジックの電源（3.3V）。SDA・SCLの信号もこの電圧になる |
-| PCA9685のSDA | config.jsonの`i2c/sda`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 18<br>- config.esp32s3-devkitc1.json：GPIO 11 |
-| PCA9685のSCL | config.jsonの`i2c/scl`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 5<br>- config.esp32s3-devkitc1.json：GPIO 10 |
-| PCA9685のGND | ブレッドボードの-極 | - |
+| PCA9685 V+ | Breadboard + rail (<strong class="red">right</strong> side) | Servo power (6 V) |
+| PCA9685 VCC | Breadboard + rail (<strong class="red">left</strong> side) | Logic power (3.3 V); SDA and SCL also use this voltage |
+| PCA9685 SDA | ESP32 pin set in config.json `i2c/sda` | Default pins:<br>- config.esp32-classic.json: GPIO 18<br>- config.esp32s3-devkitc1.json: GPIO 11 |
+| PCA9685 SCL | ESP32 pin set in config.json `i2c/scl` | Default pins:<br>- config.esp32-classic.json: GPIO 5<br>- config.esp32s3-devkitc1.json: GPIO 10 |
+| PCA9685 GND | Breadboard - rail | \- |
 
 ### SG90
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| SG90（アームの関節1）のコネクタ | PCA9685のchannel 4 | - |
-| SG90（アームの関節2）のコネクタ | PCA9685のchannel 5 | - |
-| SG90（アームの関節3）のコネクタ | PCA9685のchannel 6 | - |
-| SG90（アームの関節4）のコネクタ | PCA9685のchannel 7 | - |
+| SG90 (arm joint 1) connector | PCA9685 channel 4 | Insert so the brown wire (GND) is on the PCA9685's GND side |
+| SG90 (arm joint 2) connector | PCA9685 channel 5 | Insert so the brown wire (GND) is on the PCA9685's GND side |
+| SG90 (arm joint 3) connector | PCA9685 channel 6 | Insert so the brown wire (GND) is on the PCA9685's GND side |
+| SG90 (arm joint 4) connector | PCA9685 channel 7 | Insert so the brown wire (GND) is on the PCA9685's GND side |
 
-<br>
+<br />
 
-ESP32-DevKitC（config.esp32-classic.jsonに記載のデフォルト設定の場合）の配線図は、以下になります。
+The wiring diagram for the ESP32-DevKitC (with the defaults in config.esp32-classic.json) is shown below.
 
-※ デフォルト設定の場合、アームの根本の関節からchannel=4, channel=5, channel=6, channel=7に接続してください。
+Note: with the default settings, connect the arm servos to channel=4, channel=5, channel=6 and channel=7, starting from the joint at the base of the arm.
 
+![Robot arm wiring diagram](/fritzing/png/arm.png)
 
+## Finished Result
 
-![アーム用サーボ4個とPCA9685・ESP32の配線図](/fritzing/png/arm.png)
+The completed robot looks like this.
 
-## 完成形
+![smabo with the robot arm](/images/arm-complete.webp)
 
-今回作成したロボットの完成形は下図のようになります。
+## Operation
 
-![alt text](/images/arm-complete.webp)
+### Startup Procedure
 
+<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認">Follow the startup procedure here</a>.
 
-## 動作手順
+### Servo Settings
 
-### 起動手順
+Servo settings can be changed in the 'Modes/servos' section of the 'Config' tab in smabo-web.
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認">こちらの起動手順</a>」の内容を実行してください。
+Enable:
 
-### サーボ設定
+- 'arm\_joint\_1', 'arm\_joint\_2', 'arm\_joint\_3' and 'arm\_joint\_4'
 
-smabo-webの「設定」タブの「モード/サーボ」にて、各サーボの設定を変更可能です。
+![Enable arm_joint_1 to 4](/images/arm-servo-enable-en.png)
 
-- 「arm_joint_1」「arm_joint_2」「arm_joint_3」「arm_joint_4」を有効化
+### Manual Control
 
-します。
+Steps for manual controller control.
 
-![alt text](/images/arm-servo-enable.webp)
+In the 'Config' tab → 'Modes/servos', for arm\_joint\_1 to 4, set:
 
+- 'mode' to 'manual'
 
-### コントローラー制御
+Then click 'Save'.
 
-コントローラー制御の手順を説明します。
+![Mode set to manual](/images/arm-servo-mode-manual-en.png)
 
-「設定」タブの「モード/サーボ」にて、arm_joint_1～4の
+<br />
 
-- 「モード」を「手動」
-
-に設定し、「保存」をクリックしてください。
-
-![alt text](/images/arm-servo-mode-manual.webp)
-
-
-<br>
-
-「サーボ」タブで各サーボの角度を変更すると、それに合わせてアームが動作します。
+Adjust servo angles in the 'Servo' tab to move the arm.
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-arm-manual.mp4" type="video/mp4"></video>
 
-## 次回
+## Next
 
-次回は、以下ロードマップの
+Next, the following node on the roadmap is explained:
 
-- [動作計画](/guides/plan/)
-
-について解説します。
+- [Motion Planning](/guides/plan/)
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="plan"
-       aria-label="smabo 製作ガイドのロードマップ図（次回：動作計画 をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (next: Motion Planning highlighted)"></svg>
 </div>

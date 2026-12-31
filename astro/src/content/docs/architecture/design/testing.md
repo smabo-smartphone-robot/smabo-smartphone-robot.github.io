@@ -1,103 +1,103 @@
 ---
-title: "テスト方針"
-description: "何を、どの段階で、どの道具で確かめるかと、終わりにしてよい基準です。"
+title: "Testing policy"
+description: "What is checked, at which stage, with which tools, and the criteria for calling it done."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- テストは3段。コンポーネントごとの単体テスト、シミュレーターでの通し、実機での確認。
-- 単体テストはハードウェアなしで動く。全部のリポジトリーでCIが走る。
-- マージの前にCIが全部通ること。実機でしか確かめられないことは、版ごとに記録する。
+- Testing has three stages: unit tests per component, end-to-end runs in the simulator, and checks on the real robot.
+- Unit tests run without hardware. CI runs in every repository.
+- CI must pass completely before merging. What can only be checked on the real robot is recorded for each release.
 
 </div>
 
-テスト方針には、テストの範囲・段階・環境・合格の基準を書きます（参考： [IEEE 829](https://wikipedia.com/wiki/IEEE_829)。後継はISO/IEC/IEEE 29119-3）。
+A testing policy gives the scope, stages, environment and pass criteria of testing (see [IEEE 829](https://wikipedia.com/wiki/IEEE_829); succeeded by ISO/IEC/IEEE 29119-3).
 
-## テストの段階
+## Test stages
 
-@fig-h94に、テストの段階の流れを示します。
+@fig-h94 shows the flow of the test stages.
 
 <pre class="mermaid">
 flowchart LR
-    unit["単体テスト&lt;br/&gt;（コンポーネントごと・CI）"] --&gt; sim["通しのテスト&lt;br/&gt;（サーバー＋smabo-sim）"] --&gt; real["実機での確認&lt;br/&gt;（スマホ・マイコン）"]
+    unit["Unit tests&lt;br/&gt;(per component, CI)"] --&gt; sim["End-to-end tests&lt;br/&gt;(server + smabo-sim)"] --&gt; real["Checks on the real robot&lt;br/&gt;(phone, microcontroller)"]
 </pre>
 
-: テストの段階の流れ {#fig-h94}
+: Flow of the test stages {#fig-h94}
 
-@tbl-n45に、段階ごとに確かめることをまとめます。
+@tbl-n45 lists what each stage checks.
 
-| 段階 | 確かめること | 環境 | 誰が・いつ |
+| Stage | What it checks | Environment | Who, when |
 |---|---|---|---|
-| 単体テスト | コンポーネントの中の計算・変換・決まり（例: 操作権、オドメトリー、設定のマージ、idの照合） | 各リポジトリーのCIと手元のPC。ハードウェアは使わない | pull requestのたび（CI） |
-| 通しのテスト | コンポーネントをつないだときの流れ（つなぐ、指令が届く、結果が返る） | PCのサーバー（`dart run smabo_server`）とsmabo-sim。必要ならsmabo-rosとヘッドレスのブラウザー | 機能を足したとき |
-| 実機での確認 | 本物の機器でしかわからないこと（モーター・サーボ・センサー・音声・電波） | スマホ・マイコン・組み立てたロボット | 版を出す前 |
+| Unit tests | Calculations, conversions and rules inside a component (for example control, odometry, merging settings, matching ids) | Each repository's CI and a local PC. No hardware | Every pull request (CI) |
+| End-to-end tests | The flow when components are connected (connecting, commands arriving, results coming back) | The server on a PC (`dart run smabo_server`) and smabo-sim. smabo-ros and a headless browser if needed | When a feature is added |
+| Checks on the real robot | What only real devices show (motors, servos, sensors, voice, radio) | The phone, microcontroller and assembled robot | Before a release |
 
-: 段階ごとに確かめること {#tbl-n45}
+: What each stage checks {#tbl-n45}
 
-## 単体テスト
+## Unit tests
 
-@tbl-c0に、単体テストをまとめます。
+@tbl-c0 lists the unit tests.
 
-| リポジトリー | 道具 | 数 | 主に確かめること |
+| Repository | Tool | Count | Mainly checks |
 |---|---|---|---|
-| smabo-app | `flutter test` | 61 | 指令と結果、顔の描画、設定、音声の振り分け、画像処理、翻訳 |
-| smabo_server（smabo-appの中） | `dart test` | 161 | 中継と振り分け、操作権、オドメトリー、関節と移動ロボット、障害物、LLMとMCP、接続元の確認 |
-| smabo-web | Vitest | 94 | サーバーからのメッセージの扱い、変換、設定のマージ、翻訳 |
-| smabo-mcu | pytest（PCのPython） | 144 | 設定、ボード、台車の運動学、モーターとデッドマン、ドライバー、エンコーダー、BluetoothでのWi-Fiの設定、LiDAR、センサー、サーボ、接続 |
-| smabo-sim | pytest | 133 | マイコンとスマホのまね（実機のマイコンとの一致を含む）、REST API、ワールド、MuJoCo |
-| smabo-ros | colcon test（pytest） | 124 | ブリッジの振り分け、時刻の換算、オドメトリー、ロボットの構成 |
-| smabo-rosの画面 | Vitest | 33 | ROSの型の変換、TF、ロボットのモデル |
-| smabo-extension-template | pytest | 5 | 接続とつなぎ直し、番号の違いの警告、3つの例 |
-| サイト | `node --test` | 11 | ロードマップの図のつながりとガイドのページ、構成図の線の分け方と文字の折り返し |
+| smabo-app | `flutter test` | 61 | Commands and results, drawing the face, settings, routing speech, image processing, translations |
+| smabo_server (inside smabo-app) | `dart test` | 161 | Relay and routing, control, odometry, joints and mobile robots, obstacles, LLM and MCP, checking where connections come from |
+| smabo-web | Vitest | 94 | Handling messages from the server, conversions, merging settings, translations |
+| smabo-mcu | pytest (Python on a PC) | 144 | Settings, boards, base kinematics, motors and dead man, drivers, encoders, Wi-Fi setup over Bluetooth, LiDAR, sensors, servos, connection |
+| smabo-sim | pytest | 133 | Imitating the microcontroller and phone (including matching the real microcontroller), REST API, worlds, MuJoCo |
+| smabo-ros | colcon test (pytest) | 124 | Bridge routing, time conversion, odometry, robot configuration |
+| smabo-ros's screen | Vitest | 33 | ROS type conversion, TF, robot models |
+| smabo-extension-template | pytest | 5 | Connecting and reconnecting, warning about a different number, the three examples |
+| The site | `node --test` | 11 | The roadmap diagram's links and guide pages, how the system map's lines are split and how text wraps |
 
-: 単体テスト {#tbl-c0}
+: Unit tests {#tbl-c0}
 
-数は2026-12-22時点のテストの数です。
+The counts are the number of tests as of 2026-12-22.
 
-- **ハードウェアなしで動かす**: smabo-mcuは、`tests/conftest.py` でMicroPythonの `machine` などをまねて、PCのPythonで動かす。
-- **期待値をファイルにする**: オドメトリーのようにコンポーネントをまたいで同じ答えが要るものは、入力と答えの組をJSONに書いて使う。smabo-protocolの `odometry_cases.json` を、サーバーとsmabo-rosのテストが共有する。
+- **Running without hardware**: smabo-mcu imitates MicroPython's `machine` and others in `tests/conftest.py` and runs in Python on a PC.
+- **Expected values in files**: Where components need the same answer, as with odometry, pairs of inputs and answers are written in JSON. smabo-protocol's `odometry_cases.json` is shared by the server's and smabo-ros's tests.
 
 ## CI
 
-サイト以外の全部のリポジトリーで、mainへのpushとpull requestのたびにGitHub Actionsが走ります。サイトはmainへ入ったときに走り、そのまま公開します（@tbl-d42）。
+In every repository except the site, GitHub Actions runs on every push to main and every pull request. The site's runs when changes reach main, and publishes it (@tbl-d42).
 
-| リポジトリー | CIがすること |
+| Repository | What CI does |
 |---|---|
-| smabo-app | `flutter analyze`・`flutter test`・`dart analyze` と `dart test`（サーバー） |
-| smabo-web | ESLint・型の検査とビルド（`npm run build`）・`npm test` |
-| smabo-mcu | ruff・pytest・全部のファイルのコンパイル |
-| smabo-sim | ruff・mypy・pytest。smabo-mcuも取り込み、走行の写しが実機の処理と同じに動くかを確かめる |
-| smabo-ros | ROS 2 Jazzyでのビルドと `colcon test`、Python（ruff・mypy）・XML・シェルの検査、画面のESLint・テスト・ビルド |
+| smabo-app | `flutter analyze`, `flutter test`, `dart analyze` and `dart test` (server) |
+| smabo-web | ESLint, type check and build (`npm run build`), `npm test` |
+| smabo-mcu | ruff, pytest, compiling every file |
+| smabo-sim | ruff, mypy, pytest. Also checks out smabo-mcu and checks that the driving copies behave the same as the real code |
+| smabo-ros | Build and `colcon test` on ROS 2 Jazzy, checks of Python (ruff, mypy), XML and shell, the screen's ESLint, tests and build |
 | smabo-extension-template | pytest |
-| smabo-protocol | ruff・生成ファイルの確かめ（[静的解析](/architecture/design/static-analysis/)） |
-| サイト | JSのテスト、設計書の文の検査、ビルドとリンクの検査、公開 |
+| smabo-protocol | ruff, checking the generated files ([Static analysis](/architecture/design/static-analysis/)) |
+| The site | JS tests, checking the design document's text, build and link check, publishing |
 
 : CI {#tbl-d42}
 
-検査の中身は[静的解析](/architecture/design/static-analysis/)にあります。
+What the checks contain is in [Static analysis](/architecture/design/static-analysis/).
 
-## 合格の基準
+## Pass criteria
 
-@tbl-c51に、合格の基準をまとめます。
+@tbl-c51 lists the pass criteria.
 
-| 項目 | 基準 |
+| Item | Criterion |
 |---|---|
-| マージ | CIが全部通っていること |
-| 版を出す | 版の番号とタグが合っていること（smabo-webのリリースのCIが確かめる）。実機で確かめたことと、確かめていないことを記録する |
-| 実機で確かめていないこと | [制限と残っている課題](/architecture/design/limits/#実機でまだ確かめていないこと)に書く |
+| Merging | CI passes completely |
+| Releasing | The version number and tag match (smabo-web's release CI checks this). Record what was checked on the real robot and what was not |
+| Not checked on the real robot | Written in [Limits and open issues](/architecture/design/limits/#not-checked-on-the-real-robot-yet) |
 
-: 合格の基準 {#tbl-c51}
+: Pass criteria {#tbl-c51}
 
-## テストしないこと
+## Not tested
 
-@tbl-h54に、テストしないことをまとめます。
+@tbl-h54 lists what is not tested.
 
-| 対象 | 理由 |
+| Target | Reason |
 |---|---|
-| クラウドのLLMの答えの中身 | 答えが毎回変わる。ツールを呼ぶ往復が通るかだけを、偽のLLMとローカルのLLMで確かめる |
-| マイコンの実際のピン・I2C・PWM | PCでは動かせない。実機で確かめる |
-| ネットワークの遅れや切断の細かい時間 | 環境で変わる。実測は[smabo-rosの調整](/architecture/design/smabo-ros-tuning/)にある |
+| What cloud LLMs answer | The answers change every time. Only whether the tool-call round trip works is checked, with a fake LLM and a local LLM |
+| The microcontroller's real pins, I2C and PWM | Cannot run on a PC. Checked on the real robot |
+| Fine timing of network delays and disconnections | Varies with the environment. Measurements are in [Tuning smabo-ros](/architecture/design/smabo-ros-tuning/) |
 
-: テストしないこと {#tbl-h54}
+: Not tested {#tbl-h54}

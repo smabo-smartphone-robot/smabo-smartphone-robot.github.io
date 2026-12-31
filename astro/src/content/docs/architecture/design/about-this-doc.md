@@ -1,259 +1,256 @@
 ---
-title: "この設計書の作り方"
-description: "この設計書の章の分け方・ページの形・書き方・図の描き方と、そうした理由です。"
+title: "About this document"
+description: "How this design document divides its chapters, shapes its pages, is written and draws its figures, and why."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 章は、読む人と、その人が知りたいことで分けている。前の章ほど全体、後ろの章ほどコンポーネントの中。
-- どのページも、最初に「要旨」を置き、見出しと箇条書きで拾い読みできるようにする。
-- 線の多い図はdraw.io、流れの図はMermaidで描く。
+- Chapters are divided by who reads them and what they want to know. Earlier chapters cover the whole; later ones cover the inside of components.
+- Every page starts with a "Summary" and uses headings and bullet lists so it can be skimmed.
+- Figures with many lines are drawn in draw.io, and flow diagrams in Mermaid.
 
 </div>
 
-このページは、設計書を直す人のための説明です。
-章やページを足すときは、ここの決まりに合わせます。
+This page is an explanation for people who fix the design document.
+When adding chapters or pages, follow the rules here.
 
-## 章の並び
+## Order of chapters
 
-前の章ほど全体の話で、後ろの章ほどコンポーネントの中の話です。
+Earlier chapters cover the whole, and later chapters cover the inside of components.
 
-- **1〜3章**（知る）: 何のためにあり、何でできているか。全員が最初に読む。
-- **4〜8章**（しくみ）: コンポーネントどうしや使う人との約束（基本設計にあたる）。変えると、相手の側も直す。
-- **9〜11章**（中身）: 1つのコンポーネントの中だけで変えられる作りと、ロボットの体（詳細設計にあたる）。
-- **12〜15章**（資料）: 決まり、流れの図集、判断の記録、付録。必要なときに引く。
+- **Chapters 1–3** (Know): What it is for and what it is made of. Everyone reads these first.
+- **Chapters 4–8** (Mechanisms): Promises between components and with users (corresponding to basic design). Changing them means fixing the other side too.
+- **Chapters 9–11** (Inside): How things are built that can be changed within one component, and the robot's body (corresponding to detailed design).
+- **Chapters 12–15** (Reference): Rules, flow diagram collections, decision records and appendices. Looked up when needed.
 
-2〜14章の最初のページは、その章の概要です。章で扱うことと、章のページのカードを載せます。
+The first page of chapters 2–14 is that chapter's overview. It lists what the chapter covers and cards for its pages.
 
-この並びにした理由は、[章の分け方](#章の分け方)にあります。
+Why this order was chosen is in [How chapters are divided](#how-chapters-are-divided).
 
-@tbl-m77に、章ごとの中身と読む人をまとめます。
+@tbl-m77 lists what each chapter contains and who reads it.
 
-| 章 | 中身 | 主に読む人 |
+| Chapter | Contents | Main readers |
 |---|---|---|
-| 2. 要件 | 誰が何に使い、何ができるべきか。動かすのに要る機器と版、規格 | 全員 |
-| 3. 全体の構成 | コンポーネントの役割、置き場所、起動の順番 | 全員 |
-| 4. 通信 | つなぎ方、振り分けと操作権、設定の中継、トピックの一覧 | コンポーネントや外部のプログラムを作る人 |
-| 5. セキュリティー | どんな攻撃を考え、どこまで防いでいるか | 全員 |
-| 6. 機能 | 関節・走行・センサー、画像処理、音声、LLM | 使う人、コンポーネントを作る人 |
-| 7. 画面 | 画面ごとの中身 | 使う人、画面を直す人 |
-| 8. 外部のプログラム | 作り方 | 外部のプログラムを作る人 |
-| 9・10. コンポーネントの中 | smabo-app・smabo-web・smabo-sim・smabo-ros・マイコンのファイルと計算 | そのコンポーネントを直す人 |
-| 11. ハードウェア | 3Dプリントの部品の設計ファイル、部品表、形、寸法、印刷、確かめ方 | 部品を印刷する人、形を変える人 |
-| 12. 開発の決まり | テスト・書き方・検査 | コンポーネントを直す人 |
-| 13. シーケンス図集 | ガイドの操作ごと、攻撃ごとの流れ | 流れを細かく追いたい人 |
-| 14. 判断と課題 | なぜその方式を選んだか、選んだ技術。できないこと、まだ確かめていないこと | 全員 |
-| 15. その他 | 設計の考え方。この設計書の作り方と、その理由。このサイトのしくみ。smabo-rosの調整。付録 | 全員、設計書やサイトを直す人 |
+| 2. Requirements | Who uses it for what, and what it should do. The devices and versions needed to run it, and standards | Everyone |
+| 3. Overall structure | Component roles, where they run, startup order | Everyone |
+| 4. Communication | How things connect, routing and control, config relay, list of topics | People making components or external programs |
+| 5. Security | What attacks are considered, and how far they are prevented | Everyone |
+| 6. Features | Joints, driving and sensors, image processing, speech, LLM | Users, people making components |
+| 7. Screens | What each screen contains | Users, people fixing screens |
+| 8. External programs | How to write them | People making external programs |
+| 9, 10. Inside components | Files and calculations of smabo-app, smabo-web, smabo-sim, smabo-ros and the microcontroller | People fixing that component |
+| 11. Hardware | Design files for 3D-printed parts, bill of materials, shapes, dimensions, printing, how to check | People printing parts, people changing shapes |
+| 12. Development rules | Testing, coding, checks | People fixing components |
+| 13. Sequence diagram collection | Flows for each guide operation and each attack | People who want to follow flows in detail |
+| 14. Decisions and issues | Why each approach was chosen, the technology chosen. What it cannot do, what has not been checked yet | Everyone |
+| 15. Other | Design principles. How this design document is made, and why. How this site works. Tuning smabo-ros. Appendices | Everyone, people fixing the design document or site |
 
-: 章ごとの中身と読む人 {#tbl-m77}
+: What each chapter contains and who reads it {#tbl-m77}
 
-## 読みたいことから探す
+## Finding what you want to read
 
-@tbl-c73に、知りたいことごとのページをまとめます。
+@tbl-c73 lists the page for each thing you might want to know.
 
-| 知りたいこと | ページ |
+| What you want to know | Page |
 |---|---|
-| コンポーネントどうしが、どうつながって話すか | [通信のしくみ](/architecture/design/communication/) |
-| どんなデータが流れているか | [トピックとメッセージ](/architecture/design/topics/) |
-| 2人が同時に操作したらどうなるか | [操作権](/architecture/design/routing/#操作権同時に操縦できるのは1つのブラウザーだけ) |
-| 別のモーターや機器、センサーを使いたい | [関節・走行・センサーの共通の情報](/architecture/design/robot-info/) |
-| 自分のプログラムをつなぎたい | [外部のプログラムの作り方](/architecture/design/external-programs/) |
-| 声やLLMで動かすしくみ | [音声](/architecture/design/speech/)・[LLMとMCP](/architecture/design/llm/) |
-| どんな攻撃を防いでいるか | [セキュリティー](/architecture/design/security/) |
-| マイコンのプログラムを直したい | [マイコンの構成](/architecture/design/mcu/) |
-| 誰が何に使うか、何ができるべきか | [ユースケース](/architecture/design/usecases/)・[機能要件](/architecture/design/functional/)・[非機能要件](/architecture/design/non-functional/) |
-| 動かすのに要る機器と版 | [環境要件](/architecture/design/environment/) |
-| 選んだ技術と、その理由 | [技術選定](/architecture/design/tech-choices/) |
-| 画面の一覧と中身 | [画面仕様](/architecture/design/screens/) |
-| 起動の順番と、動いているプロセス | [システム起動構成](/architecture/design/startup/) |
-| テスト・書き方・構成・検査の決まり | [テスト方針](/architecture/design/testing/)・[コーディング規約](/architecture/design/coding/)・[構成とデザインパターン](/architecture/design/patterns/)・[静的解析](/architecture/design/static-analysis/) |
-| どの機器で何が動き、どのポートを使うか | [動かす場所の構成](/architecture/design/deployment/) |
-| できないこと、残っている課題 | [制限と残っている課題](/architecture/design/limits/) |
-| 設定の項目と既定値 | [マイコンの設定](/architecture/design/mcu-config/) |
-| ガイドの操作の裏で、何が起きているか | [ガイドの流れ](/architecture/design/guide-flows/) |
+| How components connect and talk | [How communication works](/architecture/design/communication/) |
+| What data flows | [Topics and messages](/architecture/design/topics/) |
+| What happens when two people operate at once | [Control](/architecture/design/routing/#control-only-one-browser-can-drive-at-a-time) |
+| Using other motors, devices or sensors | [Shared information for joints, driving and sensors](/architecture/design/robot-info/) |
+| Connecting your own program | [Writing external programs](/architecture/design/external-programs/) |
+| How it is moved by voice or the LLM | [Speech](/architecture/design/speech/), [LLM and MCP](/architecture/design/llm/) |
+| What attacks are prevented | [Security](/architecture/design/security/) |
+| Fixing the microcontroller's program | [The microcontroller's structure](/architecture/design/mcu/) |
+| Who uses it for what, and what it should do | [Use cases](/architecture/design/usecases/), [Functional requirements](/architecture/design/functional/), [Non-functional requirements](/architecture/design/non-functional/) |
+| Devices and versions needed to run it | [Environment requirements](/architecture/design/environment/) |
+| Technology chosen, and why | [Technology choices](/architecture/design/tech-choices/) |
+| List of screens and what they contain | [Screen specifications](/architecture/design/screens/) |
+| Startup order and running processes | [System startup](/architecture/design/startup/) |
+| Rules for testing, coding, structure and checks | [Testing policy](/architecture/design/testing/), [Coding conventions](/architecture/design/coding/), [Structure and design patterns](/architecture/design/patterns/), [Static analysis](/architecture/design/static-analysis/) |
+| What runs on which device, and which ports it uses | [Deployment](/architecture/design/deployment/) |
+| What it cannot do, and remaining issues | [Limits and open issues](/architecture/design/limits/) |
+| Setting items and defaults | [The microcontroller's settings](/architecture/design/mcu-config/) |
+| What happens behind each guide operation | [Guide flows](/architecture/design/guide-flows/) |
 
-: 知りたいことごとのページ {#tbl-c73}
+: The page for each thing you might want to know {#tbl-c73}
 
-## 根拠の書き方
+## How evidence is written
 
-決まりと判断には、なぜそうするかの根拠を書きます。
-根拠は、@tbl-r01の上から順に探し、当たるものを書きます。
+Rules and decisions state the evidence for why they are so.
+Evidence is looked for from the top of @tbl-r01 down, and the first kind that applies is written.
 
-| 種類 | 中身 | 例 |
+| Kind | Contents | Examples |
 |---|---|---|
-| 規格 | 国際規格・国の規格・標準化団体の仕様 | ISO・IEC・IEEE・JIS・RFC・W3C・ROSのREP |
-| 手引き | 公的な機関・業界団体の手引き、言語や道具の公式の手引き | 公用文作成の考え方（文化審議会）・JTF日本語標準スタイルガイド・OWASP・Effective Dart・PEP 8 |
-| 例 | 複数の製品・サイト・手引きが同じ形にしている例 | GitHub flowとGitLab flow・GoogleとMicrosoftの書き方の手引き |
-| 調査 | 研究や調査の結果 | 論文 |
-| 参考 | 出典が1つだけで、同じ形のほかの製品やサイトが見つからなかったもの。参考程度に扱う | TurtleBot3の案内 |
-| 独自 | 上のどれにも当たらない、smaboだけの決まり | 段落を2文までにする |
+| Standard | International standards, national standards, specifications of standards bodies | ISO, IEC, IEEE, JIS, RFC, W3C, ROS REPs |
+| Guidance | Guidance from public bodies or industry groups, official guidance for languages and tools | Approach to Writing Official Documents (Council for Cultural Affairs, Japan), JTF Japanese Style Guide, OWASP, Effective Dart, PEP 8 |
+| Example | Cases where several products, sites or guides use the same shape | GitHub flow and GitLab flow, Google's and Microsoft's writing guides |
+| Research | Results of research or surveys | Papers |
+| Reference | Only one source, with no other product or site found using the same shape. Treated as reference only | TurtleBot3's instructions |
+| Original | smabo's own rule, matching none of the above | Paragraphs of at most two sentences |
 
-: 根拠の種類 {#tbl-r01}
+: Kinds of evidence {#tbl-r01}
 
-根拠の書き方は、次のとおりです。
+Evidence is written as follows.
 
-- 出典へのリンク。
-- 例は、2つ以上の製品・サイト・手引きで同じ形のときだけ書く。
-- 出典が1つしか見つからないものは「参考」とし、参考程度であることがわかるように書く。出典がないものは「独自」とする。
-- ほかの形の例もあるときは、そのことも書く。
-- 決まりの一部だけが独自なら、どの部分が独自かを書く。
+- A link to the source.
+- Examples are written only when two or more products, sites or guides use the same shape.
+- Anything with only one source found is marked "Reference", written so that it is clearly only a reference. Anything with no source is "Original".
+- When there are also examples of other shapes, say so.
+- When only part of a rule is original, say which part.
 
-## 章の分け方
+## How chapters are divided
 
-@tbl-j22に、章の分け方をまとめます。
+@tbl-j22 lists how chapters are divided.
 
-| 決めたこと | 理由 | 根拠 |
+| Decided | Why | Evidence |
 |---|---|---|
-| 読む人と、知りたいことで章を分ける | 設計の文書は、読む人（関係者）ごとの関心に合わせて、見方（ビュー）を分けて書くのが国際規格の考え方です（[ISO/IEC/IEEE 42010](https://www.iso.org/standard/74393.html)・IEEE 1016）。開発者が文書を役に立つと感じるかは、形式より、探している情報の種類で決まるという調査もあります（[Ernst & Robillard, 2023](https://arxiv.org/abs/2305.17286)） | 規格 |
-| 目的と要件、全体、約束、中身、資料の順に並べる | 前の章ほど全体の話で、後ろの章ほどコンポーネントの中の話です。読む人は、知りたいことがわかった所で読むのをやめられます。4〜8章はコンポーネントどうしの約束（基本設計にあたる）、9・10章は1つのコンポーネントの中だけで変えられる作り（詳細設計にあたる）です。約束を変えると相手の側も直すので、先に読めるようにしています | 例（[arc42](https://arc42.org/overview)は、導入と目標・制約から始め、全体の構成、中の構成、横断的な概念、判断、課題、用語集の順に並べる。[Googleのデザインドック](https://www.industrialempathy.com/posts/design-docs-at-google/)も、背景と目標から始め、概要から詳細へ進む） |
-| 最初のページに、全体の構成・コンポーネント・用語集をまとめる | 初めて読む人が、1ページで全体をつかめるようにします | 例（arc42の1節「導入と目標」と3節「コンテキスト」、Googleのデザインドックの「概要」は、どれも文書の最初に置く） |
-| 要件と、選んだ技術を分ける | 要件は「守らなければならないこと」、技術は「設計で選んだこと」です。混ぜると、変えてよいものと変えられないものの区別がつきにくくなります。選んだ技術は、判断の記録と同じ章に置きます | 例（arc42は2節「制約」と4節「解決の方針」を分ける（[2節](https://docs.arc42.org/section-2/)・[4節](https://docs.arc42.org/section-4/)）。Googleのデザインドックも、目標と非目標（要件）を、設計の本文と分ける） |
-| セキュリティーは、機能とは別の章に置く | セキュリティーは1つの機能ではなく、全部のコンポーネントと通信にかかわります。全部にかかわる話がほかにないうちは、章の名前もセキュリティーにします | 例（arc42は8節「横断的な概念」（[説明](https://docs.arc42.org/section-8/)）、Googleのデザインドックは「横断的な関心事（cross-cutting concerns）」として、機能とは別に書く） |
-| コンポーネントの中の作りは、1つの章にまとめる | どのコンポーネントの中の作りも、同じ章で探せるようにします。smabo-rosも、外部のプログラムの章ではなく、ここに置きます | 参考（arc42の5節は、全体の構成の下に、各部分の中の構成を同じ形で重ねて書く（[説明](https://docs.arc42.org/section-5/)）。出典は1つだけ） |
-| 説明・一覧・手順を同じページに混ぜない | 使い方の手順はガイドに、しくみの説明は設計書に、一覧（トピック・画面）はそれぞれのページに分けます（[Diátaxis](https://diataxis.fr/)） | 例（Diátaxis。Canonicalが製品の文書に採用している。[Canonical](https://ubuntu.com/blog/diataxis-a-new-foundation-for-canonical-documentation)） |
-| 1ページに1つの話題 | 長いページは、目次（右側）があっても探しにくくなります。話題が2つになったら、ページを分けます | 独自 |
-| なぜその方式かを、別のページにまとめる | 判断の理由は、しくみの説明に混ぜると見落とされます。決めたこと・ほかの案・理由を、同じ形で1か所に書きます（[設計の判断](/architecture/design/decisions/)。形は [NygardのADR](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)） | 例（ADR。AWS（[説明](https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/welcome.html)）・Microsoft Azure（[説明](https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record)）の手引きも同じ形を勧めている） |
-| 章の最初に、概要のページを置く | はじめにからは章の概要へつなぎ、概要から各ページへ案内します。ページを足したり名前を変えたりしても、はじめにを直さずに済みます。1ページだけの章にも、あとでページが増えるときのために、同じ形で置きます。中身の寄せ集めの14. その他には置きません | 例（[Docusaurus](https://docusaurus.io/docs/sidebar/items)は、章（カテゴリー）ごとに、中のページをカードで並べた入口のページを持てる。[MediaWikiの説明書の作り方](https://www.mediawiki.org/wiki/Documentation/Patterns/Landing_page)は、入口のページは広く浅くし、詳しいページへは段階を追って案内するよう勧める） |
+| Divide chapters by reader and what they want to know | International standards hold that design documents are written in separate views matched to each reader's (stakeholder's) concerns ([ISO/IEC/IEEE 42010](https://www.iso.org/standard/74393.html), IEEE 1016). A study also found that whether developers find a document useful depends more on the kind of information they are looking for than on its format ([Ernst & Robillard, 2023](https://arxiv.org/abs/2305.17286)) | Standard |
+| Order them: purpose and requirements, the whole, promises, insides, reference | Earlier chapters cover the whole, later ones the inside of components. Readers can stop once they have what they wanted. Chapters 4–8 are promises between components (corresponding to basic design), and chapters 9 and 10 are how things are built that can be changed within one component (corresponding to detailed design). Changing a promise means fixing the other side too, so promises can be read first | Example ([arc42](https://arc42.org/overview) starts with introduction, goals and constraints, then the overall structure, internal structure, cross-cutting concepts, decisions, risks and glossary. [Google's design docs](https://www.industrialempathy.com/posts/design-docs-at-google/) also start with context and goals and go from overview to detail) |
+| Gather the overall structure, components and glossary on the first page | So that a first-time reader can grasp the whole on one page | Example (arc42's section 1 "Introduction and goals" and section 3 "Context", and the "Overview" of Google's design docs, all come at the start of the document) |
+| Separate requirements from the technology chosen | Requirements are "what must be kept", technology is "what the design chose". Mixing them makes it hard to tell what may change from what may not. Technology chosen goes in the same chapter as the decision records | Example (arc42 separates section 2 "Constraints" and section 4 "Solution strategy" ([section 2](https://docs.arc42.org/section-2/), [section 4](https://docs.arc42.org/section-4/)). Google's design docs also separate goals and non-goals (requirements) from the body of the design) |
+| Put security in a chapter separate from features | Security is not one feature; it touches every component and all communication. While nothing else touches everything, the chapter is simply named Security | Example (arc42's section 8 "Cross-cutting concepts" ([description](https://docs.arc42.org/section-8/)), and Google's design docs write "cross-cutting concerns" separately from features) |
+| Gather how components are built inside into one chapter | So that the insides of every component can be found in the same chapter. smabo-ros goes here too, not in the external programs chapter | Reference (arc42's section 5 layers the internal structure of each part under the overall structure in the same shape ([description](https://docs.arc42.org/section-5/)); only one source) |
+| Do not mix explanations, lists and procedures on one page | Usage procedures go in the guides, explanations of mechanisms in the design document, and lists (topics, screens) on their own pages ([Diátaxis](https://diataxis.fr/)) | Example (Diátaxis; Canonical has adopted it for its product documentation. [Canonical](https://ubuntu.com/blog/diataxis-a-new-foundation-for-canonical-documentation)) |
+| One topic per page | Long pages are hard to search even with a table of contents (on the right). When a page has two topics, split it | Original |
+| Gather why each approach was chosen on a separate page | Reasons for decisions are overlooked when mixed into explanations of mechanisms. What was decided, other options and reasons are written in one place in the same shape ([Design decisions](/architecture/design/decisions/); the shape is [Nygard's ADR](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)) | Example (ADRs; AWS's ([description](https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/welcome.html)) and Microsoft Azure's ([description](https://learn.microsoft.com/en-us/azure/well-architected/architect-role/architecture-decision-record)) guidance also recommend the same shape) |
+| Put an overview page at the start of each chapter | The top page leads to chapter overviews, and the overviews lead to each page. Adding or renaming pages does not require fixing the top page. Chapters with only one page get one in the same shape, for when pages are added later. 15. Other, a collection of assorted content, does not get one | Example ([Docusaurus](https://docusaurus.io/docs/sidebar/items) can give each chapter (category) an entry page listing its pages as cards. [MediaWiki's documentation patterns](https://www.mediawiki.org/wiki/Documentation/Patterns/Landing_page) recommend landing pages that are broad and shallow, leading to detailed pages step by step) |
 
-: 章の分け方 {#tbl-j22}
+: How chapters are divided {#tbl-j22}
 
-## サイトの形
+## Shape of the site
 
-@tbl-c99に、サイトの形をまとめます。
+@tbl-c99 lists the shape of the site.
 
-| 決めたこと | 理由 | 根拠 |
+| Decided | Why | Evidence |
 |---|---|---|
-| 左に、番号付きの章とページの一覧を置く | 同じ区画の中を横に移れる「区画内のナビゲーション」です。2〜3段までなら一覧で足り、それより深いときにパンくずリストを使うとされています（[NN/g: Local Navigation](https://www.nngroup.com/articles/local-navigation/)・[NN/g: Breadcrumbs](https://www.nngroup.com/articles/breadcrumbs/)）。この設計書は章とページの2段なので、パンくずリストは置きません | 例（[Docusaurus](https://docusaurus.io/docs/sidebar)・[Starlight](https://starlight.astro.build/)・[Read the Docsのテーマ](https://sphinx-rtd-theme.readthedocs.io/en/latest/configuring.html)の既定の形）。パンくずリストを階層の浅いサイトに置かないのも、英国政府の[GOV.UK](https://design-system.service.gov.uk/components/breadcrumbs/)・[ONS](https://service-manual.ons.gov.uk/design-system/components/breadcrumbs)のデザインシステムと同じ |
-| 右に、ページの中の目次を置く | ページの中のリンクは、長いページで役に立ちます。スクロールしても消えない目次は、見失いません（[NN/g: In-Page Links](https://www.nngroup.com/articles/in-page-links-content-navigation/)）。狭い画面では、ページの上の「このページの内容」になります | 例（[Docusaurus](https://docusaurus.io/docs/markdown-features/toc)・[Starlight](https://starlight.astro.build/)の既定の形）。長いページに目次を置くのは、[GOV.UK](https://design-guide.publishing.service.gov.uk/components/content-list)・[NHS](https://service-manual.nhs.uk/design-system/components/contents-list)のデザインシステムと同じ |
-| ページの下に「前へ」「次へ」を置く | 章の順に、続けて読めるようにします | 例（[Starlight](https://starlight.astro.build/)・[Read the Docsのテーマ](https://sphinx-rtd-theme.readthedocs.io/en/latest/configuring.html)の既定の形） |
-| 本文の幅を広げすぎない | 1行が長すぎると読みにくく、人は短め〜中くらいの行を好むという調査があります（[Dyson, 2004](https://gwern.net/doc/design/typography/2004-dyson.pdf)）。本文はサイトの既定の幅のままにし、大きな図だけを広げます | 規格（[WCAG 2.2の1.4.8](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation)は、1行の長さを日本語で40字までとしている。今の幅がこれに合うかは確かめていない）。調査 |
+| Put a numbered list of chapters and pages on the left | This is "local navigation", moving sideways within the same section. A list is said to suffice for two or three levels, with breadcrumbs used when deeper ([NN/g: Local Navigation](https://www.nngroup.com/articles/local-navigation/), [NN/g: Breadcrumbs](https://www.nngroup.com/articles/breadcrumbs/)). This design document has two levels, chapters and pages, so there are no breadcrumbs | Example (the default shape of [Docusaurus](https://docusaurus.io/docs/sidebar), [Starlight](https://starlight.astro.build/) and the [Read the Docs theme](https://sphinx-rtd-theme.readthedocs.io/en/latest/configuring.html)). Not putting breadcrumbs on shallow sites is also the same as the UK government's [GOV.UK](https://design-system.service.gov.uk/components/breadcrumbs/) and [ONS](https://service-manual.ons.gov.uk/design-system/components/breadcrumbs) design systems |
+| Put an in-page table of contents on the right | In-page links help on long pages. A table of contents that stays while scrolling keeps you from getting lost ([NN/g: In-Page Links](https://www.nngroup.com/articles/in-page-links-content-navigation/)). On narrow screens it becomes "On this page" at the top | Example (the default shape of [Docusaurus](https://docusaurus.io/docs/markdown-features/toc) and [Starlight](https://starlight.astro.build/)). Putting a table of contents on long pages is the same as the [GOV.UK](https://design-guide.publishing.service.gov.uk/components/content-list) and [NHS](https://service-manual.nhs.uk/design-system/components/contents-list) design systems |
+| Put "Previous" and "Next" at the bottom of pages | So the chapters can be read on in order | Example (the default shape of [Starlight](https://starlight.astro.build/) and the [Read the Docs theme](https://sphinx-rtd-theme.readthedocs.io/en/latest/configuring.html)) |
+| Do not make the body too wide | Overly long lines are hard to read, and a study found people prefer short to medium lines ([Dyson, 2004](https://gwern.net/doc/design/typography/2004-dyson.pdf)). The body keeps the site's default width, and only large figures are widened | Standard ([WCAG 2.2 1.4.8](https://www.w3.org/WAI/WCAG22/Understanding/visual-presentation) limits line length to 40 characters for Japanese; whether the current width fits this has not been checked). Research |
 
-: サイトの形 {#tbl-c99}
+: Shape of the site {#tbl-c99}
 
-## ページの形
+## Shape of pages
 
-@tbl-g65に、ページの形をまとめます。
+@tbl-g65 lists the shape of pages.
 
-| 決めたこと | 理由 | 根拠 |
+| Decided | Why | Evidence |
 |---|---|---|
-| 最初に「要旨」を3〜5個置く | 大事なことを先に書くと、最初の数行で、読み進めるかを決められます。人はWebのページを、見出しと最初の数語を拾い読みします（[NN/g: Layer-Cake Pattern](https://www.nngroup.com/articles/layer-cake-pattern-scanning/)・[NN/g: Concise, Scannable, and Objective](https://www.nngroup.com/articles/concise-scannable-and-objective-how-to-write-for-the-web/)） | 規格（文書の抄録の書き方の[ISO 214](https://www.iso.org/standard/4084.html)）。手引き（[公用文作成の考え方](https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/93731901_01.pdf)の「結論は早めに示し」）。例（大事なことを先に書くのは、[GOV.UK](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-structure/)・[ONS](https://service-manual.ons.gov.uk/content/writing-for-users/structuring-content)の書き方の手引きと同じ） |
-| 見出しに、中身がわかる言葉を使う | 開発者は、見出しや名前を手がかりにたどって探します（[Lawranceほか, 2013](https://web.engr.oregonstate.edu/~burnett/Reprints/TSE-IFT-2013-asprinted.pdf)） | 調査。手引き（[公用文作成の考え方](https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/93731901_01.pdf)の「見出しを追えば全体の内容がつかめるようにする」） |
-| 同じ種類の節は、同じ順番で書く | 判断は「決めたこと・ほかの案・理由・詳しく」、画面は「図・番号の表・状態」の順です。形がそろうと、2つ目からは探す場所がわかります | 独自 |
-| 画面は、番号を付けた図と、番号ごとの表で書く | 図の番号と表の行が1対1になり、部品ごとの働きを探せます（[Balsamiq: Annotations](https://balsamiq.com/learn/annotations/)）。表の列は、日本の画面設計書の項目（項目・種類・動き・入出力）に合わせています（参考： [画面設計書の書き方](https://www.issoh.co.jp/column/details/19788/)。出典は1つだけです） | 例（番号を付けた注記は、[Balsamiq](https://balsamiq.com/learn/annotations/)・[GitHubのAnnotation Toolkit](https://github.blog/enterprise-software/collaboration/level-up-design-to-code-collaboration-with-githubs-open-source-annotation-toolkit/)・[Whimsical](https://help.whimsical.com/article/666-annotating-files-for-more-detail)と同じ）。表の列を日本の画面設計書に合わせたのは参考（出典は1つだけ） |
+| Start with 3–5 "Summary" points | Writing the important things first lets readers decide within the first few lines whether to read on. People skim web pages by their headings and first few words ([NN/g: Layer-Cake Pattern](https://www.nngroup.com/articles/layer-cake-pattern-scanning/), [NN/g: Concise, Scannable, and Objective](https://www.nngroup.com/articles/concise-scannable-and-objective-how-to-write-for-the-web/)) | Standard ([ISO 214](https://www.iso.org/standard/4084.html), on writing abstracts of documents). Guidance ("show the conclusion early" in the [Approach to Writing Official Documents](https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/93731901_01.pdf)). Example (writing the important things first is the same as the [GOV.UK](https://guidance.publishing.service.gov.uk/writing-to-gov-uk-standards/writing-guidelines/clear-structure/) and [ONS](https://service-manual.ons.gov.uk/content/writing-for-users/structuring-content) writing guides) |
+| Use words in headings that tell what is inside | Developers search by following headings and names as clues ([Lawrance et al., 2013](https://web.engr.oregonstate.edu/~burnett/Reprints/TSE-IFT-2013-asprinted.pdf)) | Research. Guidance ("make it possible to grasp the whole by following the headings" in the [Approach to Writing Official Documents](https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/93731901_01.pdf)) |
+| Write sections of the same kind in the same order | Decisions go "Decided, Other options, Why, Details", screens go "figure, numbered table, states". With a consistent shape, from the second one on you know where to look | Original |
+| Write screens as a numbered figure with a table per number | Figure numbers and table rows match one to one, so each part's function can be found ([Balsamiq: Annotations](https://balsamiq.com/learn/annotations/)). The table columns follow the items of Japanese screen design documents (item, kind, behavior, input/output) (see [How to write screen design documents](https://www.issoh.co.jp/column/details/19788/); only one source) | Example (numbered annotations are the same as [Balsamiq](https://balsamiq.com/learn/annotations/), [GitHub's Annotation Toolkit](https://github.blog/enterprise-software/collaboration/level-up-design-to-code-collaboration-with-githubs-open-source-annotation-toolkit/) and [Whimsical](https://help.whimsical.com/article/666-annotating-files-for-more-detail)). Matching the table columns to Japanese screen design documents is a reference (only one source) |
 
-: ページの形 {#tbl-g65}
+: Shape of pages {#tbl-g65}
 
-## 書き方
+## How it is written
 
-@tbl-c41に、書き方をまとめます。
+@tbl-c41 lists how it is written. These rules were made for the Japanese text; the English pages follow the same structure.
 
-| 決めたこと | 理由 | 根拠 |
+| Decided | Why | Evidence |
 |---|---|---|
-| 1つの段落は1つの話題で、2文まで | 長い段落は、拾い読みで飛ばされます | 独自 |
-| 3つ以上並ぶもの（条件・場合・理由）は箇条書き、手順は番号付き | 並びが目で見てわかります | 手引き（公用文作成の考え方の「三つ以上の情報を並べるときには、箇条書を利用する」） |
-| いくつかのものを同じ観点で比べるときは表 | 列の見出しが、何を比べているかを示します | 独自 |
-| 2文で済むものは、箇条書きにしない。1項目だけの箇条書き、3段以上の入れ子は作らない | 何でも箇条書きにすると、つながりや理由が切れて、かえって読みにくくなります | 独自 |
-| 本文は「です・ます」、要旨・表・図の中は言い切り | 短い所は短く書くためです | 本文は手引き（公用文作成の考え方。解説や広報は「です・ます」を基本にする）。言い切りは独自 |
-| 同じものは、どのページでも同じ言葉で呼ぶ | 言葉は[はじめに](/architecture/design/)の表にあります | 独自 |
-| 今の作りだけを書く | 前の作りや、変えた経緯は書きません。経緯は各リポジトリーの履歴にあります | 独自 |
+| One topic per paragraph, at most two sentences | Long paragraphs get skipped when skimming | Original |
+| Bullet lists for three or more items in a row (conditions, cases, reasons), numbered lists for procedures | The sequence can be seen at a glance | Guidance ("use bullet lists when listing three or more pieces of information" in the Approach to Writing Official Documents) |
+| Tables when comparing several things from the same viewpoints | Column headings show what is compared | Original |
+| Do not make a bullet list of what two sentences can say. No one-item lists, no nesting three or more deep | Making everything a list cuts connections and reasons, making it harder to read | Original |
+| Body text in polite form (です・ます), plain form in summaries, tables and figures | To keep short parts short | Body text: guidance (the Approach to Writing Official Documents makes polite form the basis for explanations and public information). Plain form: original |
+| Call the same thing by the same word on every page | The words are in the table on the [top page](/architecture/design/) | Original |
+| Write only the current design | Previous designs and how things changed are not written. That history is in each repository | Original |
 
-: 書き方 {#tbl-c41}
+: How it is written {#tbl-c41}
 
-決まりの細かい所は、サイトのリポジトリーの `tools/design-writing/README.md` にあります。
+The details of the rules are in `tools/design-writing/README.md` in the site's repository.
 
-<!-- textlint-disable ja-technical-writing/ja-no-weak-phrase,ja-technical-writing/no-exclamation-question-mark,no-position-reference -->
+### Sentences and symbols
 
-### 文と記号
+@tbl-r02 lists the rules for sentences and symbols in the Japanese text.
 
-@tbl-r02に、文と記号の決まりをまとめます。
-
-| 決めたこと | 根拠 |
+| Decided | Evidence |
 |---|---|
-| 1文は100文字まで。読点は1文に3つまで | 手引き（[公用文作成の考え方](https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/93731901_01.pdf)の「一文を短くする」）。100文字と3つは参考（[textlintの技術文書向けの決まり](https://github.com/textlint-ja/textlint-rule-preset-ja-technical-writing)の既定の値。出典は1つだけ） |
-| 漢字を7文字以上続けない | 参考（textlintの既定の値。出典は1つだけ） |
-| 1文で言うことは1つ | 手引き（公用文作成の考え方の「一文の論点は、一つにする」） |
-| 結論を先に書き、続けて理由を書く | 手引き（公用文作成の考え方の「結論は早めに示し、続けて理由や詳細を説明する」） |
-| 二重否定を使わない。同じ助詞を続けない | 手引き（公用文作成の考え方） |
-| ら抜き言葉・弱い言い方（「〜と思う」など）・くどい言い方を使わない | 参考（textlintの決まり。出典は1つだけ） |
-| 略語は、最初に出てきたところで元の言葉を書く | 手引き（公用文作成の考え方の「略語は、元になった用語を示してから用い」） |
-| 句読点は「、」「。」 | 手引き（[JTF日本語標準スタイルガイド](https://www.ospn.jp/osc2013-spring/pdf/osc2013spring_jtf_style_guide.pdf)・公用文作成の考え方） |
-| 数字と英字は半角。漢字・かな・記号・括弧は全角 | 手引き（JTF日本語標準スタイルガイド） |
-| 半角と全角の間に空白を入れない | 手引き（JTF日本語標準スタイルガイド） |
-| カタカナ語の終わりの長音を書く（「ブラウザー」「モーター」） | 手引き（JTF日本語標準スタイルガイド） |
-| 数は算用数字で書く。「箇所」は「か所」と書く | 手引き（公用文作成の考え方） |
-| 「！」「？」を使わない | 手引き（JTF日本語標準スタイルガイドは、実務の文章では「？」を多用せず「。」を使うとしている）。「！」を使わないのは独自 |
-| 括弧は（）と「」を基本にする | 手引き（公用文作成の考え方） |
-| 見出しは、中身をまとめた言葉にする | 手引き（公用文作成の考え方の「見出しを追えば全体の内容がつかめるようにする」） |
+| At most 100 characters per sentence. At most three commas (、) per sentence | Guidance ("keep sentences short" in the [Approach to Writing Official Documents](https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/hokoku/pdf/93731901_01.pdf)). 100 characters and three are a reference (defaults of [textlint's rules for technical writing](https://github.com/textlint-ja/textlint-rule-preset-ja-technical-writing); only one source) |
+| No more than six kanji in a row | Reference (textlint's default; only one source) |
+| One point per sentence | Guidance ("one point per sentence" in the Approach to Writing Official Documents) |
+| Write the conclusion first, then the reasons | Guidance ("show the conclusion early, then explain the reasons and details" in the Approach to Writing Official Documents) |
+| No double negatives. No repeated particles | Guidance (Approach to Writing Official Documents) |
+| No ra-dropping, weak phrasing ("I think…" and the like) or redundant phrasing | Reference (textlint's rules; only one source) |
+| Abbreviations give the original term where they first appear | Guidance ("show the original term before using an abbreviation" in the Approach to Writing Official Documents) |
+| Punctuation is 、 and 。 | Guidance ([JTF Japanese Style Guide](https://www.ospn.jp/osc2013-spring/pdf/osc2013spring_jtf_style_guide.pdf), Approach to Writing Official Documents) |
+| Digits and Latin letters are half-width. Kanji, kana, symbols and brackets are full-width | Guidance (JTF Japanese Style Guide) |
+| No space between half-width and full-width characters | Guidance (JTF Japanese Style Guide) |
+| Write the final long vowel of katakana words (ブラウザー, モーター) | Guidance (JTF Japanese Style Guide) |
+| Write numbers in Arabic numerals. Write 箇所 as か所 | Guidance (Approach to Writing Official Documents) |
+| Do not use ！ or ？ | Guidance (the JTF Japanese Style Guide says business writing should not overuse ？ and use 。 instead). Not using ！ is original |
+| Brackets are basically （） and 「」 | Guidance (Approach to Writing Official Documents) |
+| Headings sum up what is inside | Guidance ("make it possible to grasp the whole by following the headings" in the Approach to Writing Official Documents) |
 
-: 文と記号の決まり {#tbl-r02}
+: Rules for sentences and symbols {#tbl-r02}
 
-### 箇条書き
+### Bullet lists
 
-@tbl-r03に、箇条書きの決まりをまとめます。
+@tbl-r03 lists the rules for bullet lists.
 
-| 決めたこと | 根拠 |
+| Decided | Evidence |
 |---|---|
-| 3つ以上並ぶものは箇条書きにする | 手引き（公用文作成の考え方） |
-| 箇条書きの前に、導入の文を置く | 手引き（公用文作成の考え方の例は「次の五つがある。」と書いてから並べている）。例（[Google](https://developers.google.com/style/lists)・[Microsoft](https://learn.microsoft.com/en-us/style-guide/scannable-content/lists)の書き方の手引き） |
-| 項目の形をそろえる（名詞で終えるなら全部名詞） | 例（[Google](https://developers.google.com/style/lists)・[Microsoft](https://learn.microsoft.com/en-us/style-guide/scannable-content/lists)の書き方の手引き） |
-| 1項目だけの箇条書きを作らない | 独自 |
-| 順番に意味があるときだけ番号を付ける | 例（[Google](https://developers.google.com/style/lists)・[Microsoft](https://learn.microsoft.com/en-us/style-guide/scannable-content/lists)の書き方の手引き） |
-| 頭の記号を、文書の中でそろえる | 手引き（公用文作成の考え方の「箇条書等の冒頭に用いる符号は、文書内で用法を統一して使う」） |
-| 項目は、できるだけ名詞で終える（体言止め） | 独自 |
+| Make a bullet list of three or more items in a row | Guidance (Approach to Writing Official Documents) |
+| Put an introductory sentence before a bullet list | Guidance (the Approach to Writing Official Documents' example writes "There are the following five." before listing). Example ([Google's](https://developers.google.com/style/lists) and [Microsoft's](https://learn.microsoft.com/en-us/style-guide/scannable-content/lists) writing guides) |
+| Keep items in the same form (if one ends in a noun, all do) | Example ([Google's](https://developers.google.com/style/lists) and [Microsoft's](https://learn.microsoft.com/en-us/style-guide/scannable-content/lists) writing guides) |
+| No one-item bullet lists | Original |
+| Number items only when the order matters | Example ([Google's](https://developers.google.com/style/lists) and [Microsoft's](https://learn.microsoft.com/en-us/style-guide/scannable-content/lists) writing guides) |
+| Use the same leading symbol throughout the document | Guidance ("use the symbols at the start of bullet lists consistently within a document" in the Approach to Writing Official Documents) |
+| End items with nouns where possible | Original |
 
-: 箇条書きの決まり {#tbl-r03}
+: Rules for bullet lists {#tbl-r03}
 
-### 図と表
+### Figures and tables
 
-図と表には、ページごとに番号と題を付けます。図・表・カードのあとは、1行分あけます（@tbl-r04）。
+Figures and tables get a number and a title on each page. After a figure, table or card group, one line of space is left (@tbl-r04).
 
-| 決めたこと | 根拠 |
+| Decided | Evidence |
 |---|---|
-| 表の題は表の上、図の題は図の下に置く | 例（IEEEの論文の書き方（[Purdue OWL: IEEE](https://owl.purdue.edu/owl/research_and_citation/ieee_style/tables_figures_and_equations.html)）・[Penn State](https://courses.ems.psu.edu/styleforstudents/node/1946)・[NC State](https://grad.ncsu.edu/students/etd/etd-guide/tables-figures)の手引き） |
-| 図と表には、番号だけでなく題を付ける | 例（Penn State・NC State） |
-| 図と表は、出てくる前に本文で番号を挙げて指す | 例（APAの論文の書き方（[Purdue OWL: APA](https://owl.purdue.edu/owl/research_and_citation/apa_style/apa_formatting_and_style_guide/apa_tables_and_figures.html)）・NC Stateの手引き） |
-| 「図」「表」と番号の間で改行しない | 参考（LaTeXで `Figure~\ref{…}` と書き、改行しない空白でつなぐ慣習。[LaTeX/Labels and Cross-referencing](https://en.wikibooks.org/wiki/LaTeX/Labels_and_Cross-referencing)。出典は1つだけ） |
-| 「下の図」「上記」のように、位置で指さない | 例（APAの論文の書き方（[Monash University: APA 7th](https://guides.lib.monash.edu/apa-7/tables-and-figures)）・[Google](https://developers.google.com/style/accessibility)・[Microsoft](https://learn.microsoft.com/en-us/style-guide/accessibility/writing-all-abilities)の書き方の手引きが、位置の言葉で指さないよう勧めている）。公用文作成の考え方は「下記」の活用を勧めているが、この設計書は番号で指すので使わない |
-| 図・表のあとは、次の段落との間を1行分あける | 例（[NDSU](https://www.ndsu.edu/cfwriters/disquisitions/dqkb/non-text-items)の手引きは、図や表と本文・見出しの間を1行あけるよう勧めている。[ユタ大学](https://gradschool.utah.edu/thesis/handbook/spacing-requirements.php)の手引きは、行の間隔より狭くしないとしている） |
-| カードの並びのあとも、同じく1行分あける | 独自（図・表と同じく、まとまりの終わりを見て分かるようにするため） |
-| 1行分の間は、空行を足すのではなく、見た目の決まりで付ける | 参考（[UNLV](https://www.unlv.edu/sites/default/files/media/document/2026-04/TD_Font_Spacing_Language_Accessibility_and_Formatting_Guidelines_Spring_2026.pdf)の手引きは、空行は読み上げソフトが1つずつ読むため、段落の間隔の設定で空けるよう勧めている。出典は1つだけ） |
+| Table titles go above tables, figure titles below figures | Example (IEEE paper style ([Purdue OWL: IEEE](https://owl.purdue.edu/owl/research_and_citation/ieee_style/tables_figures_and_equations.html)), and the guides of [Penn State](https://courses.ems.psu.edu/styleforstudents/node/1946) and [NC State](https://grad.ncsu.edu/students/etd/etd-guide/tables-figures)) |
+| Figures and tables get a title, not just a number | Example (Penn State, NC State) |
+| Figures and tables are referred to by number in the text before they appear | Example (APA paper style ([Purdue OWL: APA](https://owl.purdue.edu/owl/research_and_citation/apa_style/apa_formatting_and_style_guide/apa_tables_and_figures.html)), NC State's guide) |
+| No line break between "Figure"/"Table" and its number | Reference (the LaTeX convention of writing `Figure~\ref{…}`, joining them with a non-breaking space. [LaTeX/Labels and Cross-referencing](https://en.wikibooks.org/wiki/LaTeX/Labels_and_Cross-referencing); only one source) |
+| Do not refer by position, as in "the figure below" or "above" | Example (APA paper style ([Monash University: APA 7th](https://guides.lib.monash.edu/apa-7/tables-and-figures)) and [Google's](https://developers.google.com/style/accessibility) and [Microsoft's](https://learn.microsoft.com/en-us/style-guide/accessibility/writing-all-abilities) writing guides recommend not referring with words of position). The Approach to Writing Official Documents recommends using "下記" (below), but this design document refers by number, so it does not use it |
+| Leave one line of space between a figure or table and the next paragraph | Example ([NDSU](https://www.ndsu.edu/cfwriters/disquisitions/dqkb/non-text-items)'s guide recommends one blank line between figures or tables and the text or headings. The [University of Utah](https://gradschool.utah.edu/thesis/handbook/spacing-requirements.php)'s guide says it should not be narrower than the line spacing) |
+| Leave one line of space after a row of cards too | Original (as with figures and tables, so the end of a group can be seen) |
+| The one line of space comes from styling, not from added blank lines | Reference ([UNLV](https://www.unlv.edu/sites/default/files/media/document/2026-04/TD_Font_Spacing_Language_Accessibility_and_Formatting_Guidelines_Spring_2026.pdf)'s guide recommends spacing with paragraph spacing settings, because screen readers read blank lines one by one; only one source) |
 
-: 図と表の決まり {#tbl-r04}
+: Rules for figures and tables {#tbl-r04}
 
-番号は自分では書きません。
-次のように書くと、ビルドのときに番号が付き、指している所が番号のリンクになります。
+Numbers are not written by hand.
+Written as follows, numbers are added at build time, and references become numbered links.
 
-- 表や図のすぐ次の行に、題とラベルを書く（`: 題 {#tbl-名前}`、図は `{#fig-名前}`）。
-- 本文では、`@tbl-名前`・`@fig-名前` で指す。
+- On the line right after a table or figure, write its title and label (`: Title {#tbl-name}`, or `{#fig-name}` for figures).
+- In the text, refer to it with `@tbl-name` or `@fig-name`.
 
-次のどれかに当たると、ビルドが止まります。
+The build stops if any of the following applies.
 
-- 題がない。
-- どこからも指していない。
-- 初めて指すのが、図や表より後。
+- There is no title.
+- Nothing refers to it.
+- The first reference comes after the figure or table.
 
-<!-- textlint-enable -->
+On English pages, numbers appear as "Figure" and "Table".
 
-### 検査
+### Checks
 
-文の決まりは、textlintで確かめます。
-サイトのリポジトリーの `astro` で `npm run lint:design` を動かすと、設計書の全ページを検査します。
-textlintで確かめられない「位置で指す言い方」と「箇条書きの前の導入の文」は、`astro/textlint-rules/` の決まりで確かめます。
+The sentence rules are checked with textlint.
+Running `npm run lint:design` in `astro` in the site's repository checks every page of the Japanese design document.
+"Referring by position" and "an introductory sentence before bullet lists", which textlint cannot check, are checked by the rules in `astro/textlint-rules/`.
 
+## How figures are drawn
 
-## 図の描き方
+@tbl-k2 lists how figures are drawn.
 
-@tbl-k2に、図の描き方をまとめます。
-
-| 決めたこと | 理由 | 根拠 |
+| Decided | Why | Evidence |
 |---|---|---|
-| 構成・つながり・状態・画面の図はdraw.io（`.drawio.svg`） | Mermaidは線の置き場所を自動で決めるので、線が多い図では線が交わって見にくくなります。draw.ioなら置き場所を決めて描けます。ファイルの中に編集用のデータが入るので、同じファイルを直せます | 独自 |
-| シーケンス図・クラス図・フローチャートはMermaid | 流れの図は線の置き方が決まっているので、自動で描いても見やすく、文字で直せます | 独自 |
-| smaboの姿は、本物のCADデータから描く | 実物と違う絵にしないためです | 独自 |
-| 1枚で伝えることは1つ | 図の題が、そのまま伝えたいことになります | 独自 |
+| Structure, connection, state and screen figures in draw.io (`.drawio.svg`) | Mermaid places lines automatically, so in figures with many lines they cross and become hard to read. draw.io lets you decide where things go. The file contains the editing data, so the same file can be fixed | Original |
+| Sequence diagrams, class diagrams and flowcharts in Mermaid | Flow diagrams have a fixed way of placing lines, so they are readable when drawn automatically and can be fixed as text | Original |
+| Draw smabo's appearance from the real CAD data | So the picture does not differ from the real thing | Original |
+| One message per figure | The figure's title becomes the message itself | Original |
 
-: 図の描き方 {#tbl-k2}
+: How figures are drawn {#tbl-k2}
 
-描き方の細かい所は、サイトのリポジトリーの `tools/design-figures/README.md` にあります。
+The details of how to draw them are in `tools/design-figures/README.md` in the site's repository.

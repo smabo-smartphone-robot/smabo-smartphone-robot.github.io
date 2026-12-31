@@ -1,95 +1,95 @@
 ---
-title: "マイコンの動き"
-description: "起動・走行・サーボ・センサーの、マイコンの中での流れです。"
+title: "The microcontroller's behavior"
+description: "The flows inside the microcontroller for startup, driving, servos and sensors."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 起動すると、Wi-Fi → サーバー → 各機能の順に始まる。
-- 走行の指令が[`dc.cmd_timeout`](/architecture/design/mcu-config/)の間途絶えると、自分で車輪を止める。
-- ピンの変更だけは、保存してから再起動する。
+- At startup, Wi-Fi → server → each feature start in that order.
+- If driving commands stop for [`dc.cmd_timeout`](/architecture/design/mcu-config/), it stops the wheels by itself.
+- Only pin changes are saved first and then applied by restarting.
 
 </div>
 
-## 図の見方
+## Reading the diagrams
 
-以降の図の読み方です。
+How to read the diagrams below.
 
-- `WSClient` はマイコン内のWebSocketクライアント層（`ws_client.py`）、`HTTP` は設定のREST API（`http_server.py`）。
-- マイコンと外部（smabo-web / smabo-ros等）のWebSocket通信は、すべてサーバー（smabo-app）を経由する。
-  図中で外部アクターから `WSClient` への矢印は、実際にはサーバーが中継したもの。
-- smabo-webから `HTTP` への矢印も、サーバーの `/devices/smabo-mcu/…` が中継したもの。
+- `WSClient` is the WebSocket client layer inside the microcontroller (`ws_client.py`), and `HTTP` is the settings REST API (`http_server.py`).
+- All WebSocket communication between the microcontroller and the outside (smabo-web, smabo-ros and so on) goes through the server (smabo-app).
+  Arrows from outside actors to `WSClient` in the diagrams are actually relayed by the server.
+- Arrows from smabo-web to `HTTP` are also relayed through the server's `/devices/smabo-mcu/…`.
 
-**ロボットの機器**: マイコンは、つないだあとに `/joint_info`・`/mobile_robot_info`・`/sensor_info` を送ります（サーバーでの扱いは[ロボットの機器](/architecture/design/routing/#ロボットの機器)）。
-トピック名は送るときと受け取るときで同じで、smabo-webが送った `/cmd_vel` は、マイコンにも `/cmd_vel` で届きます。
+**Robot devices**: After connecting, the microcontroller sends `/joint_info`, `/mobile_robot_info` and `/sensor_info` (how the server handles them is in [The robot's devices](/architecture/design/routing/#the-robots-devices)).
+Topic names are the same when sending and receiving; `/cmd_vel` sent by smabo-web reaches the microcontroller as `/cmd_vel` too.
 
-## 起動と接続
+## Startup and connection
 
-### 起動シーケンス
+### Startup sequence
 
-@fig-f15に、起動シーケンスを示します。
+@fig-f15 shows the startup sequence.
 
 <pre class="mermaid">
 sequenceDiagram
     participant main
     participant Config
     participant WiFi as wifi_manager
-    participant PCA as Servos（I2C / PCA9685）
+    participant PCA as Servos (I2C / PCA9685)
     participant WSClient
     participant Robot
     participant HTTP as ConfigHTTPServer
 
     main-&gt;&gt;Config: Config()
-    Config-&gt;&gt;Config: _load() — config.jsonを読みDEFAULTSとマージ
+    Config-&gt;&gt;Config: _load() — read config.json and merge with DEFAULTS
     main-&gt;&gt;WiFi: connect(cfg)
-    WiFi--&gt;&gt;main: WLANオブジェクト
-    main-&gt;&gt;PCA: Servos(cfg)（未接続ならサーボ機能なし）
+    WiFi--&gt;&gt;main: WLAN object
+    main-&gt;&gt;PCA: Servos(cfg) (no servo feature if not connected)
     main-&gt;&gt;WSClient: WSClient(server.host, server.port, on_message, on_connect)
     main-&gt;&gt;Robot: Robot(cfg, servos, ws)
-    main-&gt;&gt;main: improv.start()（Wi-Fi未接続のときだけBLEで設定を受け付ける）
-    main-&gt;&gt;WSClient: create_task(ws.run())  ← サーバーへ接続（自動再接続）
+    main-&gt;&gt;main: improv.start() (accepts settings over BLE only when Wi-Fi is not connected)
+    main-&gt;&gt;WSClient: create_task(ws.run())  ← connect to the server (reconnects automatically)
     main-&gt;&gt;HTTP: create_task(ConfigHTTPServer(robot, http.port).run())
     main-&gt;&gt;Robot: robot.start()
     Robot-&gt;&gt;Robot: apply_modes(cfg.modes)
     main-&gt;&gt;main: create_task: autosave / wifi keepalive
-    Note over main: イベントループ開始 (sleep forever)
+    Note over main: Event loop starts (sleep forever)
 </pre>
 
-: 起動シーケンス {#fig-f15}
+: Startup sequence {#fig-f15}
 
-### サーバーへの接続（ハンドシェイク）
+### Connecting to the server (handshake)
 
-マイコンはクライアントとしてサーバー（smabo-app）へ接続しに行きます。接続が切れたら3秒後に再接続します（@fig-e20）。
+The microcontroller connects to the server (smabo-app) as a client. If the connection drops, it reconnects after 3 seconds (@fig-e20).
 
 <pre class="mermaid">
 sequenceDiagram
     participant WSClient as smabo-mcu (WSClient)
     participant BL as ServerLink / Robot
-    participant Srv asサーバー（smabo-app）
+    participant Srv as Server (smabo-app)
 
     loop run()
         WSClient-&gt;&gt;Srv: TCP connect → HTTP GET / (Upgrade: websocket)
         Srv--&gt;&gt;WSClient: HTTP 101 Switching Protocols
         WSClient-&gt;&gt;BL: on_connect()
-        BL-&gt;&gt;Srv: advertise（/odom …）・subscribe（/cmd_vel …）
-        BL-&gt;&gt;Srv: publish /hello・/joint_info・/mobile_robot_info・/sensor_info・/config
-        Srv--&gt;&gt;BL: /server/info（プロトコル番号が違えばnoticeでsmabo-webに警告）
-        Note over WSClient,Srv: 以降RFC 6455フレームで双方向通信（client→serverフレームはマスク必須）
+        BL-&gt;&gt;Srv: advertise (/odom …), subscribe (/cmd_vel …)
+        BL-&gt;&gt;Srv: publish /hello, /joint_info, /mobile_robot_info, /sensor_info, /config
+        Srv--&gt;&gt;BL: /server/info (if the protocol number differs, warn smabo-web with a notice)
+        Note over WSClient,Srv: From here, two-way RFC 6455 frames (client→server frames must be masked)
     end
 </pre>
 
-: サーバーへの接続（ハンドシェイク）{#fig-e20}
+: Connecting to the server (handshake) {#fig-e20}
 
-> 送信は 1 本のキューを 1 つの送信タスクが書き出します。回線が遅いときは、待ちが 6144 バイトを超えた
-> 新しいフレームを捨てます。ただし、つないだときの知らせ（`/hello`・`/joint_info` など）と `/config` は 1 回しか送らないので、捨てません。`/scan` は「最新だけ」で、まだ送られていない古い `/scan` は新しいものに置き換わります。
+> Sending is one queue written out by one send task. When the link is slow, new frames are dropped once the backlog
+> exceeds 6144 bytes. However, the notices on connecting (`/hello`, `/joint_info` and so on) and `/config` are sent only once, so they are not dropped. `/scan` is "latest only": an old `/scan` not yet sent is replaced by the new one.
 
-## 走る
+## Driving
 
-### 走行制御 (cmd_vel)
+### Driving control (cmd_vel)
 
-@fig-h37に、走行制御 (cmd_vel)を示します。
+@fig-h37 shows driving control (cmd_vel).
 
 <pre class="mermaid">
 sequenceDiagram
@@ -102,31 +102,31 @@ sequenceDiagram
     WSClient-&gt;&gt;Robot: on_message(client, text)
     Robot-&gt;&gt;Robot: _on_publish("/cmd_vel", msg)
     Robot-&gt;&gt;WheelDrive: set_cmd_vel(0.2, 0.3)
-    WheelDrive-&gt;&gt;WheelDrive: 差動二輪の運動学で、左右の車輪の速さv_l・v_rにする
-    alt速度制御（encoder_driveかつdc.speed_control）
-        WheelDrive-&gt;&gt;WheelDrive: 目標の車輪速度を更新（止まっていた車輪・逆転する車輪はすぐ動かし始める）
-    else開ループ（dc_drive）
-        WheelDrive-&gt;&gt;WheelDrive: v_l / v_rをdutyに直す（min_duty・start_dutyを適用）
-        WheelDrive-&gt;&gt;WheelDrive: left.drive(duty_l)、right.drive(duty_r)
+    WheelDrive-&gt;&gt;WheelDrive: Convert to left and right wheel speeds v_l, v_r with differential-drive kinematics
+    alt Speed control (encoder_drive and dc.speed_control)
+        WheelDrive-&gt;&gt;WheelDrive: Update the target wheel speeds (wheels that were stopped or reverse start moving at once)
+    else Open loop (dc_drive)
+        WheelDrive-&gt;&gt;WheelDrive: Convert v_l / v_r to duty (apply min_duty and start_duty)
+        WheelDrive-&gt;&gt;WheelDrive: left.drive(duty_l), right.drive(duty_r)
     end
-    Note over WheelDrive: _last_cmd_msを更新
+    Note over WheelDrive: Update _last_cmd_ms
 
-    loop 100 msごと (watchdog_task)
-        WheelDrive-&gt;&gt;WheelDrive: 最後のcmd_velからcmd_timeout経過?
-        altタイムアウト
-            WheelDrive-&gt;&gt;WheelDrive: stop()（dc.brakeならショートブレーキ）
+    loop Every 100 ms (watchdog_task)
+        WheelDrive-&gt;&gt;WheelDrive: cmd_timeout passed since the last cmd_vel?
+        alt Timed out
+            WheelDrive-&gt;&gt;WheelDrive: stop() (short brake if dc.brake)
         end
     end
 </pre>
 
-: 走行制御 (cmd_vel) {#fig-h37}
+: Driving control (cmd_vel) {#fig-h37}
 
-> 車輪の速さからdutyへの直し方と、速度制御の1ステップは、[計算のしかた](/architecture/design/algorithms/#車輪の速さとduty)にあります。
+> How wheel speeds are turned into duty, and one step of speed control, are in [How things are calculated](/architecture/design/algorithms/#wheel-speeds-and-duty).
 
-### 車輪の状態を送るループと車輪の速度制御
+### The loop sending wheel state, and wheel speed control
 
-マイコンは、エンコーダーで測った車輪の速さをx/y/θに積分して `/odom` を送り、車輪の角度と速さを `/joint_states` で送ります。
-同じ実測値で、`encoder_drive` のときは車輪の速度制御（PI）も回します（@fig-e81）。
+The microcontroller integrates the wheel speeds measured by the encoders into x/y/θ and sends `/odom`, and sends wheel angles and speeds on `/joint_states`.
+With the same measurements, it also runs wheel speed control (PI) in `encoder_drive` (@fig-e81).
 
 <pre class="mermaid">
 sequenceDiagram
@@ -134,67 +134,67 @@ sequenceDiagram
     participant WheelPublisher
     participant WheelDrive
     participant Robot
-    participant Server asサーバー
+    participant Server as Server
 
-    loop 1/publish_rate秒ごと（デフォルト20 Hz）
+    loop Every 1/publish_rate s (20 Hz by default)
         WheelPublisher-&gt;&gt;Encoder: enc_left.read_and_reset()
         WheelPublisher-&gt;&gt;Encoder: enc_right.read_and_reset()
-        WheelPublisher-&gt;&gt;WheelPublisher: count → 距離 → 速度 (m/s)、実dtを計測
+        WheelPublisher-&gt;&gt;WheelPublisher: count → distance → speed (m/s), measure the real dt
         WheelPublisher-&gt;&gt;WheelDrive: update_speed(v_l, v_r, dt)
-        WheelDrive-&gt;&gt;WheelDrive: 車輪ごとにPI制御でdutyを決める
-        WheelPublisher-&gt;&gt;WheelPublisher: 体の速度を積分 → x・y・θ（odom.py）
-        WheelPublisher-&gt;&gt;Robot: publish("/odom", {...})・publish("/joint_states", {name, position, velocity})
-        Robot-&gt;&gt;Server: {"op":"publish","topic":"/odom","msg":{...}} と /joint_states
-        Server-&gt;&gt;Server: どちらもそのまま配信
+        WheelDrive-&gt;&gt;WheelDrive: Decide duty per wheel with PI control
+        WheelPublisher-&gt;&gt;WheelPublisher: Integrate body velocity → x, y, θ (odom.py)
+        WheelPublisher-&gt;&gt;Robot: publish("/odom", {...}), publish("/joint_states", {name, position, velocity})
+        Robot-&gt;&gt;Server: {"op":"publish","topic":"/odom","msg":{...}} and /joint_states
+        Server-&gt;&gt;Server: Deliver both as they are
     end
 </pre>
 
-: 車輪の状態を送るループ {#fig-e81}
+: The loop sending wheel state {#fig-e81}
 
-車輪の速度制御（`encoder_drive` かつ `dc.speed_control`）は、フィードフォワード付きのPI制御です（[計算のしかた](/architecture/design/algorithms/#車輪の速度制御pi制御)）。
+Wheel speed control (`encoder_drive` and `dc.speed_control`) is PI control with feedforward ([How things are calculated](/architecture/design/algorithms/#wheel-speed-control-pi-control)).
 
-@fig-j55に、車輪の速度制御を示します。
+@fig-j55 shows wheel speed control.
 
-![/cmd_velから目標の車輪速度を求め、PI制御でモーターを回す。エンコーダーで測った速度にtrimを掛けてPI制御に戻し、測った速度は積分して /odomとしてサーバーへも送る](/images/design/wheel-control.drawio.svg)
+![Target wheel speeds come from /cmd_vel, and PI control turns the motors. The speed measured by the encoders is multiplied by trim and fed back to PI control, and the measured speed is also integrated and sent to the server as /odom](/images/design/wheel-control.drawio.svg)
 
-: 車輪の速度制御 {#fig-j55}
+: Wheel speed control {#fig-j55}
 
-### ナビゲーション連携（Nav2 + cmd_vel / odom）
+### Working with navigation (Nav2 + cmd_vel / odom)
 
-マイコンのオドメトリー（`/odom`）とLiDAR（`/scan`）は、次の順でsmabo-rosに届きます。
+The microcontroller's odometry (`/odom`) and LiDAR (`/scan`) reach smabo-ros in this order.
 
-1. マイコンが、自分で積分した `nav_msgs/Odometry`（`/odom`）と `/scan` を送る。covarianceとframe名は、設定の `encoder` から付ける。
-2. サーバー（smabo-app）は、それをそのまま配る。
-3. `server_bridge` がsmabo-rosに渡す。
-4. smabo-rosの `odom_node` が `/odom` の時刻をROSの時刻に付け直し、`/odom` と `odom → base_link` のtfを出す。
+1. The microcontroller sends `nav_msgs/Odometry` (`/odom`), integrated by itself, and `/scan`. The covariance and frame names come from the `encoder` settings.
+2. The server (smabo-app) delivers them as they are.
+3. `server_bridge` passes them to smabo-ros.
+4. smabo-ros's `odom_node` restamps `/odom` with ROS time and publishes `/odom` and the `odom → base_link` tf.
 
-@fig-c62に、ナビゲーション連携（Nav2 + cmd_vel / odom）を示します。
+@fig-c62 shows working with navigation (Nav2 + cmd_vel / odom).
 
 <pre class="mermaid">
 sequenceDiagram
-    participant Web as smabo-rosの操作画面（Navigationタブ）
-    participant ROS as smabo-ros（server_bridge・rosbridge + Nav2）
-    participant smabo-mcu
+    participant Web as smabo-ros's control screen (Navigation tab)
+    participant ROS as smabo-ros (server_bridge, rosbridge + Nav2)
+    participant mcu as smabo-mcu
 
-    Web-&gt;&gt;ROS: 目標位置（rosbridgeに直接）
-    Note over ROS: Nav2がパス計画・速度計算
+    Web-&gt;&gt;ROS: Goal position (directly to rosbridge)
+    Note over ROS: Nav2 plans the path and calculates speeds
 
-    loop Nav2制御ループ
-        マイコン-&gt;&gt;ROS: publish /odom（マイコンが積分）・/scan（サーバー経由）
-        ROS-&gt;&gt;ROS: odom_nodeが /odomの時刻をROSの時刻に → /odom・tf（odom → base_link）
-        Note over ROS: /odom・/scanで自己位置を更新（AMCL / SLAM）
-        ROS-&gt;&gt;マイコン: /cmd_vel（Nav2の速度指令）
-        Note over マイコン: WheelDrive.set_cmd_vel() → 速度制御で車輪を回す
+    loop Nav2 control loop
+        mcu-&gt;&gt;ROS: publish /odom (integrated by the microcontroller), /scan (via the server)
+        ROS-&gt;&gt;ROS: odom_node restamps /odom with ROS time → /odom, tf (odom → base_link)
+        Note over ROS: Update the position with /odom and /scan (AMCL / SLAM)
+        ROS-&gt;&gt;mcu: /cmd_vel (Nav2's speed commands)
+        Note over mcu: WheelDrive.set_cmd_vel() → turn the wheels with speed control
     end
 </pre>
 
-: ナビゲーション連携（Nav2 + cmd_vel / odom）{#fig-c62}
+: Working with navigation (Nav2 + cmd_vel / odom) {#fig-c62}
 
-## サーボを動かす
+## Moving servos
 
-### サーボ手動制御 — 単一点 （JointTrajectory 1点）
+### Manual servo control — a single point (JointTrajectory with 1 point)
 
-@fig-h0に、サーボを1点の軌道で動かすときを示します。
+@fig-h0 shows moving servos with a one-point trajectory.
 
 <pre class="mermaid">
 sequenceDiagram
@@ -209,24 +209,24 @@ sequenceDiagram
     Robot-&gt;&gt;JointGroup: load_trajectory(names, points)
     JointGroup-&gt;&gt;JointGroup: deadline = ticks_ms() + 0ms
     JointGroup-&gt;&gt;JointGroup: _traj_queue = [(deadline, {head_pan:28.6°, arm_joint_1:-11.5°})]
-    Robot-&gt;&gt;Robot: 最終角度をlast_angleとして保存（電源断に備える）
+    Robot-&gt;&gt;Robot: Save the final angles as last_angle (in case of power loss)
 
-    loop 20 msごと（servo_followerタスク）
-        JointGroup-&gt;&gt;JointGroup: deadline到達 → _target更新
-        JointGroup-&gt;&gt;JointGroup: max_speed制限で _currentを _targetに近づける
+    loop Every 20 ms (servo_follower task)
+        JointGroup-&gt;&gt;JointGroup: deadline reached → update _target
+        JointGroup-&gt;&gt;JointGroup: Move _current toward _target within max_speed
         JointGroup-&gt;&gt;Servos: write(spec, angle)
     end
 </pre>
 
-: サーボを1点の軌道で動かすとき {#fig-h0}
+: Moving servos with a one-point trajectory {#fig-h0}
 
-### サーボ軌道制御 — 複数点 (MoveIt2 / time-parameterised)
+### Servo trajectory control — multiple points (MoveIt 2 / time-parameterised)
 
-@fig-m41に、サーボを複数点の軌道で動かすとき（MoveIt2）を示します。
+@fig-m41 shows moving servos with a multi-point trajectory (MoveIt 2).
 
 <pre class="mermaid">
 sequenceDiagram
-    participant ROS as smabo-ros（MoveIt2。サーバー経由）
+    participant ROS as smabo-ros (MoveIt 2, via the server)
     participant WSClient
     participant Robot
     participant JointGroup as servo_group
@@ -234,34 +234,34 @@ sequenceDiagram
     ROS-&gt;&gt;WSClient: {"op":"publish","topic":"/joint_trajectory",&lt;br/&gt;"msg":{"joint_names":["arm_joint_1","arm_joint_2"],&lt;br/&gt;"points":[&lt;br/&gt;{"positions":[0.0,0.0],"time_from_start":{"sec":0}},&lt;br/&gt;{"positions":[0.5,0.3],"time_from_start":{"sec":1}},&lt;br/&gt;{"positions":[1.0,0.6],"time_from_start":{"sec":2}}&lt;br/&gt;]}}
     WSClient-&gt;&gt;Robot: on_message()
     Robot-&gt;&gt;Robot: _on_publish("/joint_trajectory", msg)
-    Note over Robot: pointsが複数 → load_trajectory（時系列）
+    Note over Robot: Several points → load_trajectory (time series)
     Robot-&gt;&gt;JointGroup: load_trajectory(names, points)
     JointGroup-&gt;&gt;JointGroup: start_ms = ticks_ms()
     JointGroup-&gt;&gt;JointGroup: _traj_queue = [(0ms,…),(1000ms,…),(2000ms,…)]
 
-    loop 20 msごと（servo_followerタスク）
+    loop Every 20 ms (servo_follower task)
         JointGroup-&gt;&gt;JointGroup: ticks_diff(now, deadline) &gt;= 0 ?
-        alt次のポイントの時刻に到達
-            JointGroup-&gt;&gt;JointGroup: _targetを該当ポイントの角度に更新
+        alt The next point's time is reached
+            JointGroup-&gt;&gt;JointGroup: Update _target to that point's angles
         end
-        JointGroup-&gt;&gt;JointGroup: max_speed制限で _currentを _targetに追従
+        JointGroup-&gt;&gt;JointGroup: _current follows _target within max_speed
         JointGroup-&gt;&gt;Servos: write(spec, angle)
     end
 </pre>
 
-: サーボを複数点の軌道で動かすとき（MoveIt2）{#fig-m41}
+: Moving servos with a multi-point trajectory (MoveIt 2) {#fig-m41}
 
-> `time_from_start` は `load_trajectory()` 呼び出し時刻からの相対時間です。
-> 各ポイントへの移動は `max_speed` (deg/s) の上限内でなめらかに追従します。
-> smabo-ros では `servo_trajectory_bridge` が MoveIt2 の軌道をこの形で送り、`/joint_states` で目標に着いたことを確かめてから成功を返します。
+> `time_from_start` is relative to when `load_trajectory()` was called.
+> Moving to each point follows smoothly within the `max_speed` (deg/s) limit.
+> In smabo-ros, `servo_trajectory_bridge` sends MoveIt 2's trajectories in this form, and returns success after confirming on `/joint_states` that the goal was reached.
 
-### ランダム動作（グループ独立タイマー）
+### Random motion (independent timer per group)
 
-@fig-f58に、ランダム動作（グループ独立タイマー）を示します。
+@fig-f58 shows random motion (independent timer per group).
 
 <pre class="mermaid">
 sequenceDiagram
-    participant Client as smabo-web設定画面
+    participant Client as smabo-web settings screen
     participant HTTP
     participant Robot
     participant RM as RandomMotion
@@ -269,124 +269,124 @@ sequenceDiagram
 
     Client-&gt;&gt;HTTP: POST /config {"servos":{"behavior":"random","random_groups":[…]}}
     HTTP-&gt;&gt;Robot: set_config(patch)
-    Note over Robot: servosの変更 → servosサブシステムを再起動し、グループごとのタスクを起動
+    Note over Robot: servos changed → restart the servos subsystem and start a task per group
 
-    par neckグループ (independent timer)
+    par neck group (independent timer)
         loop random interval [1.0, 3.0] s
-            RM-&gt;&gt;RM: cfgからneckグループ設定を読む
-            RM-&gt;&gt;JG: set_angle_deg("head_pan",  ドリフトorサッカード)
+            RM-&gt;&gt;RM: Read the neck group settings from cfg
+            RM-&gt;&gt;JG: set_angle_deg("head_pan",  drift or saccade)
             RM-&gt;&gt;RM: sleep( random(1.0, 3.0) )
         end
-    and handsグループ (independent timer)
+    and hands group (independent timer)
         loop random interval [2.0, 5.0] s
-            RM-&gt;&gt;RM: cfgからhandsグループ設定を読む
-            RM-&gt;&gt;JG: set_angle_deg("left_hand",  ドリフトorサッカード)
-            RM-&gt;&gt;JG: set_angle_deg("right_hand", ドリフトorサッカード)
+            RM-&gt;&gt;RM: Read the hands group settings from cfg
+            RM-&gt;&gt;JG: set_angle_deg("left_hand",  drift or saccade)
+            RM-&gt;&gt;JG: set_angle_deg("right_hand", drift or saccade)
             RM-&gt;&gt;RM: sleep( random(2.0, 5.0) )
         end
     end
 </pre>
 
-: ランダム動作（グループ独立タイマー）{#fig-f58}
+: Random motion (independent timer per group) {#fig-f58}
 
-> グループ内のサーボは**同じ瞬間**に動き出しますが、目標角度はそれぞれ独立に決まります。
-> グループ間のタイマーは完全に独立しており、自然にずれていきます。
-> 動きは、ふだんは中立角へ引き戻しながらの小さなゆらぎ（ドリフト）で、ときどき大きく素早い注視（サッカード）が入ります。
+> Servos in a group start moving **at the same moment**, but each target angle is decided independently.
+> Timers of different groups are fully independent and drift apart naturally.
+> The motion is usually a small wobble pulled back toward the neutral angle (drift), with occasional large, quick glances (saccades).
 
-### /joint_states送信ループ
+### The /joint_states sending loop
 
-@fig-h57に、/joint_states送信ループを示します。
+@fig-h57 shows the /joint_states sending loop.
 
 <pre class="mermaid">
 sequenceDiagram
     participant JointGroup as servo_group
     participant Robot
-    participant Server asサーバー
+    participant Server as Server
 
-    loop 1/joint_states_rate秒ごと（デフォルト20 Hz）
+    loop Every 1/joint_states_rate s (20 Hz by default)
         Robot-&gt;&gt;JointGroup: get_state()
-        JointGroup--&gt;&gt;Robot: {"left_hand": 0.0, "right_hand": 0.0, "head_pan": 0.5, ...}（rad）
+        JointGroup--&gt;&gt;Robot: {"left_hand": 0.0, "right_hand": 0.0, "head_pan": 0.5, ...} (rad)
         Robot-&gt;&gt;Server: {"op":"publish","topic":"/joint_states",&lt;br/&gt;"msg":{"name":[...],"position":[...],...}}
-        Note over Robot,Server: サーバーが /joint_statesを配信
+        Note over Robot,Server: The server delivers /joint_states
     end
 </pre>
 
-: /joint_states送信ループ {#fig-h57}
+: The /joint_states sending loop {#fig-h57}
 
-> `servos.joint_states_rate = 0` で無効化できます。`modes.servos = false` のときは送信しません。
-> stamp はマイコンの起動からの時間です。smabo-ros は ROS の時刻に換算して付け直します（`server_bridge` の `clock_sync.py`）。
+> It can be turned off with `servos.joint_states_rate = 0`. Nothing is sent when `modes.servos = false`.
+> stamp is the time since the microcontroller started. smabo-ros converts it to ROS time and restamps it (`clock_sync.py` in `server_bridge`).
 
-## センサー
+## Sensors
 
-### LiDAR（/scan）
+### LiDAR (/scan)
 
-@fig-k20に、LiDAR（/scan）を示します。
+@fig-k20 shows LiDAR (/scan).
 
 <pre class="mermaid">
 sequenceDiagram
     participant LiDAR as LD06 / LD19
     participant Ld06
     participant Robot
-    participant Server asサーバー
+    participant Server as Server
 
-    loop scanタスク
-        LiDAR-&gt;&gt;Ld06: UART（既定230400 bps、LiDARのTX → マイコンのRX）
-        Ld06-&gt;&gt;Ld06: パケットをCRC / チェックサムで確認（LD06形式かYDLIDAR形式かを自動判別）
-        Ld06-&gt;&gt;Ld06: 点をlidar.bins個の角度ビンに振り分け（mm、0 = 反射なし）
-        alt 1回転分そろった（生の角度が0° を越えた）
-            Ld06-&gt;&gt;Ld06: rangesを測った順（生の角度0° から）に並べ、stamp = 1周の始まり
-            Ld06-&gt;&gt;Robot: publish("/scan", 組み立て済みJSON)
-            Robot-&gt;&gt;Server: {"op":"publish","topic":"/scan",…}（送信キューでは最新だけ）
+    loop scan task
+        LiDAR-&gt;&gt;Ld06: UART (230400 bps by default, LiDAR TX → microcontroller RX)
+        Ld06-&gt;&gt;Ld06: Check packets with CRC / checksum (detects LD06 or YDLIDAR format automatically)
+        Ld06-&gt;&gt;Ld06: Sort points into lidar.bins angle bins (mm, 0 = no return)
+        alt A full turn collected (the raw angle crossed 0°)
+            Ld06-&gt;&gt;Ld06: Order ranges as measured (from raw angle 0°), stamp = start of the turn
+            Ld06-&gt;&gt;Robot: publish("/scan", prebuilt JSON)
+            Robot-&gt;&gt;Server: {"op":"publish","topic":"/scan",…} (latest only in the send queue)
         end
     end
 </pre>
 
-: LiDAR（/scan）{#fig-k20}
+: LiDAR (/scan) {#fig-k20}
 
-> マイコンのメモリーは少ないので、`/scan` は dict を作らずに JSON の文字列を直接組み立てて送ります。
-> パケット処理は `fastpath.py` の native 版を使います（1 秒あたり約 4000 点）。
+> The microcontroller has little memory, so `/scan` is sent by building the JSON string directly without making a dict.
+> Packet processing uses the native version in `fastpath.py` (about 4000 points a second).
 >
-> `ranges[i]` は生の角度 i° の距離で、i の順に測っています（`stamp + i × time_increment`）。時計回りの LiDAR では
-> `angle_increment` を負にしてロボットの角度（反時計回りが正）に合わせます。SLAM はこの時刻で回転中のスキャンの
-> ねじれを補正します（[LiDAR スキャンの時刻](/architecture/design/smabo-ros-tuning/#lidarスキャンの時刻と回転中の歪み補正)）。
+> `ranges[i]` is the distance at raw angle i°, measured in order of i (`stamp + i × time_increment`). For a clockwise LiDAR,
+> `angle_increment` is made negative to match the robot's angle (counterclockwise positive). SLAM uses these times to correct
+> the distortion of scans taken while turning ([LiDAR scan timing](/architecture/design/smabo-ros-tuning/#lidar-scan-timing-and-correcting-distortion-while-turning)).
 
-@fig-g60に、LiDAR（/scan）を示します。
+@fig-g60 shows LiDAR (/scan).
 
-![rangesの0番目は生の0度で時刻はstamp、1番目は1度で Δt後、359番目は359Δt後。0番目のロボットから見た角度はangle_min、次はangle_incrementを足した角度](/images/design/lidar-scan.drawio.svg)
+![ranges index 0 is raw 0 degrees at time stamp, index 1 is 1 degree Δt later, and index 359 is 359Δt later. The angle of index 0 seen from the robot is angle_min, and the next adds angle_increment](/images/design/lidar-scan.drawio.svg)
 
-: LiDAR（/scan）{#fig-g60}
+: LiDAR (/scan) {#fig-g60}
 
-## 設定とモード
+## Settings and modes
 
-### 設定の読み出し
+### Reading settings
 
-@fig-j79に、設定の読み出しを示します。
+@fig-j79 shows reading settings.
 
 <pre class="mermaid">
 sequenceDiagram
-    participant Client as smabo-web設定画面
+    participant Client as smabo-web settings screen
     participant HTTP
     participant Robot
     participant Config
 
     Client-&gt;&gt;HTTP: GET /config
     HTTP-&gt;&gt;Robot: config_json()
-    Robot-&gt;&gt;Config: cfg.data（全設定dict）
-    Robot-&gt;&gt;Robot: wifi.passwordを "****" に
-    HTTP--&gt;&gt;Client: 200 {...全設定...}
+    Robot-&gt;&gt;Config: cfg.data (dict of all settings)
+    Robot-&gt;&gt;Robot: wifi.password to "****"
+    HTTP--&gt;&gt;Client: 200 {...all settings...}
 </pre>
 
-: 設定の読み出し {#fig-j79}
+: Reading settings {#fig-j79}
 
-> smabo-web は、マイコンが送る `/config`（設定が変わったとき）を見て、この `GET /config` で読み直します。
+> smabo-web watches `/config` sent by the microcontroller (when settings change) and reads again with this `GET /config`.
 
-### 設定変更（サブシステム再起動）
+### Changing settings (subsystem restart)
 
-@fig-h44に、設定変更（サブシステム再起動）を示します。
+@fig-h44 shows changing settings (subsystem restart).
 
 <pre class="mermaid">
 sequenceDiagram
-    participant Client as smabo-web設定画面
+    participant Client as smabo-web settings screen
     participant HTTP
     participant Robot
     participant Config
@@ -394,24 +394,24 @@ sequenceDiagram
     Client-&gt;&gt;HTTP: POST /config {"servos":{"joints":{"head_pan":{"max_angle":80}}}}
     HTTP-&gt;&gt;Robot: set_config(patch)
     Robot-&gt;&gt;Robot: _on_set_config(patch)
-    Robot-&gt;&gt;Robot: _reboot_reasons() → []（ピン変更なし）
-    Robot-&gt;&gt;Config: update({"servos":...}) → save_now()（すぐconfig.jsonへ）
+    Robot-&gt;&gt;Robot: _reboot_reasons() → [] (no pin change)
+    Robot-&gt;&gt;Config: update({"servos":...}) → save_now() (to config.json at once)
     Robot-&gt;&gt;Robot: _reload_subsystems(["servos"])
-    Robot-&gt;&gt;Robot: _teardown_servos()  ← タスクキャンセル・インスタンス解放
-    Robot-&gt;&gt;Robot: enable_servos(True) ← 新設定でJointGroup + RandomMotion再生成（last_angleから復帰）
+    Robot-&gt;&gt;Robot: _teardown_servos()  ← cancel tasks, release instances
+    Robot-&gt;&gt;Robot: enable_servos(True) ← recreate JointGroup + RandomMotion with the new settings (resume from last_angle)
     Robot-&gt;&gt;Robot: sync_config_to_server() → publish /config
     HTTP--&gt;&gt;Client: 200 {"ok": true}
 </pre>
 
-: 設定変更（サブシステム再起動）{#fig-h44}
+: Changing settings (subsystem restart) {#fig-h44}
 
-### 設定変更（ハード設定 — ピン変更 → 強制再起動）
+### Changing settings (hardware settings — pin change → forced restart)
 
-@fig-h68に、ピンの設定を変えて再起動するときを示します。
+@fig-h68 shows changing pin settings and restarting.
 
 <pre class="mermaid">
 sequenceDiagram
-    participant Client as smabo-web設定画面
+    participant Client as smabo-web settings screen
     participant HTTP
     participant Robot
     participant Config
@@ -421,20 +421,20 @@ sequenceDiagram
     HTTP-&gt;&gt;Robot: set_config(patch)
     Robot-&gt;&gt;Robot: _on_set_config(patch)
     Robot-&gt;&gt;Robot: _reboot_reasons() → ["dc.pins"]
-    Robot-&gt;&gt;Config: update({"dc":...}) → save_now()（再起動前に必ず保存）
+    Robot-&gt;&gt;Config: update({"dc":...}) → save_now() (always saved before restarting)
     Robot-&gt;&gt;Robot: create_task(_reboot_after(500ms, reasons))
     HTTP--&gt;&gt;Client: 200 {"ok": true}
-    Robot--&gt;&gt;Client: {"op":"notice","message":"Rebooting to apply pin/hw changes: dc.pins"}（サーバー経由）
-    Note over Client: UIに「再起動中...」を表示し再接続を待つ
-    Robot-&gt;&gt;MCU:（500 ms後） machine.reset()
-    MCU-&gt;&gt;MCU: 新しいピン設定で起動
+    Robot--&gt;&gt;Client: {"op":"notice","message":"Rebooting to apply pin/hw changes: dc.pins"} (via the server)
+    Note over Client: Show "Restarting..." in the UI and wait to reconnect
+    Robot-&gt;&gt;MCU: (after 500 ms) machine.reset()
+    MCU-&gt;&gt;MCU: Start with the new pin settings
 </pre>
 
-: ピンの設定を変えて再起動するとき {#fig-h68}
+: Changing pin settings and restarting {#fig-h68}
 
-### モード切り替え
+### Switching modes
 
-@fig-c26に、モード切り替えを示します。
+@fig-c26 shows switching modes.
 
 <pre class="mermaid">
 sequenceDiagram
@@ -446,20 +446,20 @@ sequenceDiagram
     Client-&gt;&gt;HTTP: POST /mode {"encoder_drive":true,"dc_drive":false}
     HTTP-&gt;&gt;Robot: set_mode(partial)
     Robot-&gt;&gt;Robot: apply_modes(merged_modes)
-    Note over Robot: encoder_driveとdc_driveの排他チェック（encoder_driveが優先）
-    Robot-&gt;&gt;Robot: enable_servos(true)  ← 動いていればそのまま
-    Robot-&gt;&gt;Robot: enable_lidar(false)  ← 同上
-    Note over Robot: 駆動モード（encoder / dc / なし）が _drive_modeから変わったときだけ駆動系を作り直す
-    alt駆動モードが変わった
-        Robot-&gt;&gt;Robot: disable_drive()  ← 既存タスクをキャンセル・モーター停止
-        Robot-&gt;&gt;Robot: enable_drive(with_encoder=true)（速度制御を有効化）
+    Note over Robot: encoder_drive and dc_drive are exclusive (encoder_drive wins)
+    Robot-&gt;&gt;Robot: enable_servos(true)  ← left as is if running
+    Robot-&gt;&gt;Robot: enable_lidar(false)  ← same
+    Note over Robot: Rebuild the drive system only when the drive mode (encoder / dc / none) differs from _drive_mode
+    alt The drive mode changed
+        Robot-&gt;&gt;Robot: disable_drive()  ← cancel existing tasks, stop motors
+        Robot-&gt;&gt;Robot: enable_drive(with_encoder=true) (enable speed control)
         Robot-&gt;&gt;Robot: _drive_mode = "encoder"
-    else変わらない（サーボやLiDARだけの切り替え）
-        Note over Robot: 駆動系はそのまま（走行中でも止まらない）
+    else Unchanged (switching only servos or LiDAR)
+        Note over Robot: The drive system stays (it does not stop even while driving)
     end
-    Robot-&gt;&gt;Config: update({"modes": ...})  ← 永続化
+    Robot-&gt;&gt;Config: update({"modes": ...})  ← persisted
     Robot-&gt;&gt;Robot: sync_config_to_server() → publish /config
     HTTP--&gt;&gt;Client: 200 {"ok": true}
 </pre>
 
-: モード切り替え {#fig-c26}
+: Switching modes {#fig-c26}

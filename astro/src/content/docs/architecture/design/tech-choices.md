@@ -1,38 +1,38 @@
 ---
-title: "技術選定"
-description: "選んだ技術と、その理由の一覧です。"
+title: "Technology choices"
+description: "The technologies chosen, and why."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- サーバーはスマホの中に置き、Flutterに頼らないDartのパッケージで作る。
-- コンポーネントの間は、rosbridge v2.0互換のWebSocket JSONでつなぐ。
-- 理由がまだ決まっていないものは「未定」と書く。
+- The server lives in the phone, built as a Dart package that does not depend on Flutter.
+- Components connect with WebSocket JSON compatible with rosbridge v2.0.
+- Where the reason is not settled yet, it says "undecided".
 
 </div>
 
-選んだ技術と、その理由です。
+These are the technologies chosen, and why.
 
-- 理由がまだ決まっていないものは「未定」と書いている。
-- 未定のものは、[理由の記録がないもの](/architecture/design/decisions/#理由の記録がないもの)にも並べている。
+- Where the reason is not settled yet, it says "undecided".
+- The undecided ones are also listed in [Choices without a recorded reason](/architecture/design/decisions/#without-a-recorded-reason).
 
-@tbl-f22に、技術選定をまとめます。
+@tbl-f22 lists the technology choices.
 
-| 決めたこと | 選んだもの | 理由 |
+| Decision | Chosen | Reason |
 |---|---|---|
-| サーバーの場所 | スマホの中（smabo-app） | PCがなくても、スマホとマイコンだけで動く（[設計の考え方](/architecture/design/principles/)） |
-| サーバーの作り | Flutterに依存しないDartのパッケージ（`smabo_server`） | スマホの中でも、PCの `dart run smabo_server` でも同じものが動く |
-| コンポーネントの間の通信 | rosbridge v2.0互換のWebSocket JSON | ROS 2の型と名前をそのまま使え、smabo-rosはrosbridgeの形のまま話せる |
-| 設定の読み書き | 各機器のREST API（HTTP） | 確実に届くことを考えて選んだが、強い理由ではなく見直し中（WebSocketにすることもある）。今は、設定を機器ごとに持ち、サーバーは中継するだけ |
-| 映像 | WebRTC（スマホからブラウザーへ直接） | 映像だけはサーバーを通さない |
-| スマホのアプリ | Flutter | AndroidとiOSを1つのコードで作る |
-| 操作の画面 | ReactとTypeScript（Vite） | 未定。なお、smabo-appがzipを取り込んで配るので、ブラウザーでスマホのアドレスを開くだけで使える |
-| マイコンのプログラム | MicroPython | 書き込んだあと、ビルドなしでその場で直せる。テストでは `machine` をまねて、PCのPythonで動かせる |
-| ナビゲーションと動作計画 | ROS 2 JazzyのNav2・MoveIt2（Docker） | Jazzyは長期サポート版。DockerならMacやWindowsでも同じものが動く。smabo本体とは別の、外部のプログラムとして足せる |
-| シミュレーター | Python（任意でMuJoCo） | 未定。なお、実機のマイコンと同じトピックとREST APIで、マイコンとスマホの代わりをする |
-| トピックと型 | `protocol.json` を1つの元にし、各リポジトリーの写しを生成 | コンポーネントごとの食い違いをCIで見つけられる |
-| データベース | 使わない | 設定は各機器のファイルとアプリの設定に保存する |
+| Where the server lives | Inside the phone (smabo-app) | It works with just a phone and a microcontroller, without a PC ([Design principles](/architecture/design/principles/)) |
+| How the server is built | A Dart package with no Flutter dependency (`smabo_server`) | The same code runs inside the phone and with `dart run smabo_server` on a PC |
+| Communication between components | WebSocket JSON compatible with rosbridge v2.0 | ROS 2 types and names can be used as they are, and smabo-ros can talk in rosbridge's form |
+| Reading and writing settings | Each device's REST API (HTTP) | Chosen for reliable delivery, but it is not a strong reason and is being reviewed (it may become WebSocket). For now, each device keeps its own settings and the server only relays |
+| Video | WebRTC (straight from the phone to the browser) | Only video does not go through the server |
+| Phone app | Flutter | Android and iOS from one codebase |
+| Control screens | React and TypeScript (Vite) | Undecided. Note that smabo-app takes in the zip and serves it, so opening the phone's address in a browser is all it takes |
+| Microcontroller program | MicroPython | Can be fixed on the spot after flashing, without a build. Tests imitate `machine` and run in Python on a PC |
+| Navigation and motion planning | Nav2 and MoveIt 2 on ROS 2 Jazzy (Docker) | Jazzy is a long-term support release. Docker runs the same thing on Mac and Windows. It can be added as an external program, separate from smabo itself |
+| Simulator | Python (MuJoCo optional) | Undecided. Note that it stands in for the microcontroller and phone with the same topics and REST API as the real microcontroller |
+| Topics and types | `protocol.json` as the single source, with copies generated in each repository | CI can catch mismatches between components |
+| Database | None | Settings are saved in each device's files and the app's settings |
 
-: 技術選定 {#tbl-f22}
+: Technology choices {#tbl-f22}

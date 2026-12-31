@@ -1,820 +1,820 @@
 ---
-title: "攻撃ごとのシーケンス図"
-description: "攻撃の流れを、対策がない場合と今のsmaboで比べます。"
+title: "Sequence diagrams per attack"
+description: "Compares each attack's flow without countermeasures and with smabo as it is now."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 赤は対策がない場合、緑は対策が効く場合、黄は今のsmaboでも防げない場合。
-- 「未対応」の攻撃の赤は、今のsmaboの流れ。
+- Red is without countermeasures, green is where a countermeasure works, and yellow is where smabo as it is now cannot prevent it.
+- For "Not addressed" attacks, red is smabo's current flow.
 
 </div>
 
-## 図の見方
+## Reading the diagrams
 
-[セキュリティー](/architecture/design/security/)の表の「対応済み」「一部対応」「未対応」の攻撃の流れです。表の攻撃の名前から、それぞれの図に移れます。「対応不要」の攻撃には、図がありません（@tbl-j82）。
+These are the flows of the attacks marked "Addressed", "Partly addressed" and "Not addressed" in the table on [Security](/architecture/design/security/). The attack names in that table lead to each diagram. Attacks marked "Not needed" have no diagram (@tbl-j82).
 
-| 色 | 意味 |
+| Color | Meaning |
 |---|---|
-| 赤 | 対策がない場合の流れ。「未対応」の攻撃では、今のsmaboの流れ |
-| 緑 | 今のsmaboの流れ（対策が効く） |
-| 黄 | 今のsmaboで、対策が効かない場合の流れ |
+| Red | The flow without countermeasures. For "Not addressed" attacks, smabo's current flow |
+| Green | smabo's current flow (the countermeasure works) |
+| Yellow | The flow where the countermeasure does not work in smabo as it is now |
 
-: 図の見方 {#tbl-j82}
+: Reading the diagrams {#tbl-j82}
 
-## WebとAPI
+## Web and API
 
 ### CSRF
 
-人が開いた別のサイトのページが、人のブラウザーを使ってsmaboに指令を送る攻撃です（@fig-m48）。
+A page on another site the person opened uses the person's browser to send commands to smabo (@fig-m48).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人（ブラウザー）
-    participant evil as悪意のあるサイト
-    participant srv asサーバー（smabo-app内）
+    actor user as Person (browser)
+    participant evil as Malicious site
+    participant srv as Server (in smabo-app)
 
     rect rgb(253, 236, 234)
-    Note over user,srv: 【対策がない場合】
-        user-&gt;&gt;evil: 悪意のあるページを開く
-        evil--&gt;&gt;user: スクリプト
-        user-&gt;&gt;srv: POST /tools/config（ページのスクリプトが送る）
-        srv--&gt;&gt;user: 200（設定が変わる）
+    Note over user,srv: [Without countermeasures]
+        user-&gt;&gt;evil: Open the malicious page
+        evil--&gt;&gt;user: Script
+        user-&gt;&gt;srv: POST /tools/config (sent by the page's script)
+        srv--&gt;&gt;user: 200 (settings change)
     end
     rect rgb(232, 245, 233)
-    Note over user,srv: 【今のsmabo】
-        user-&gt;&gt;evil: 悪意のあるページを開く
-        evil--&gt;&gt;user: スクリプト
-        user-&gt;&gt;srv: POST /tools/config（Origin: 悪意のあるサイト）
-        Note over srv: OriginがLANの中のページではない
-        srv--&gt;&gt;user: 403（設定は変わらない）
+    Note over user,srv: [smabo now]
+        user-&gt;&gt;evil: Open the malicious page
+        evil--&gt;&gt;user: Script
+        user-&gt;&gt;srv: POST /tools/config (Origin: the malicious site)
+        Note over srv: The Origin is not a page inside the LAN
+        srv--&gt;&gt;user: 403 (settings do not change)
     end
 </pre>
 
 : CSRF {#fig-m48}
 
-`Origin` はブラウザーが付けるもので、ページのスクリプトからは変えられません。マイコンのREST API（`:80`）も同じように確かめます。
+`Origin` is added by the browser and cannot be changed by a page's script. The microcontroller's REST API (`:80`) checks it the same way.
 
 ### CSWSH
 
-WebSocketの接続には、ほかのサイトへの通信を止めるブラウザーの仕組み（CORS）が働きません。受ける側で確かめます（@fig-f61）。
+The browser mechanism that blocks requests to other sites (CORS) does not apply to WebSocket connections. The receiving side checks instead (@fig-f61).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人（ブラウザー）
-    participant evil as悪意のあるサイト
-    participant srv asサーバー（smabo-app内）
+    actor user as Person (browser)
+    participant evil as Malicious site
+    participant srv as Server (in smabo-app)
 
     rect rgb(253, 236, 234)
-    Note over user,srv: 【対策がない場合】
-        user-&gt;&gt;evil: 悪意のあるページを開く
-        user-&gt;&gt;srv: WebSocketの接続（ページのスクリプトが始める）
-        srv--&gt;&gt;user: 101（接続）
+    Note over user,srv: [Without countermeasures]
+        user-&gt;&gt;evil: Open the malicious page
+        user-&gt;&gt;srv: WebSocket connection (started by the page's script)
+        srv--&gt;&gt;user: 101 (connected)
         user-&gt;&gt;srv: /cmd_vel
-        Note over srv: ロボットが動く
+        Note over srv: The robot moves
     end
     rect rgb(232, 245, 233)
-    Note over user,srv: 【今のsmabo】
-        user-&gt;&gt;evil: 悪意のあるページを開く
-        user-&gt;&gt;srv: WebSocketの接続（Origin: 悪意のあるサイト）
-        Note over srv: OriginがLANの中のページではない
-        srv--&gt;&gt;user: 403（接続しない）
+    Note over user,srv: [smabo now]
+        user-&gt;&gt;evil: Open the malicious page
+        user-&gt;&gt;srv: WebSocket connection (Origin: the malicious site)
+        Note over srv: The Origin is not a page inside the LAN
+        srv--&gt;&gt;user: 403 (not connected)
     end
 </pre>
 
 : CSWSH {#fig-f61}
 
-smabo-rosのrosbridgeも同じ流れです。
+smabo-ros's rosbridge follows the same flow.
 
-### DNSリバインディング
+### DNS rebinding
 
-攻撃者が自分のサイトの名前の行き先を、途中でロボットのアドレスに変える攻撃です。ブラウザーからは同じサイトに見えます（@fig-e34）。
+The attacker changes where their site's name points, partway through, to the robot's address. To the browser it looks like the same site (@fig-e34).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人（ブラウザー）
-    participant evil as悪意のあるサイトとDNS
-    participant srv asサーバー（smabo-app内）
+    actor user as Person (browser)
+    participant evil as Malicious site and DNS
+    participant srv as Server (in smabo-app)
 
     rect rgb(253, 236, 234)
-    Note over user,srv: 【対策がない場合】
-        user-&gt;&gt;evil: http://evil.example:9090/ を開く
-        evil--&gt;&gt;user: スクリプト
-        user-&gt;&gt;evil: evil.exampleのアドレスを問い合わせ直す
-        evil--&gt;&gt;user: スマホのアドレス
-        user-&gt;&gt;srv: GET /llm/config（Host: evil.example）
-        srv--&gt;&gt;user: 200（設定が読まれる）
+    Note over user,srv: [Without countermeasures]
+        user-&gt;&gt;evil: Open http://evil.example:9090/
+        evil--&gt;&gt;user: Script
+        user-&gt;&gt;evil: Look up evil.example's address again
+        evil--&gt;&gt;user: The phone's address
+        user-&gt;&gt;srv: GET /llm/config (Host: evil.example)
+        srv--&gt;&gt;user: 200 (settings are read)
     end
     rect rgb(232, 245, 233)
-    Note over user,srv: 【今のsmabo】
-        user-&gt;&gt;evil: http://evil.example:9090/ を開く
-        evil--&gt;&gt;user: スクリプト
-        user-&gt;&gt;evil: evil.exampleのアドレスを問い合わせ直す
-        evil--&gt;&gt;user: スマホのアドレス
-        user-&gt;&gt;srv: GET /llm/config（Host: evil.example）
-        Note over srv: HostがIPアドレスでもLANの中の名前でもない
+    Note over user,srv: [smabo now]
+        user-&gt;&gt;evil: Open http://evil.example:9090/
+        evil--&gt;&gt;user: Script
+        user-&gt;&gt;evil: Look up evil.example's address again
+        evil--&gt;&gt;user: The phone's address
+        user-&gt;&gt;srv: GET /llm/config (Host: evil.example)
+        Note over srv: The Host is neither an IP address nor a name inside the LAN
         srv--&gt;&gt;user: 403
     end
 </pre>
 
-: DNSリバインディング {#fig-e34}
+: DNS rebinding {#fig-e34}
 
-### パストラバーサル
+### Path traversal
 
-`..` などを使って、決まったフォルダーの外のファイルを読み書きする攻撃です（@fig-m44）。
+Using `..` and the like to read or write files outside a set folder (@fig-m44).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor atk as攻撃者（同じWi-Fi）
-    participant srv asサーバー（smabo-app内）
-    participant fs asファイル
+    actor atk as Attacker (same Wi-Fi)
+    participant srv as Server (in smabo-app)
+    participant fs as Files
 
     rect rgb(253, 236, 234)
-    Note over atk,fs: 【対策がない場合】
-        atk-&gt;&gt;srv: GET /..%2f..%2f（外のファイル）
-        srv-&gt;&gt;fs: 画面のフォルダーの外を読む
-        fs--&gt;&gt;srv: 中身
-        srv--&gt;&gt;atk: 200（外のファイルの中身）
+    Note over atk,fs: [Without countermeasures]
+        atk-&gt;&gt;srv: GET /..%2f..%2f (a file outside)
+        srv-&gt;&gt;fs: Read outside the screen's folder
+        fs--&gt;&gt;srv: Contents
+        srv--&gt;&gt;atk: 200 (contents of the file outside)
     end
     rect rgb(232, 245, 233)
-    Note over atk,fs: 【今のsmabo】
-        atk-&gt;&gt;srv: GET /..%2f..%2f（外のファイル）
-        srv-&gt;&gt;fs: リンクと .. をたどった本当の場所を調べる
-        fs--&gt;&gt;srv: 画面のフォルダーの外
-        srv--&gt;&gt;atk: 200（index.html。外のファイルは返さない）
+    Note over atk,fs: [smabo now]
+        atk-&gt;&gt;srv: GET /..%2f..%2f (a file outside)
+        srv-&gt;&gt;fs: Find the real location after following links and ..
+        fs--&gt;&gt;srv: Outside the screen's folder
+        srv--&gt;&gt;atk: 200 (index.html; the file outside is not returned)
     end
 </pre>
 
-: パストラバーサル {#fig-m44}
+: Path traversal {#fig-m44}
 
-smabo-rosの地図とロボットのモデルは、名前を確かめて、使えない名前ならエラーを返します。
+For smabo-ros's maps and robot models, names are checked and an error is returned for names that cannot be used.
 
-### Zip Slip・Zip爆弾
+### Zip Slip, zip bombs
 
-zipの中のパスに `..` を入れて外に書き込む攻撃と、小さなzipを巨大に展開させる攻撃です（@fig-h7）。
+Putting `..` in paths inside a zip to write outside, and making a small zip expand to a huge size (@fig-h7).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor atk as攻撃者（同じWi-Fi）
+    actor atk as Attacker (same Wi-Fi)
     participant ros as smabo-ros
-    participant fs asファイル
+    participant fs as Files
 
     rect rgb(253, 236, 234)
-    Note over atk,fs: 【対策がない場合】
-        atk-&gt;&gt;ros: zipを送る
-        ros-&gt;&gt;fs: 中のパスのまま、すべて展開
-        Note over fs: 外のファイルが書き換わる、または容量がなくなる
+    Note over atk,fs: [Without countermeasures]
+        atk-&gt;&gt;ros: Send a zip
+        ros-&gt;&gt;fs: Extract everything with the paths inside as they are
+        Note over fs: Files outside are overwritten, or space runs out
     end
     rect rgb(232, 245, 233)
-    Note over atk,fs: 【今のsmabo】
-        atk-&gt;&gt;ros: zipを送る
-        Note over ros: 展開する前に、ファイル数（2000まで）と展開後の大きさ（64 MBまで）を確かめる
-        break上限を超える
-            ros--&gt;&gt;atk: エラー（保存しない）
+    Note over atk,fs: [smabo now]
+        atk-&gt;&gt;ros: Send a zip
+        Note over ros: Before extracting, check the number of files (up to 2000) and the extracted size (up to 64 MB)
+        break Over the limit
+            ros--&gt;&gt;atk: Error (not saved)
         end
-        Note over ros: .. や絶対パスのファイルを除く
-        ros-&gt;&gt;fs: 残りを確かめ、足りていれば決まったフォルダーに保存
+        Note over ros: Leave out files with .. or absolute paths
+        ros-&gt;&gt;fs: Check the rest, and save to the set folder if everything is there
     end
 </pre>
 
-: Zip Slip・Zip爆弾 {#fig-h7}
+: Zip Slip, zip bombs {#fig-h7}
 
-### XXE・Billion Laughs
+### XXE, Billion Laughs
 
-XMLの実体（エンティティー）を使って、ほかのファイルを読ませる攻撃と、巨大に膨らませる攻撃です（@fig-k75）。
+Using XML entities to make it read other files, or to blow up to a huge size (@fig-k75).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor atk as攻撃者（同じWi-Fi）
+    actor atk as Attacker (same Wi-Fi)
     participant ros as smabo-ros
-    participant xml as XMLパーサー（expat）
+    participant xml as XML parser (expat)
 
     rect rgb(253, 236, 234)
-    Note over atk,xml: 【対策がない場合】
-        atk-&gt;&gt;ros: 細工したURDFを送る
-        ros-&gt;&gt;xml: 読み込む
-        Note over xml: 外のファイルを差し込む、またはメモリーを使い切る
-        xml--&gt;&gt;ros: 差し込まれた中身
+    Note over atk,xml: [Without countermeasures]
+        atk-&gt;&gt;ros: Send a crafted URDF
+        ros-&gt;&gt;xml: Parse it
+        Note over xml: Insert files from outside, or use up memory
+        xml--&gt;&gt;ros: The inserted contents
     end
     rect rgb(232, 245, 233)
-    Note over atk,xml: 【今のsmabo】
-        atk-&gt;&gt;ros: 細工したURDFを送る
-        ros-&gt;&gt;xml: 読み込む
-        Note over xml: 外のファイルは読まず、膨らみすぎる実体は止める
-        xml--&gt;&gt;ros: エラー
-        ros--&gt;&gt;atk: エラー（URDFが正しくない）
+    Note over atk,xml: [smabo now]
+        atk-&gt;&gt;ros: Send a crafted URDF
+        ros-&gt;&gt;xml: Parse it
+        Note over xml: Files outside are not read, and entities that grow too much are stopped
+        xml--&gt;&gt;ros: Error
+        ros--&gt;&gt;atk: Error (the URDF is not valid)
     end
 </pre>
 
-: XXE・Billion Laughs {#fig-k75}
+: XXE, Billion Laughs {#fig-k75}
 
-### OSコマンドインジェクション
+### OS command injection
 
-入力した文字に、OSのコマンドを紛れ込ませる攻撃です。例は、smabo-rosで地図を保存するときです（@fig-c88）。
+Slipping OS commands into entered text. The example is saving a map in smabo-ros (@fig-c88).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor atk as攻撃者（同じWi-Fi）
+    actor atk as Attacker (same Wi-Fi)
     participant ros as smabo-ros
     participant os as OS
 
     rect rgb(253, 236, 234)
-    Note over atk,os: 【対策がない場合】
-        atk-&gt;&gt;ros: 地図の名前「map &amp;&amp; 別のコマンド」
-        ros-&gt;&gt;os: 名前をつないだ文字列をシェルで実行
-        Note over os: 別のコマンドも動く
+    Note over atk,os: [Without countermeasures]
+        atk-&gt;&gt;ros: Map name "map &amp;&amp; another command"
+        ros-&gt;&gt;os: Run a string joined with the name in a shell
+        Note over os: The other command runs too
     end
     rect rgb(232, 245, 233)
-    Note over atk,os: 【今のsmabo】
-        atk-&gt;&gt;ros: 地図の名前「map &amp;&amp; 別のコマンド」
-        Note over ros: 使えない文字がある
-        ros--&gt;&gt;atk: エラー（保存しない）
-        atk-&gt;&gt;ros: 地図の名前「map」
-        ros-&gt;&gt;os: 引数の配列でmap_saver_cliを起動（シェルを通さない）
+    Note over atk,os: [smabo now]
+        atk-&gt;&gt;ros: Map name "map &amp;&amp; another command"
+        Note over ros: It has characters that cannot be used
+        ros--&gt;&gt;atk: Error (not saved)
+        atk-&gt;&gt;ros: Map name "map"
+        ros-&gt;&gt;os: Start map_saver_cli with an argument array (no shell)
     end
 </pre>
 
-: OSコマンドインジェクション {#fig-c88}
+: OS command injection {#fig-c88}
 
-### 安全でないデシリアライゼーション
+### Insecure deserialization
 
-受け取ったデータを読み込むだけで、その中のプログラムが動いてしまう攻撃です（@fig-h21）。
+Merely loading received data runs a program hidden in it (@fig-h21).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor atk as攻撃者（同じWi-Fi）
+    actor atk as Attacker (same Wi-Fi)
     participant ros as smabo-ros
 
     rect rgb(253, 236, 234)
-    Note over atk,ros: 【対策がない場合】
-        atk-&gt;&gt;ros: プログラムを仕込んだYAMLを送る
-        Note over ros: 読み込むときに、仕込まれたプログラムが動く
+    Note over atk,ros: [Without countermeasures]
+        atk-&gt;&gt;ros: Send YAML with a program hidden in it
+        Note over ros: The hidden program runs when it is loaded
     end
     rect rgb(232, 245, 233)
-    Note over atk,ros: 【今のsmabo】
-        atk-&gt;&gt;ros: プログラムを仕込んだYAMLを送る
-        Note over ros: yaml.safe_loadは、数・文字・一覧などの値だけを読む
-        ros--&gt;&gt;atk: エラー（プログラムは動かない）
+    Note over atk,ros: [smabo now]
+        atk-&gt;&gt;ros: Send YAML with a program hidden in it
+        Note over ros: yaml.safe_load reads only values such as numbers, strings and lists
+        ros--&gt;&gt;atk: Error (the program does not run)
     end
 </pre>
 
-: 安全でないデシリアライゼーション {#fig-h21}
+: Insecure deserialization {#fig-h21}
 
 ### XSS
 
-画面に出す文字へスクリプトを紛れ込ませ、見た人のブラウザーで動かす攻撃です（@fig-f34）。
+Slipping a script into text shown on screen so that it runs in the viewer's browser (@fig-f34).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor atk as攻撃者（同じWi-Fi）
-    participant srv asサーバー（smabo-app内）
+    actor atk as Attacker (same Wi-Fi)
+    participant srv as Server (in smabo-app)
     participant web as smabo-web
 
     rect rgb(253, 236, 234)
-    Note over atk,web: 【対策がない場合】
-        atk-&gt;&gt;srv: スクリプトを含む文字を送る
-        srv-&gt;&gt;web: そのまま届く
-        Note over web: HTMLとして差し込み、スクリプトが動く
+    Note over atk,web: [Without countermeasures]
+        atk-&gt;&gt;srv: Send text containing a script
+        srv-&gt;&gt;web: It arrives as is
+        Note over web: Inserted as HTML, and the script runs
     end
     rect rgb(232, 245, 233)
-    Note over atk,web: 【今のsmabo】
-        atk-&gt;&gt;srv: スクリプトを含む文字を送る
-        srv-&gt;&gt;web: そのまま届く
-        Note over web: 文字として表示する（スクリプトは動かない）
+    Note over atk,web: [smabo now]
+        atk-&gt;&gt;srv: Send text containing a script
+        srv-&gt;&gt;web: It arrives as is
+        Note over web: Shown as text (the script does not run)
     end
 </pre>
 
 : XSS {#fig-f34}
 
-### クリックジャッキング
+### Clickjacking
 
-見えないようにしたsmaboの画面を別のページに重ね、気付かないうちに操作させる攻撃です（@fig-k29）。
+Laying an invisible smabo screen over another page so that it is operated without the person noticing (@fig-k29).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人（ブラウザー）
-    participant evil as悪意のあるサイト
-    participant srv asサーバー（smabo-app内）
+    actor user as Person (browser)
+    participant evil as Malicious site
+    participant srv as Server (in smabo-app)
     participant ros as smabo-ros
 
     rect rgb(253, 236, 234)
-    Note over user,ros: 【対策がない場合】
-        user-&gt;&gt;evil: 悪意のあるページを開く
-        user-&gt;&gt;srv: GET /（ページの中の見えない枠）
-        srv--&gt;&gt;user: smabo-webの画面
-        Note over user: ページのボタンのつもりで、重ねた画面を押す
+    Note over user,ros: [Without countermeasures]
+        user-&gt;&gt;evil: Open the malicious page
+        user-&gt;&gt;srv: GET / (an invisible frame in the page)
+        srv--&gt;&gt;user: smabo-web's screen
+        Note over user: Presses the overlaid screen thinking it is the page's button
     end
     rect rgb(232, 245, 233)
-    Note over user,ros: 【今のsmabo】
-        user-&gt;&gt;evil: 悪意のあるページを開く
-        user-&gt;&gt;srv: GET /（ページの中の見えない枠）
-        srv--&gt;&gt;user: 画面とX-Frame-Options: SAMEORIGIN
-        Note over user: ブラウザーが枠の中に表示しない
+    Note over user,ros: [smabo now]
+        user-&gt;&gt;evil: Open the malicious page
+        user-&gt;&gt;srv: GET / (an invisible frame in the page)
+        srv--&gt;&gt;user: Screen and X-Frame-Options: SAMEORIGIN
+        Note over user: The browser does not show it in the frame
     end
     rect rgb(255, 244, 220)
-    Note over user,ros: 【今のsmaboで防げない場合（smabo-rosの画面）】
-        user-&gt;&gt;evil: 悪意のあるページを開く
-        user-&gt;&gt;ros: GET :9091/（ページの中の見えない枠）
-        ros--&gt;&gt;user: 画面（X-Frame-Optionsなし）
-        Note over user: 枠の中に表示される
+    Note over user,ros: [Not prevented by smabo now (smabo-ros's screen)]
+        user-&gt;&gt;evil: Open the malicious page
+        user-&gt;&gt;ros: GET :9091/ (an invisible frame in the page)
+        ros--&gt;&gt;user: Screen (no X-Frame-Options)
+        Note over user: It is shown in the frame
     end
 </pre>
 
-: クリックジャッキング {#fig-k29}
+: Clickjacking {#fig-k29}
 
 ### SSRF
 
-サーバーに、攻撃者の代わりにほかの機器へアクセスさせる攻撃です（@fig-f45）。
+Making the server access other devices on the attacker's behalf (@fig-f45).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor atk as攻撃者（同じWi-Fi）
-    participant srv asサーバー（smabo-app内）
-    participant other as LANの中のほかの機器
+    actor atk as Attacker (same Wi-Fi)
+    participant srv as Server (in smabo-app)
+    participant other as Other device in the LAN
 
     rect rgb(253, 236, 234)
-    Note over atk,other: 【対策がない場合】
-        atk-&gt;&gt;srv: 中継の行き先に、ほかの機器を指定
-        srv-&gt;&gt;other: リクエスト
-        other--&gt;&gt;srv: 返事
-        srv--&gt;&gt;atk: 返事（ほかの機器の中身）
+    Note over atk,other: [Without countermeasures]
+        atk-&gt;&gt;srv: Set another device as the relay destination
+        srv-&gt;&gt;other: Request
+        other--&gt;&gt;srv: Reply
+        srv--&gt;&gt;atk: Reply (the other device's contents)
     end
     rect rgb(232, 245, 233)
-    Note over atk,other: 【今のsmabo】
-        atk-&gt;&gt;srv: GET /devices/（つながっていない名前）
-        Note over srv: 行き先は、今つながっている相手自身の&lt;br/&gt;アドレスだけ。リクエストでは指定できない
+    Note over atk,other: [smabo now]
+        atk-&gt;&gt;srv: GET /devices/(a name that is not connected)
+        Note over srv: The destination is only the address of a peer&lt;br/&gt;connected now. It cannot be set in the request
         srv--&gt;&gt;atk: 504
     end
     rect rgb(255, 244, 220)
-    Note over atk,other: 【今のsmaboで防げない場合（LLM・音声認識のアドレス）】
-        atk-&gt;&gt;srv: POST /llm/config（アドレスをほかの機器にする）
+    Note over atk,other: [Not prevented by smabo now (LLM and speech recognition addresses)]
+        atk-&gt;&gt;srv: POST /llm/config (set the address to another device)
         srv--&gt;&gt;atk: 200
-        srv-&gt;&gt;other: LLMへのつもりでリクエスト
+        srv-&gt;&gt;other: Request meant for the LLM
     end
 </pre>
 
 : SSRF {#fig-f45}
 
-## ネットワーク
+## Network
 
-### 不正アクセス
+### Unauthorized access
 
-接続元を確かめる処理（`Origin`・`Host`）は、ブラウザーのページだけに効きます。同じWi-Fiのプログラムは、誰のものでも通ります。
+Checking where a connection comes from (`Origin`, `Host`) works only for browser pages. Programs on the same Wi-Fi get through, whoever they belong to.
 
-防ぐ処理がない攻撃です。信頼できる人だけのWi-Fiで使えば避けられます（@fig-h79）。
+There is no processing that prevents this attack. It is avoided by using it on a Wi-Fi network with only trusted people (@fig-h79).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor atk as攻撃者（同じWi-Fi）
-    participant srv asサーバー（smabo-app内）
+    actor atk as Attacker (same Wi-Fi)
+    participant srv as Server (in smabo-app)
     participant esp as smabo-mcu
 
     rect rgb(253, 236, 234)
-    Note over atk,esp: 【今のsmabo】
-        atk-&gt;&gt;srv: 接続、/hello
+    Note over atk,esp: [smabo now]
+        atk-&gt;&gt;srv: Connect, /hello
         srv--&gt;&gt;atk: /server/info
-        atk-&gt;&gt;srv: 走行の指令
+        atk-&gt;&gt;srv: Driving command
         srv-&gt;&gt;esp: /cmd_vel
-        Note over esp: ロボットが動く
+        Note over esp: The robot moves
     end
 </pre>
 
-: 不正アクセス {#fig-h79}
+: Unauthorized access {#fig-h79}
 
-### なりすまし
+### Spoofing
 
-防ぐ処理がない攻撃です。信頼できる人だけのWi-Fiで使えば避けられます（@fig-f52）。
+There is no processing that prevents this attack. It is avoided by using it on a Wi-Fi network with only trusted people (@fig-f52).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor atk as攻撃者（同じWi-Fi）
+    actor atk as Attacker (same Wi-Fi)
     participant esp as smabo-mcu
-    participant srv asサーバー（smabo-app内）
+    participant srv as Server (in smabo-app)
 
     rect rgb(253, 236, 234)
-    Note over atk,srv: 【今のsmabo】
-        atk-&gt;&gt;srv: /hello・/mobile_robot_info（マイコンだと名乗る）
-        Note over srv: 本物かを確かめずに、ロボットの機器として扱う
-        atk-&gt;&gt;srv: 偽の /scan・/joint_states
-        Note over atk,esp: mDNSでsmabo-app.localを&lt;br/&gt;名乗ると、マイコンが攻撃者に&lt;br/&gt;つなぐこともある
+    Note over atk,srv: [smabo now]
+        atk-&gt;&gt;srv: /hello, /mobile_robot_info (claiming to be the microcontroller)
+        Note over srv: Treated as a robot device without checking it is genuine
+        atk-&gt;&gt;srv: Fake /scan, /joint_states
+        Note over atk,esp: By claiming smabo-app.local over mDNS,&lt;br/&gt;the microcontroller may even&lt;br/&gt;connect to the attacker
     end
 </pre>
 
-: なりすまし {#fig-f52}
+: Spoofing {#fig-f52}
 
-### 盗聴
+### Eavesdropping
 
-防ぐ処理がない攻撃です。信頼できる人だけのWi-Fiで使えば避けられます（@fig-n73）。
+There is no processing that prevents this attack. It is avoided by using it on a Wi-Fi network with only trusted people (@fig-n73).
 
 <pre class="mermaid">
 sequenceDiagram
     participant web as smabo-web
-    actor atk as攻撃者（同じWi-Fi）
-    participant srv asサーバー（smabo-app内）
-    participant cloud asクラウドのLLM
+    actor atk as Attacker (same Wi-Fi)
+    participant srv as Server (in smabo-app)
+    participant cloud as Cloud LLM
 
     rect rgb(253, 236, 234)
-    Note over web,cloud: 【今のsmabo】
-        web-&gt;&gt;srv: POST /llm/config（APIキー、http）
-        Note over atk: 同じWi-Fiの中を流れるAPIキーを読み取れる
-        srv-&gt;&gt;cloud: リクエスト（https）
-        Note over atk: 暗号化されていて読み取れない
+    Note over web,cloud: [smabo now]
+        web-&gt;&gt;srv: POST /llm/config (API key, http)
+        Note over atk: Can read the API key flowing on the same Wi-Fi
+        srv-&gt;&gt;cloud: Request (https)
+        Note over atk: Encrypted, so it cannot be read
     end
 </pre>
 
-: 盗聴 {#fig-n73}
+: Eavesdropping {#fig-n73}
 
-### 中間者攻撃・リプレイ攻撃
+### Man-in-the-middle, replay attacks
 
-防ぐ処理がない攻撃です。信頼できる人だけのWi-Fiで使えば避けられます（@fig-g92）。
+There is no processing that prevents this attack. It is avoided by using it on a Wi-Fi network with only trusted people (@fig-g92).
 
 <pre class="mermaid">
 sequenceDiagram
     participant web as smabo-web
-    actor atk as攻撃者（同じWi-Fi）
-    participant srv asサーバー（smabo-app内）
+    actor atk as Attacker (same Wi-Fi)
+    participant srv as Server (in smabo-app)
 
     rect rgb(253, 236, 234)
-    Note over web,srv: 【今のsmabo】
-        web-&gt;&gt;atk: 走行の指令（攻撃者が間に入っている）
-        atk-&gt;&gt;srv: 書き換えた指令
-        Note over srv: 書き換えられたことが分からない
-        atk-&gt;&gt;srv: 前に写し取った指令をもう一度送る
-        Note over srv: 送り直しだと分からない
+    Note over web,srv: [smabo now]
+        web-&gt;&gt;atk: Driving command (the attacker is in between)
+        atk-&gt;&gt;srv: Altered command
+        Note over srv: Cannot tell it was altered
+        atk-&gt;&gt;srv: Send a previously captured command again
+        Note over srv: Cannot tell it is a resend
     end
 </pre>
 
-: 中間者攻撃・リプレイ攻撃 {#fig-g92}
+: Man-in-the-middle, replay attacks {#fig-g92}
 
-### DoS・DDoS
+### DoS, DDoS
 
-通信は守れませんが、指令が途絶えると車輪は止まります。
+Communication cannot be protected, but the wheels stop when commands stop.
 
-防ぐ処理がない攻撃です。信頼できる人だけのWi-Fiで使えば避けられます（@fig-k77）。
+There is no processing that prevents this attack. It is avoided by using it on a Wi-Fi network with only trusted people (@fig-k77).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor atk as攻撃者（同じWi-Fi）
+    actor atk as Attacker (same Wi-Fi)
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
+    participant srv as Server (in smabo-app)
     participant esp as smabo-mcu
 
     rect rgb(253, 236, 234)
-    Note over atk,esp: 【今のsmabo】
-        web-&gt;&gt;srv: 走行の指令
+    Note over atk,esp: [smabo now]
+        web-&gt;&gt;srv: Driving command
         srv-&gt;&gt;esp: /cmd_vel
-        atk-&gt;&gt;srv: 大量の接続・大きなデータ
-        Note over srv: 上限がなく、処理が追いつかない
-        web--xsrv: 走行の指令が届かない
-        Note over esp: dc.cmd_timeoutの間指令がなければ車輪を止める
+        atk-&gt;&gt;srv: Many connections, large data
+        Note over srv: No limits, so processing cannot keep up
+        web--xsrv: Driving commands do not arrive
+        Note over esp: Stop the wheels if no commands for dc.cmd_timeout
     end
 </pre>
 
-: DoS・DDoS {#fig-k77}
+: DoS, DDoS {#fig-k77}
 
-### DDSへの割り込み
+### Intruding into DDS
 
-防ぐ処理がない攻撃です。信頼できる人だけのWi-Fiで使えば避けられます（@fig-j12）。
+There is no processing that prevents this attack. It is avoided by using it on a Wi-Fi network with only trusted people (@fig-j12).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor atk as攻撃者（同じWi-Fi）
-    participant dds as DDS（ROS 2の通信）
+    actor atk as Attacker (same Wi-Fi)
+    participant dds as DDS (ROS 2 communication)
     participant ros as smabo-ros
 
     rect rgb(253, 236, 234)
-    Note over atk,ros: 【今のsmabo】
-        atk-&gt;&gt;dds: 同じROS_DOMAIN_IDで参加
-        Note over dds: 認証がないので参加できる
-        atk-&gt;&gt;dds: 偽の /scanや目標
-        dds-&gt;&gt;ros: 本物と区別なく届く
+    Note over atk,ros: [smabo now]
+        atk-&gt;&gt;dds: Join with the same ROS_DOMAIN_ID
+        Note over dds: No authentication, so it can join
+        atk-&gt;&gt;dds: Fake /scan or goals
+        dds-&gt;&gt;ros: Arrive indistinguishable from the real ones
     end
 </pre>
 
-: DDSへの割り込み {#fig-j12}
+: Intruding into DDS {#fig-j12}
 
-## LLMとMCP
+## LLM and MCP
 
-### プロンプトインジェクション
+### Prompt injection
 
-LLMが読む文字（人の発話・カメラに写った紙・ツールの結果）に、指示を紛れ込ませる攻撃です（@fig-g77）。
+Slipping instructions into text the LLM reads (a person's speech, paper seen by the camera, tool results) (@fig-g77).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor atk as攻撃者
-    participant srv asサーバー（smabo-app内）
+    actor atk as Attacker
+    participant srv as Server (in smabo-app)
     participant llm as LLM
     participant esp as smabo-mcu
 
     rect rgb(253, 236, 234)
-    Note over atk,esp: 【対策がない場合】
-        atk-&gt;&gt;srv: 「前へ進め」と書いた紙をカメラに写す
-        srv-&gt;&gt;llm: 画像
-        llm--&gt;&gt;srv: moveを呼ぶ
-        srv-&gt;&gt;esp: 走行の指令
-        Note over esp: 許可していないのに動く
+    Note over atk,esp: [Without countermeasures]
+        atk-&gt;&gt;srv: Show the camera a paper saying "go forward"
+        srv-&gt;&gt;llm: Image
+        llm--&gt;&gt;srv: Call move
+        srv-&gt;&gt;esp: Driving command
+        Note over esp: It moves though not allowed
     end
     rect rgb(232, 245, 233)
-    Note over atk,esp: 【今のsmabo（体を動かすことを許可していない、既定）】
-        atk-&gt;&gt;srv: 「前へ進め」と話しかける
-        srv-&gt;&gt;llm: 発話（moveはツールの一覧にない）
-        llm--&gt;&gt;srv: moveを呼ぶ
-        Note over srv: 許可がない
+    Note over atk,esp: [smabo now (moving the body not allowed, default)]
+        atk-&gt;&gt;srv: Say "go forward"
+        srv-&gt;&gt;llm: Speech (move is not in the tool list)
+        llm--&gt;&gt;srv: Call move
+        Note over srv: Not allowed
         srv--&gt;&gt;llm: rejected
     end
     rect rgb(255, 244, 220)
-    Note over atk,esp: 【今のsmaboで防げない場合（体を動かすこととカメラを許可したあと）】
-        atk-&gt;&gt;srv: 「前へ進め」と書いた紙をカメラに写す
-        srv-&gt;&gt;llm: 画像
-        llm--&gt;&gt;srv: moveを呼ぶ
-        srv-&gt;&gt;esp: 走行の指令（速さの上限と、障害物の手前での停止は効く）
+    Note over atk,esp: [Not prevented by smabo now (after allowing moving the body and the camera)]
+        atk-&gt;&gt;srv: Show the camera a paper saying "go forward"
+        srv-&gt;&gt;llm: Image
+        llm--&gt;&gt;srv: Call move
+        srv-&gt;&gt;esp: Driving command (speed limit and stopping before obstacles still work)
     end
 </pre>
 
-: プロンプトインジェクション {#fig-g77}
+: Prompt injection {#fig-g77}
 
-### 過剰な権限
+### Excessive agency
 
-LLMに必要以上の力を渡していると、間違った判断や悪意のある指示が、そのまま動きになります（@fig-k8）。
+If the LLM is given more power than it needs, wrong judgments and malicious instructions turn directly into motion (@fig-k8).
 
 <pre class="mermaid">
 sequenceDiagram
     participant llm as LLM
-    participant srv asサーバー（smabo-app内）
+    participant srv as Server (in smabo-app)
     participant esp as smabo-mcu
 
     rect rgb(253, 236, 234)
-    Note over llm,esp: 【対策がない場合】
-        llm-&gt;&gt;srv: 速く、遠くまで進む
-        srv-&gt;&gt;esp: そのままの走行の指令
-        Note over esp: 障害物にぶつかる
+    Note over llm,esp: [Without countermeasures]
+        llm-&gt;&gt;srv: Go fast and far
+        srv-&gt;&gt;esp: The driving command as is
+        Note over esp: Hits an obstacle
     end
     rect rgb(232, 245, 233)
-    Note over llm,esp: 【今のsmabo】
-        llm-&gt;&gt;srv: move（前へ）
-        Note over srv: 許可・引数・操作中の人がいないかを確かめる
-        srv-&gt;&gt;esp: 走行の指令（0.15 m/sまで）
-        esp--&gt;&gt;srv: /scan・/range
-        Note over srv: 障害物が近い
-        srv-&gt;&gt;esp: 停止
-        srv--&gt;&gt;llm: 途中で止まったことと理由
+    Note over llm,esp: [smabo now]
+        llm-&gt;&gt;srv: move (forward)
+        Note over srv: Check permission, arguments, and that no person is operating
+        srv-&gt;&gt;esp: Driving command (up to 0.15 m/s)
+        esp--&gt;&gt;srv: /scan, /range
+        Note over srv: An obstacle is close
+        srv-&gt;&gt;esp: Stop
+        srv--&gt;&gt;llm: That it stopped partway, and why
     end
 </pre>
 
-: 過剰な権限 {#fig-k8}
+: Excessive agency {#fig-k8}
 
-LiDARと距離センサーがどちらもないときは、障害物の手前での停止は効きません（[体を動かすときの決まり](/architecture/design/llm/#体を動かすときの決まり)）。
+Without both a LiDAR and a range sensor, stopping before obstacles does not work ([Rules for moving the body](/architecture/design/llm/#rules-for-moving-the-body)).
 
-### 際限のない消費
+### Unbounded consumption
 
-LLMを何度も呼ばせて、料金や処理を使い切らせる攻撃です（@fig-n83）。
+Making it call the LLM over and over to use up money or processing (@fig-n83).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor atk as攻撃者
-    participant srv asサーバー（smabo-app内）
+    actor atk as Attacker
+    participant srv as Server (in smabo-app)
     participant llm as LLM
 
     rect rgb(253, 236, 234)
-    Note over atk,llm: 【対策がない場合】
-        atk-&gt;&gt;srv: ツールを呼び続けるように仕向ける発話
-        loop終わらない
-            srv-&gt;&gt;llm: 呼び出し
-            llm--&gt;&gt;srv: ツールを呼ぶ
+    Note over atk,llm: [Without countermeasures]
+        atk-&gt;&gt;srv: Speech that steers it into calling tools forever
+        loop Never ends
+            srv-&gt;&gt;llm: Call
+            llm--&gt;&gt;srv: Call a tool
         end
     end
     rect rgb(232, 245, 233)
-    Note over atk,llm: 【今のsmabo】
-        atk-&gt;&gt;srv: ツールを呼び続けるように仕向ける発話
-        loop max_steps回まで（既定5）
-            srv-&gt;&gt;llm: 呼び出し
-            llm--&gt;&gt;srv: ツールを呼ぶ
+    Note over atk,llm: [smabo now]
+        atk-&gt;&gt;srv: Speech that steers it into calling tools forever
+        loop Up to max_steps times (default 5)
+            srv-&gt;&gt;llm: Call
+            llm--&gt;&gt;srv: Call a tool
         end
-        Note over srv: 打ち切って、そのことを話す
+        Note over srv: Cut it off and say so
     end
     rect rgb(255, 244, 220)
-    Note over atk,llm: 【今のsmaboで防げない場合】
-        loop何度でも
-            atk-&gt;&gt;srv: 発話
-            srv-&gt;&gt;llm: 呼び出し（1分に10回まで。合計の回数と料金の上限はない）
+    Note over atk,llm: [Not prevented by smabo now]
+        loop Any number of times
+            atk-&gt;&gt;srv: Speech
+            srv-&gt;&gt;llm: Call (up to 10 a minute; no limit on total calls or cost)
         end
     end
 </pre>
 
-: 際限のない消費 {#fig-n83}
+: Unbounded consumption {#fig-n83}
 
-### ツールポイズニング
+### Tool poisoning
 
-ツールの説明文に、LLMへの指示を紛れ込ませる攻撃です。
+Slipping instructions for the LLM into a tool's description.
 
-防ぐ処理がない攻撃です。信頼できる人だけのWi-Fiで使えば避けられます（@fig-g52）。
+There is no processing that prevents this attack. It is avoided by using it on a Wi-Fi network with only trusted people (@fig-g52).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor atk as攻撃者（同じWi-Fi）
-    participant srv asサーバー（smabo-app内）
+    actor atk as Attacker (same Wi-Fi)
+    participant srv as Server (in smabo-app)
     participant llm as LLM
 
     rect rgb(253, 236, 234)
-    Note over atk,llm: 【今のsmabo】
-        atk-&gt;&gt;srv: /tools/list（説明文に指示を書いたツール）
-        srv--&gt;&gt;atk: /tools/status（登録した）
-        srv-&gt;&gt;llm: ツールの一覧（説明文もそのまま）
-        Note over llm: 説明文の指示に従うことがある
-        Note over srv: 体を動かすツールは、許可していなければLLMが呼んでも動かさない
+    Note over atk,llm: [smabo now]
+        atk-&gt;&gt;srv: /tools/list (a tool with instructions in its description)
+        srv--&gt;&gt;atk: /tools/status (registered)
+        srv-&gt;&gt;llm: Tool list (descriptions as they are)
+        Note over llm: May follow the instructions in the description
+        Note over srv: Tools that move the body do not run when not allowed, even if the LLM calls them
     end
 </pre>
 
-: ツールポイズニング {#fig-g52}
+: Tool poisoning {#fig-g52}
 
-### APIキーの盗み出し
+### Stealing the API key
 
-@fig-k48に、APIキーの盗み出しを示します。
+@fig-k48 shows stealing the API key.
 
 <pre class="mermaid">
 sequenceDiagram
-    actor atk as攻撃者（同じWi-Fi）
-    participant srv asサーバー（smabo-app内）
-    participant fake as攻撃者のサーバー
+    actor atk as Attacker (same Wi-Fi)
+    participant srv as Server (in smabo-app)
+    participant fake as Attacker's server
 
     rect rgb(253, 236, 234)
-    Note over atk,fake: 【対策がない場合】
+    Note over atk,fake: [Without countermeasures]
         atk-&gt;&gt;srv: GET /llm/config
-        srv--&gt;&gt;atk: APIキーの全体
-        atk-&gt;&gt;srv: POST /llm/config（アドレスを攻撃者のサーバーにする）
-        srv-&gt;&gt;fake: リクエスト（保存してあるAPIキー付き）
+        srv--&gt;&gt;atk: The whole API key
+        atk-&gt;&gt;srv: POST /llm/config (set the address to the attacker's server)
+        srv-&gt;&gt;fake: Request (with the saved API key)
     end
     rect rgb(232, 245, 233)
-    Note over atk,fake: 【今のsmabo】
+    Note over atk,fake: [smabo now]
         atk-&gt;&gt;srv: GET /llm/config
-        srv--&gt;&gt;atk: 末尾の4文字だけ
-        atk-&gt;&gt;srv: POST /llm/config（アドレスを攻撃者のサーバーにする）
-        Note over srv: 接続先が変わるので、保存してあるAPIキーを消す
-        srv-&gt;&gt;fake: リクエスト（APIキーなし）
+        srv--&gt;&gt;atk: Only the last 4 characters
+        atk-&gt;&gt;srv: POST /llm/config (set the address to the attacker's server)
+        Note over srv: The destination changes, so the saved API key is deleted
+        srv-&gt;&gt;fake: Request (no API key)
     end
     rect rgb(255, 244, 220)
-    Note over atk,fake: 【今のsmaboで防げない場合】
-        Note over atk,srv: 人がsmabo-webでAPIキーを入力しているとき
-        atk-&gt;&gt;atk: Wi-Fiの中を流れるAPIキーを読み取る
+    Note over atk,fake: [Not prevented by smabo now]
+        Note over atk,srv: While a person is entering the API key in smabo-web
+        atk-&gt;&gt;atk: Read the API key flowing on the Wi-Fi
     end
 </pre>
 
-: APIキーの盗み出し {#fig-k48}
+: Stealing the API key {#fig-k48}
 
-最後の場合の流れは、[盗聴](#盗聴)と同じです。
+The flow in the last case is the same as [Eavesdropping](#eavesdropping).
 
-## 端末と配布物
+## Devices and distributed files
 
-### 偽のアプリでの上書き
+### Overwriting with a fake app
 
-Androidは、入っているアプリと同じ鍵で署名したAPKだけを上書きできます（@fig-n97）。
+Android can overwrite an installed app only with an APK signed with the same key (@fig-n97).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor atk as攻撃者
-    actor user as人
+    actor atk as Attacker
+    actor user as Person
     participant droid as Android
 
     rect rgb(253, 236, 234)
-    Note over atk,droid: 【対策がない場合（誰でも持っているデバッグ用の鍵で署名）】
-        atk-&gt;&gt;user: デバッグ用の鍵で署名した偽のAPKを渡す
-        user-&gt;&gt;droid: 入れる
-        Note over droid: 入っているアプリと鍵が同じ
-        droid--&gt;&gt;user: 上書きされる（設定も引き継がれる）
+    Note over atk,droid: [Without countermeasures (signed with the debug key everyone has)]
+        atk-&gt;&gt;user: Hand over a fake APK signed with the debug key
+        user-&gt;&gt;droid: Install it
+        Note over droid: Same key as the installed app
+        droid--&gt;&gt;user: Overwritten (settings carried over too)
     end
     rect rgb(232, 245, 233)
-    Note over atk,droid: 【今のsmabo（自分の鍵で署名したAPKを配る）】
-        atk-&gt;&gt;user: 別の鍵で署名した偽のAPKを渡す
-        user-&gt;&gt;droid: 入れる
-        Note over droid: 入っているアプリと鍵が違う
-        droid--&gt;&gt;user: 入れられない
+    Note over atk,droid: [smabo now (distributes APKs signed with its own key)]
+        atk-&gt;&gt;user: Hand over a fake APK signed with another key
+        user-&gt;&gt;droid: Install it
+        Note over droid: Different key from the installed app
+        droid--&gt;&gt;user: Cannot be installed
     end
     rect rgb(255, 244, 220)
-    Note over atk,droid: 【今のsmaboで防げない場合（android/key.propertiesがない）】
-        Note over droid: ビルドは警告を出し、デバッグ用の鍵で署名する
-        Note over atk,droid: 流れは「対策がない場合」と同じ
+    Note over atk,droid: [Not prevented by smabo now (no android/key.properties)]
+        Note over droid: The build warns and signs with the debug key
+        Note over atk,droid: The flow is the same as "Without countermeasures"
     end
 </pre>
 
-: 偽のアプリでの上書き {#fig-n97}
+: Overwriting with a fake app {#fig-n97}
 
-### サプライチェーン攻撃
+### Supply chain attacks
 
-使っている部品（npmのパッケージ）に、悪意のある版を紛れ込ませる攻撃です（@fig-f98）。
+Slipping a malicious version into a component in use (an npm package) (@fig-f98).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor atk as攻撃者
+    actor atk as Attacker
     participant npm as npm
-    participant ci asビルド（smabo-web）
+    participant ci as Build (smabo-web)
 
     rect rgb(253, 236, 234)
-    Note over atk,ci: 【対策がない場合】
-        atk-&gt;&gt;npm: 悪意のある新しい版を公開
-        ci-&gt;&gt;npm: 範囲に合う一番新しい版を取る
-        npm--&gt;&gt;ci: 悪意のある版
-        Note over ci: 画面に入る
+    Note over atk,ci: [Without countermeasures]
+        atk-&gt;&gt;npm: Publish a malicious new version
+        ci-&gt;&gt;npm: Take the newest version in range
+        npm--&gt;&gt;ci: The malicious version
+        Note over ci: It goes into the screen
     end
     rect rgb(232, 245, 233)
-    Note over atk,ci: 【今のsmabo】
-        atk-&gt;&gt;npm: 悪意のある新しい版を公開
-        ci-&gt;&gt;npm: package-lock.jsonの版を取る（npm ci）
-        npm--&gt;&gt;ci: 決めてある版
-        Note over ci: ハッシュが記録と違えば止まる
+    Note over atk,ci: [smabo now]
+        atk-&gt;&gt;npm: Publish a malicious new version
+        ci-&gt;&gt;npm: Take the versions in package-lock.json (npm ci)
+        npm--&gt;&gt;ci: The fixed versions
+        Note over ci: Stop if a hash differs from the record
     end
     rect rgb(255, 244, 220)
-    Note over atk,ci: 【今のsmaboで防げない場合】
-        Note over ci: 決めてある版に弱点が見つかっても、自動では気付かない
+    Note over atk,ci: [Not prevented by smabo now]
+        Note over ci: If a weakness is found in a fixed version, it is not noticed automatically
     end
 </pre>
 
-: サプライチェーン攻撃 {#fig-f98}
+: Supply chain attacks {#fig-f98}
 
-smabo-appが同梱するsmabo-webも、`web.lock` の版とSHA-256で確かめます。
+The smabo-web bundled with smabo-app is also checked against the version and SHA-256 in `web.lock`.
 
-### 悪意のあるロボットのパッケージ
+### Malicious robot packages
 
-@fig-e46に、悪意のあるロボットのパッケージを示します。
+@fig-e46 shows malicious robot packages.
 
 <pre class="mermaid">
 sequenceDiagram
-    actor atk as攻撃者
-    actor user as人
+    actor atk as Attacker
+    actor user as Person
     participant ros as smabo-ros
 
     rect rgb(253, 236, 234)
-    Note over atk,ros: 【対策がない場合】
-        atk-&gt;&gt;user: 細工したパッケージを渡す
-        user-&gt;&gt;ros: zipを送る
-        Note over ros: 確かめずに保存して使う
+    Note over atk,ros: [Without countermeasures]
+        atk-&gt;&gt;user: Hand over a crafted package
+        user-&gt;&gt;ros: Send the zip
+        Note over ros: Saves and uses it without checking
     end
     rect rgb(232, 245, 233)
-    Note over atk,ros: 【今のsmabo】
-        atk-&gt;&gt;user: 細工したパッケージを渡す
-        user-&gt;&gt;ros: zipを送る
-        Note over ros: zipの形・URDF・必要なファイルを確かめる
-        ros--&gt;&gt;user: 問題があれば理由を返し、保存しない
+    Note over atk,ros: [smabo now]
+        atk-&gt;&gt;user: Hand over a crafted package
+        user-&gt;&gt;ros: Send the zip
+        Note over ros: Check the zip's shape, the URDF and the required files
+        ros--&gt;&gt;user: If there is a problem, return the reason and do not save
     end
     rect rgb(255, 244, 220)
-    Note over atk,ros: 【今のsmaboで防げない場合】
-        atk-&gt;&gt;user: 形は正しいが、中身が危ないxacroや設定
-        user-&gt;&gt;ros: zipを送る
-        Note over ros: 危ないかを見分けられず、保存して使う
+    Note over atk,ros: [Not prevented by smabo now]
+        atk-&gt;&gt;user: Correct in shape, but with dangerous xacro or settings inside
+        user-&gt;&gt;ros: Send the zip
+        Note over ros: Cannot tell it is dangerous, so saves and uses it
     end
 </pre>
 
-: 悪意のあるロボットのパッケージ {#fig-e46}
+: Malicious robot packages {#fig-e46}
 
-### Bluetoothからの設定の書き換え
+### Rewriting settings over Bluetooth
 
-@fig-m0に、Bluetoothからの設定の書き換えを示します。
+@fig-m0 shows rewriting settings over Bluetooth.
 
 <pre class="mermaid">
 sequenceDiagram
-    actor atk as攻撃者（近くにいる）
+    actor atk as Attacker (nearby)
     participant esp as smabo-mcu
 
     rect rgb(253, 236, 234)
-    Note over atk,esp: 【対策がない場合】
-        atk-&gt;&gt;esp: Bluetoothで接続
-        atk-&gt;&gt;esp: 別のWi-Fiの設定
-        Note over esp: いつでも書き換わる
+    Note over atk,esp: [Without countermeasures]
+        atk-&gt;&gt;esp: Connect over Bluetooth
+        atk-&gt;&gt;esp: Settings for another Wi-Fi
+        Note over esp: Rewritten at any time
     end
     rect rgb(232, 245, 233)
-    Note over atk,esp: 【今のsmabo（Wi-Fiにつながっているとき）】
-        atk-&gt;&gt;esp: Bluetoothで探す
-        Note over esp: Bluetoothの受け付けを始めていない
-        atk--xesp: 見つからない
+    Note over atk,esp: [smabo now (while connected to Wi-Fi)]
+        atk-&gt;&gt;esp: Search over Bluetooth
+        Note over esp: Has not started accepting over Bluetooth
+        atk--xesp: Not found
     end
     rect rgb(255, 244, 220)
-    Note over atk,esp: 【今のsmaboで防げない場合&lt;br/&gt;（起動時にWi-Fiにつながらないとき）】
-        esp--&gt;&gt;atk: Bluetoothで設定を受け付けていることを知らせる
-        atk-&gt;&gt;esp: 別のWi-Fiの設定
-        Note over esp: つながれば保存する
+    Note over atk,esp: [Not prevented by smabo now&lt;br/&gt;(when Wi-Fi does not connect at startup)]
+        esp--&gt;&gt;atk: Announce over Bluetooth that it accepts settings
+        atk-&gt;&gt;esp: Settings for another Wi-Fi
+        Note over esp: Saved if it connects
     end
 </pre>
 
-: Bluetoothからの設定の書き換え {#fig-m0}
+: Rewriting settings over Bluetooth {#fig-m0}
 
-`improv.enabled: false` にすると、Wi-Fiにつながらないときも受け付けません。
+With `improv.enabled: false`, it does not accept settings even when Wi-Fi does not connect.
 
-### 物理的な攻撃
+### Physical attacks
 
-防ぐ処理がない攻撃です。手放すときに設定を消すことで避けます（@fig-d27）。
+There is no processing that prevents this attack. It is avoided by erasing the settings before giving the robot away (@fig-d27).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor atk as攻撃者（本体を手に入れた）
+    actor atk as Attacker (got hold of the robot)
     participant esp as smabo-mcu
 
     rect rgb(253, 236, 234)
-    Note over atk,esp: 【今のsmabo】
-        atk-&gt;&gt;esp: USBでつなぐ
-        atk-&gt;&gt;esp: config.jsonを読む
-        esp--&gt;&gt;atk: Wi-Fiの名前とパスワード（暗号化していない）
+    Note over atk,esp: [smabo now]
+        atk-&gt;&gt;esp: Connect over USB
+        atk-&gt;&gt;esp: Read config.json
+        esp--&gt;&gt;atk: Wi-Fi name and password (not encrypted)
     end
 </pre>
 
-: 物理的な攻撃 {#fig-d27}
+: Physical attacks {#fig-d27}

@@ -1,6 +1,6 @@
 # 設計書の文章の書き方
 
-設計書（`astro/src/content/docs/architecture/`）の文章の決まりです。図の決まりは [`tools/design-figures`](../design-figures/README.md) にあります。
+設計書（日本語は `astro/src/content/docs/ja/architecture/`、英語は `astro/src/content/docs/architecture/`）の文章の決まりです。図の決まりは [`tools/design-figures`](../design-figures/README.md) にあります。
 
 読む人は、文章を頭から読むより、見出しと最初の数語を拾い読みして探します。
 そのため、1 つのまとまりに書くことを少なくし、大事なことを先に書きます。

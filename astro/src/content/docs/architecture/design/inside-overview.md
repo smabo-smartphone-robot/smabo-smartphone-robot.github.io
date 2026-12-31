@@ -1,21 +1,21 @@
 ---
-title: "コンポーネントの中の概要"
-description: "コンポーネントの中の章で扱うことと、ページの一覧です。"
+title: "Inside the components: overview"
+description: "What the inside-the-components chapter covers, and its pages."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- smabo-app・smabo-web・smabo-sim・smabo-rosの、ファイルと計算。
-- 1つのコンポーネントの中だけで変えられる作り。
+- The files and calculations of smabo-app, smabo-web, smabo-sim and smabo-ros.
+- What can change inside one component alone.
 
 </div>
 
-## この章で扱うこと
+## What this chapter covers
 
-コンポーネントごとの中の作りを書きます（詳細設計にあたる）。マイコンの中は、10章にあります。
+How each component is built inside (the detailed design). The inside of the microcontroller is in chapter 10.
 
-## ページの一覧
+## Pages
 
-サーバーを持つsmabo-appから読むと、ほかのコンポーネントとの関係がつかみやすくなります。
+Starting with smabo-app, which holds the server, makes it easier to see how the other components relate to it.

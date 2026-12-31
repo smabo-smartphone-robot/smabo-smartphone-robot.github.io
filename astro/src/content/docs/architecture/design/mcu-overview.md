@@ -1,23 +1,23 @@
 ---
-title: "マイコンの中の概要"
-description: "マイコンの中の章で扱うことと、ページの一覧です。"
+title: "Inside the microcontroller: overview"
+description: "What the inside-the-microcontroller chapter covers, and its pages."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- マイコンで動くプログラムの、ファイル・タスク・クラスと、中での流れ。
-- 受け取る・送るメッセージ、設定の項目、配線。
-- 既定のマイコンはESP32。ほかのマイコンは、ボードのファイル1つで足せる形にしてある（確かめているのはESP32だけ）。
+- The files, tasks and classes of the program on the microcontroller, and how things flow inside it.
+- The messages it receives and sends, its settings, and the wiring.
+- The default microcontroller is the ESP32. Others can be added with one board file (only the ESP32 has been tested).
 
 </div>
 
-## この章で扱うこと
+## What this chapter covers
 
-smabo-mcu（マイコンで動くプログラム）の中の作りと、ハードウェアを書きます。
-既定のマイコンはESP32です。マイコンによる違い（ピンの初期値とWi-Fiの立ち上げ方）は `board_<名前>.py` に集め、ほかのファイルは共通です。
+How smabo-mcu (the program on the microcontroller) is built inside, and the hardware.
+The default microcontroller is the ESP32. What differs between microcontrollers (the default pins and how Wi-Fi starts) is gathered in `board_<name>.py`; the other files are shared.
 
-## ページの一覧
+## Pages
 
-構成で全体をつかみ、動き、通信、設定の順に読みます。ピンの割り当てと配線は、ハードウェアにあります。
+Read Structure for the whole picture, then Behavior, Communication and Configuration. The pin assignments and wiring are in Hardware.

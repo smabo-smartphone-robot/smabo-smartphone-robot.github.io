@@ -3,15 +3,18 @@
 // Titles come from the design navigation, the one-line summaries from each
 // page's description, so a page added to the chapter shows up here by itself.
 import { getCollection } from 'astro:content';
-import { SECTIONS, href } from '../designNav';
+import { SECTIONS, hrefIn, langOf, tr } from '../designNav';
 const { slug } = Astro.props as { slug: string };
+const lang = langOf(Astro.url);
 const pages = SECTIONS.flatMap((s) => s.chapters).find(([, ps]) => ps.some(([k]) => k === slug))?.[1] ?? [];
 const docs = await getCollection('docs');
-const about = (k: string) => docs.find((d) => d.id.replace(/\.mdx?$/, '') === `architecture/design/${k}`)?.data.description ?? '';
+// the page's summary in this language (Japanese when it is not in English yet)
+const find = (id: string) => docs.find((d) => d.id.replace(/\.mdx?$/, '') === id)?.data.description;
+const about = (k: string) => (lang === 'en' ? find(`architecture/design/${k}`) : undefined) ?? find(`ja/architecture/design/${k}`) ?? '';
 ---
 
 <div class="ccards ccards-links">
 	{pages.filter(([k]) => k !== slug).map(([k, t]) => (
-		<a class="ccard" href={href(k)}><span class="ccard-t"><strong>{t}</strong><span class="ccard-d">{about(k)}</span></span></a>
+		<a class="ccard" href={hrefIn(k, lang)}><span class="ccard-t"><strong>{tr(t, lang)}</strong><span class="ccard-d">{about(k)}</span></span></a>
 	))}
 </div>

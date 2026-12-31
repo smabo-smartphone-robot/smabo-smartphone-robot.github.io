@@ -1,51 +1,49 @@
 ---
-title: "ガイドの流れ"
-description: "製作ガイドの操作ごとに、裏で起きていることのシーケンス図です。"
+title: "Guide flows"
+description: "Sequence diagrams of what happens behind each step of the build guides."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 図は47個。ガイドと同じ3つのまとまりに分けた。
-- 表のガイドの名前はガイドのページへ、「○ 個」は図へのリンク。
+- There are 47 diagrams, split into the same three groups as the guides.
+- In the table, guide names link to the guide pages and "N diagrams" links to the diagrams.
 
 </div>
 
-## 図の一覧
+## List of diagrams
 
-[製作ガイド](/guides/smabo-app/)で紹介している処理ごとの流れです。ガイドの手順の順に並べています。
+These are the flows of each process introduced in the [build guides](/guides/smabo-app/), in the order of the guides' steps.
 
-- 「サーバー」はsmabo-appの中で動くサーバー（`:9090`）、「smabo-app」は同じスマホの顔・センサー・画像処理の部分。
-- smabo-mcuの中の動きは [マイコンの動き](/architecture/design/mcu-flows/#図の見方) にある。
+- "Server" is the server running inside smabo-app (`:9090`), and "smabo-app" is the face, sensor and image processing part on the same phone.
+- What happens inside smabo-mcu is in [The microcontroller's behavior](/architecture/design/mcu-flows/#reading-the-diagrams).
 
-@tbl-d69に、図の一覧をまとめます。
+@tbl-d69 lists the diagrams.
 
-| ガイド | シーケンス図 |
+| Guide | Sequence diagrams |
 |---|---|
-| [共通の起動手順](/guides/startup/) | [4個](/architecture/design/guide-flows-basic/#共通の起動手順): smabo-appの起動とsmabo-webの接続・smabo-appとマイコンの接続確認・smabo-webとマイコンの接続確認（Ping）・smabo-rosの起動と接続確認 |
-| [smaboの顔](/guides/smabo_face/) | [3個](/architecture/design/guide-flows-basic/#smaboの顔): 顔のカスタマイズ・表情の変更・目をコントローラーで動かす |
-| [スマホセンサー](/guides/smabo_sensors/) | [2個](/architecture/design/guide-flows-basic/#スマホセンサー): IMU・GPSの可視化・カメラの映像（プレビュー） |
-| [音声処理](/guides/audioproc/) | [4個](/architecture/design/guide-flows-basic/#音声処理): 音声認識（スマホで認識する、既定）・音声認識（外部サービスで認識する）・音声認識（機能拡張で認識する）・音声発話 |
-| [画像処理](/guides/imgproc/) | [2個](/architecture/design/guide-flows-basic/#画像処理): 画像認識・認識結果で目を動かす |
-| [ベースパーツの作成](/guides/base/) | なし（組み立てだけ） |
-| [smabo-mcu](/guides/smabo-mcu/) | [1個](/architecture/design/guide-flows-transform/#smabo-mcu): 書き込みから接続まで |
-| [ハンド](/guides/hand/) | [3個](/architecture/design/guide-flows-transform/#ハンド): サーボ設定・コントローラー制御・ランダム制御 |
-| [首振り](/guides/neck/) | [4個](/architecture/design/guide-flows-transform/#首振り): サーボ設定・コントローラー制御・ランダム制御・画像処理による制御 |
-| [移動ロボット](/guides/mobile/) | [3個](/architecture/design/guide-flows-transform/#移動ロボット): DCモーターの有効化・コントローラー制御・画像処理による制御 |
-| [ロボットアーム](/guides/arm/) | [2個](/architecture/design/guide-flows-transform/#ロボットアーム): サーボ設定・コントローラー制御 |
-| [エンコーダー付](/guides/encmobile/) | [2個](/architecture/design/guide-flows-transform/#エンコーダー付): エンコーダー走行の有効化・走行と自己位置の表示 |
-| [smabo-ros](/guides/smabo-ros/) | [1個](/architecture/design/guide-flows-extension/#smabo-ros): 起動とデータの変換 |
-| [ナビゲーション](/guides/nav/) | [4個](/architecture/design/guide-flows-extension/#ナビゲーション): エンコーダー走行とLiDARの有効化・Nav2の開始・地図作成（SLAM）・ナビゲーション |
-| [動作計画](/guides/plan/) | [4個](/architecture/design/guide-flows-extension/#動作計画): サーボ設定・MoveItの開始・目標姿勢の指定と計画・実行 |
-| [LLM](/guides/llm/) | [8個](/architecture/design/guide-flows-basic/#llm): LLMの設定と「試す」・声で話しかける・文字で話しかける（smabo-web）・文字で話しかける（機能拡張）・カメラを見せる・ロボットを動かす・外部のツールを追加する・外部のLLMアプリから使う（MCP） |
+| [Startup Procedure](/guides/startup/) | [4](/architecture/design/guide-flows-basic/#startup-procedure): Starting smabo-app and connecting smabo-web, checking the connection between smabo-app and the microcontroller, checking the connection between smabo-web and the microcontroller (Ping), starting smabo-ros and checking its connection |
+| [smabo's Face](/guides/smabo_face/) | [3](/architecture/design/guide-flows-basic/#smabos-face): Customizing the face, changing expressions, moving the eyes with a controller |
+| [Smartphone Sensors](/guides/smabo_sensors/) | [2](/architecture/design/guide-flows-basic/#smartphone-sensors): Showing the IMU and GPS, the camera video (preview) |
+| [Audio Processing](/guides/audioproc/) | [4](/architecture/design/guide-flows-basic/#audio-processing): Speech recognition (on the phone, default), speech recognition (by an external service), speech recognition (by an extension), speaking |
+| [Image Processing](/guides/imgproc/) | [2](/architecture/design/guide-flows-basic/#image-processing): Image recognition, moving the eyes from the results |
+| [Base Parts](/guides/base/) | None (assembly only) |
+| [smabo-mcu](/guides/smabo-mcu/) | [1](/architecture/design/guide-flows-transform/#smabo-mcu): From flashing to connecting |
+| [Hand](/guides/hand/) | [3](/architecture/design/guide-flows-transform/#hand): Servo setup, controller control, random control |
+| [Head Rotation (Neck)](/guides/neck/) | [4](/architecture/design/guide-flows-transform/#head-rotation): Servo setup, controller control, random control, control by image processing |
+| [Mobile Robot](/guides/mobile/) | [3](/architecture/design/guide-flows-transform/#mobile-robot): Enabling the DC motors, controller control, control by image processing |
+| [Robot Arm](/guides/arm/) | [2](/architecture/design/guide-flows-transform/#robot-arm): Servo setup, controller control |
+| [Encoder Mobile Robot](/guides/encmobile/) | [2](/architecture/design/guide-flows-transform/#encoder-mobile-robot): Enabling encoder driving, driving and showing the position |
+| [smabo-ros](/guides/smabo-ros/) | [1](/architecture/design/guide-flows-extension/#smabo-ros): Starting and converting data |
+| [Navigation](/guides/nav/) | [4](/architecture/design/guide-flows-extension/#navigation): Enabling encoder driving and the LiDAR, starting Nav2, making a map (SLAM), navigation |
+| [Motion Planning](/guides/plan/) | [4](/architecture/design/guide-flows-extension/#motion-planning): Servo setup, starting MoveIt, setting the goal pose and planning, running |
+| [LLM](/guides/llm/) | [8](/architecture/design/guide-flows-basic/#llm): LLM setup and "Try it", talking by voice, talking in text (smabo-web), talking in text (extension), showing the camera, moving the robot, adding outside tools, using it from an outside LLM app (MCP) |
 
-: 図の一覧 {#tbl-d69}
+: List of diagrams {#tbl-d69}
 
-## ページ
+## Pages
 
-ガイドの流れのページは、次のとおりです。
-
-- [基礎（スマホだけ）](/architecture/design/guide-flows-basic/)
-- [変形（スマホ + マイコン）](/architecture/design/guide-flows-transform/)
-- [機能拡張（スマホ + マイコン + PC/SBC）](/architecture/design/guide-flows-extension/)
+- [Basics (phone only)](/architecture/design/guide-flows-basic/)
+- [Transform (phone + microcontroller)](/architecture/design/guide-flows-transform/)
+- [Extensions (phone + microcontroller + PC/SBC)](/architecture/design/guide-flows-extension/)

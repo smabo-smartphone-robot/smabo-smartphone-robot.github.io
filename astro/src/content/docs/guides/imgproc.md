@@ -1,157 +1,157 @@
 ---
-title: "画像処理"
-description: "スマホのカメラ映像を smabo-app で画像認識（ARマーカー・色・顔・QR）し、認識結果をもとに smabo の目やサーボ、走行を制御します。"
+title: "Image Processing"
+description: "Run image recognition (AR marker, color, face, QR code) on the phone camera feed in smabo-app, and control smabo's eyes, servos and driving based on the results."
 ---
 
-## ロードマップ
+## Roadmap
 
-本ページは、以下ロードマップ「画像処理」のガイドページです。
+This page is the guide for the "Image Processing" node on the roadmap below.
 
-また、本ページは「[smabo-web](/guides/smabo-web/)」のガイドを実施している前提で話を進めます。
+This guide assumes you have completed the [smabo-web](/guides/smabo-web/) setup.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="imgproc"
-       aria-label="smabo 製作ガイドのロードマップ図（画像処理 をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (Image Processing highlighted)"></svg>
 </div>
 
-## 概要
+## Overview
 
-本ページでは「画像処理機能」について解説します。
+This page explains the **Image Processing feature** of smabo.
 
-具体的には、以下の内容を実施します。
-- カメラから取得した画像をもとに、対象物体を識別
-  - 識別結果をsmabo-webで可視化
-  - 識別結果をもとにsmaboの目を制御
+Specifically, you will:
+
+- Identify target objects from the camera image
+    - Visualize the results in smabo-web
+    - Control smabo's eyes based on the results
+
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/img-proc-smabo-web.mp4" type="video/mp4"></video>
+
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye-control-img-proc.mp4" type="video/mp4"></video>
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"app","to":"web","transport":"webrtc","lines":["画像"]},{"from":"web","to":"app","transport":"ws","lines":["画像処理設定"]},{"from":"app","to":"web","transport":"ws","lines":["画像処理結果"]},{"from":"app","to":"mcu","transport":"ws","lines":["サーボ・速度指令"]}]'
-       aria-label="smabo システム構成図（画像処理 をハイライト）"></svg>
+       data-flows='[{"from":"app","to":"web","transport":"webrtc","lines":["Image"]},{"from":"web","to":"app","transport":"ws","lines":["Image processing settings"]},{"from":"app","to":"web","transport":"ws","lines":["Image processing result"]},{"from":"app","to":"mcu","transport":"ws","lines":["Servo / velocity commands"]}]'
+       aria-label="smabo system diagram (Image Processing highlighted)"></svg>
 </div>
 
-## 必要パーツ
+## Required Parts
 
-今回、必要なパーツはありません。
+No parts are needed this time.
 
-## パーツの印刷
+## 3D Printing Parts
 
-今回、印刷するパーツはありません。
+There are no parts to print this time.
 
-## 組み立て手順
+## Assembly
 
-今回、組み立てはありません。
+There is no assembly this time.
 
-## 配線
+## Wiring
 
-今回、配線はありません。
+There is no wiring this time.
 
-## 完成形
+## Finished Result
 
-今回、完成形の変更はありません。
+The finished robot does not change this time.
 
-## 動作手順
+## Operation
 
-### 起動手順
+### Startup Procedure
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認">こちらの起動手順</a>」の内容を実行してください。
+Follow <a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認">the startup procedure here</a>.
 
-その後、smabo-webの「画像処理」タブを開いてください。
+Then open the **Vision** tab in smabo-web.
 
-### smabo-appの設定
+### smabo-app Settings
 
-smabo-appの画面下にある「カメラ」ボタンをONにしてください。
+Turn on the **Camera** button at the bottom of smabo-app's screen.
 
-![smabo-appの画面下の「カメラ」ボタン](/images/app-camera-button.png)
+![The Camera button at the bottom of smabo-app's screen](/images/app-camera-button-en.png)
 
 <br>
 
-今回はスマホ内部で画像処理した結果を送信するため、smabo-webの「設定」タブの「スマホ (smabo-app)」→「カメラ」で
-- 画像処理の結果 (/vision/\*)
+This time the phone processes the images and passes on the results, so in smabo-web's **Config** tab, under **Phone (smabo-app)** > **Camera**, turn on (this is the default)
+- Image processing results (/vision/\*)
 
-をONにしてください（初期設定ではONになっています）。
-
-![smabo-webの設定タブの「スマホ (smabo-app)」→「カメラ」→「送信するデータ」](/images/app-settings-vision-results.png)
+![Phone (smabo-app) > Camera > Send outside in smabo-web's Config tab](/images/app-settings-vision-results-en.png)
 
 :::note
-「映像 (WebRTC)」をONにすると、映像を外部（PCなど）に送信して、そちらで画像処理することもできます。
+If you turn on **Video (WebRTC)**, the video is sent to a program outside the phone (such as one on a PC), which can then process it.
 :::
 
-### 画像認識
+### Image Recognition
 
-smabo-webの「画像処理」タブにて画像認識に関する設定が可能で、「検出」の「有効」を有効化することで、画像認識機能を有効化できます。
+Image recognition is configured in the **Vision** tab of smabo-web. Enable **Enabled** under **Detection** to turn image recognition on.
 
-![smabo-webの画像処理タブで画像認識を有効化](/images/web-vision-detection.png)
+![Enabling detection in the smabo-web Vision tab](/images/web-vision-detection-en.png)
 
-<br>
+<br />
 
-画像認識はいくつかの種類が用意してあり、「モード」を変更することで、以下の物体を認識可能です。
-- ARマーカー
-- 指定した色の物体
-- 顔認識
-- QRコード
+Several kinds of recognition are available. Change **Mode** to recognize the following:
 
-![画像認識モードの選択（ARマーカー・色・顔・QRコード）](/images/web-vision-mode.png)
+- AR markers
+- Objects of a specified color
+- Faces
+- QR codes
 
-<br>
+![Choosing the detection mode: AR marker, color, face, or QR code](/images/web-vision-mode-en.png)
 
-なお、Min sizeを設定することで
-- 画像内で認識対象とする物体の最小サイズ（このサイズ以上の物体は認識対象とする）
+<br />
 
-を設定可能です（プレビューを有効化すると、右下に最小サイズの枠が表示されます）。
+With **Min size** you can set:
 
-![画像認識の最小サイズ設定とプレビューの枠](/images/web-vision-min-size.png)
- 
-### 物体認識をもとに制御
+- the minimum size of objects to recognize in the image (objects at least this size are recognized)
 
-「動作」にて、認識結果をもとにした制御も可能です。
+When the preview is enabled, a frame of the minimum size is shown at the bottom right.
 
-具体的には、
-- 認識した中で、「一番大きい物体」の座標や画像サイズをもとに制御
+![Minimum detection size setting and preview frame](/images/web-vision-min-size-en.png)
 
-します。
+### Control Based on Object Recognition
 
-![認識した物体の座標をもとに制御する動作の設定](/images/web-vision-behaviors.png)
+Under **Behaviors**, smabo can be controlled based on the recognition results.
 
-<br>
+Specifically, it:
 
-制御の種類としては、以下になります。
-- 目の制御
-  - 認識した物体を追従するようにsmaboの目が動作
-- サーボの制御
-  - 認識した物体に追従するようにサーボが動作
-  - 左右方向、上下方向それぞれにサーボを設定可能
-  - 詳細は「[首振り](/guides/neck/)」にて解説
-- 二輪駆動ロボットの制御
-  - 認識した物体を追従するようにロボットを制御
-  - 物体のサイズが、target sizeに設定されたサイズを維持するように、ロボットが前進、後退
-  - 詳細は、「[移動ロボット](/guides/mobile/)」にて解説
+- controls smabo based on the position and image size of the **largest** recognized object
 
-<br>
+![Behaviors settings that act on the detected object position](/images/web-vision-behaviors-en.png)
 
-例えば、「目の制御」の場合、
-- smabo-appの顔のモードを「追従」に
+<br />
 
-![smabo-appの顔のモードを「追従」に設定](/images/app-eye-follow-mode.png)
+The available kinds of control are:
 
-設定します。
+- Eye control
+    - smabo's eyes follow the recognized object
+- Servo control
+    - servos follow the recognized object
+    - a servo can be set for each of the horizontal and vertical directions
+    - see [Head Rotation](/guides/neck/) for details
+- Two-wheel drive robot control
+    - the robot follows the recognized object
+    - the robot moves forward or backward to keep the object at the size set in target size
+    - see [Mobile Robot](/guides/mobile/) for details
 
-この状態で、認識対象の物体をカメラの前に持ってくると、smaboの目が追従することが確認できます。
+<br />
+
+For example, for eye control,
+
+- set smabo-app's face mode to **Follow**.
+
+![Setting the smabo-app face mode to Follow](/images/app-eye-follow-mode.png)
+
+Then bring the target object in front of the camera and smabo's eyes follow it.
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye-control-img-proc.mp4" type="video/mp4"></video>
 
-## 次回
+## Next
 
-次回は、以下ロードマップの
+Next, the following node on the roadmap is explained:
 
-- [ベースパーツの作成](/guides/base/)
-
-について解説します。
+- [Base Parts](/guides/base/)
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="baseparts"
-       aria-label="smabo 製作ガイドのロードマップ図（次回：ベースパーツの作成 をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (next: Base Parts highlighted)"></svg>
 </div>

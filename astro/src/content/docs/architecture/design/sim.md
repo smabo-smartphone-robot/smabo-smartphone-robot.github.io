@@ -1,67 +1,67 @@
 ---
 title: "smabo-sim"
-description: "実機の代わりをするシミュレーターの、中の作りです。"
+description: "How the simulator that stands in for the real robot is built inside."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- smabo-simは実機と同じトピック・同じAPIで話すので、相手からは区別がつかない。
+- smabo-sim talks with the same topics and the same API as the real robot, so the other side cannot tell them apart.
 
 </div>
 
-役割とつなぎ方は、[コンポーネントの役割](/architecture/design/components/)にあります。このページでは、中の作りを書きます。
+Its role and how it connects are in [Component roles](/architecture/design/components/). This page describes how it is built inside.
 
-- **実機と同じもの**: サーバーへの接続、トピック、REST API（`GET/POST /config`、`POST /mode`、`GET /status`。ポート80が使えないときは8080）。そのため、smabo-webとサーバーはシミュレーターと実機を区別しません。
-- **スマホなしで試すとき**: PCの `dart run smabo_server` につなぐ。
-- **マイコンの写し**: 走行の制御部（`firmware.DriveFirmware`）は、smabo-mcuの `dc_motors.py` の写し。台車の運動学（`firmware.DiffKinematics`）は`drive_diff.py`の写しで、simも左右2輪だけ。写しが元と同じに動くかは、CIがsmabo-mcuも取り込んで確かめる。設定の既定値（`config.DEFAULTS`）は `config.py` の写し。
-  `tests/test_firmware_parity.py` が隣にあるsmabo-mcuのファイルを読み込む。既定値と駆動の出力（duty）が一致することを確かめる（smabo-mcuが無いときはskip）。
+- **The same as the real robot**: The connection to the server, the topics, and the REST API (`GET/POST /config`, `POST /mode`, `GET /status`; 8080 when port 80 is not available). So smabo-web and the server do not tell the simulator from the real robot.
+- **Trying it without a phone**: Connect to `dart run smabo_server` on a PC.
+- **Copies of the microcontroller**: The driving controller (`firmware.DriveFirmware`) is a copy of smabo-mcu's `dc_motors.py`. The base's kinematics (`firmware.DiffKinematics`) is a copy of `drive_diff.py`, and the simulator too has only two wheels, left and right. CI checks out smabo-mcu too and checks that the copies behave the same as the originals. The setting defaults (`config.DEFAULTS`) are a copy of `config.py`.
+  `tests/test_firmware_parity.py` loads smabo-mcu's files from next door and checks that the defaults and the drive output (duty) match (skipped when smabo-mcu is not there).
 
-@fig-f80に、smabo-mcuの写しを示します。
+@fig-f80 shows the copies of smabo-mcu.
 
-![smabo-mcuのdrive_diff.py・dc_motors.py・config.py・wheel_publisher.pyの写しがsmabo-simのfirmware（DiffKinematics・DriveFirmware）・config・robot.py。tests/test_firmware_parity.pyが両方を読み込んで比べる。smabo-simは実機と同じトピックとRESTでサーバーとつながる](/images/design/sim-copies.drawio.svg)
+![smabo-mcu's drive_diff.py, dc_motors.py, config.py and wheel_publisher.py are copied into smabo-sim's firmware (DiffKinematics, DriveFirmware), config and robot.py. tests/test_firmware_parity.py loads both and compares them. smabo-sim connects to the server with the same topics and REST as the real robot](/images/design/sim-copies.drawio.svg)
 
-: smabo-mcuの写し {#fig-f80}
+: Copies of smabo-mcu {#fig-f80}
 
-## シミュレーターの中身
+## Inside the simulator
 
-@fig-n98に、smabo-simの部品を示します。
+@fig-n98 shows smabo-sim's parts.
 
-![smabo-simは、サーバーにWebSocketでつなぐ2つのかわりを持つ。smabo-mcuのかわりはrobot.py・firmware.py・エンジン（kinematicかmujoco）、smabo-appのかわりはphone/ の顔・声・カメラ・設定。エンジンはワールド（world.py）とモデル（models.py）を使う。HTTPは :80のRESTと :8090の /view・/phone](/images/design/sim-parts.drawio.svg)
+![smabo-sim has two stand-ins that connect to the server over WebSocket. The smabo-mcu stand-in is robot.py, firmware.py and an engine (kinematic or mujoco); the smabo-app stand-in is the face, voice, camera and settings in phone/. The engine uses the world (world.py) and models (models.py). HTTP is the REST on :80 and /view and /phone on :8090](/images/design/sim-parts.drawio.svg)
 
-: smabo-simの部品 {#fig-n98}
+: smabo-sim's parts {#fig-n98}
 
-@tbl-n10に、シミュレーターの中身をまとめます。
+@tbl-n10 lists what is inside the simulator.
 
-| 中身 | ファイル（`smabo_sim/` の下） | すること |
+| Part | Files (under `smabo_sim/`) | What it does |
 |---|---|---|
-| マイコンのかわり | `robot.py`・`firmware.py`・`random_motion.py`・`robot_info.py`・`odom.py`・`link.py` | smabo-mcuと同じ接続・トピック・モード・REST。走行の制御、`/odom` と車輪の `/joint_states`、`/emergency_stop` で止めること、サーボの動きはマイコンの写し。速さで動かす関節はなく、`/joint_command` は受けて無視する。時刻だけは、マイコンと違ってホストの時計を使う |
-| スマホのかわり | `phone/` | 顔（表情・視線・まばたき・吹き出し）、`/imu/data`・`/gps/fix`、カメラの写真とWebRTCの映像、読み上げ、話しかける（打った文字・合成した声・マイク・WAV）、スマホの `/config` |
-| エンジン | `engines/` | 車輪・エンコーダー・LiDAR・サーボで、実際に何が起きるか。@tbl-k67 |
-| ワールド | `world.py`・`worlds/room.yaml` | 部屋の形と、画像処理の的。この表のあとで説明 |
-| モデル | `models.py` | ロードマップの段階ごとのロボット（phone・base・hand・neck・mobile・encmobile・arm・nav）。選ぶと、その段階にある部品のモードとサーボだけをオンにする |
-| HTTP | `http_api.py`・`view.py` | REST（`:80`）はマイコンと同じものだけ。シミュレーターだけのものは `:8090` に分け、3Dの表示 `/view`（モデルの切り替え・的を動かす）と、まねたスマホ `/phone`（画面・カメラ・`POST /phone/speech` で話しかける） |
-| 地図の書き出し | `__main__.py`・`world.py` | `smabo-sim export-map <ワールド> -o <名前>` で、ワールドからNav2の地図を作る |
-| 画像処理の的 | `scripts/make_vision_targets.py` | ArUco・QRコード・顔の画像を作る |
+| Microcontroller stand-in | `robot.py`, `firmware.py`, `random_motion.py`, `robot_info.py`, `odom.py`, `link.py` | The same connection, topics, modes and REST as smabo-mcu. Driving control, `/odom` and the wheels' `/joint_states`, stopping on `/emergency_stop`, and servo motion are copies of the microcontroller. There are no velocity-controlled joints, and `/joint_command` is received and ignored. Only the time differs from the microcontroller: it uses the host's clock |
+| Phone stand-in | `phone/` | The face (expressions, gaze, blinking, speech bubble), `/imu/data`, `/gps/fix`, camera photos and WebRTC video, reading aloud, talking to it (typed text, synthesized voice, microphone, WAV), the phone's `/config` |
+| Engines | `engines/` | What actually happens with the wheels, encoders, LiDAR and servos. @tbl-k67 |
+| World | `world.py`, `worlds/room.yaml` | The shape of the room and the image processing targets. Described after this table |
+| Models | `models.py` | The robot at each stage of the roadmap (phone, base, hand, neck, mobile, encmobile, arm, nav). Choosing one turns on only the modes and servos of the parts at that stage |
+| HTTP | `http_api.py`, `view.py` | The REST (`:80`) has only what the microcontroller has. Simulator-only things are on `:8090`: the 3D view `/view` (switching models, moving targets) and the imitated phone `/phone` (screen, camera, talking to it with `POST /phone/speech`) |
+| Exporting maps | `__main__.py`, `world.py` | `smabo-sim export-map <world> -o <name>` makes a Nav2 map from a world |
+| Image processing targets | `scripts/make_vision_targets.py` | Makes the ArUco, QR code and face images |
 
-: シミュレーターの中身 {#tbl-n10}
+: Inside the simulator {#tbl-n10}
 
-エンジンは2つあり、ファームウェアの層（何をするように言われたか）はそのままで、何が起きるかだけを替えます（@tbl-k67）。
+There are two engines. The firmware layer (what it was told to do) stays the same, and only what happens changes (@tbl-k67).
 
-| | kinematic（既定。速い） | mujoco（物理。追加のライブラリーが要る） |
+| | kinematic (default, fast) | mujoco (physics, needs extra libraries) |
 |---|---|---|
-| 車輪 | 目標の速さに一次遅れ（`sim.motor_time_constant`）で近づく | 止まっているときがいちばん強く、全速で0になるDCモーターのトルクで回す。タイヤと床の摩擦で進むので、すべる |
-| 壁 | 壁に入る動きはしない。車輪は回り続けるので、オドメトリーがずれる | 接触で止まる。車輪がすべっても、エンコーダーは数え続ける |
-| エンコーダー | 車輪の進みに、掛け算のノイズ（`sim.encoder_noise`） | 車輪の関節の実際の回転に、同じノイズ |
-| LiDAR | `laser` の位置からワールドに光線を当てる。ノイズ（`sim.lidar_noise`）。当たらなければ0 | 360本の光線を `laser` の面で当てる。車体が傾けば、面も傾く |
-| サーボ | 指令の角度にそのままいる。何にもぶつからない | トルクの上限（SG90）がある位置サーボ。棚や床で止まる。`/joint_states` はマイコンと同じく指令の角度 |
-| スマホ | なし | 前の持ち手のスマホの画面に顔を出し、前のカメラとIMUを作る |
+| Wheels | Approach the target speed with a first-order lag (`sim.motor_time_constant`) | Turned by DC motor torque that is strongest when stopped and zero at full speed. They move by tire-floor friction, so they slip |
+| Walls | Motion into a wall does not happen. The wheels keep turning, so odometry drifts | Contact stops it. Even when the wheels slip, the encoders keep counting |
+| Encoders | Multiplicative noise (`sim.encoder_noise`) on the wheels' travel | The same noise on the actual rotation of the wheel joints |
+| LiDAR | Cast rays into the world from the `laser` position, with noise (`sim.lidar_noise`). 0 when nothing is hit | Cast 360 rays in the plane of `laser`. If the body tilts, the plane tilts too |
+| Servos | Stay at the commanded angle. Do not hit anything | Position servos with a torque limit (SG90). Stopped by shelves and the floor. `/joint_states` gives the commanded angle, as on the microcontroller |
+| Phone | None | Shows the face on the screen of the phone in the front holder, and makes the front camera and IMU |
 
-: エンジンごとの違い {#tbl-k67}
+: Differences between the engines {#tbl-k67}
 
-ワールドはYAMLで、`map` の座標（m・度）で形を並べます。
+A world is YAML that places shapes in `map` coordinates (m, degrees).
 
-- **形**: `room`（4つの壁）・`box`・`wall`・`cylinder`。LiDARは水平な1つの面しか見ないので、使うのは形の輪郭だけ。
-- **高さ**: MuJoCoでは、形ごとの高さ（`height`）も使う。
-- **的（`targets`）**: 画像処理の的（柱に貼ったArUco・QRコード・顔の画像と、色の付いた球や箱）。障害物にはならず、横に揺らして追従を試せる。
+- **Shapes**: `room` (four walls), `box`, `wall`, `cylinder`. The LiDAR sees only one horizontal plane, so only the shapes' outlines are used.
+- **Height**: MuJoCo also uses each shape's height (`height`).
+- **Targets (`targets`)**: Image processing targets (ArUco, QR code and face images on posts, and colored balls and boxes). They are not obstacles and can be swayed sideways to try following.

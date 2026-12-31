@@ -1,1006 +1,1006 @@
 ---
-title: "部品ごとの説明"
-description: "印刷する部品の役割と形を、部品ごとに3Dで見せます。"
+title: "Parts, one by one"
+description: "Shows the role and shape of each printed part in 3D."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 部品ごとに、役割と使い方を書く。
-- どの部品も、印刷する向き（ガイドの画像と同じ向き）の3Dで回して見られる。
-- 材料は、OrcaSlicer 2.5.4でこの向きのまま測った値。
+- Each part's role and use are described.
+- Every part can be rotated in 3D in its printing orientation (the same as the guide images).
+- Material amounts are measured in OrcaSlicer 2.5.4 in this orientation.
 
 </div>
 
-部品は、使うガイドごとに分けて並べます。
-各部品には、次の項目を書きます。
+Parts are listed by the guide that uses them.
+Each part has the following items.
 
-- 説明：部品の役割と使い方。
-- ファイル：smabo-hardwareの中の、STLファイルの場所。
-- 数：そのガイドで印刷する個数。ガイドで使わない部品は「必要なときだけ」。
-- 材料：部品1個の印刷に使うフィラメントの量。かっこの中は、そのうちのサポート材の量。
-- 3Dビュー：印刷する向き（ガイドの画像と同じ向き）の形。ドラッグで回し、ホイールで拡大できる。格子は10 mm。
+- Description: the part's role and use.
+- File: where the STL file is in smabo-hardware.
+- Quantity: how many to print for that guide. Parts not used in a guide say "Only when needed".
+- Material: the amount of filament used to print one part. In parentheses, how much of it is support.
+- 3D view: the shape in its printing orientation (the same as the guide images). Drag to rotate, wheel to zoom. The grid is 10 mm.
 
-材料は、[材料と印刷](/architecture/design/hardware-print/)の条件で、OrcaSlicer 2.5.4でスライスした値です。
+Material amounts are values sliced in OrcaSlicer 2.5.4 under the conditions in [Material and printing](/architecture/design/hardware-print/).
 
-## ベース
+## Base
 
-箱と、スマホを載せる部品です。
+The box, and the parts that hold the phone.
 
 ### base
 
-箱の板です。
-同じ部品を4個印刷して、はめ込んで箱にします。
+A panel of the box.
+Print 4 of the same part and fit them together into a box.
 
-- ファイル：`stl/base/base.stl`
-- 数：4個
-- 材料：20.31 g（うちサポート1.74 g）
+- File: `stl/base/base.stl`
+- Quantity: 4
+- Material: 20.31 g (support 1.74 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=base/base.stl" title="baseの3Dビュー"
+  <iframe src="/parts3d/view.html?p=base/base.stl" title="3D view of base"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### cover_back_bread_board
 
-箱の背面をふさぐカバーです。
+The cover that closes the back of the box.
 
-- ファイル：`stl/base/cover_back_bread_board.stl`
-- 数：1個
-- 材料：43.0 g（うちサポート19.45 g）
+- File: `stl/base/cover_back_bread_board.stl`
+- Quantity: 1
+- Material: 43.0 g (support 19.45 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=base/cover_back_bread_board.stl" title="cover_back_bread_boardの3Dビュー"
+  <iframe src="/parts3d/view.html?p=base/cover_back_bread_board.stl" title="3D view of cover_back_bread_board"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### cover_smartphone_base
 
-スマホを載せる板です。
+The plate the phone sits on.
 
-- ファイル：`stl/smart_phone/cover_smartphone_base.stl`
-- 数：1個
-- 材料：44.19 g（うちサポート7.1 g）
+- File: `stl/smart_phone/cover_smartphone_base.stl`
+- Quantity: 1
+- Material: 44.19 g (support 7.1 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=smart_phone/cover_smartphone_base.stl" title="cover_smartphone_baseの3Dビュー"
+  <iframe src="/parts3d/view.html?p=smart_phone/cover_smartphone_base.stl" title="3D view of cover_smartphone_base"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### smartphone_long_width_75_height_11
 
-スマホの長い辺を押さえる部品です。
-手持ちのスマホに合わせて、大きさを変えてから印刷します。
+Holds the phone's long side.
+Resize it to fit your phone before printing.
 
-- ファイル：`stl/smart_phone/smartphone_long_width_75_height_11.stl`
-- 数：2個
-- 材料：6.75 g（うちサポート0.72 g）
+- File: `stl/smart_phone/smartphone_long_width_75_height_11.stl`
+- Quantity: 2
+- Material: 6.75 g (support 0.72 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=smart_phone/smartphone_long_width_75_height_11.stl" title="smartphone_long_width_75_height_11の3Dビュー"
+  <iframe src="/parts3d/view.html?p=smart_phone/smartphone_long_width_75_height_11.stl" title="3D view of smartphone_long_width_75_height_11"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### smartphone_short_width_37_height_11
 
-スマホの短い辺を押さえる部品です。
-手持ちのスマホに合わせて、大きさを変えてから印刷します。
+Holds the phone's short side.
+Resize it to fit your phone before printing.
 
-- ファイル：`stl/smart_phone/smartphone_short_width_37_height_11.stl`
-- 数：2個
-- 材料：2.96 g（うちサポート0.28 g）
+- File: `stl/smart_phone/smartphone_short_width_37_height_11.stl`
+- Quantity: 2
+- Material: 2.96 g (support 0.28 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=smart_phone/smartphone_short_width_37_height_11.stl" title="smartphone_short_width_37_height_11の3Dビュー"
+  <iframe src="/parts3d/view.html?p=smart_phone/smartphone_short_width_37_height_11.stl" title="3D view of smartphone_short_width_37_height_11"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### half_wall_plate
 
-箱の面の穴をふさぐ板です。
-1つの穴を、この部品2枚でふさぎます。
-2枚目は、180度回して付けます。
+A plate that covers a hole in a face of the box.
+Two of these cover one hole.
+The second one is attached rotated 180 degrees.
 
-- ファイル：`stl/base/half_wall_plate.stl`
-- 数：6個
-- 材料：10.44 g（サポートなし）
+- File: `stl/base/half_wall_plate.stl`
+- Quantity: 6
+- Material: 10.44 g (no support)
 
 <p>
-  <iframe src="/parts3d/view.html?p=base/half_wall_plate.stl" title="half_wall_plateの3Dビュー"
+  <iframe src="/parts3d/view.html?p=base/half_wall_plate.stl" title="3D view of half_wall_plate"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
-## マイコン
+## Microcontroller
 
-ブレッドボードとサーボドライバーを、箱に付ける部品です。
+Parts that attach the breadboard and the servo driver to the box.
 
 ### bread_board_stopper_bottom_l
 
-ブレッドボードを固定する部品です。
+Holds the breadboard in place.
 
-- ファイル：`stl/base/bread_board_stopper_bottom_l.stl`
-- 数：1個
-- 材料：0.88 g（うちサポート0.0 g）
+- File: `stl/base/bread_board_stopper_bottom_l.stl`
+- Quantity: 1
+- Material: 0.88 g (support 0.0 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=base/bread_board_stopper_bottom_l.stl" title="bread_board_stopper_bottom_lの3Dビュー"
+  <iframe src="/parts3d/view.html?p=base/bread_board_stopper_bottom_l.stl" title="3D view of bread_board_stopper_bottom_l"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### bread_board_stopper_bottom_r
 
-ブレッドボードを固定する部品です。
+Holds the breadboard in place.
 
-- ファイル：`stl/base/bread_board_stopper_bottom_r.stl`
-- 数：1個
-- 材料：0.88 g（うちサポート0.0 g）
+- File: `stl/base/bread_board_stopper_bottom_r.stl`
+- Quantity: 1
+- Material: 0.88 g (support 0.0 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=base/bread_board_stopper_bottom_r.stl" title="bread_board_stopper_bottom_rの3Dビュー"
+  <iframe src="/parts3d/view.html?p=base/bread_board_stopper_bottom_r.stl" title="3D view of bread_board_stopper_bottom_r"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### bread_board_stopper
 
-ブレッドボードを固定する部品です。
+Holds the breadboard in place.
 
-- ファイル：`stl/base/bread_board_stopper.stl`
-- 数：1個
-- 材料：0.35 g（うちサポート0.01 g）
+- File: `stl/base/bread_board_stopper.stl`
+- Quantity: 1
+- Material: 0.35 g (support 0.01 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=base/bread_board_stopper.stl" title="bread_board_stopperの3Dビュー"
+  <iframe src="/parts3d/view.html?p=base/bread_board_stopper.stl" title="3D view of bread_board_stopper"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### mini_bread_board_stand
 
-ミニブレッドボードの台です。
-ミニブレッドボードは、裏の粘着テープで貼り付けます。
+A stand for the mini breadboard.
+The mini breadboard is stuck on with the adhesive tape on its back.
 
-- ファイル：`stl/base/mini_bread_board_stand.stl`
-- 数：1個
-- 材料：6.34 g（うちサポート0.23 g）
+- File: `stl/base/mini_bread_board_stand.stl`
+- Quantity: 1
+- Material: 6.34 g (support 0.23 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=base/mini_bread_board_stand.stl" title="mini_bread_board_standの3Dビュー"
+  <iframe src="/parts3d/view.html?p=base/mini_bread_board_stand.stl" title="3D view of mini_bread_board_stand"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### pca9685_stopper_l
 
-サーボドライバー（PCA9685）を固定する部品です。
-アームを作るときは、PCA9685を箱の上に付け替えるのにも使います。
+Holds the servo driver (PCA9685) in place.
+When building the arm, it is also used to move the PCA9685 to the top of the box.
 
-- ファイル：`stl/base/pca9685_stopper_l.stl`
-- 数：1個
-- 材料：2.37 g（うちサポート0.14 g）
+- File: `stl/base/pca9685_stopper_l.stl`
+- Quantity: 1
+- Material: 2.37 g (support 0.14 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=base/pca9685_stopper_l.stl" title="pca9685_stopper_lの3Dビュー"
+  <iframe src="/parts3d/view.html?p=base/pca9685_stopper_l.stl" title="3D view of pca9685_stopper_l"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### pca9685_stopper_r_bottom
 
-サーボドライバー（PCA9685）を固定する部品です。
+Holds the servo driver (PCA9685) in place.
 
-- ファイル：`stl/base/pca9685_stopper_r_bottom.stl`
-- 数：1個
-- 材料：0.55 g（うちサポート0.09 g）
+- File: `stl/base/pca9685_stopper_r_bottom.stl`
+- Quantity: 1
+- Material: 0.55 g (support 0.09 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=base/pca9685_stopper_r_bottom.stl" title="pca9685_stopper_r_bottomの3Dビュー"
+  <iframe src="/parts3d/view.html?p=base/pca9685_stopper_r_bottom.stl" title="3D view of pca9685_stopper_r_bottom"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### pca9685_stopper_r_top
 
-サーボドライバー（PCA9685）を固定する部品です。
-アームを作るときは、2個使ってPCA9685を箱の上に付け替えます。
+Holds the servo driver (PCA9685) in place.
+When building the arm, two are used to move the PCA9685 to the top of the box.
 
-- ファイル：`stl/base/pca9685_stopper_r_top.stl`
-- 数：1個
-- 材料：0.63 g（うちサポート0.1 g）
+- File: `stl/base/pca9685_stopper_r_top.stl`
+- Quantity: 1
+- Material: 0.63 g (support 0.1 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=base/pca9685_stopper_r_top.stl" title="pca9685_stopper_r_topの3Dビュー"
+  <iframe src="/parts3d/view.html?p=base/pca9685_stopper_r_top.stl" title="3D view of pca9685_stopper_r_top"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### in_base_plate_wire_hole
 
-箱の中の仕切りとして使える部品です。
-作らなくてもかまいません。
+A part that can be used as a divider inside the box.
+You do not have to make it.
 
-- ファイル：`stl/base/in_base_plate_wire_hole.stl`
-- 数：1個
-- 材料：13.91 g（うちサポート0.0 g）
+- File: `stl/base/in_base_plate_wire_hole.stl`
+- Quantity: 1
+- Material: 13.91 g (support 0.0 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=base/in_base_plate_wire_hole.stl" title="in_base_plate_wire_holeの3Dビュー"
+  <iframe src="/parts3d/view.html?p=base/in_base_plate_wire_hole.stl" title="3D view of in_base_plate_wire_hole"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
-## 首振り
+## Head rotation
 
-首を左右（パン）と上下（チルト）に振る部品です。サーボはMG996Rを使います。
+Parts that turn the neck left and right (pan) and up and down (tilt). The servos are MG996R.
 
 ### pan_stand_left
 
-パンのMG996Rを固定する部品です。
-`pan_stand_right` と2つで固定します。
+Holds the pan MG996R in place.
+It holds it together with `pan_stand_right`.
 
-- ファイル：`stl/neck/mg996r/pan_stand_left.stl`
-- 数：1個
-- 材料：46.81 g（うちサポート7.09 g）
+- File: `stl/neck/mg996r/pan_stand_left.stl`
+- Quantity: 1
+- Material: 46.81 g (support 7.09 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=neck/mg996r/pan_stand_left.stl" title="pan_stand_leftの3Dビュー"
+  <iframe src="/parts3d/view.html?p=neck/mg996r/pan_stand_left.stl" title="3D view of pan_stand_left"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### pan_stand_right
 
-パンのMG996Rを固定する部品です。
-`pan_stand_left` と2つで固定します。
+Holds the pan MG996R in place.
+It holds it together with `pan_stand_left`.
 
-- ファイル：`stl/neck/mg996r/pan_stand_right.stl`
-- 数：1個
-- 材料：47.91 g（うちサポート7.89 g）
+- File: `stl/neck/mg996r/pan_stand_right.stl`
+- Quantity: 1
+- Material: 47.91 g (support 7.89 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=neck/mg996r/pan_stand_right.stl" title="pan_stand_rightの3Dビュー"
+  <iframe src="/parts3d/view.html?p=neck/mg996r/pan_stand_right.stl" title="3D view of pan_stand_right"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### pan_plate_top
 
-パンのMG996Rに上から被せ、ホーンにはめる部品です。
+Fits over the pan MG996R from above and onto its horn.
 
-- ファイル：`stl/neck/mg996r/pan_plate_top.stl`
-- 数：1個
-- 材料：12.59 g（うちサポート1.01 g）
+- File: `stl/neck/mg996r/pan_plate_top.stl`
+- Quantity: 1
+- Material: 12.59 g (support 1.01 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=neck/mg996r/pan_plate_top.stl" title="pan_plate_topの3Dビュー"
+  <iframe src="/parts3d/view.html?p=neck/mg996r/pan_plate_top.stl" title="3D view of pan_plate_top"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### tilt_holder_top
 
-チルトのMG996Rを、上から押さえる部品です。
-`tilt_holder_bottom` と上下から挟んで、サーボの位置を決めます。
+Holds the tilt MG996R down from above.
+Together with `tilt_holder_bottom`, it clamps the servo from above and below to set its position.
 
-- ファイル：`stl/neck/mg996r/tilt_holder_top.stl`
-- 数：1個
-- 材料：11.14 g（うちサポート1.37 g）
+- File: `stl/neck/mg996r/tilt_holder_top.stl`
+- Quantity: 1
+- Material: 11.14 g (support 1.37 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=neck/mg996r/tilt_holder_top.stl" title="tilt_holder_topの3Dビュー"
+  <iframe src="/parts3d/view.html?p=neck/mg996r/tilt_holder_top.stl" title="3D view of tilt_holder_top"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### tilt_holder_bottom
 
-チルトのMG996Rを、下から支える部品です。
+Supports the tilt MG996R from below.
 
-- ファイル：`stl/neck/mg996r/tilt_holder_bottom.stl`
-- 数：1個
-- 材料：26.01 g（うちサポート2.15 g）
+- File: `stl/neck/mg996r/tilt_holder_bottom.stl`
+- Quantity: 1
+- Material: 26.01 g (support 2.15 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=neck/mg996r/tilt_holder_bottom.stl" title="tilt_holder_bottomの3Dビュー"
+  <iframe src="/parts3d/view.html?p=neck/mg996r/tilt_holder_bottom.stl" title="3D view of tilt_holder_bottom"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### tilt_holder_side
 
-首の横の部品で、電池の台を持ちます。
+A part beside the neck that carries the battery stand.
 
-- ファイル：`stl/neck/mg996r/tilt_holder_side.stl`
-- 数：1個
-- 材料：24.0 g（うちサポート0.0 g）
+- File: `stl/neck/mg996r/tilt_holder_side.stl`
+- Quantity: 1
+- Material: 24.0 g (support 0.0 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=neck/mg996r/tilt_holder_side.stl" title="tilt_holder_sideの3Dビュー"
+  <iframe src="/parts3d/view.html?p=neck/mg996r/tilt_holder_side.stl" title="3D view of tilt_holder_side"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### tilt_post
 
-チルトのサーボのホーンにはめて、首を支える部品です。
-ホーンがぴったり入るくぼみを持ちます。
-左にも柱があり、首を左右の両側で支えます。
+Fits onto the tilt servo's horn and supports the neck.
+It has a recess the horn fits into snugly.
+There is also a post on the left, so the neck is supported on both sides.
 
-- ファイル：`stl/neck/mg996r/tilt_post.stl`
-- 数：1個
-- 材料：28.51 g（うちサポート10.58 g）
+- File: `stl/neck/mg996r/tilt_post.stl`
+- Quantity: 1
+- Material: 28.51 g (support 10.58 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=neck/mg996r/tilt_post.stl" title="tilt_postの3Dビュー"
+  <iframe src="/parts3d/view.html?p=neck/mg996r/tilt_post.stl" title="3D view of tilt_post"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### tilt_horn_lid
 
-`tilt_post` のくぼみを、上からふさぐ蓋です。
-ホーンが上へ抜けるのを防ぎます。
-直径5 mmのピン3本を、`tilt_post` の穴にはめます。
+A lid that closes the recess of `tilt_post` from above.
+It keeps the horn from coming off upward.
+Its three 5 mm pins fit into the holes of `tilt_post`.
 
-- ファイル：`stl/neck/mg996r/tilt_horn_lid.stl`
-- 数：1個
-- 材料：2.78 g（うちサポート0.54 g）
+- File: `stl/neck/mg996r/tilt_horn_lid.stl`
+- Quantity: 1
+- Material: 2.78 g (support 0.54 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=neck/mg996r/tilt_horn_lid.stl" title="tilt_horn_lidの3Dビュー"
+  <iframe src="/parts3d/view.html?p=neck/mg996r/tilt_horn_lid.stl" title="3D view of tilt_horn_lid"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
-## アーム
+## Arm
 
-SG90を4個使うアームの部品です。
+Parts for an arm using 4 SG90s.
 
 ### sg90_1_L
 
-根元のSG90を固定して、箱に付ける部品です。
+Holds the base SG90 and attaches it to the box.
 
-- ファイル：`stl/arm/sg90/sg90_1_L.stl`
-- 数：1個
-- 材料：17.08 g（うちサポート2.86 g）
+- File: `stl/arm/sg90/sg90_1_L.stl`
+- Quantity: 1
+- Material: 17.08 g (support 2.86 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=arm/sg90/sg90_1_L.stl" title="sg90_1_Lの3Dビュー"
+  <iframe src="/parts3d/view.html?p=arm/sg90/sg90_1_L.stl" title="3D view of sg90_1_L"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### sg90_1_R
 
-根元のSG90を固定して、箱に付ける部品です。
+Holds the base SG90 and attaches it to the box.
 
-- ファイル：`stl/arm/sg90/sg90_1_R.stl`
-- 数：1個
-- 材料：16.98 g（うちサポート2.69 g）
+- File: `stl/arm/sg90/sg90_1_R.stl`
+- Quantity: 1
+- Material: 16.98 g (support 2.69 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=arm/sg90/sg90_1_R.stl" title="sg90_1_Rの3Dビュー"
+  <iframe src="/parts3d/view.html?p=arm/sg90/sg90_1_R.stl" title="3D view of sg90_1_R"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### sg90_2
 
-根元のSG90に上から被せ、ホーンにはめる部品です。
+Fits over the base SG90 from above and onto its horn.
 
-- ファイル：`stl/arm/sg90/sg90_2.stl`
-- 数：1個
-- 材料：8.99 g（うちサポート0.3 g）
+- File: `stl/arm/sg90/sg90_2.stl`
+- Quantity: 1
+- Material: 8.99 g (support 0.3 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=arm/sg90/sg90_2.stl" title="sg90_2の3Dビュー"
+  <iframe src="/parts3d/view.html?p=arm/sg90/sg90_2.stl" title="3D view of sg90_2"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### sg90_3_concave
 
-`sg90_3_convex` と組み合わせて、アームの本体にする部品です。
+Combined with `sg90_3_convex` to make the arm body.
 
-- ファイル：`stl/arm/sg90/sg90_3_concave.stl`
-- 数：1個
-- 材料：7.07 g（うちサポート1.69 g）
+- File: `stl/arm/sg90/sg90_3_concave.stl`
+- Quantity: 1
+- Material: 7.07 g (support 1.69 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=arm/sg90/sg90_3_concave.stl" title="sg90_3_concaveの3Dビュー"
+  <iframe src="/parts3d/view.html?p=arm/sg90/sg90_3_concave.stl" title="3D view of sg90_3_concave"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### sg90_3_convex
 
-`sg90_3_concave` と組み合わせて、アームの本体にする部品です。
+Combined with `sg90_3_concave` to make the arm body.
 
-- ファイル：`stl/arm/sg90/sg90_3_convex.stl`
-- 数：1個
-- 材料：7.31 g（うちサポート1.76 g）
+- File: `stl/arm/sg90/sg90_3_convex.stl`
+- Quantity: 1
+- Material: 7.31 g (support 1.76 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=arm/sg90/sg90_3_convex.stl" title="sg90_3_convexの3Dビュー"
+  <iframe src="/parts3d/view.html?p=arm/sg90/sg90_3_convex.stl" title="3D view of sg90_3_convex"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### sg90_4_concave
 
-`sg90_4_convex` と組み合わせて、アームの本体にする部品です。
+Combined with `sg90_4_convex` to make the arm body.
 
-- ファイル：`stl/arm/sg90/sg90_4_concave.stl`
-- 数：1個
-- 材料：13.65 g（うちサポート5.48 g）
+- File: `stl/arm/sg90/sg90_4_concave.stl`
+- Quantity: 1
+- Material: 13.65 g (support 5.48 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=arm/sg90/sg90_4_concave.stl" title="sg90_4_concaveの3Dビュー"
+  <iframe src="/parts3d/view.html?p=arm/sg90/sg90_4_concave.stl" title="3D view of sg90_4_concave"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### sg90_4_convex
 
-`sg90_4_concave` と組み合わせて、アームの本体にする部品です。
+Combined with `sg90_4_concave` to make the arm body.
 
-- ファイル：`stl/arm/sg90/sg90_4_convex.stl`
-- 数：1個
-- 材料：7.87 g（うちサポート0.09 g）
+- File: `stl/arm/sg90/sg90_4_convex.stl`
+- Quantity: 1
+- Material: 7.87 g (support 0.09 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=arm/sg90/sg90_4_convex.stl" title="sg90_4_convexの3Dビュー"
+  <iframe src="/parts3d/view.html?p=arm/sg90/sg90_4_convex.stl" title="3D view of sg90_4_convex"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### sg90_5_concave
 
-`sg90_5_convex` と組み合わせて、アームの本体にする部品です。
+Combined with `sg90_5_convex` to make the arm body.
 
-- ファイル：`stl/arm/sg90/sg90_5_concave.stl`
-- 数：1個
-- 材料：7.11 g（うちサポート0.0 g）
+- File: `stl/arm/sg90/sg90_5_concave.stl`
+- Quantity: 1
+- Material: 7.11 g (support 0.0 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=arm/sg90/sg90_5_concave.stl" title="sg90_5_concaveの3Dビュー"
+  <iframe src="/parts3d/view.html?p=arm/sg90/sg90_5_concave.stl" title="3D view of sg90_5_concave"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### sg90_5_convex
 
-`sg90_5_concave` と組み合わせて、アームの本体にする部品です。
+Combined with `sg90_5_concave` to make the arm body.
 
-- ファイル：`stl/arm/sg90/sg90_5_convex.stl`
-- 数：1個
-- 材料：14.79 g（うちサポート4.76 g）
+- File: `stl/arm/sg90/sg90_5_convex.stl`
+- Quantity: 1
+- Material: 14.79 g (support 4.76 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=arm/sg90/sg90_5_convex.stl" title="sg90_5_convexの3Dビュー"
+  <iframe src="/parts3d/view.html?p=arm/sg90/sg90_5_convex.stl" title="3D view of sg90_5_convex"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### sg90_5_hand
 
-アームの本体を作ったあとに取り付ける部品です。
+A part attached after building the arm body.
 
-- ファイル：`stl/arm/sg90/sg90_5_hand.stl`
-- 数：1個
-- 材料：1.1 g（うちサポート0.0 g）
+- File: `stl/arm/sg90/sg90_5_hand.stl`
+- Quantity: 1
+- Material: 1.1 g (support 0.0 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=arm/sg90/sg90_5_hand.stl" title="sg90_5_handの3Dビュー"
+  <iframe src="/parts3d/view.html?p=arm/sg90/sg90_5_hand.stl" title="3D view of sg90_5_hand"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
-## ハンド
+## Hand
 
-左右に1本ずつ、SG90で動かすハンドの部品です。
+A hand moved by an SG90, one on each side.
 
 ### sg90_plate_1
 
-SG90を固定して、箱に付ける部品です。
+Holds an SG90 and attaches it to the box.
 
-- ファイル：`stl/hand/sg90/sg90_plate_1.stl`
-- 数：2個
-- 材料：13.99 g（うちサポート1.72 g）
+- File: `stl/hand/sg90/sg90_plate_1.stl`
+- Quantity: 2
+- Material: 13.99 g (support 1.72 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=hand/sg90/sg90_plate_1.stl" title="sg90_plate_1の3Dビュー"
+  <iframe src="/parts3d/view.html?p=hand/sg90/sg90_plate_1.stl" title="3D view of sg90_plate_1"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### sg90_plate_2
 
-SG90を固定して、箱に付ける部品です。
+Holds an SG90 and attaches it to the box.
 
-- ファイル：`stl/hand/sg90/sg90_plate_2.stl`
-- 数：2個
-- 材料：13.97 g（うちサポート1.71 g）
+- File: `stl/hand/sg90/sg90_plate_2.stl`
+- Quantity: 2
+- Material: 13.97 g (support 1.71 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=hand/sg90/sg90_plate_2.stl" title="sg90_plate_2の3Dビュー"
+  <iframe src="/parts3d/view.html?p=hand/sg90/sg90_plate_2.stl" title="3D view of sg90_plate_2"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### sg90_base
 
-SG90に上から被せ、ホーンにはめる部品です。
+Fits over an SG90 from above and onto its horn.
 
-- ファイル：`stl/hand/sg90/sg90_base.stl`
-- 数：2個
-- 材料：8.99 g（うちサポート0.3 g）
+- File: `stl/hand/sg90/sg90_base.stl`
+- Quantity: 2
+- Material: 8.99 g (support 0.3 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=hand/sg90/sg90_base.stl" title="sg90_baseの3Dビュー"
+  <iframe src="/parts3d/view.html?p=hand/sg90/sg90_base.stl" title="3D view of sg90_base"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### arm_hand
 
-ハンドの部品です。
-左右のハンドに1個ずつ使います。
+The hand parts.
+One is used for each of the left and right hands.
 
-- ファイル：`stl/hand/sg90/arm_hand.stl`
-- 数：2個
-- 材料：17.3 g（うちサポート1.15 g）
+- File: `stl/hand/sg90/arm_hand.stl`
+- Quantity: 2
+- Material: 17.3 g (support 1.15 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=hand/sg90/arm_hand.stl" title="arm_handの3Dビュー"
+  <iframe src="/parts3d/view.html?p=hand/sg90/arm_hand.stl" title="3D view of arm_hand"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
-## 移動ロボット
+## Mobile robot
 
-TTモーターで走る台車の部品です。
+Parts for a base driven by TT motors.
 
 ### dc_motor_caster
 
-キャスターを貼る部品です。
-エンコーダ付き移動ロボットでも使います。
+A part the caster is stuck to.
+Also used in the encoder mobile robot.
 
-- ファイル：`stl/mobile_robot/dc_motor_caster.stl`
-- 数：1個
-- 材料：4.61 g（うちサポート0.21 g）
+- File: `stl/mobile_robot/dc_motor_caster.stl`
+- Quantity: 1
+- Material: 4.61 g (support 0.21 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=mobile_robot/dc_motor_caster.stl" title="dc_motor_casterの3Dビュー"
+  <iframe src="/parts3d/view.html?p=mobile_robot/dc_motor_caster.stl" title="3D view of dc_motor_caster"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### tt_motor_bottom
 
-TTモーターを付ける、底面の板です。
+The bottom plate the TT motors attach to.
 
-- ファイル：`stl/mobile_robot/tt_motor/tt_motor_bottom.stl`
-- 数：1個
-- 材料：30.3 g（うちサポート11.0 g）
+- File: `stl/mobile_robot/tt_motor/tt_motor_bottom.stl`
+- Quantity: 1
+- Material: 30.3 g (support 11.0 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=mobile_robot/tt_motor/tt_motor_bottom.stl" title="tt_motor_bottomの3Dビュー"
+  <iframe src="/parts3d/view.html?p=mobile_robot/tt_motor/tt_motor_bottom.stl" title="3D view of tt_motor_bottom"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### tt_motor_stopper1
 
-TTモーターを `tt_motor_bottom` に固定する部品です。
+Holds a TT motor to `tt_motor_bottom`.
 
-- ファイル：`stl/mobile_robot/tt_motor/tt_motor_stopper1.stl`
-- 数：2個
-- 材料：4.39 g（うちサポート0.18 g）
+- File: `stl/mobile_robot/tt_motor/tt_motor_stopper1.stl`
+- Quantity: 2
+- Material: 4.39 g (support 0.18 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=mobile_robot/tt_motor/tt_motor_stopper1.stl" title="tt_motor_stopper1の3Dビュー"
+  <iframe src="/parts3d/view.html?p=mobile_robot/tt_motor/tt_motor_stopper1.stl" title="3D view of tt_motor_stopper1"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### tt_motor_stopper2_LR
 
-TTモーターを `tt_motor_bottom` に固定する部品です。
+Holds a TT motor to `tt_motor_bottom`.
 
-- ファイル：`stl/mobile_robot/tt_motor/tt_motor_stopper2_LR.stl`
-- 数：1個
-- 材料：10.33 g（うちサポート1.27 g）
+- File: `stl/mobile_robot/tt_motor/tt_motor_stopper2_LR.stl`
+- Quantity: 1
+- Material: 10.33 g (support 1.27 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=mobile_robot/tt_motor/tt_motor_stopper2_LR.stl" title="tt_motor_stopper2_LRの3Dビュー"
+  <iframe src="/parts3d/view.html?p=mobile_robot/tt_motor/tt_motor_stopper2_LR.stl" title="3D view of tt_motor_stopper2_LR"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
-## エンコーダ付き移動ロボット
+## Encoder mobile robot
 
-エンコーダ付きのモーター（DG01D-E）で走る台車の部品です。
+Parts for a base driven by motors with encoders (DG01D-E).
 
 ### DG1D-E_bottom
 
-DG01D-Eを付ける、底面の板です。
+The bottom plate the DG01D-E motors attach to.
 
-- ファイル：`stl/mobile_robot/DG01D-E/DG1D-E_bottom.stl`
-- 数：1個
-- 材料：30.21 g（うちサポート12.66 g）
+- File: `stl/mobile_robot/DG01D-E/DG1D-E_bottom.stl`
+- Quantity: 1
+- Material: 30.21 g (support 12.66 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=mobile_robot/DG01D-E/DG1D-E_bottom.stl" title="DG1D-E_bottomの3Dビュー"
+  <iframe src="/parts3d/view.html?p=mobile_robot/DG01D-E/DG1D-E_bottom.stl" title="3D view of DG1D-E_bottom"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### DG01D-E_stopper1_L
 
-左のDG01D-Eを固定する部品です。
+Holds the left DG01D-E in place.
 
-- ファイル：`stl/mobile_robot/DG01D-E/DG01D-E_stopper1_L.stl`
-- 数：1個
-- 材料：2.85 g（うちサポート0.07 g）
+- File: `stl/mobile_robot/DG01D-E/DG01D-E_stopper1_L.stl`
+- Quantity: 1
+- Material: 2.85 g (support 0.07 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=mobile_robot/DG01D-E/DG01D-E_stopper1_L.stl" title="DG01D-E_stopper1_Lの3Dビュー"
+  <iframe src="/parts3d/view.html?p=mobile_robot/DG01D-E/DG01D-E_stopper1_L.stl" title="3D view of DG01D-E_stopper1_L"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### DG01D-E_stopper1_R
 
-右のDG01D-Eを固定する部品です。
+Holds the right DG01D-E in place.
 
-- ファイル：`stl/mobile_robot/DG01D-E/DG01D-E_stopper1_R.stl`
-- 数：1個
-- 材料：2.85 g（うちサポート0.07 g）
+- File: `stl/mobile_robot/DG01D-E/DG01D-E_stopper1_R.stl`
+- Quantity: 1
+- Material: 2.85 g (support 0.07 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=mobile_robot/DG01D-E/DG01D-E_stopper1_R.stl" title="DG01D-E_stopper1_Rの3Dビュー"
+  <iframe src="/parts3d/view.html?p=mobile_robot/DG01D-E/DG01D-E_stopper1_R.stl" title="3D view of DG01D-E_stopper1_R"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### DG01D-E_stopper2_LR
 
-左右のDG01D-Eを固定する部品です。
+Holds the left and right DG01D-E in place.
 
-- ファイル：`stl/mobile_robot/DG01D-E/DG01D-E_stopper2_LR.stl`
-- 数：1個
-- 材料：7.62 g（うちサポート0.22 g）
+- File: `stl/mobile_robot/DG01D-E/DG01D-E_stopper2_LR.stl`
+- Quantity: 1
+- Material: 7.62 g (support 0.22 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=mobile_robot/DG01D-E/DG01D-E_stopper2_LR.stl" title="DG01D-E_stopper2_LRの3Dビュー"
+  <iframe src="/parts3d/view.html?p=mobile_robot/DG01D-E/DG01D-E_stopper2_LR.stl" title="3D view of DG01D-E_stopper2_LR"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
-## ナビゲーション
+## Navigation
 
-LiDAR（LD19）を載せる部品です。
+A part that carries the LiDAR (LD19).
 
 ### ld19_base
 
-LD19の土台です。
+The base for the LD19.
 
-- ファイル：`stl/lidar/ld19/ld19_base.stl`
-- 数：1個
-- 材料：28.92 g（うちサポート3.74 g）
+- File: `stl/lidar/ld19/ld19_base.stl`
+- Quantity: 1
+- Material: 28.92 g (support 3.74 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=lidar/ld19/ld19_base.stl" title="ld19_baseの3Dビュー"
+  <iframe src="/parts3d/view.html?p=lidar/ld19/ld19_base.stl" title="3D view of ld19_base"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### ld19_stopper1
 
-LD19を固定する部品です。
+Holds the LD19 in place.
 
-- ファイル：`stl/lidar/ld19/ld19_stopper1.stl`
-- 数：1個
-- 材料：3.82 g（うちサポート0.97 g）
+- File: `stl/lidar/ld19/ld19_stopper1.stl`
+- Quantity: 1
+- Material: 3.82 g (support 0.97 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=lidar/ld19/ld19_stopper1.stl" title="ld19_stopper1の3Dビュー"
+  <iframe src="/parts3d/view.html?p=lidar/ld19/ld19_stopper1.stl" title="3D view of ld19_stopper1"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### ld19_stopper2
 
-LD19を固定する部品です。
+Holds the LD19 in place.
 
-- ファイル：`stl/lidar/ld19/ld19_stopper2.stl`
-- 数：1個
-- 材料：1.35 g（うちサポート0.0 g）
+- File: `stl/lidar/ld19/ld19_stopper2.stl`
+- Quantity: 1
+- Material: 1.35 g (support 0.0 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=lidar/ld19/ld19_stopper2.stl" title="ld19_stopper2の3Dビュー"
+  <iframe src="/parts3d/view.html?p=lidar/ld19/ld19_stopper2.stl" title="3D view of ld19_stopper2"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
-## ガイドで使わない部品
+## Parts not used in the guides
 
-READMEの部品の一覧には載っているが、ガイドでは使わない部品です。
+Parts listed in the README's parts list but not used in the guides.
 
 ### smabo_base
 
-組み立てた状態の形です。
-印刷するためではなく、組み立てを確かめるために置いています。
+The shape as assembled.
+It is here for checking the assembly, not for printing.
 
-- ファイル：`stl/assembly/smabo_base.stl`
-- 数：必要なときだけ
-- 材料：249.98 g（うちサポート95.6 g）
+- File: `stl/assembly/smabo_base.stl`
+- Quantity: Only when needed
+- Material: 249.98 g (support 95.6 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=assembly/smabo_base.stl" title="smabo_baseの3Dビュー"
+  <iframe src="/parts3d/view.html?p=assembly/smabo_base.stl" title="3D view of smabo_base"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### base_old
 
-形を大きく変える前の、箱の板です。
-前の版で組み立てた人が、同じ部品を刷り直せるように残しています。
+The box panel before its shape was changed a lot.
+Kept so that people who built the previous version can print the same part again.
 
-- ファイル：`stl/base/base_old.stl`
-- 数：必要なときだけ
-- 材料：160.9 g（うちサポート76.54 g）
+- File: `stl/base/base_old.stl`
+- Quantity: Only when needed
+- Material: 160.9 g (support 76.54 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=base/base_old.stl" title="base_oldの3Dビュー"
+  <iframe src="/parts3d/view.html?p=base/base_old.stl" title="3D view of base_old"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### in_base_plate_template
 
-箱の中に付ける部品を新しく作るときの、もとの形です。
+The starting shape for making a new part that attaches inside the box.
 
-- ファイル：`stl/base/in_base_plate_template.stl`
-- 数：必要なときだけ
-- 材料：13.16 g（うちサポート0.0 g）
+- File: `stl/base/in_base_plate_template.stl`
+- Quantity: Only when needed
+- Material: 13.16 g (support 0.0 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=base/in_base_plate_template.stl" title="in_base_plate_templateの3Dビュー"
+  <iframe src="/parts3d/view.html?p=base/in_base_plate_template.stl" title="3D view of in_base_plate_template"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### mobile_battery_case_partition
 
-モバイルバッテリーの箱の、仕切りの部品です。
+The divider of the mobile battery box.
 
-- ファイル：`stl/battery_box/mobile_battery_case_partition.stl`
-- 数：必要なときだけ
-- 材料：7.58 g（うちサポート0.0 g）
+- File: `stl/battery_box/mobile_battery_case_partition.stl`
+- Quantity: Only when needed
+- Material: 7.58 g (support 0.0 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=battery_box/mobile_battery_case_partition.stl" title="mobile_battery_case_partitionの3Dビュー"
+  <iframe src="/parts3d/view.html?p=battery_box/mobile_battery_case_partition.stl" title="3D view of mobile_battery_case_partition"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### mobile_battery_cover_template
 
-モバイルバッテリーの箱の、カバーのもとの形です。
+The starting shape of the mobile battery box cover.
 
-- ファイル：`stl/battery_box/mobile_battery_cover_template.stl`
-- 数：必要なときだけ
-- 材料：16.44 g（うちサポート0.0 g）
+- File: `stl/battery_box/mobile_battery_cover_template.stl`
+- Quantity: Only when needed
+- Material: 16.44 g (support 0.0 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=battery_box/mobile_battery_cover_template.stl" title="mobile_battery_cover_templateの3Dビュー"
+  <iframe src="/parts3d/view.html?p=battery_box/mobile_battery_cover_template.stl" title="3D view of mobile_battery_cover_template"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### mobile_battery_cover_length_plus_7.5mm
 
-モバイルバッテリーの箱のカバーを、7.5 mm長くした形です。
+The mobile battery box cover, 7.5 mm longer.
 
-- ファイル：`stl/battery_box/mobile_battery_cover_length_plus_7.5mm.stl`
-- 数：必要なときだけ
-- 材料：24.38 g（うちサポート0.0 g）
+- File: `stl/battery_box/mobile_battery_cover_length_plus_7.5mm.stl`
+- Quantity: Only when needed
+- Material: 24.38 g (support 0.0 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=battery_box/mobile_battery_cover_length_plus_7.5mm.stl" title="mobile_battery_cover_length_plus_7.5mmの3Dビュー"
+  <iframe src="/parts3d/view.html?p=battery_box/mobile_battery_cover_length_plus_7.5mm.stl" title="3D view of mobile_battery_cover_length_plus_7.5mm"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### mobile_battery_cover_length_plus_15mm
 
-モバイルバッテリーの箱のカバーを、15 mm長くした形です。
+The mobile battery box cover, 15 mm longer.
 
-- ファイル：`stl/battery_box/mobile_battery_cover_length_plus_15mm.stl`
-- 数：必要なときだけ
-- 材料：26.89 g（うちサポート0.0 g）
+- File: `stl/battery_box/mobile_battery_cover_length_plus_15mm.stl`
+- Quantity: Only when needed
+- Material: 26.89 g (support 0.0 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=battery_box/mobile_battery_cover_length_plus_15mm.stl" title="mobile_battery_cover_length_plus_15mmの3Dビュー"
+  <iframe src="/parts3d/view.html?p=battery_box/mobile_battery_cover_length_plus_15mm.stl" title="3D view of mobile_battery_cover_length_plus_15mm"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### raspi_camera_stand_bottom
 
-Raspberry Piのカメラモジュールの台です。
+A stand for the Raspberry Pi camera module.
 
-- ファイル：`stl/camera/raspi_camera/raspi_camera_stand_bottom.stl`
-- 数：必要なときだけ
-- 材料：22.76 g（うちサポート0.48 g）
+- File: `stl/camera/raspi_camera/raspi_camera_stand_bottom.stl`
+- Quantity: Only when needed
+- Material: 22.76 g (support 0.48 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=camera/raspi_camera/raspi_camera_stand_bottom.stl" title="raspi_camera_stand_bottomの3Dビュー"
+  <iframe src="/parts3d/view.html?p=camera/raspi_camera/raspi_camera_stand_bottom.stl" title="3D view of raspi_camera_stand_bottom"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### raspi_camera_stand_front
 
-Raspberry Piのカメラモジュールの台です。
+A stand for the Raspberry Pi camera module.
 
-- ファイル：`stl/camera/raspi_camera/raspi_camera_stand_front.stl`
-- 数：必要なときだけ
-- 材料：29.84 g（うちサポート6.79 g）
+- File: `stl/camera/raspi_camera/raspi_camera_stand_front.stl`
+- Quantity: Only when needed
+- Material: 29.84 g (support 6.79 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=camera/raspi_camera/raspi_camera_stand_front.stl" title="raspi_camera_stand_frontの3Dビュー"
+  <iframe src="/parts3d/view.html?p=camera/raspi_camera/raspi_camera_stand_front.stl" title="3D view of raspi_camera_stand_front"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### rp_lidar_a1_stand
 
-LiDAR（RPLIDAR A1M8）の台です。
+A stand for a LiDAR (RPLIDAR A1M8).
 
-- ファイル：`stl/lidar/a1m8/rp_lidar_a1_stand.stl`
-- 数：必要なときだけ
-- 材料：38.69 g（うちサポート8.22 g）
+- File: `stl/lidar/a1m8/rp_lidar_a1_stand.stl`
+- Quantity: Only when needed
+- Material: 38.69 g (support 8.22 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=lidar/a1m8/rp_lidar_a1_stand.stl" title="rp_lidar_a1_standの3Dビュー"
+  <iframe src="/parts3d/view.html?p=lidar/a1m8/rp_lidar_a1_stand.stl" title="3D view of rp_lidar_a1_stand"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### cover_magsage
 
-MagSafe互換のマウントの部品です。
+A part for a MagSafe-compatible mount.
 
-- ファイル：`stl/magsafe/cover_magsage.stl`
-- 数：必要なときだけ
-- 材料：50.91 g（うちサポート15.35 g）
+- File: `stl/magsafe/cover_magsage.stl`
+- Quantity: Only when needed
+- Material: 50.91 g (support 15.35 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=magsafe/cover_magsage.stl" title="cover_magsageの3Dビュー"
+  <iframe src="/parts3d/view.html?p=magsafe/cover_magsage.stl" title="3D view of cover_magsage"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### raspi_stand
 
-Raspberry Piの台です。
+A stand for the Raspberry Pi.
 
-- ファイル：`stl/raspi/raspi_stand.stl`
-- 数：必要なときだけ
-- 材料：43.61 g（うちサポート7.75 g）
+- File: `stl/raspi/raspi_stand.stl`
+- Quantity: Only when needed
+- Material: 43.61 g (support 7.75 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=raspi/raspi_stand.stl" title="raspi_standの3Dビュー"
+  <iframe src="/parts3d/view.html?p=raspi/raspi_stand.stl" title="3D view of raspi_stand"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### raspi_stopper1
 
-Raspberry Piを固定する部品です。
+Holds the Raspberry Pi in place.
 
-- ファイル：`stl/raspi/raspi_stopper1.stl`
-- 数：必要なときだけ
-- 材料：0.52 g（うちサポート0.02 g）
+- File: `stl/raspi/raspi_stopper1.stl`
+- Quantity: Only when needed
+- Material: 0.52 g (support 0.02 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=raspi/raspi_stopper1.stl" title="raspi_stopper1の3Dビュー"
+  <iframe src="/parts3d/view.html?p=raspi/raspi_stopper1.stl" title="3D view of raspi_stopper1"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### raspi_stopper2
 
-Raspberry Piを固定する部品です。
+Holds the Raspberry Pi in place.
 
-- ファイル：`stl/raspi/raspi_stopper2.stl`
-- 数：必要なときだけ
-- 材料：0.61 g（うちサポート0.03 g）
+- File: `stl/raspi/raspi_stopper2.stl`
+- Quantity: Only when needed
+- Material: 0.61 g (support 0.03 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=raspi/raspi_stopper2.stl" title="raspi_stopper2の3Dビュー"
+  <iframe src="/parts3d/view.html?p=raspi/raspi_stopper2.stl" title="3D view of raspi_stopper2"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### raspi_top_plate
 
-Raspberry Piの上の板です。
+The plate above the Raspberry Pi.
 
-- ファイル：`stl/raspi/raspi_top_plate.stl`
-- 数：必要なときだけ
-- 材料：20.71 g（うちサポート0.21 g）
+- File: `stl/raspi/raspi_top_plate.stl`
+- Quantity: Only when needed
+- Material: 20.71 g (support 0.21 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=raspi/raspi_top_plate.stl" title="raspi_top_plateの3Dビュー"
+  <iframe src="/parts3d/view.html?p=raspi/raspi_top_plate.stl" title="3D view of raspi_top_plate"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### poll_25mm
 
-Raspberry Piの部品に使う、長さ25 mmの柱です。
+A 25 mm post used for the Raspberry Pi parts.
 
-- ファイル：`stl/raspi/poll_25mm.stl`
-- 数：必要なときだけ
-- 材料：0.95 g（うちサポート0.09 g）
+- File: `stl/raspi/poll_25mm.stl`
+- Quantity: Only when needed
+- Material: 0.95 g (support 0.09 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=raspi/poll_25mm.stl" title="poll_25mmの3Dビュー"
+  <iframe src="/parts3d/view.html?p=raspi/poll_25mm.stl" title="3D view of poll_25mm"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### cover_template
 
-面に付ける部品を新しく作るときの、もとの形です。
-箱の穴に合う差し込み部分だけを持ちます。
+The starting shape for making a new part that attaches to a face.
+It has only the insert that fits the box's holes.
 
-- ファイル：`stl/template/cover_template.stl`
-- 数：必要なときだけ
-- 材料：37.9 g（うちサポート0.0 g）
+- File: `stl/template/cover_template.stl`
+- Quantity: Only when needed
+- Material: 37.9 g (support 0.0 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=template/cover_template.stl" title="cover_templateの3Dビュー"
+  <iframe src="/parts3d/view.html?p=template/cover_template.stl" title="3D view of cover_template"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### cover_back_template
 
-背面に付ける部品を新しく作るときの、もとの形です。
+The starting shape for making a new part that attaches to the back.
 
-- ファイル：`stl/template/cover_back_template.stl`
-- 数：必要なときだけ
-- 材料：42.73 g（うちサポート8.02 g）
+- File: `stl/template/cover_back_template.stl`
+- Quantity: Only when needed
+- Material: 42.73 g (support 8.02 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=template/cover_back_template.stl" title="cover_back_templateの3Dビュー"
+  <iframe src="/parts3d/view.html?p=template/cover_back_template.stl" title="3D view of cover_back_template"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
 ### cover_back_depth_5_template
 
-背面に付ける部品の、厚さ5 mmのもとの形です。
+A 5 mm thick starting shape for parts that attach to the back.
 
-- ファイル：`stl/template/cover_back_depth_5_template.stl`
-- 数：必要なときだけ
-- 材料：53.06 g（うちサポート11.65 g）
+- File: `stl/template/cover_back_depth_5_template.stl`
+- Quantity: Only when needed
+- Material: 53.06 g (support 11.65 g)
 
 <p>
-  <iframe src="/parts3d/view.html?p=template/cover_back_depth_5_template.stl" title="cover_back_depth_5_templateの3Dビュー"
+  <iframe src="/parts3d/view.html?p=template/cover_back_depth_5_template.stl" title="3D view of cover_back_depth_5_template"
           loading="lazy"
           style="width:100%; height:360px; max-height:70vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>

@@ -1,20 +1,20 @@
 ---
-title: "開発の決まりの概要"
-description: "開発の決まりの章で扱うことと、ページの一覧です。"
+title: "Development rules: overview"
+description: "What the development rules chapter covers, and its pages."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- テストの方針、書き方の決まり、構成とデザインパターン、静的解析。
+- The testing policy, coding rules, structure and design patterns, and static analysis.
 
 </div>
 
-## この章で扱うこと
+## What this chapter covers
 
-全部のリポジトリーで守る、作り方の決まりを書きます。
+The rules for building that every repository follows.
 
-## ページの一覧
+## Pages
 
-テスト方針、コーディング規約、構成とデザインパターン、静的解析の順に、作るときに守ることを並べています。
+What to follow when building, in this order: Testing policy, Coding conventions, Structure and design patterns, and Static analysis.

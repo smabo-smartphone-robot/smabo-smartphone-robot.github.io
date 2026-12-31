@@ -1,21 +1,21 @@
 ---
-title: "セキュリティーの概要"
-description: "セキュリティーの章で扱うことと、ページの一覧です。"
+title: "Security: overview"
+description: "What the security chapter covers, and its pages."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- どんな攻撃を考え、どこまで防いでいるか。
-- 攻撃ごとの流れは、13. シーケンス図集。
+- Which attacks are considered, and how far they are stopped.
+- The flow of each attack is in 13. Sequence diagrams.
 
 </div>
 
-## この章で扱うこと
+## What this chapter covers
 
-smabo全体のセキュリティーを書きます。全部のコンポーネントと通信にかかわるので、機能とは別の章にしています。
+The security of smabo as a whole. It touches every component and every connection, so it has a chapter of its own, apart from the features.
 
-## ページの一覧
+## Pages
 
-考えた攻撃と、どこまで防いでいるかは、セキュリティーのページにまとめています。
+The attacks considered, and how far they are stopped, are on the Security page.

@@ -1,86 +1,84 @@
 ---
-title: "制限と残っている課題"
-description: "smaboでできないこと、避け方、まだ確かめていないことの一覧です。"
+title: "Limits and open issues"
+description: "What smabo cannot do, how to work around it, and what has not been checked yet."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 信頼できるWi-Fiの外では使わない。認証と暗号化がない。
-- 障害物の手前で自動停止するのは、LLMとMCPのツール `move`・`move_sideways`・`turn` だけ。
-- 床の上を走るナビゲーションと、測位（GPS）は、今の版の実機でまだ確かめていない。
+- Do not use it outside a trusted Wi-Fi network. There is no authentication or encryption.
+- Only the LLM and MCP tools `move`, `move_sideways` and `turn` stop automatically before obstacles.
+- Navigation driving on the floor and positioning (GPS) have not been checked on the real robot with the current version yet.
 
 </div>
 
-## 使う環境の制限
+## Environment limits
 
-@tbl-g86に、使う環境の制限をまとめます。
+@tbl-g86 lists the environment limits.
 
-| 制限 | 影響 | 避け方 |
+| Limit | Effect | Workaround |
 |---|---|---|
-| 全部のコンポーネントが同じWi-Fiにいる必要がある | 外出先などから、インターネット越しには使えない | 同じWi-Fiにつなぐ |
-| アプリを前面に出している間だけ動く前提 | 画面が消えてスリープすると、サーバーも止まる | アプリを前面に出しておく（その間は画面が消えない） |
-| `smabo-app.local` の名前が使えないWi-Fiがある | マイコンやブラウザーがスマホを見つけられない | スマホのIPアドレスを直接指定する |
-| BluetoothでのWi-Fi設定はChromeかEdgeだけ | ほかのブラウザーでは設定できない。ページも `https://` か `http://localhost` で開く必要がある | `config.json` に書いてUSBで送る |
+| All components must be on the same Wi-Fi | It cannot be used over the internet, from outside and so on | Join the same Wi-Fi |
+| It is meant to run only while the app is in the foreground | If the screen turns off and the phone sleeps, the server stops too | Keep the app in the foreground (the screen stays on meanwhile) |
+| Some Wi-Fi networks cannot use the name `smabo-app.local` | The microcontroller and browser cannot find the phone | Give the phone's IP address directly |
+| Wi-Fi setup over Bluetooth works only in Chrome or Edge | It cannot be set up in other browsers. The page must also be opened at `https://` or `http://localhost` | Write it in `config.json` and send it over USB |
 
-: 使う環境の制限 {#tbl-g86}
+: Environment limits {#tbl-g86}
 
-対応するOSは、Android 7.0（API 24）以上とiOS 13以上です。
+The supported OSes are Android 7.0 (API 24) or later and iOS 13 or later.
 
-## 機能の制限
+## Feature limits
 
-@tbl-g4に、機能の制限をまとめます。
+@tbl-g4 lists the feature limits.
 
-| 制限 | 影響 | くわしい説明 |
+| Limit | Effect | Details |
 |---|---|---|
-| 障害物の手前で止まるのは、ツール `move`・`move_sideways`・`turn` だけ | 人の操作は、障害物があっても止まらない。ナビゲーションはNav2が自分で避ける | [距離センサーと障害物](/architecture/design/robot-info/) |
-| 距離センサーがないときは、`move`・`move_sideways`・`turn` も止まらない | 結果で「見ていない」と伝えるだけで、走る | [距離センサーと障害物](/architecture/design/robot-info/) |
-| 標準のサーボは、実際の角度を読めない | `/joint_states` は指令した角度。手で動かしたり、引っかかったりしてもわからない | [関節・走行・センサー](/architecture/design/robot-info/) |
-| エンコーダーがない台車は、動いた量を測れない | `/odom` が出ない。`move` と `turn` は時間からの見積もりになる | [LLMとMCP](/architecture/design/llm/) |
-| マイコンは、`/joint_trajectory` の `time_from_start` を「動き始める時刻」として扱う | その時刻に着くのではなく、その時刻から設定の速さで動く。着くのは指定より遅れる | [マイコンの通信](/architecture/design/mcu-protocol/#joint_trajectoryサーボ制御) |
-| エンコーダーはソフトウェアで数える | 高速で回ると数え落とす | [マイコンのハードウェア](/architecture/design/mcu-hardware/) |
-| マイクは同時に1つの用途にしか使えない | 認識しながら録音も送るには、Android 13以上が要る。できない機種では文字を優先する | [音声](/architecture/design/speech/) |
-| 停止（`/emergency_stop`）はソフトウェアの停止 | Wi-Fiが切れると届かない。安全機能ではない | [カメラ・値・電池・止める仕組み](/architecture/design/robot-info/#カメラ値電池止める仕組み) |
-| 障害物を見るのは床の上の点だけ | 下に向けたセンサーは、床より手前の物だけを見る。段差は、0を返すセンサーで知らせる | [距離センサーと障害物](/architecture/design/robot-info/) |
-| LLMが答えるのは1分に10回、順番待ちは3つまで | 超えた分には答えない | [LLMとMCP](/architecture/design/llm/) |
+| Only the tools `move`, `move_sideways` and `turn` stop before obstacles | A person's operation does not stop even with an obstacle. Navigation avoids obstacles itself with Nav2 | [Range sensors and obstacles](/architecture/design/robot-info/) |
+| Without range sensors, `move`, `move_sideways` and `turn` do not stop either | They drive, only saying "not watching" in the result | [Range sensors and obstacles](/architecture/design/robot-info/) |
+| Standard servos cannot read their real angle | `/joint_states` is the commanded angle. Moving it by hand or getting stuck goes unnoticed | [Joints, driving and sensors](/architecture/design/robot-info/) |
+| A base without encoders cannot measure how far it moved | No `/odom`. `move` and `turn` become estimates from time | [LLM and MCP](/architecture/design/llm/) |
+| The microcontroller treats `time_from_start` in `/joint_trajectory` as "the time to start moving" | It does not arrive at that time but starts moving at the set speed from then. It arrives later than specified | [The microcontroller's communication](/architecture/design/mcu-protocol/#joint_trajectory-servo-control) |
+| Encoders are counted in software | Pulses are missed at high speed | [The microcontroller's hardware](/architecture/design/mcu-hardware/) |
+| The microphone can serve only one use at a time | Recognizing while also sending the recording needs Android 13 or later. On devices that cannot, text wins | [Speech](/architecture/design/speech/) |
+| Stop (`/emergency_stop`) is a software stop | It does not arrive if Wi-Fi drops. It is not a safety function | [Camera, values, battery and stopping](/architecture/design/robot-info/#camera-values-battery-and-stopping) |
+| Obstacles are seen only as points above the floor | A sensor pointed down sees only things nearer than the floor. Drops are reported by sensors that return 0 | [Range sensors and obstacles](/architecture/design/robot-info/) |
+| The LLM answers 10 times a minute, with up to 3 waiting | Anything beyond is not answered | [LLM and MCP](/architecture/design/llm/) |
 
-: 機能の制限 {#tbl-g4}
+: Feature limits {#tbl-g4}
 
-## セキュリティーで残っている課題
+## Open security issues
 
-前提（信頼できる人だけが使うWi-Fi）で避けているものです。全部の一覧は[セキュリティー](/architecture/design/security/)にあります（@tbl-k29）。
+These are avoided by the assumption (a Wi-Fi network used by people you trust). The full list is in [Security](/architecture/design/security/) (@tbl-k29).
 
-| 課題 | 影響 |
+| Issue | Effect |
 |---|---|
-| 認証がない | 同じWi-Fiの機器は、どれでもロボットを動かし、設定を変えられる |
-| 通信を暗号化していない | 画面で入力したAPIキーも、同じWi-Fiの中で読み取られるおそれがある |
-| 接続の数やデータの大きさに上限がない | 大量に送られると、サーバーやマイコンが応答できなくなる |
-| smabo-rosの画面に、クリックジャッキングを防ぐヘッダーがない | ほかのサイトに埋め込まれるおそれがある |
-| LLMの料金に上限がない | 1分の回数は抑えるが、合計は抑えない。LLMのサービス側で上限を決めておく |
-| マイコンのWi-Fiのパスワードを暗号化していない | 本体を渡すと読み取られる。手放す前に消す |
+| No authentication | Any device on the same Wi-Fi can move the robot and change its settings |
+| Communication is not encrypted | Even API keys entered on the screens could be read within the same Wi-Fi |
+| No limit on the number of connections or the size of data | Sending a lot can make the server or microcontroller unable to respond |
+| smabo-ros's screen has no header against clickjacking | It could be embedded in other sites |
+| No limit on LLM charges | The count per minute is limited, but not the total. Set a limit on the LLM service's side |
+| The microcontroller's Wi-Fi password is not encrypted | It can be read if the device is handed over. Erase it before giving the device away |
 
-: セキュリティーで残っている課題 {#tbl-k29}
+: Open security issues {#tbl-k29}
 
-## 実機でまだ確かめていないこと
+## Not checked on the real robot yet
 
-2026-12-22の時点です。シミュレーターやテストでの確認とは別に、実機で残っているものを書いています（@tbl-c17）。
+As of 2026-12-22. Apart from checks in the simulator and tests, this lists what remains on the real robot (@tbl-c17).
 
-| 内容 | 確かめたところまで |
+| What | How far it was checked |
 |---|---|
-| 床の上を走るナビゲーション | タイヤを浮かせた状態で、開始と地図の保存まで。ROS 2からの走行の指令は、タイヤを浮かせて確認 |
-| 音声認識 | この版の実機では未確認 |
-| 測位（GPS） | この版の実機では未確認 |
-| 角度を読めるサーボ | 模擬のドライバーだけ |
-| 横に動く台車・その場で回れない台車・左右2輪でない台車の `/odom` | 単体テストと、台車のふりをするプログラムだけ |
-| 360°サーボ（速さで動かす関節） | 単体テストだけ |
-| 電池の電圧を読む回路 | 単体テストだけ |
-| クラウドのLLM | ローカルのLLMだけ |
+| Navigation driving on the floor | With the wheels lifted, up to starting and saving the map. Driving commands from ROS 2 were checked with the wheels lifted |
+| Speech recognition | Not checked on the real robot with this version |
+| Positioning (GPS) | Not checked on the real robot with this version |
+| Servos that can read their angle | Only with a simulated driver |
+| `/odom` for bases that move sideways, cannot turn in place, or are not two-wheeled | Only unit tests and a program pretending to be a base |
+| 360° servos (velocity-controlled joints) | Only unit tests |
+| The circuit that reads the battery voltage | Only unit tests |
+| Cloud LLMs | Only local LLMs |
 
-: 実機でまだ確かめていないこと {#tbl-c17}
+: Not checked on the real robot yet {#tbl-c17}
 
-## 配布で残っている課題
+## Open distribution issues
 
-配布では、次の課題が残っています。
-
-- 公開しているAPKは、デバッグ用の鍵で署名している。配布用の鍵に変えると上書きできないので、一度アプリを消す必要があります（アプリの設定も消える）。
+- The published APK is signed with a debug key. Switching to a release key means it cannot be installed over the old one, so the app has to be uninstalled once (the app's settings are lost too).

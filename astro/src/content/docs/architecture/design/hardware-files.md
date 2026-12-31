@@ -1,103 +1,103 @@
 ---
-title: "設計ファイル"
-description: "smabo-hardwareのファイルの種類と置き場所、ライセンス、版の管理です。"
+title: "Design files"
+description: "The kinds of files in smabo-hardware and where they are kept, the license, and version control."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 部品ごとに、編集用のSTEPと印刷用のSTLを同じ名前で置く。
-- フォルダーは機能（首・アーム・台車など）で分け、STEP・STL・画像で同じ分け方にする。
-- ライセンスはMIT。ファイルはgitで版を管理する。
-- すべての部品を、印刷する向きの3Dビューで見られる。
-- `_old` を除くすべての部品は、寸法を数で書いたPythonのスクリプトで形を作る。
+- Each part has a STEP for editing and an STL for printing, with the same name.
+- Folders are split by feature (neck, arm, base and so on), the same way for STEP, STL and images.
+- The license is MIT. Files are version-controlled with git.
+- Every part can be seen in a 3D view in its print orientation.
+- Every part except the `_old` ones is shaped by a Python script that gives its dimensions as numbers.
 
 </div>
 
-## ファイルの種類
+## Kinds of files
 
-smabo-hardwareには、部品ごとに3種類のファイルを置きます。
-@tbl-hw02に、ファイルの種類と使い道をまとめます。
+smabo-hardware keeps three kinds of files for each part.
+@tbl-hw02 lists the kinds of files and what they are for.
 
-| フォルダー | 形式 | 使い道 | 根拠 |
+| Folder | Format | Used for | Basis |
 |---|---|---|---|
-| `step/` | STEP | 形を変えるときに読み込む | ガイドでは、スマホを固定する部品のSTEPをFusionに読み込み、スマホの大きさに合わせる |
-| `stl/` | STL | そのまま印刷する | ガイドの部品の一覧は、すべて `stl/` のファイルを指す |
-| `images/` | JPEG・PNG・GIF | READMEで部品の形を見せる | READMEの部品の一覧が、部品ごとに画像を載せる |
+| `step/` | STEP | Loading to change the shape | In the guide, the STEP of the phone-holding parts is loaded into Fusion and fitted to the phone's size |
+| `stl/` | STL | Printing as is | The guides' parts lists all point to files in `stl/` |
+| `images/` | JPEG, PNG, GIF | Showing the parts' shapes in the README | The README's parts list shows an image for each part |
 
-: ファイルの種類 {#tbl-hw02}
+: Kinds of files {#tbl-hw02}
 
-STEPは、CADどうしで形をやりとりする形式です。
-STLは三角形の面だけを持つので、寸法を変えるのには向きません。
+STEP is a format for exchanging shapes between CAD tools.
+STL holds only triangular faces, so it is not suited to changing dimensions.
 
-## 部品の形を見る
+## Viewing the parts' shapes
 
-すべての部品のSTLを、次の3Dビューで回して見られます。
-部品は、印刷する向き（ガイドの画像と同じ向き）で床に置いています。
-一覧の材料は、OrcaSlicer 2.5.4で、この向きのまま測った値です。
+Every part's STL can be turned around in the 3D view below.
+The parts sit on the floor in their print orientation (the same as in the guide images).
+The material in the list was measured in OrcaSlicer 2.5.4 in this orientation.
 
 <p>
-  <iframe src="/parts3d/" title="smaboの部品の3Dビュー"
+  <iframe src="/parts3d/" title="3D view of smabo's parts"
           loading="lazy" allowfullscreen
           style="width:100%; height:640px; max-height:85vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#fbfaf8;"></iframe>
 </p>
 
-## フォルダーの分け方
+## How the folders are split
 
-フォルダーは、部品を付ける機能ごとに分けます。
-`step/`・`stl/`・`images/` の3つで、同じ分け方と同じファイル名にします。
-@tbl-hw03に、フォルダーと中の部品をまとめます。
+Folders are split by the feature the parts are attached for.
+`step/`, `stl/` and `images/` use the same split and the same file names.
+@tbl-hw03 lists the folders and the parts in them.
 
-| フォルダー | 中の部品 | 根拠 |
+| Folder | Parts inside | Basis |
 |---|---|---|
-| `base/` | 箱の板、背面のカバー、ブレッドボードとPCA9685の固定具、面をふさぐ板 | ベースとマイコンのガイドで使う |
-| `smart_phone/` | スマホを載せる板と、スマホを固定する部品 | ベースのガイドで使う |
-| `neck/mg996r/` | 首のパンとチルトの部品 | 首振りのガイドで使う |
-| `arm/sg90/`・`hand/sg90/` | アームとハンドの部品 | アームとハンドのガイドで使う |
-| `mobile_robot/` | 台車の底板、モーターの固定具、キャスター | 移動ロボットのガイドで使う |
-| `lidar/` | LiDARの台と固定具 | ナビゲーションのガイドで使う |
-| `battery_box/`・`camera/`・`magsafe/`・`raspi/` | ガイドにない、追加の部品 | READMEの部品の一覧に載る |
-| `template/` と `*_template` の部品 | 新しい部品を作るときの、もとの形 | 箱の穴に合う差し込み部分だけを持つ |
-| `assembly/` | 組み上がった形 | 確かめるための組み立ての形 |
-| `cad/` | 形を作るPythonのスクリプト | 寸法を数で書いた部品の形を、ここから書き出す |
+| `base/` | The box plates, back cover, breadboard and PCA9685 holders, plates that close faces | Used in the base and microcontroller guides |
+| `smart_phone/` | The plate the phone sits on and the parts that hold the phone | Used in the base guide |
+| `neck/mg996r/` | The neck's pan and tilt parts | Used in the head rotation guide |
+| `arm/sg90/`, `hand/sg90/` | The arm and hand parts | Used in the arm and hand guides |
+| `mobile_robot/` | The base's bottom plate, motor holders, caster | Used in the mobile robot guides |
+| `lidar/` | The LiDAR stand and holders | Used in the navigation guide |
+| `battery_box/`, `camera/`, `magsafe/`, `raspi/` | Extra parts not in the guides | Listed in the README's parts list |
+| `template/` and the `*_template` parts | Starting shapes for making new parts | Have only the insert that fits the box's hole |
+| `assembly/` | Assembled shapes | Assembled shapes for checking |
+| `cad/` | Python scripts that make the shapes | The parts' shapes, with dimensions as numbers, are exported from here |
 
-: フォルダーと中の部品 {#tbl-hw03}
+: Folders and the parts in them {#tbl-hw03}
 
-## 形の作り方
+## How the shapes are made
 
-`_old` の名前の部品を除き、すべての部品はPythonのスクリプトで形を作っています。
-`_old` の部品は前の版をそのまま残すので、スクリプトは作りません。
+Except for parts named `_old`, every part is shaped by a Python script.
+The `_old` parts keep the previous version as it was, so they have no script.
 
-スクリプトは `cad/` に置き、`cad/build.py` で `step/`・`stl/` のファイルを書き出します。
-スクリプトは、箱・円柱・角柱を足したり引いたりして形を作ります。
-`arm_hand` のふくらんだ面は自由な曲面なので、曲面を決める点をスクリプトにそのまま書いています。
-@tbl-hw16に、作り方の決まりをまとめます。
+The scripts are in `cad/`, and `cad/build.py` exports the files in `step/` and `stl/`.
+The scripts build shapes by adding and subtracting boxes, cylinders and prisms.
+The bulging surface of `arm_hand` is a free-form surface, so the points that define it are written directly in the script.
+@tbl-hw16 lists the rules for how shapes are made.
 
-| 決めたこと | 理由 | 根拠 |
+| Decision | Reason | Basis |
 |---|---|---|
-| 形は、Pythonのスクリプトで作る | 寸法を数で書くので、どこを何mmにしたかを読んで直せる | CadQueryは、Pythonで寸法から3Dの形を作るためのライブラリ（[CadQuery](https://cadquery.readthedocs.io/en/latest/intro.html)） |
-| CADの計算には、Open CASCADEをPythonから使うOCPを使う | 円柱を本当の円柱の面として持つSTEPを書き出せる | CadQueryも、OCPでOpen CASCADEを使う（[CadQuery](https://cadquery.readthedocs.io/en/latest/intro.html)） |
-| 寸法は、名前のついた数としてスクリプトの最初にまとめる | どの数を変えれば、どこの形が変わるかが分かる | 部品ごとのスクリプトの最初に、寸法の一覧がある |
-| 1つのスクリプトから、STEPとSTLをいっしょに書き出す | 編集用と印刷用の形がずれないようにする | 2つの形式を同じ名前で置いている |
+| Shapes are made by Python scripts | Dimensions are written as numbers, so you can read and change what was made how many mm | CadQuery is a library for making 3D shapes from dimensions in Python ([CadQuery](https://cadquery.readthedocs.io/en/latest/intro.html)) |
+| CAD calculations use OCP, which uses Open CASCADE from Python | It can export STEP that holds cylinders as true cylindrical faces | CadQuery also uses Open CASCADE through OCP ([CadQuery](https://cadquery.readthedocs.io/en/latest/intro.html)) |
+| Dimensions are gathered as named numbers at the top of the script | You can see which number to change to change which part of the shape | Each part's script starts with a list of dimensions |
+| STEP and STL are exported together from one script | So the editing and printing shapes do not drift apart | The two formats are kept with the same name |
 
-: 形の作り方 {#tbl-hw16}
+: How the shapes are made {#tbl-hw16}
 
-## ライセンスと版の管理
+## License and version control
 
-@tbl-hw04に、ライセンスと版の管理の決まりをまとめます。
+@tbl-hw04 lists the rules for the license and version control.
 
-| 決めたこと | 理由 | 根拠 |
+| Decision | Reason | Basis |
 |---|---|---|
-| ライセンスはMITにする | だれでも印刷し、形を変え、配れるようにする | リポジトリの `LICENSE` |
-| ファイルはgitで管理し、変えるときはブランチを切る | どの版で印刷したかを、あとからたどれるようにする | すべてのファイルを版で管理する、というOSHWAの推奨（[Best Practices](https://oshwa.org/resources/sharing-best-practices/)） |
-| 形を大きく変えた部品は、前の版を `_old` の名前で残す | 前の版で組み立てた人が、同じ部品を刷り直せるようにする | `base_old.stl` を残している |
-| STLとSTEPは、同じ変更でいっしょに直す | 編集用と印刷用の形がずれないようにする | 2つの形式を同じ名前で置いている |
+| The license is MIT | Anyone can print, change and distribute the shapes | The repository's `LICENSE` |
+| Files are managed with git, and changes are made on a branch | So it can be traced later which version was printed | OSHWA's recommendation to keep every file under version control ([Best Practices](https://oshwa.org/resources/sharing-best-practices/)) |
+| Parts whose shape changed a lot keep the previous version under an `_old` name | So people who built with the previous version can reprint the same part | `base_old.stl` is kept |
+| STL and STEP are fixed together in the same change | So the editing and printing shapes do not drift apart | The two formats are kept with the same name |
 
-: ライセンスと版の管理 {#tbl-hw04}
+: License and version control {#tbl-hw04}
 
-## まだできていないこと
+## Not done yet
 
-もとのCADのファイル（Fusionのファイル）は、公開していません。
-OSHWAは、もとの形式の設計ファイルを公開し、書き出したファイルはその代わりにしないよう勧めています（[Best Practices](https://oshwa.org/resources/sharing-best-practices/)）。
-今はSTEPを、編集できる形として公開しています。
+The original CAD files (Fusion files) are not published.
+OSHWA recommends publishing design files in their original format and not substituting exported files for them ([Best Practices](https://oshwa.org/resources/sharing-best-practices/)).
+For now, STEP is published as the editable form.

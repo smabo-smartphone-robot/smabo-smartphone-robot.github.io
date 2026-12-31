@@ -1,108 +1,108 @@
 ---
 title: "smabo-app"
-description: "スマホのアプリと、その中で動くサーバー（smabo_server）の中の作りです。"
+description: "How the phone app, and the server running inside it (smabo_server), are built inside."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- smabo-appのサーバーはFlutterに頼らないDartのパッケージで、PCでも動く。
-- smabo-appは、顔の画面を前に出したまま使う。バックグラウンドには、今は意図して対応していない。
+- smabo-app's server is a Dart package that does not depend on Flutter, and it runs on a PC too.
+- smabo-app is used with the face screen in front. Background operation is intentionally not supported for now.
 
 </div>
 
-役割とつなぎ方は、[コンポーネントの役割](/architecture/design/components/)にあります。このページでは、中の作りを書きます。
+Its role and how it connects are in [Component roles](/architecture/design/components/). This page describes how it is built inside.
 
-アプリ自身も `ws://127.0.0.1:9090` にクライアントとしてつなぎ、センサーをpublishします。
-`/robot_face/look_at`・`/robot_face/expression`・`/speech/say` を受けて目や発話を制御します。
-設定は端末のREST API（`:8081`、`GET/POST /config`、表情は `/face/…`）で読み書きします。
+The app itself also connects to `ws://127.0.0.1:9090` as a client and publishes the sensors.
+It receives `/robot_face/look_at`, `/robot_face/expression` and `/speech/say` and controls the eyes and speech.
+Its settings are read and written through the device's REST API (`:8081`, `GET/POST /config`, `/face/…` for expressions).
 
-`smabo_server` はFlutterに依存しないDartのパッケージ（`packages/smabo_server`）で、PCでも `dart run smabo_server` で動かせます。スマホなしでsmabo-simをつなぐときに使います。
-同梱するsmabo-webは、smabo-webのGitHub Releasesのzipを `tools/fetch_web.sh` で取り込んだものです。
+`smabo_server` is a Dart package with no Flutter dependency (`packages/smabo_server`), and it can also run on a PC with `dart run smabo_server`. It is used to connect smabo-sim without a phone.
+The bundled smabo-web is the zip from smabo-web's GitHub Releases, taken in with `tools/fetch_web.sh`.
 
-## サーバー（smabo_server）の中身
+## Inside the server (smabo_server)
 
-@tbl-n83に、サーバー（smabo_server）の中身をまとめます。
+@tbl-n83 lists what is inside the server (smabo_server).
 
-| 中身 | ファイル |
+| Part | File |
 |---|---|
-| 部品の組み立てとHTTP・WebSocketの受け付け | `server.dart` |
-| トピックの振り分け（中身は知らない） | `router.dart` |
-| 1つの接続（`/hello` で名乗った名前など） | `conn.dart` |
-| ロボットの機器をまとめる（`/joint_info` など） | `robot.dart` |
-| 操縦する画面と操作権 | `operators.dart`・`control.dart` |
-| 音声と文字をLLMにつなぐ | `conversation.dart` |
-| 関節の一覧・移動ロボットの情報・アームの形の読み取りと確認 | `joints.dart`・`mobile_robot.dart`・`arm.dart` |
-| 部品の接続状態（`get_status` 用） | `parts.dart` |
-| 距離センサーの位置（`/sensor_info`）と、進む先の障害物 | `obstacles.dart` |
-| センサーの値・電池・部品の問題の最新（`/sensor_values`・`/battery_state`・`/diagnostics`。`get_status` 用） | `readings.dart` |
-| 止める仕組み（`/emergency_stop`。止めている間は動かす指令を配らない） | `emergency_stop.dart` |
-| LLMの会話・ツール・MCPサーバー・設定 | `llm/`（[LLMとMCP](/architecture/design/llm/#しくみ)） |
-| 設定の中継（`/devices/…`）とsmabo-webの配信 | `gateway.dart` |
-| mDNS（`smabo-app.local`） | `mdns.dart` |
+| Assembling the parts and accepting HTTP and WebSocket | `server.dart` |
+| Routing topics (without knowing their content) | `router.dart` |
+| One connection (the name given in `/hello` and so on) | `conn.dart` |
+| Gathering the robot's devices (`/joint_info` and so on) | `robot.dart` |
+| The screens that drive, and control | `operators.dart`, `control.dart` |
+| Connecting voice and text to the LLM | `conversation.dart` |
+| Reading and checking the joint list, mobile robot information and arm shape | `joints.dart`, `mobile_robot.dart`, `arm.dart` |
+| Connection state of the parts (for `get_status`) | `parts.dart` |
+| Range sensor positions (`/sensor_info`) and obstacles ahead | `obstacles.dart` |
+| The latest sensor values, battery and part problems (`/sensor_values`, `/battery_state`, `/diagnostics`; for `get_status`) | `readings.dart` |
+| The stopping mechanism (`/emergency_stop`; no motion commands are delivered while stopped) | `emergency_stop.dart` |
+| LLM conversation, tools, MCP server, settings | `llm/` ([LLM and MCP](/architecture/design/llm/#how-it-works)) |
+| Config relay (`/devices/…`) and serving smabo-web | `gateway.dart` |
+| mDNS (`smabo-app.local`) | `mdns.dart` |
 
-: サーバー（smabo_server）の中身 {#tbl-n83}
+: Inside the server (smabo_server) {#tbl-n83}
 
-スマホのIMU（`/imu/data`）は、smabo-rosの `server_bridge` が時刻をROSの時刻に直して `/imu/data` に出します。
-SLAMでの使い道は [スマホ IMU の評価](/architecture/design/smabo-ros-tuning/#スマホimuの評価2026-11-22の実測) を参照してください。
+The phone's IMU (`/imu/data`) is converted to ROS time by smabo-ros's `server_bridge` and published on `/imu/data`.
+For how it is used in SLAM, see [Evaluating the phone's IMU](/architecture/design/smabo-ros-tuning/#evaluating-the-phones-imu-measured-2026-11-22).
 
-## 前に出して使う（バックグラウンドには対応しない）
+## Used in front (no background support)
 
-smabo-appは、顔の画面を前に出したまま使います。
-ほかのアプリを前にしたとき（バックグラウンド）の動作には、今は意図して対応していません。
-@tbl-b31に、そのためのコードの状態をまとめます。
+smabo-app is used with the face screen in front.
+Behavior while another app is in front (background) is intentionally not supported for now.
+@tbl-b31 lists the state of the code involved.
 
-| 項目 | 今の状態 | 根拠 |
+| Item | Current state | Basis |
 |---|---|---|
-| 裏で動き続ける仕組み | 入れていない。Androidのフォアグラウンドサービスも、アプリの状態の変化の処理もない | 独自 |
-| 画面を消さない | Androidは`MainActivity.kt`の`FLAG_KEEP_SCREEN_ON`、iOSは`AppDelegate.swift`の`isIdleTimerDisabled` | 独自 |
-| 裏に回ったときの通信 | Androidの実機では、ほかの機器からサーバー（`:9090`）と設定のREST API（`:8081`）につながらない。前に戻すとつながる | 独自 |
-| iOSの宣言 | `Info.plist`の`UIBackgroundModes`は`audio`だけ。裏でのサーバーの動作は確かめていない | 独自 |
+| Mechanism to keep running in the background | Not added. There is no Android foreground service and no handling of app state changes | Own |
+| Keeping the screen on | `FLAG_KEEP_SCREEN_ON` in `MainActivity.kt` on Android, `isIdleTimerDisabled` in `AppDelegate.swift` on iOS | Own |
+| Communication in the background | On a real Android device, other devices cannot connect to the server (`:9090`) or the settings REST API (`:8081`). They connect again when it comes back to the front | Own |
+| iOS declarations | `UIBackgroundModes` in `Info.plist` is `audio` only. The server's behavior in the background has not been checked | Own |
 
-: バックグラウンドに関わるコードの状態 {#tbl-b31}
+: State of the code involved in the background {#tbl-b31}
 
-## アプリ（Flutter側）の中身
+## Inside the app (the Flutter side)
 
-@fig-f82に、smabo-appの4つの層を示します。
+@fig-f82 shows smabo-app's four layers.
 
-![smabo-appの中は4つの層。画面（ui/：顔・設定・顔の設定・smabo-web）が状態（state/ のAppState）を使う。AppStateは、サービス（services/：センサー・音声・読み上げ・画像処理・カメラ・設定API）を動かす。通信（core/wire/）が127.0.0.1:9090のサーバーにつなぐ。顔のまわりの表示を隠す・出すのは、顔の画面のChromeViewModelが持つ](/images/design/app-parts.drawio.svg)
+![smabo-app has four layers inside. The screens (ui/: face, settings, face settings, smabo-web) use the state (AppState in state/). AppState runs the services (services/: sensors, speech, reading aloud, image processing, camera, settings API). The communication layer (core/wire/) connects to the server at 127.0.0.1:9090. Hiding and showing what is around the face is held by the face screen's ChromeViewModel](/images/design/app-parts.drawio.svg)
 
-: smabo-appの4つの層 {#fig-f82}
+: smabo-app's four layers {#fig-f82}
 
-@tbl-m5に、層ごとの中身とファイルをまとめます。
+@tbl-m5 lists what each layer contains and its files.
 
-| 層 | 中身 | ファイル（`lib/` の下） |
+| Layer | What | Files (under `lib/`) |
 |---|---|---|
-| 画面 | 顔、設定、顔の設定、アプリの中のsmabo-web。顔の上に接続と声の帯、下にセンサーのオン・オフの帯を重ね、しばらく触らなければ隠す | `ui/face/`・`ui/settings/`・`ui/web/`・`ui/home_pager.dart`・`ui/widgets/` |
-| 状態 | サービスと接続をつなぎ、変わったら画面に知らせる。表情の選択と編集、スマホの設定（REST） | `state/app_state.dart`・`app_state_expressions.dart`・`app_state_config.dart` |
-| サービス | サーバーを動かす、IMU・GPS、音声認識、読み上げ、画像処理、カメラの映像、スマホの電池、設定API（`:8081`） | `services/server_service.dart`・`sensor_service.dart`・`speech_service.dart`・`tts_service.dart`・`vision_service.dart`・`webrtc_service.dart`・`battery_service.dart`・`config_server.dart` |
-| 通信 | サーバーへのWebSocket（切れたらつなぎ直す）、ROSと同じ形のJSONを作る・読む、結果の返る指令 | `core/connection/`・`core/wire/ws_client.dart`・`ros_compat.dart`・`commands.dart` |
-| データの形と計算 | アプリの設定、目の形と表情、スマホの設定のJSON、画像処理の設定と判断（OpenCVを使わない部分）、画面の言葉 | `core/models/`・`core/vision/`・`core/i18n/` |
+| Screens | The face, settings, face settings, smabo-web inside the app. A connection and voice bar is laid over the top of the face and a sensor on/off bar over the bottom, hidden after a while without touching | `ui/face/`, `ui/settings/`, `ui/web/`, `ui/home_pager.dart`, `ui/widgets/` |
+| State | Connects the services and the connection, and tells the screens when things change. Choosing and editing expressions, the phone's settings (REST) | `state/app_state.dart`, `app_state_expressions.dart`, `app_state_config.dart` |
+| Services | Running the server, IMU and GPS, speech recognition, reading aloud, image processing, camera video, the phone's battery, settings API (`:8081`) | `services/server_service.dart`, `sensor_service.dart`, `speech_service.dart`, `tts_service.dart`, `vision_service.dart`, `webrtc_service.dart`, `battery_service.dart`, `config_server.dart` |
+| Communication | WebSocket to the server (reconnects when dropped), making and reading JSON in the same form as ROS, commands with a result | `core/connection/`, `core/wire/ws_client.dart`, `ros_compat.dart`, `commands.dart` |
+| Data shapes and calculations | App settings, eye shapes and expressions, the phone settings JSON, image processing settings and decisions (the part without OpenCV), the screen text | `core/models/`, `core/vision/`, `core/i18n/` |
 
-: 層ごとの中身とファイル {#tbl-m5}
+: What each layer contains, and its files {#tbl-m5}
 
-- ROSのメッセージの形を知るのは `ros_compat.dart` だけ。アプリはROSを動かさず、ROSと同じ形のJSONを送り受けする。
-- サービスは画面のことを知らない。`AppState` が、サービスと画面の両方をつなぐ。
-- スマホの電池は、`/battery_state`（`location` は `phone`）で1分ごとと、充電の状態が変わったときに送る（`battery_plus`）。
-- スマホのカメラは、`/cameras` で `phone` として知らせる（画角は画像処理の設定から）。`/camera/snapshot` は、`camera` が空か `phone` のものにだけ答える。
-- 画面の言葉は英語の文をそのまま鍵にし、日本語は `core/i18n/ja.dart` にある。`test/i18n_test.dart` が、`lib/` のすべての言葉に日本語があるかを確かめる。
+- Only `ros_compat.dart` knows the shape of ROS messages. The app does not run ROS; it sends and receives JSON in the same form as ROS.
+- The services know nothing about the screens. `AppState` connects both.
+- The phone's battery is sent on `/battery_state` (`location` is `phone`) every minute and when the charging state changes (`battery_plus`).
+- The phone's camera is announced on `/cameras` as `phone` (the field of view comes from the image processing settings). `/camera/snapshot` is answered only when `camera` is empty or `phone`.
+- The screen text uses the English sentences themselves as keys, and the Japanese is in `core/i18n/ja.dart`. `test/i18n_test.dart` checks that every string in `lib/` has Japanese.
 
-## スマホのIMUの向き
+## The phone IMU's orientation
 
-`sensor_service.dart` は、ジャイロの値が来るたびにIMUの値を1つ作ります。時刻は、送った時刻ではなく、センサーが測った時刻です。
-前の値から `0.8 / rate_hz` 秒たっていないものは捨てます（少しだけ早いものは通し、揺らぎで送る回数が半分へ減らないようにするため）。
+`sensor_service.dart` makes one IMU value each time a gyro value comes in. The time is when the sensor measured it, not when it was sent.
+Values less than `0.8 / rate_hz` seconds after the previous one are dropped (slightly early ones pass, so jitter does not halve the number sent).
 
-向き（`orientation`）は、ジャイロと加速度を混ぜる相補フィルターで求めます（[計算のしかた](/architecture/design/algorithms/#スマホのimuの向き相補フィルター)）。
+The orientation (`orientation`) is found with a complementary filter that blends the gyro and acceleration ([Calculations](/architecture/design/algorithms/#the-phone-imus-orientation-complementary-filter)).
 
-## 走った量（オドメトリー）
+## Distance traveled (odometry)
 
-サーバーはオドメトリーを計算しません。走らせる機器（smabo-mcu）が積分した `/odom` を配り、LLMのツールの走った距離にも使います（[計算のしかた](/architecture/design/algorithms/#走った量の計算オドメトリー)）。
+The server does not calculate odometry. It delivers the `/odom` integrated by the device that drives (smabo-mcu), and uses it for the distance traveled in the LLM's tools too ([Calculations](/architecture/design/algorithms/#calculating-distance-traveled-odometry)).
 
-- `/joint_states` の車輪（`/mobile_robot_info` の `wheel_joints`）は配るだけで、`get_status` でどの車輪が回ったかを伝えるのに使う。
-- スマホの設定で外部へ送らないことにした `/odom` は、smabo-webにだけ配る。
+- The wheels in `/joint_states` (`wheel_joints` in `/mobile_robot_info`) are only delivered, and used in `get_status` to tell which wheels turned.
+- `/odom` that the phone's settings say not to send out is delivered only to smabo-web.
 
-## アームの手先を動かす計算
+## Calculating how to move the arm's tip
 
-LLMのツール `move_arm` が手先を動かすとき、関節の角度はサーバーの `arm.dart` が求めます。
-解き方は、減衰最小二乗法による逆運動学です（[計算のしかた](/architecture/design/algorithms/#アームの手先を動かす計算逆運動学)）。
+When the LLM tool `move_arm` moves the tip, the server's `arm.dart` finds the joint angles.
+It is solved by inverse kinematics with damped least squares ([Calculations](/architecture/design/algorithms/#calculating-how-to-move-the-arms-tip-inverse-kinematics)).

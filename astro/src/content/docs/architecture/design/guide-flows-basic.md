@@ -1,601 +1,601 @@
 ---
-title: "ガイドの流れ: 基礎"
-description: "スマホだけで使うガイドと、LLMのガイドのシーケンス図です。"
+title: "Guide flows: Basics"
+description: "Sequence diagrams for the guides that use only the phone, and for the LLM guide."
 ---
 
-## 共通の起動手順
+## Startup procedure
 
-対象のガイド： [共通の起動手順](/guides/startup/)
+Guide: [Startup Procedure](/guides/startup/)
 
-### smabo-appの起動とsmabo-webの接続
+### Starting smabo-app and connecting smabo-web
 
-smabo-app・smabo-webのガイドで行う処理はこれだけです（@fig-n34）。
+This is all the processing in the smabo-app and smabo-web guides (@fig-n34).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
-    participant app as smabo-app（顔・センサー）
-    participant srv asサーバー（smabo-app内）
+    actor user as Person
+    participant app as smabo-app (face, sensors)
+    participant srv as Server (in smabo-app)
     participant web as smabo-web
 
-    user-&gt;&gt;app: smabo-appを起動
-    app-&gt;&gt;srv: サーバーを :9090で開始（mDNSでsmabo-app.localを知らせる）
-    app-&gt;&gt;srv: WebSocketで接続、/hello
-    user-&gt;&gt;web: ブラウザーでhttp://smabo-app.local:9090/ を開く
-    web-&gt;&gt;srv: GET /（HTTP）
-    srv--&gt;&gt;web: smabo-webの画面
-    web-&gt;&gt;srv: WebSocketで接続、/hello
-    srv--&gt;&gt;web: /server/info（プロトコル番号）・/server/clients（つながっているもの）
-    Note over web: 「smabo-appに接続中」と表示
+    user-&gt;&gt;app: Start smabo-app
+    app-&gt;&gt;srv: Start the server on :9090 (announce smabo-app.local with mDNS)
+    app-&gt;&gt;srv: Connect over WebSocket, /hello
+    user-&gt;&gt;web: Open http://smabo-app.local:9090/ in a browser
+    web-&gt;&gt;srv: GET / (HTTP)
+    srv--&gt;&gt;web: smabo-web's screen
+    web-&gt;&gt;srv: Connect over WebSocket, /hello
+    srv--&gt;&gt;web: /server/info (protocol number), /server/clients (what is connected)
+    Note over web: Show "Connected to smabo-app"
 </pre>
 
-: smabo-appの起動とsmabo-webの接続 {#fig-n34}
+: Starting smabo-app and connecting smabo-web {#fig-n34}
 
-### smabo-appとマイコンの接続確認
+### Checking the connection between smabo-app and the microcontroller
 
-@fig-k56に、smabo-appとマイコンの接続確認を示します。
+@fig-k56 shows checking the connection between smabo-app and the microcontroller.
 
 <pre class="mermaid">
 sequenceDiagram
     participant esp as smabo-mcu
-    participant srv asサーバー（smabo-app内）
-    participant app as smabo-app（顔・センサー）
+    participant srv as Server (in smabo-app)
+    participant app as smabo-app (face, sensors)
     participant web as smabo-web
 
-    esp-&gt;&gt;srv: WebSocketで接続、/hello・/joint_info・/mobile_robot_info・/sensor_info・/config
+    esp-&gt;&gt;srv: Connect over WebSocket, /hello, /joint_info, /mobile_robot_info, /sensor_info, /config
     srv--&gt;&gt;esp: /server/info
-    srv-&gt;&gt;web: /server/clients（smabo-mcuが加わる）
-    Note over app: 画面の上部に「マイコン接続中」と表示
+    srv-&gt;&gt;web: /server/clients (smabo-mcu is added)
+    Note over app: Show "Microcontroller connected" at the top of the screen
 </pre>
 
-: smabo-appとマイコンの接続確認 {#fig-k56}
+: Checking the connection between smabo-app and the microcontroller {#fig-k56}
 
-### smabo-webとマイコンの接続確認（Ping）
+### Checking the connection between smabo-web and the microcontroller (Ping)
 
-「REST (web↔smabo-mcu)」のPingは、設定を読めるかどうかで確かめます（@fig-m67）。
+The "REST (web↔smabo-mcu)" Ping checks whether the settings can be read (@fig-m67).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
+    participant srv as Server (in smabo-app)
     participant esp as smabo-mcu
 
-    user-&gt;&gt;web: 「Ping」をクリック
+    user-&gt;&gt;web: Click "Ping"
     web-&gt;&gt;srv: GET /devices/smabo-mcu/config
-    srv-&gt;&gt;esp: GET /config（中継）
-    esp--&gt;&gt;srv: 200設定
-    srv--&gt;&gt;web: 200設定
-    Note over web: OKと往復時間を表示
+    srv-&gt;&gt;esp: GET /config (relayed)
+    esp--&gt;&gt;srv: 200 settings
+    srv--&gt;&gt;web: 200 settings
+    Note over web: Show OK and the round-trip time
 </pre>
 
-: smabo-webとマイコンの接続確認（Ping）{#fig-m67}
+: Checking the connection between smabo-web and the microcontroller (Ping) {#fig-m67}
 
-「WS (smabo-app↔smabo-mcu)」のPingは、`/ping` に付けたトークンが `/pong` で返るまでを測ります（2秒で打ち切り）。
+The "WS (smabo-app↔smabo-mcu)" Ping measures the time until the token attached to `/ping` comes back on `/pong` (giving up after 2 seconds).
 
-### smabo-rosの起動と接続確認
+### Starting smabo-ros and checking the connection
 
-@fig-d8に、smabo-rosの起動と接続確認を示します。
+@fig-d8 shows starting smabo-ros and checking the connection.
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
-    participant ui as smabo-rosの操作画面
+    actor user as Person
+    participant ui as smabo-ros's control screen
     participant ros as smabo-ros
-    participant srv asサーバー（smabo-app内）
+    participant srv as Server (in smabo-app)
     participant web as smabo-web
 
     user-&gt;&gt;ros: docker compose up
-    ros-&gt;&gt;srv: server_bridgeがWebSocketで接続、/hello
-    srv--&gt;&gt;ros: /server/info・/mobile_robot_info・/joint_info
-    srv-&gt;&gt;web: /server/clients（smabo-ros-bridgeが加わる）
-    Note over web: 「接続の確認」の「つながっているもの」に表示
-    user-&gt;&gt;ui: ブラウザーでhttp://localhost:9091/ を開く
-    ui-&gt;&gt;ros: 画面を読み込み（ui_server :9091）
-    ui-&gt;&gt;ros: rosbridge（:9090）にWebSocketで接続
+    ros-&gt;&gt;srv: server_bridge connects over WebSocket, /hello
+    srv--&gt;&gt;ros: /server/info, /mobile_robot_info, /joint_info
+    srv-&gt;&gt;web: /server/clients (smabo-ros-bridge is added)
+    Note over web: Shown in "Connected" under "Connection check"
+    user-&gt;&gt;ui: Open http://localhost:9091/ in a browser
+    ui-&gt;&gt;ros: Load the screen (ui_server :9091)
+    ui-&gt;&gt;ros: Connect to rosbridge (:9090) over WebSocket
 </pre>
 
-: smabo-rosの起動と接続確認 {#fig-d8}
+: Starting smabo-ros and checking the connection {#fig-d8}
 
-## smaboの顔
+## smabo's face
 
-対象のガイド： [smaboの顔](/guides/smabo_face/)
+Guide: [smabo's Face](/guides/smabo_face/)
 
-### 顔のカスタマイズ
+### Customizing the face
 
-「顔の設定」の変更は、スマホの設定のREST APIに送ります（@fig-j67）。
+Changes in "Face settings" are sent to the phone's settings REST API (@fig-j67).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
-    participant app as smabo-app（顔・センサー）
+    participant srv as Server (in smabo-app)
+    participant app as smabo-app (face, sensors)
 
-    web-&gt;&gt;srv: GET /devices/smabo-app/face/schema・/face/expressions
-    srv-&gt;&gt;app: 中継
-    app--&gt;&gt;web: 設定できる項目と、表情の一覧（サーバー経由）
-    user-&gt;&gt;web: 目の大きさ・種類・背景色などを変更
-    web-&gt;&gt;srv: POST /devices/smabo-app/face/expressions/〈id〉（変えた項目だけ）
-    srv-&gt;&gt;app: 中継
-    Note over app: 保存して、顔に反映
-    app--&gt;&gt;web: {"ok": true, "ignored": […]}（サーバー経由）
+    web-&gt;&gt;srv: GET /devices/smabo-app/face/schema, /face/expressions
+    srv-&gt;&gt;app: Relay
+    app--&gt;&gt;web: Settable items and the list of expressions (via the server)
+    user-&gt;&gt;web: Change eye size, type, background color and so on
+    web-&gt;&gt;srv: POST /devices/smabo-app/face/expressions/〈id〉 (only the changed items)
+    srv-&gt;&gt;app: Relay
+    Note over app: Save and apply to the face
+    app--&gt;&gt;web: {"ok": true, "ignored": […]} (via the server)
 </pre>
 
-: 顔のカスタマイズ {#fig-j67}
+: Customizing the face {#fig-j67}
 
-### 表情の変更
+### Changing the expression
 
-@fig-m98に、表情の変更を示します。
+@fig-m98 shows changing the expression.
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
-    participant app as smabo-app（顔・センサー）
+    participant srv as Server (in smabo-app)
+    participant app as smabo-app (face, sensors)
 
-    user-&gt;&gt;web: 表情名を入力して「設定」、または表情名のボタン
-    web-&gt;&gt;srv: /robot_face/expression（id・name）
+    user-&gt;&gt;web: Enter an expression name and "Set", or press an expression button
+    web-&gt;&gt;srv: /robot_face/expression (id, name)
     srv-&gt;&gt;app: /robot_face/expression
-    alt名前の表情がある
-        Note over app: 表情を切り替える
-        app-&gt;&gt;srv: /robot_face/expression/result（同じid、succeeded）
-    elseない
-        app-&gt;&gt;srv: /robot_face/expression/result（同じid、rejected、unknown_name）
+    alt An expression with that name exists
+        Note over app: Switch the expression
+        app-&gt;&gt;srv: /robot_face/expression/result (same id, succeeded)
+    else It does not
+        app-&gt;&gt;srv: /robot_face/expression/result (same id, rejected, unknown_name)
     end
-    srv-&gt;&gt;web: /robot_face/expression/result（同じid）
+    srv-&gt;&gt;web: /robot_face/expression/result (same id)
 </pre>
 
-: 表情の変更 {#fig-m98}
+: Changing the expression {#fig-m98}
 
-### 目をコントローラーで動かす
+### Moving the eyes with the controller
 
-@fig-m34に、目をコントローラーで動かすを示します。
+@fig-m34 shows moving the eyes with the controller.
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
-    participant app as smabo-app（顔・センサー）
+    participant srv as Server (in smabo-app)
+    participant app as smabo-app (face, sensors)
 
-    user-&gt;&gt;app: モードを「追従」に変更
-    loopコントローラーを操作している間（最短50 msごと）
-        user-&gt;&gt;web: 「視線の操作」を動かす
-        web-&gt;&gt;srv: /robot_face/look_at（見る方向）
+    user-&gt;&gt;app: Change the mode to "Follow"
+    loop While using the controller (every 50 ms at the shortest)
+        user-&gt;&gt;web: Move "Gaze control"
+        web-&gt;&gt;srv: /robot_face/look_at (direction to look)
         srv-&gt;&gt;app: /robot_face/look_at
-        Note over app: 目をその方向へ向ける
+        Note over app: Turn the eyes that way
     end
-    Note over app: モードが「ランダム」のときは /robot_face/look_atを使わない
+    Note over app: In "Random" mode, /robot_face/look_at is not used
 </pre>
 
-: 目をコントローラーで動かす {#fig-m34}
+: Moving the eyes with the controller {#fig-m34}
 
-## スマホセンサー
+## Smartphone sensors
 
-対象のガイド： [スマホセンサー](/guides/smabo_sensors/)
+Guide: [Smartphone Sensors](/guides/smabo_sensors/)
 
-### IMU・GPSの可視化
+### Visualizing the IMU and GPS
 
-@fig-h75に、IMU・GPSの可視化を示します。
+@fig-h75 shows visualizing the IMU and GPS.
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
-    participant app as smabo-app（顔・センサー）
-    participant srv asサーバー（smabo-app内）
+    actor user as Person
+    participant app as smabo-app (face, sensors)
+    participant srv as Server (in smabo-app)
     participant web as smabo-web
 
-    user-&gt;&gt;app: センサーのボタンをON
-    loopセンサーの値が出るたび
-        app-&gt;&gt;srv: /imu/data・/gps/fix
-        srv-&gt;&gt;web: 配信
-        Note over web: 「センサー」タブに表示
+    user-&gt;&gt;app: Turn the sensor button ON
+    loop Each time a sensor value comes out
+        app-&gt;&gt;srv: /imu/data, /gps/fix
+        srv-&gt;&gt;web: Deliver
+        Note over web: Shown in the "Sensors" tab
     end
-    user-&gt;&gt;app: OFFにすると送信を止める
+    user-&gt;&gt;app: Turning it OFF stops sending
 </pre>
 
-: IMU・GPSの可視化 {#fig-h75}
+: Visualizing the IMU and GPS {#fig-h75}
 
-### カメラの映像（プレビュー）
+### Camera video (preview)
 
-映像はサーバーを通らず、WebRTCでスマホからブラウザーへ直接届きます。サーバーは接続の準備（シグナリング）だけを中継します（@fig-g80）。
+Video does not go through the server; it reaches the browser directly from the phone over WebRTC. The server relays only the connection setup (signaling) (@fig-g80).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
-    participant app as smabo-app（顔・センサー）
+    participant srv as Server (in smabo-app)
+    participant app as smabo-app (face, sensors)
 
-    user-&gt;&gt;app: 「カメラ」をON
-    user-&gt;&gt;web: 「プレビュー」をクリック
-    web-&gt;&gt;srv: /webrtc/preview（enabled: true・peer）
+    user-&gt;&gt;app: Turn "Camera" ON
+    user-&gt;&gt;web: Click "Preview"
+    web-&gt;&gt;srv: /webrtc/preview (enabled: true, peer)
     srv-&gt;&gt;app: /webrtc/preview
-    app-&gt;&gt;srv: /webrtc/preview/offer（同じpeer）
+    app-&gt;&gt;srv: /webrtc/preview/offer (same peer)
     srv-&gt;&gt;web: /webrtc/preview/offer
-    web-&gt;&gt;srv: /webrtc/preview/answer・/webrtc/preview/ice_candidate
-    srv-&gt;&gt;app: /webrtc/preview/answer・/webrtc/preview/ice_candidate
-    app--&gt;&gt;web: カメラの映像（WebRTC）
-    Note over web: 10秒待ってもofferが来なければ、もう一度頼む
+    web-&gt;&gt;srv: /webrtc/preview/answer, /webrtc/preview/ice_candidate
+    srv-&gt;&gt;app: /webrtc/preview/answer, /webrtc/preview/ice_candidate
+    app--&gt;&gt;web: Camera video (WebRTC)
+    Note over web: If no offer comes within 10 seconds, ask again
 </pre>
 
-: カメラの映像（プレビュー）{#fig-g80}
+: Camera video (preview) {#fig-g80}
 
-## 音声処理
+## Audio processing
 
-対象のガイド： [音声処理](/guides/audioproc/)
+Guide: [Audio Processing](/guides/audioproc/)
 
-### 音声認識（スマホで認識する、既定）
+### Speech recognition (on the phone, default)
 
-@fig-k47に、音声認識（スマホで認識する、既定）を示します。
+@fig-k47 shows speech recognition (on the phone, default).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
-    participant app as smabo-app（顔・センサー）
-    participant srv asサーバー（smabo-app内）
+    actor user as Person
+    participant app as smabo-app (face, sensors)
+    participant srv as Server (in smabo-app)
     participant web as smabo-web
 
-    user-&gt;&gt;app: 「smabo」と話しかける
-    Note over app: ウェイクワードを見つけ、目を虹色にする
-    user-&gt;&gt;app: 続けて話す
-    Note over app: スマホの音声認識で文字にする
-    app-&gt;&gt;srv: /speech_to_text（text）
+    user-&gt;&gt;app: Say "smabo"
+    Note over app: Detect the wake word and make the eyes rainbow-colored
+    user-&gt;&gt;app: Keep talking
+    Note over app: Turn it into text with the phone's speech recognition
+    app-&gt;&gt;srv: /speech_to_text (text)
     srv-&gt;&gt;web: /speech_to_text
-    Note over web: 「顔」タブの「認識した音声」に表示
-    opt機能拡張がつながり、文字の送信がON
-        Note over srv: 機能拡張にも /speech_to_textを送る
+    Note over web: Shown in "Recognized speech" in the "Face" tab
+    opt An extension is connected and sending text is ON
+        Note over srv: Also send /speech_to_text to the extension
     end
 </pre>
 
-: 音声認識（スマホで認識する、既定）{#fig-k47}
+: Speech recognition (on the phone, default) {#fig-k47}
 
-LLMがオンのときは、サーバーが同じ文字をLLMにも渡します（[LLM のガイド](#llm)の図）。
+When the LLM is on, the server also passes the same text to the LLM (see the diagrams in [the LLM guide](#llm)).
 
-### 音声認識（外部サービスで認識する）
+### Speech recognition (by an external service)
 
-「音声認識をする場所」が「外部サービス」のときの流れです（@fig-j32）。
+This is the flow when "Where speech is recognized" is "External service" (@fig-j32).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
-    participant app as smabo-app（顔・センサー）
-    participant srv asサーバー（smabo-app内）
-    participant stt as音声認識のサービス
+    actor user as Person
+    participant app as smabo-app (face, sensors)
+    participant srv as Server (in smabo-app)
+    participant stt as Speech recognition service
     participant web as smabo-web
 
-    user-&gt;&gt;app: 「smabo」と話しかけ、続けて話す
-    Note over app: 録音する（無音が1.5秒続いたら終わり）
-    app-&gt;&gt;srv: /speech/audio（WAV）
-    srv-&gt;&gt;stt: POST /audio/transcriptions（録音・モデル・言語）
-    alt文字になった
-        stt--&gt;&gt;srv: 文字
-        srv-&gt;&gt;web: /speech_to_text（text）
-    else失敗した
-        stt--&gt;&gt;srv: エラー
-        srv-&gt;&gt;web: 失敗の通知（notice）
+    user-&gt;&gt;app: Say "smabo" and keep talking
+    Note over app: Record (ends after 1.5 seconds of silence)
+    app-&gt;&gt;srv: /speech/audio (WAV)
+    srv-&gt;&gt;stt: POST /audio/transcriptions (recording, model, language)
+    alt Turned into text
+        stt--&gt;&gt;srv: Text
+        srv-&gt;&gt;web: /speech_to_text (text)
+    else Failed
+        stt--&gt;&gt;srv: Error
+        srv-&gt;&gt;web: Failure notice (notice)
     end
 </pre>
 
-: 音声認識（外部サービスで認識する）{#fig-j32}
+: Speech recognition (by an external service) {#fig-j32}
 
-### 音声認識（機能拡張で認識する）
+### Speech recognition (by an extension)
 
-「音声認識をする場所」が「機能拡張に送る」のときの流れです。機能拡張がつながっていない間は、スマホで認識します（@fig-h8）。
+This is the flow when "Where speech is recognized" is "Send to an extension". While no extension is connected, the phone recognizes it (@fig-h8).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
-    participant app as smabo-app（顔・センサー）
-    participant srv asサーバー（smabo-app内）
-    participant ext as機能拡張
+    actor user as Person
+    participant app as smabo-app (face, sensors)
+    participant srv as Server (in smabo-app)
+    participant ext as Extension
     participant web as smabo-web
 
-    user-&gt;&gt;app: 「smabo」と話しかけ、続けて話す
-    Note over app: 録音する
-    app-&gt;&gt;srv: /speech/audio（WAV）
-    srv-&gt;&gt;ext: /speech/audio（id・data。idはサーバーが付ける）
-    Note over ext: 音声を文字にする
-    ext-&gt;&gt;srv: /speech_to_text（同じid・text。失敗ならerror）
-    Note over srv: 60秒以内の1回だけ受け取る
+    user-&gt;&gt;app: Say "smabo" and keep talking
+    Note over app: Record
+    app-&gt;&gt;srv: /speech/audio (WAV)
+    srv-&gt;&gt;ext: /speech/audio (id, data; the server adds the id)
+    Note over ext: Turn the audio into text
+    ext-&gt;&gt;srv: /speech_to_text (same id, text; error if it failed)
+    Note over srv: Accept only one within 60 seconds
     srv-&gt;&gt;web: /speech_to_text
 </pre>
 
-: 音声認識（機能拡張で認識する）{#fig-h8}
+: Speech recognition (by an extension) {#fig-h8}
 
-### 音声発話
+### Speaking
 
-@fig-m93に、音声発話を示します。
+@fig-m93 shows speaking.
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
-    participant app as smabo-app（顔・センサー）
+    participant srv as Server (in smabo-app)
+    participant app as smabo-app (face, sensors)
 
-    user-&gt;&gt;web: 文章を入力して「話す」をクリック
-    web-&gt;&gt;srv: /speech/say（id・text）
+    user-&gt;&gt;web: Enter a sentence and click "Speak"
+    web-&gt;&gt;srv: /speech/say (id, text)
     srv-&gt;&gt;app: /speech/say
-    alt「読み上げ」がON
+    alt "Read aloud" is ON
         app-&gt;&gt;srv: /speech/say/result accepted
-        srv-&gt;&gt;web: accepted（同じid）
-        Note over app: 読み上げる（「吹き出し」がONなら文も表示）
+        srv-&gt;&gt;web: accepted (same id)
+        Note over app: Read it aloud (also show the sentence if "Speech bubble" is ON)
         app-&gt;&gt;srv: /speech/say/result succeeded
-        srv-&gt;&gt;web: succeeded（同じid）
+        srv-&gt;&gt;web: succeeded (same id)
     else OFF
-        app-&gt;&gt;srv: /speech/say/result rejected（tts_off）
-        srv-&gt;&gt;web: rejected（同じid）
+        app-&gt;&gt;srv: /speech/say/result rejected (tts_off)
+        srv-&gt;&gt;web: rejected (same id)
     end
 </pre>
 
-: 音声発話 {#fig-m93}
+: Speaking {#fig-m93}
 
-## 画像処理
+## Image processing
 
-対象のガイド： [画像処理](/guides/imgproc/)
+Guide: [Image Processing](/guides/imgproc/)
 
-### 画像認識
+### Image recognition
 
-@fig-g3に、画像認識を示します。
+@fig-g3 shows image recognition.
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
-    participant app as smabo-app（顔・センサー）
+    participant srv as Server (in smabo-app)
+    participant app as smabo-app (face, sensors)
 
-    user-&gt;&gt;app: 「カメラ」をON
-    user-&gt;&gt;web: 「検出」を有効化し、モードとMin sizeを選ぶ
-    web-&gt;&gt;srv: /vision/config/set（変えた項目だけ）
+    user-&gt;&gt;app: Turn "Camera" ON
+    user-&gt;&gt;web: Enable "Detection" and choose the mode and Min size
+    web-&gt;&gt;srv: /vision/config/set (only the changed items)
     srv-&gt;&gt;app: /vision/config/set
-    app-&gt;&gt;srv: /vision/config（反映したあとの設定）
+    app-&gt;&gt;srv: /vision/config (settings after applying)
     srv-&gt;&gt;web: /vision/config
-    loop capture_fpsごと（最大10回/秒）
-        Note over app: カメラの画像から、マーカー・色・顔・QRを探す
-        app-&gt;&gt;srv: /vision/detections（位置と大きさ）
+    loop Every capture_fps (at most 10 times a second)
+        Note over app: Look for markers, colors, faces and QR codes in the camera image
+        app-&gt;&gt;srv: /vision/detections (position and size)
         srv-&gt;&gt;web: /vision/detections
-        optマーカーかQRを見つけた
-            app-&gt;&gt;srv: /vision/markers（番号・内容）
+        opt Found a marker or QR code
+            app-&gt;&gt;srv: /vision/markers (number, content)
             srv-&gt;&gt;web: /vision/markers
         end
     end
 </pre>
 
-: 画像認識 {#fig-g3}
+: Image recognition {#fig-g3}
 
-### 認識結果で目を動かす
+### Moving the eyes with recognition results
 
-首と走行の制御は、[首振り](/architecture/design/guide-flows-transform/#首振り)と[移動ロボット](/architecture/design/guide-flows-transform/#移動ロボット)の図を参照してください（@fig-f21）。
+For neck and driving control, see the diagrams for [Head rotation](/architecture/design/guide-flows-transform/#head-rotation) and [Mobile robot](/architecture/design/guide-flows-transform/#mobile-robot) (@fig-f21).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
-    participant app as smabo-app（顔・センサー）
+    participant srv as Server (in smabo-app)
+    participant app as smabo-app (face, sensors)
 
-    user-&gt;&gt;app: 顔のモードを「追従」に変更
-    user-&gt;&gt;web: 「動作」で目の制御を有効化
+    user-&gt;&gt;app: Change the face mode to "Follow"
+    user-&gt;&gt;web: Enable eye control in "Action"
     web-&gt;&gt;srv: /vision/config/set
     srv-&gt;&gt;app: /vision/config/set
-    loop検出のたび
-        Note over app: 一番大きい物体の位置を、見る方向に直す
-        Note over app: 目をその方向へ向ける（アプリの中で完結。/robot_face/look_atは送らない）
+    loop Every detection
+        Note over app: Convert the position of the largest object into a direction to look
+        Note over app: Turn the eyes that way (all inside the app; /robot_face/look_at is not sent)
     end
 </pre>
 
-: 認識結果で目を動かす {#fig-f21}
+: Moving the eyes with recognition results {#fig-f21}
 
-## ベースパーツの作成
+## Making the base parts
 
-対象のガイド： [ベースパーツの作成](/guides/base/)。部品の作成と組み立てだけなので、通信の処理はありません。
+Guide: [Base Parts](/guides/base/). It is only making and assembling parts, so there is no communication.
 
-@fig-robot-baseは、このガイドを終えたときのsmaboです。
+@fig-robot-base is smabo after finishing this guide.
 
-![ベースパーツの完成形。白い本体の前に、青い目を映したスマホが付いている](/images/design/robots/base.png)
+![The finished base parts. A phone showing blue eyes is attached to the front of the white body](/images/design/robots/base.png)
 
-: ベースパーツの完成形：本体の箱の前にスマホを付ける {#fig-robot-base}
+: The finished base parts: the phone attached to the front of the body box {#fig-robot-base}
 
 ## LLM
 
-対象のガイド： [LLM](/guides/llm/)
+Guide: [LLM](/guides/llm/)
 
-### LLMの設定と「試す」
+### LLM settings and "Try"
 
-@fig-g33に、LLMの設定と「試す」を示します。
+@fig-g33 shows LLM settings and "Try".
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
-    participant llm as LLMのサービス
+    participant srv as Server (in smabo-app)
+    participant llm as LLM service
 
-    user-&gt;&gt;web: 種類・アドレス・モデル・APIキーを入力して「保存」
+    user-&gt;&gt;web: Enter the kind, address, model and API key and "Save"
     web-&gt;&gt;srv: POST /llm/config
-    srv--&gt;&gt;web: 保存した設定（APIキーは返さず、末尾4文字だけ）
-    user-&gt;&gt;web: 「試す」をクリック
+    srv--&gt;&gt;web: Saved settings (the API key is not returned, only its last 4 characters)
+    user-&gt;&gt;web: Click "Try"
     web-&gt;&gt;srv: POST /llm/test
-    srv-&gt;&gt;llm: 短い会話（get_statusのツール付き）
-    llm--&gt;&gt;srv: 返事・ツールの呼び出し
-    srv--&gt;&gt;web: 結果（話せたか、ツールを使えたか）
-    user-&gt;&gt;web: 「LLMを使用する」をON
+    srv-&gt;&gt;llm: A short conversation (with the get_status tool)
+    llm--&gt;&gt;srv: Reply, tool calls
+    srv--&gt;&gt;web: Result (whether it could talk and use tools)
+    user-&gt;&gt;web: Turn "Use the LLM" ON
     web-&gt;&gt;srv: POST /llm/config {"enabled": true}
 </pre>
 
-: LLMの設定と「試す」{#fig-g33}
+: LLM settings and "Try" {#fig-g33}
 
-### 声で話しかける
+### Talking by voice
 
-どの場所で音声認識をしても、文字になったあとは同じです（認識までの流れは[音声処理](#音声処理)の図）（@fig-d49）。
+Wherever speech is recognized, it is the same once it is text (the flow up to recognition is in the [Audio processing](#audio-processing) diagrams) (@fig-d49).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
-    participant app as smabo-app（顔・センサー）
-    participant srv asサーバー（smabo-app内）
+    actor user as Person
+    participant app as smabo-app (face, sensors)
+    participant srv as Server (in smabo-app)
     participant web as smabo-web
-    participant llm as LLMのサービス
+    participant llm as LLM service
 
-    user-&gt;&gt;app: 「smabo」と話しかけ、続けて話す
-    Note over app,srv: 音声認識（スマホ・外部サービス・機能拡張のどれか）
-    parお知らせ
+    user-&gt;&gt;app: Say "smabo" and keep talking
+    Note over app,srv: Speech recognition (phone, external service or extension)
+    par Notice
         srv-&gt;&gt;web: /speech_to_text
-    and LLMの会話（LLMがONのときだけ）
-        srv-&gt;&gt;llm: 会話の履歴と、使えるツールの一覧
-        opt LLMがツールを選んだ（max_steps回まで）
-            llm--&gt;&gt;srv: ツールの呼び出し
-            Note over srv: 許可と引数を確かめて実行
-            srv-&gt;&gt;llm: ツールの結果
+    and LLM conversation (only when the LLM is ON)
+        srv-&gt;&gt;llm: Conversation history and the list of usable tools
+        opt The LLM chose a tool (up to max_steps times)
+            llm--&gt;&gt;srv: Tool call
+            Note over srv: Check permission and arguments, then run it
+            srv-&gt;&gt;llm: Tool result
         end
-        llm--&gt;&gt;srv: 返事の文
-        srv-&gt;&gt;app: /speech/say（読み上げ）
+        llm--&gt;&gt;srv: Reply text
+        srv-&gt;&gt;app: /speech/say (read aloud)
         srv-&gt;&gt;web: /llm/response
     end
 </pre>
 
-: 声で話しかける {#fig-d49}
+: Talking by voice {#fig-d49}
 
-### 文字で話しかける（smabo-web）
+### Talking in text (smabo-web)
 
-@fig-d15に、文字で話しかける（smabo-web）を示します。
+@fig-d15 shows talking in text (smabo-web).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
-    participant llm as LLMのサービス
+    participant srv as Server (in smabo-app)
+    participant llm as LLM service
 
-    user-&gt;&gt;web: 「LLM」タブで文章を入力して「送信」
+    user-&gt;&gt;web: Enter a sentence in the "LLM" tab and "Send"
     web-&gt;&gt;srv: POST /llm/chat {"text", "speak"}
-    srv-&gt;&gt;llm: 会話の履歴と、使えるツールの一覧
-    llm--&gt;&gt;srv: 返事の文
-    Note over srv: speakがtrueなら、smabo-appに /speech/sayを送る
+    srv-&gt;&gt;llm: Conversation history and the list of usable tools
+    llm--&gt;&gt;srv: Reply text
+    Note over srv: If speak is true, send /speech/say to smabo-app
     srv-&gt;&gt;web: /llm/response
     srv--&gt;&gt;web: 200 {"prompt", "via", "text", "ok"}
 </pre>
 
-: 文字で話しかける（smabo-web）{#fig-d15}
+: Talking in text (smabo-web) {#fig-d15}
 
-### 文字で話しかける（機能拡張）
+### Talking in text (extension)
 
-@fig-c75に、文字で話しかける（機能拡張）を示します。
+@fig-c75 shows talking in text (extension).
 
 <pre class="mermaid">
 sequenceDiagram
-    participant ext as機能拡張
-    participant srv asサーバー（smabo-app内）
-    participant llm as LLMのサービス
+    participant ext as Extension
+    participant srv as Server (in smabo-app)
+    participant llm as LLM service
 
-    ext-&gt;&gt;srv: /llm/prompt（id・text）
-    srv-&gt;&gt;llm: 会話の履歴と、使えるツールの一覧
-    llm--&gt;&gt;srv: 返事の文
-    srv-&gt;&gt;ext: /llm/response（同じid）
-    opt返事から60秒以内に、同じidがもう一度届いた
-        ext-&gt;&gt;srv: /llm/prompt（同じid）
-        Note over srv: LLMには送らない
-        srv-&gt;&gt;ext: /llm/response（前と同じ返事）
+    ext-&gt;&gt;srv: /llm/prompt (id, text)
+    srv-&gt;&gt;llm: Conversation history and the list of usable tools
+    llm--&gt;&gt;srv: Reply text
+    srv-&gt;&gt;ext: /llm/response (same id)
+    opt The same id arrived again within 60 seconds of the reply
+        ext-&gt;&gt;srv: /llm/prompt (same id)
+        Note over srv: Not sent to the LLM
+        srv-&gt;&gt;ext: /llm/response (the same reply as before)
     end
 </pre>
 
-: 文字で話しかける（機能拡張）{#fig-c75}
+: Talking in text (extension) {#fig-c75}
 
-### カメラを見せる
+### Showing the camera
 
-「カメラを見る」を許可し、smabo-appのカメラがONのときの流れです（@fig-h74）。
+This is the flow when "Look through the camera" is allowed and smabo-app's camera is ON (@fig-h74).
 
 <pre class="mermaid">
 sequenceDiagram
-    participant llm as LLMのサービス
-    participant srv asサーバー（smabo-app内）
-    participant app as smabo-app（顔・センサー）
+    participant llm as LLM service
+    participant srv as Server (in smabo-app)
+    participant app as smabo-app (face, sensors)
 
-    llm--&gt;&gt;srv: ツールlook
-    srv-&gt;&gt;app: /camera/snapshot（id）
-    Note over app: 写真を1枚撮り、768 pxまでに縮める
-    app-&gt;&gt;srv: /camera/snapshot/result（同じid、JPEG）
-    srv-&gt;&gt;llm: 写真
-    llm--&gt;&gt;srv: 写真を見た返事
-    Note over srv: 写真は保存しない
+    llm--&gt;&gt;srv: Tool look
+    srv-&gt;&gt;app: /camera/snapshot (id)
+    Note over app: Take one photo and shrink it to 768 px
+    app-&gt;&gt;srv: /camera/snapshot/result (same id, JPEG)
+    srv-&gt;&gt;llm: Photo
+    llm--&gt;&gt;srv: Reply after seeing the photo
+    Note over srv: The photo is not saved
 </pre>
 
-: カメラを見せる {#fig-h74}
+: Showing the camera {#fig-h74}
 
-### ロボットを動かす
+### Moving the robot
 
-「ロボットを動かす」を許可したときの、`move` の流れです（@fig-c59）。
+This is the flow of `move` when "Move the robot" is allowed (@fig-c59).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
-    participant llm as LLMのサービス
+    participant srv as Server (in smabo-app)
+    participant llm as LLM service
     participant esp as smabo-mcu
 
-    llm--&gt;&gt;srv: ツールmove {"distance_m": 0.3}
-    Note over srv: 許可・範囲・ほかに動いているツールがないかを確かめる
-    loop 50 msごと、目標の距離まで
-        srv-&gt;&gt;esp: /cmd_vel（0.15 m/sまで）
-        esp-&gt;&gt;srv: /odom・/joint_states・/scan
-        Note over srv: 進んだ距離と、前の障害物を見る
+    llm--&gt;&gt;srv: Tool move {"distance_m": 0.3}
+    Note over srv: Check permission, range, and that no other tool is moving
+    loop Every 50 ms, until the target distance
+        srv-&gt;&gt;esp: /cmd_vel (up to 0.15 m/s)
+        esp-&gt;&gt;srv: /odom, /joint_states, /scan
+        Note over srv: Watch the distance traveled and obstacles ahead
     end
-    opt途中で「止まって」と話すか、smabo-webで操作した
-        user-&gt;&gt;web: 操作
+    opt Someone said "stop" partway, or operated smabo-web
+        user-&gt;&gt;web: Operate
         web-&gt;&gt;srv: /cmd_vel
-        Note over srv: ツールを止める
+        Note over srv: Stop the tool
     end
-    srv-&gt;&gt;esp: /cmd_vel（速度0）
-    srv-&gt;&gt;llm: 結果（進んだ距離・止まった理由）
+    srv-&gt;&gt;esp: /cmd_vel (speed 0)
+    srv-&gt;&gt;llm: Result (distance traveled, why it stopped)
 </pre>
 
-: ロボットを動かす {#fig-c59}
+: Moving the robot {#fig-c59}
 
-### 外部のツールを追加する
+### Adding external tools
 
-途中でやめるときの流れは、[外部のプログラムのツール](/architecture/design/llm/#外部のプログラムのツール)の図を参照してください（@fig-k49）。
+For the flow when canceling partway, see the diagram in [Tools from external programs](/architecture/design/llm/#tools-from-external-programs) (@fig-k49).
 
 <pre class="mermaid">
 sequenceDiagram
-    participant ext as機能拡張
-    participant srv asサーバー（smabo-app内）
-    participant llm as LLMのサービス
+    participant ext as Extension
+    participant srv as Server (in smabo-app)
+    participant llm as LLM service
 
-    ext-&gt;&gt;srv: /tools/list（id、ツールの定義の一覧）
-    srv-&gt;&gt;ext: /tools/status（同じid、受け付けた名前・断った理由）
-    llm--&gt;&gt;srv: 追加したツールの呼び出し
-    srv-&gt;&gt;ext: /tools/call（id・name・args）
-    Note over ext: 実行する
-    ext-&gt;&gt;srv: /tools/result（同じid）
-    srv-&gt;&gt;llm: 結果
+    ext-&gt;&gt;srv: /tools/list (id, list of tool definitions)
+    srv-&gt;&gt;ext: /tools/status (same id, accepted names, reasons for refusal)
+    llm--&gt;&gt;srv: Call to an added tool
+    srv-&gt;&gt;ext: /tools/call (id, name, args)
+    Note over ext: Run it
+    ext-&gt;&gt;srv: /tools/result (same id)
+    srv-&gt;&gt;llm: Result
 </pre>
 
-: 外部のツールを追加する {#fig-k49}
+: Adding external tools {#fig-k49}
 
-### 外部のLLMアプリから使う（MCP）
+### Using it from outside LLM apps (MCP)
 
-会話は外のアプリの中で行い、smaboはツールだけを提供します。「LLMを使用する」がOFFでも使えます（@fig-g37）。
+The conversation happens inside the outside app, and smabo provides only tools. It works even when "Use the LLM" is OFF (@fig-g37).
 
 <pre class="mermaid">
 sequenceDiagram
-    participant host as外のLLMアプリ
-    participant srv asサーバー（smabo-app内）
-    participant app as smabo-app（顔・センサー）
+    participant host as Outside LLM app
+    participant srv as Server (in smabo-app)
+    participant app as smabo-app (face, sensors)
 
     host-&gt;&gt;srv: POST /mcp initialize
-    srv--&gt;&gt;host: サーバーの情報
+    srv--&gt;&gt;host: Server information
     host-&gt;&gt;srv: POST /mcp tools/list
-    srv--&gt;&gt;host: 使えるツールの一覧
-    host-&gt;&gt;srv: POST /mcp tools/call（例: say）
-    Note over srv: 許可と引数を確かめる
+    srv--&gt;&gt;host: List of usable tools
+    host-&gt;&gt;srv: POST /mcp tools/call (e.g. say)
+    Note over srv: Check permission and arguments
     srv-&gt;&gt;app: /speech/say
     app-&gt;&gt;srv: /speech/say/result
-    srv--&gt;&gt;host: ツールの結果
+    srv--&gt;&gt;host: Tool result
 </pre>
 
-: 外部のLLMアプリから使う（MCP）{#fig-g37}
+: Using it from outside LLM apps (MCP) {#fig-g37}

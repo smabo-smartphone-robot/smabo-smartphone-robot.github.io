@@ -1,427 +1,427 @@
 ---
-title: "ガイドの流れ: 変形"
-description: "スマホとマイコンで使うガイドのシーケンス図です。"
+title: "Guide flows: Transform"
+description: "Sequence diagrams for the guides that use the phone and microcontroller."
 ---
 
 ## smabo-mcu
 
-対象のガイド： [smabo-mcu](/guides/smabo-mcu/)
+Guide: [smabo-mcu](/guides/smabo-mcu/)
 
-### 書き込みから接続まで
+### From flashing to connecting
 
-接続の確認は[共通の起動手順](/architecture/design/guide-flows-basic/#共通の起動手順)、起動の中身は [起動シーケンス](/architecture/design/mcu-flows/#起動シーケンス)・[サーバーへの接続](/architecture/design/mcu-flows/#サーバーへの接続ハンドシェイク) を参照してください（@fig-m6）。
+For checking the connection, see [the startup procedure](/architecture/design/guide-flows-basic/#startup-procedure); for what happens at startup, see [Startup sequence](/architecture/design/mcu-flows/#startup-sequence) and [Connecting to the server](/architecture/design/mcu-flows/#connecting-to-the-server-handshake) (@fig-m6).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant esp as smabo-mcu
-    participant srv asサーバー（smabo-app内）
+    participant srv as Server (in smabo-app)
     participant web as smabo-web
 
-    user-&gt;&gt;esp: Thonnyでソースコードとconfig.jsonを書き込む（USB）
-    Note over esp: 再起動し、config.jsonを読む
-    esp-&gt;&gt;esp: Wi-Fiに接続（2.4 GHz）
-    loopつながるまで（3秒ごと）
-        esp-&gt;&gt;srv: WebSocketで接続（config.jsonのserver.host。見本ではsmabo-app.local）
+    user-&gt;&gt;esp: Write the source code and config.json with Thonny (USB)
+    Note over esp: Restart and read config.json
+    esp-&gt;&gt;esp: Join Wi-Fi (2.4 GHz)
+    loop Until connected (every 3 s)
+        esp-&gt;&gt;srv: Connect over WebSocket (server.host in config.json; smabo-app.local in the sample)
     end
-    esp-&gt;&gt;srv: /hello・/joint_info・/mobile_robot_info・/sensor_info・/config
+    esp-&gt;&gt;srv: /hello, /joint_info, /mobile_robot_info, /sensor_info, /config
     srv--&gt;&gt;esp: /server/info
-    srv-&gt;&gt;web: /config・/joint_info・/mobile_robot_info
+    srv-&gt;&gt;web: /config, /joint_info, /mobile_robot_info
     web-&gt;&gt;srv: GET /devices/smabo-mcu/config
     srv-&gt;&gt;esp: GET /config
-    esp--&gt;&gt;web: 設定（サーバー経由）
-    Note over web: 「設定」タブに表示
+    esp--&gt;&gt;web: Settings (via the server)
+    Note over web: Shown in the "Config" tab
 </pre>
 
-: 書き込みから接続まで {#fig-m6}
+: From flashing to connecting {#fig-m6}
 
-## ハンド
+## Hand
 
-対象のガイド： [ハンド](/guides/hand/)
+Guide: [Hand](/guides/hand/)
 
-@fig-robot-handは、このガイドを終えたときのsmaboです。配線と、中に隠れるサーボ・電池ボックスは描いていません。
+@fig-robot-hand is smabo after finishing this guide. The wiring and the servos and battery box hidden inside are not drawn.
 
-![ハンドの完成形。白い本体の前に、青い目を映したスマホが付いている](/images/design/robots/hand.png)
+![The finished hand robot. A phone showing blue eyes is attached to the front of the white body](/images/design/robots/hand.png)
 
-: ハンドの完成形：本体の左右に、サーボで動く手が付く {#fig-robot-hand}
+: The finished hand robot: hands moved by servos on the left and right of the body {#fig-robot-hand}
 
-### サーボ設定
+### Servo setup
 
-@fig-g71に、ハンドのサーボ設定を示します。
+@fig-g71 shows the hand's servo setup.
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
+    participant srv as Server (in smabo-app)
     participant esp as smabo-mcu
 
-    user-&gt;&gt;web: 「right_hand」の「inverse」を有効にして「保存」。左右を有効化
+    user-&gt;&gt;web: Turn on "inverse" for "right_hand" and "Save". Enable left and right
     web-&gt;&gt;srv: POST /devices/smabo-mcu/config {"servos": {"joints": …}}
-    srv-&gt;&gt;esp: POST /config（中継）
-    Note over esp: 保存し、新しい設定でサーボを作り直す
-    esp--&gt;&gt;web: {"ok": true}（サーバー経由）
-    esp-&gt;&gt;srv: /config（変わったことの知らせ）
-    srv-&gt;&gt;web: /config・/joint_info
-    web-&gt;&gt;srv: GET /devices/smabo-mcu/configで読み直す
+    srv-&gt;&gt;esp: POST /config (relayed)
+    Note over esp: Save, and rebuild the servos with the new settings
+    esp--&gt;&gt;web: {"ok": true} (via the server)
+    esp-&gt;&gt;srv: /config (notice of the change)
+    srv-&gt;&gt;web: /config, /joint_info
+    web-&gt;&gt;srv: Read again with GET /devices/smabo-mcu/config
 </pre>
 
-: ハンドのサーボ設定 {#fig-g71}
+: The hand's servo setup {#fig-g71}
 
-### コントローラー制御
+### Controller control
 
-「mode」を「manual」にして保存したあとの流れです（@fig-c38）。
+This is the flow after setting "mode" to "manual" and saving (@fig-c38).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
+    participant srv as Server (in smabo-app)
     participant esp as smabo-mcu
 
-    user-&gt;&gt;web: 「サーボ」タブで角度を変更
-    web-&gt;&gt;srv: /joint_trajectory（関節名と角度）
-    Note over srv: 操作権を確かめる
+    user-&gt;&gt;web: Change an angle in the "Servo" tab
+    web-&gt;&gt;srv: /joint_trajectory (joint names and angles)
+    Note over srv: Check control
     srv-&gt;&gt;esp: /joint_trajectory
-    loop 20 msごと
-        Note over esp: max_speedの範囲で、目標の角度に近づける
+    loop Every 20 ms
+        Note over esp: Move toward the goal angle within max_speed
     end
-    loop 1秒に20回（既定）
-        esp-&gt;&gt;srv: /joint_states（サーボの角度）
+    loop 20 times a second (default)
+        esp-&gt;&gt;srv: /joint_states (servo angles)
     end
 </pre>
 
-: ハンドのコントローラー制御 {#fig-c38}
+: The hand's controller control {#fig-c38}
 
-### ランダム制御
+### Random control
 
-@fig-h92に、ハンドのランダム制御を示します。
+@fig-h92 shows the hand's random control.
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
+    participant srv as Server (in smabo-app)
     participant esp as smabo-mcu
 
-    user-&gt;&gt;web: 「mode」を「random」、「group」を選んで「保存」
-    web-&gt;&gt;srv: POST /devices/smabo-mcu/config（left_hand・right_handをrandom、groupはhands）
-    srv-&gt;&gt;esp: POST /config（中継）
-    esp--&gt;&gt;web: {"ok": true}（サーバー経由）
-    loopグループごとの間隔（ランダム）
-        Note over esp: 同じグループのサーボ（左右の手）を、同じタイミングで動かす
+    user-&gt;&gt;web: Set "mode" to "random", pick a "group" and "Save"
+    web-&gt;&gt;srv: POST /devices/smabo-mcu/config (left_hand and right_hand random, group hands)
+    srv-&gt;&gt;esp: POST /config (relayed)
+    esp--&gt;&gt;web: {"ok": true} (via the server)
+    loop At each group's interval (random)
+        Note over esp: Move the servos of the same group (left and right hands) at the same time
     end
-    Note over web,esp: 動かすのはマイコンだけ（/joint_trajectoryは流れない）
+    Note over web,esp: Only the microcontroller moves them (no /joint_trajectory flows)
 </pre>
 
-: ハンドのランダム制御 {#fig-h92}
+: The hand's random control {#fig-h92}
 
-詳しくは [ランダム動作](/architecture/design/mcu-flows/#ランダム動作グループ独立タイマー) を参照してください。
+For details, see [Random motion](/architecture/design/mcu-flows/#random-motion-independent-timer-per-group).
 
-## 首振り
+## Head rotation
 
-対象のガイド： [首振り](/guides/neck/)
+Guide: [Head Rotation (Neck)](/guides/neck/)
 
-@fig-robot-neckは、このガイドを終えたときのsmaboです。配線と、中に隠れるサーボ・電池ボックスは描いていません。
+@fig-robot-neck is smabo after finishing this guide. The wiring and the servos and battery box hidden inside are not drawn.
 
-![首振りの完成形。白い本体の前に、青い目を映したスマホが付いている](/images/design/robots/neck.png)
+![The finished head rotation robot. A phone showing blue eyes is attached to the front of the white body](/images/design/robots/neck.png)
 
-: 首振りの完成形：本体の下に、首を回すサーボの台が付く {#fig-robot-neck}
+: The finished head rotation robot: a servo stand that turns the neck under the body {#fig-robot-neck}
 
-### サーボ設定
+### Servo setup
 
-@fig-m30に、首振りのサーボ設定を示します。
+@fig-m30 shows the head rotation's servo setup.
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
+    participant srv as Server (in smabo-app)
     participant esp as smabo-mcu
 
-    user-&gt;&gt;web: 「head_pan」と「head_tilt」を有効化
+    user-&gt;&gt;web: Enable "head_pan" and "head_tilt"
     web-&gt;&gt;srv: POST /devices/smabo-mcu/config {"servos": {"joints": {"head_pan": {"enabled": true}, "head_tilt": {"enabled": true}}}}
-    srv-&gt;&gt;esp: POST /config（中継）
-    Note over esp: 保存し、新しい設定でサーボを作り直す
-    esp--&gt;&gt;web: {"ok": true}（サーバー経由）
-    esp-&gt;&gt;srv: /config（変わったことの知らせ）
-    srv-&gt;&gt;web: /config・/joint_info
-    web-&gt;&gt;srv: GET /devices/smabo-mcu/configで読み直す
+    srv-&gt;&gt;esp: POST /config (relayed)
+    Note over esp: Save, and rebuild the servos with the new settings
+    esp--&gt;&gt;web: {"ok": true} (via the server)
+    esp-&gt;&gt;srv: /config (notice of the change)
+    srv-&gt;&gt;web: /config, /joint_info
+    web-&gt;&gt;srv: Read again with GET /devices/smabo-mcu/config
 </pre>
 
-: 首振りのサーボ設定 {#fig-m30}
+: The head rotation's servo setup {#fig-m30}
 
-### コントローラー制御
+### Controller control
 
-「mode」を「manual」にして保存したあとの流れです（@fig-j45）。
+This is the flow after setting "mode" to "manual" and saving (@fig-j45).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
+    participant srv as Server (in smabo-app)
     participant esp as smabo-mcu
 
-    user-&gt;&gt;web: 「サーボ」タブで角度を変更
-    web-&gt;&gt;srv: /joint_trajectory（関節名と角度）
-    Note over srv: 操作権を確かめる
+    user-&gt;&gt;web: Change an angle in the "Servo" tab
+    web-&gt;&gt;srv: /joint_trajectory (joint names and angles)
+    Note over srv: Check control
     srv-&gt;&gt;esp: /joint_trajectory
-    loop 20 msごと
-        Note over esp: max_speedの範囲で、目標の角度に近づける
+    loop Every 20 ms
+        Note over esp: Move toward the goal angle within max_speed
     end
-    loop 1秒に20回（既定）
-        esp-&gt;&gt;srv: /joint_states（サーボの角度）
+    loop 20 times a second (default)
+        esp-&gt;&gt;srv: /joint_states (servo angles)
     end
 </pre>
 
-: 首振りのコントローラー制御 {#fig-j45}
+: The head rotation's controller control {#fig-j45}
 
-### ランダム制御
+### Random control
 
-@fig-g67に、首振りのランダム制御を示します。
+@fig-g67 shows the head rotation's random control.
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
+    participant srv as Server (in smabo-app)
     participant esp as smabo-mcu
 
-    user-&gt;&gt;web: 「mode」を「random」、「group」を選んで「保存」
-    web-&gt;&gt;srv: POST /devices/smabo-mcu/config（head_panとhead_tiltをrandom、groupはneck）
-    srv-&gt;&gt;esp: POST /config（中継）
-    esp--&gt;&gt;web: {"ok": true}（サーバー経由）
-    loopグループごとの間隔（ランダム）
-        Note over esp: head_panとhead_tiltを、ランダムなタイミングで左右と上下に動かす
+    user-&gt;&gt;web: Set "mode" to "random", pick a "group" and "Save"
+    web-&gt;&gt;srv: POST /devices/smabo-mcu/config (head_pan and head_tilt random, group neck)
+    srv-&gt;&gt;esp: POST /config (relayed)
+    esp--&gt;&gt;web: {"ok": true} (via the server)
+    loop At each group's interval (random)
+        Note over esp: Move head_pan and head_tilt left-right and up-down at random times
     end
-    Note over web,esp: 動かすのはマイコンだけ（/joint_trajectoryは流れない）
+    Note over web,esp: Only the microcontroller moves them (no /joint_trajectory flows)
 </pre>
 
-: 首振りのランダム制御 {#fig-g67}
+: The head rotation's random control {#fig-g67}
 
-### 画像処理による制御
+### Control by image processing
 
-「カメラ」をON、「head_pan」と「head_tilt」を「manual」にしたあとの流れです（@fig-f69）。
+This is the flow after turning "Camera" ON and setting "head_pan" and "head_tilt" to "manual" (@fig-f69).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
-    participant app as smabo-app（顔・センサー）
+    participant srv as Server (in smabo-app)
+    participant app as smabo-app (face, sensors)
     participant esp as smabo-mcu
 
-    user-&gt;&gt;web: 「検出」と「Servo follow」を有効化し、パンとチルトの関節と向きを選ぶ
+    user-&gt;&gt;web: Enable "Detection" and "Servo follow", and pick the pan and tilt joints and directions
     web-&gt;&gt;srv: /vision/config/set
     srv-&gt;&gt;app: /vision/config/set
-    loop検出のたび
-        esp-&gt;&gt;srv: /joint_states（今の角度）
+    loop Every detection
+        esp-&gt;&gt;srv: /joint_states (current angles)
         srv-&gt;&gt;app: /joint_states
-        Note over app: 一番大きい物体が画面の中央に来る角度を計算
-        app-&gt;&gt;srv: /joint_trajectory（head_pan・head_tilt）
+        Note over app: Calculate the angles that bring the largest object to the center of the image
+        app-&gt;&gt;srv: /joint_trajectory (head_pan, head_tilt)
         srv-&gt;&gt;esp: /joint_trajectory
-        Note over esp: 首を動かす
+        Note over esp: Move the neck
     end
 </pre>
 
-: 首振りの画像処理による制御 {#fig-f69}
+: The head rotation's control by image processing {#fig-f69}
 
-## 移動ロボット
+## Mobile robot
 
-対象のガイド： [移動ロボット](/guides/mobile/)
+Guide: [Mobile Robot](/guides/mobile/)
 
-@fig-robot-mobileは、このガイドを終えたときのsmaboです。配線と、中に隠れるサーボ・電池ボックスは描いていません。
+@fig-robot-mobile is smabo after finishing this guide. The wiring and the servos and battery box hidden inside are not drawn.
 
-![移動ロボットの完成形。白い本体の前に、青い目を映したスマホが付いている](/images/design/robots/mobile.png)
+![The finished mobile robot. A phone showing blue eyes is attached to the front of the white body](/images/design/robots/mobile.png)
 
-: 移動ロボットの完成形：本体の下に、TTモーターと車輪が付く {#fig-robot-mobile}
+: The finished mobile robot: TT motors and wheels under the body {#fig-robot-mobile}
 
-### DCモーターの有効化
+### Enabling the DC motors
 
-@fig-n30に、DCモーターの有効化を示します。
+@fig-n30 shows enabling the DC motors.
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
+    participant srv as Server (in smabo-app)
     participant esp as smabo-mcu
 
-    user-&gt;&gt;web: 「dc_drive」を有効化
+    user-&gt;&gt;web: Enable "dc_drive"
     web-&gt;&gt;srv: POST /devices/smabo-mcu/mode {"dc_drive": true, …}
-    srv-&gt;&gt;esp: POST /mode（中継）
-    Note over esp: 保存し、モーターを使えるようにする
-    esp--&gt;&gt;web: {"ok": true}（サーバー経由）
-    esp-&gt;&gt;srv: /config（変わったことの知らせ）
-    srv-&gt;&gt;web: /config・/mobile_robot_info
+    srv-&gt;&gt;esp: POST /mode (relayed)
+    Note over esp: Save, and make the motors usable
+    esp--&gt;&gt;web: {"ok": true} (via the server)
+    esp-&gt;&gt;srv: /config (notice of the change)
+    srv-&gt;&gt;web: /config, /mobile_robot_info
 </pre>
 
-: DCモーターの有効化 {#fig-n30}
+: Enabling the DC motors {#fig-n30}
 
-### コントローラー制御
+### Controller control
 
-@fig-f67に、移動ロボットのコントローラー制御を示します。
+@fig-f67 shows the mobile robot's controller control.
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
+    participant srv as Server (in smabo-app)
     participant esp as smabo-mcu
 
-    user-&gt;&gt;web: 「走行」タブのコントローラーを操作
-    web-&gt;&gt;srv: /cmd_vel（速度と角速度）
-    Note over srv: 操作権を確かめる（ほかのブラウザーが操縦中なら捨てる）
+    user-&gt;&gt;web: Use the controller in the "Drive" tab
+    web-&gt;&gt;srv: /cmd_vel (speed and angular speed)
+    Note over srv: Check control (drop it if another browser is driving)
     srv-&gt;&gt;esp: /cmd_vel
-    Note over esp: 左右の車輪の速さに直して、モーターを回す
-    user-&gt;&gt;web: コントローラーを離す
-    web-&gt;&gt;srv: /cmd_vel（速度0）
-    srv-&gt;&gt;esp: /cmd_vel（速度0）
-    Note over esp: 止まる。指令が途切れたとき（cmd_timeout）も、自分で止まる
+    Note over esp: Convert to left and right wheel speeds and turn the motors
+    user-&gt;&gt;web: Let go of the controller
+    web-&gt;&gt;srv: /cmd_vel (speed 0)
+    srv-&gt;&gt;esp: /cmd_vel (speed 0)
+    Note over esp: Stop. It also stops by itself when commands stop (cmd_timeout)
 </pre>
 
-: 移動ロボットのコントローラー制御 {#fig-f67}
+: The mobile robot's controller control {#fig-f67}
 
-### 画像処理による制御
+### Control by image processing
 
-「カメラ」をONにしたあとの流れです（@fig-d71）。
+This is the flow after turning "Camera" ON (@fig-d71).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
-    participant app as smabo-app（顔・センサー）
+    participant srv as Server (in smabo-app)
+    participant app as smabo-app (face, sensors)
     participant esp as smabo-mcu
 
-    user-&gt;&gt;web: 「検出」と「Drive follow」を有効化
+    user-&gt;&gt;web: Enable "Detection" and "Drive follow"
     web-&gt;&gt;srv: /vision/config/set
     srv-&gt;&gt;app: /vision/config/set
-    loop検出のたび
-        alt物体が見えている
-            Note over app: 左右のずれから旋回、大きさとTarget sizeの差から前後の速さを計算
+    loop Every detection
+        alt The object is visible
+            Note over app: Calculate turning from the sideways offset, and forward speed from the difference between its size and Target size
             app-&gt;&gt;srv: /cmd_vel
-        else見失った
-            app-&gt;&gt;srv: /cmd_vel（速度0）
+        else Lost
+            app-&gt;&gt;srv: /cmd_vel (speed 0)
         end
         srv-&gt;&gt;esp: /cmd_vel
-        Note over esp: モーターを回す
+        Note over esp: Turn the motors
     end
 </pre>
 
-: 移動ロボットの画像処理による制御 {#fig-d71}
+: The mobile robot's control by image processing {#fig-d71}
 
-## ロボットアーム
+## Robot arm
 
-対象のガイド： [ロボットアーム](/guides/arm/)
+Guide: [Robot Arm](/guides/arm/)
 
-@fig-robot-armは、このガイドを終えたときのsmaboです。配線と、中に隠れるサーボ・電池ボックスは描いていません。
+@fig-robot-arm is smabo after finishing this guide. The wiring and the servos and battery box hidden inside are not drawn.
 
-![ロボットアームの完成形。白い本体の前に、青い目を映したスマホが付いている](/images/design/robots/arm.png)
+![The finished robot arm. A phone showing blue eyes is attached to the front of the white body](/images/design/robots/arm.png)
 
-: ロボットアームの完成形：本体の上に、サーボでつないだアームが付く {#fig-robot-arm}
+: The finished robot arm: an arm joined by servos on top of the body {#fig-robot-arm}
 
-### サーボ設定
+### Servo setup
 
-@fig-c60に、ロボットアームのサーボ設定を示します。
+@fig-c60 shows the robot arm's servo setup.
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
+    participant srv as Server (in smabo-app)
     participant esp as smabo-mcu
 
-    user-&gt;&gt;web: 「arm_joint_1」〜「arm_joint_4」を有効化
+    user-&gt;&gt;web: Enable "arm_joint_1" to "arm_joint_4"
     web-&gt;&gt;srv: POST /devices/smabo-mcu/config {"servos": {"joints": …}}
-    srv-&gt;&gt;esp: POST /config（中継）
-    Note over esp: 保存し、新しい設定でサーボを作り直す
-    esp--&gt;&gt;web: {"ok": true}（サーバー経由）
-    esp-&gt;&gt;srv: /config（変わったことの知らせ）
-    srv-&gt;&gt;web: /config・/joint_info
-    web-&gt;&gt;srv: GET /devices/smabo-mcu/configで読み直す
+    srv-&gt;&gt;esp: POST /config (relayed)
+    Note over esp: Save, and rebuild the servos with the new settings
+    esp--&gt;&gt;web: {"ok": true} (via the server)
+    esp-&gt;&gt;srv: /config (notice of the change)
+    srv-&gt;&gt;web: /config, /joint_info
+    web-&gt;&gt;srv: Read again with GET /devices/smabo-mcu/config
 </pre>
 
-: ロボットアームのサーボ設定 {#fig-c60}
+: The robot arm's servo setup {#fig-c60}
 
-### コントローラー制御
+### Controller control
 
-「mode」を「manual」にして保存したあとの流れです（@fig-k55）。
+This is the flow after setting "mode" to "manual" and saving (@fig-k55).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
+    participant srv as Server (in smabo-app)
     participant esp as smabo-mcu
 
-    user-&gt;&gt;web: 「サーボ」タブで角度を変更
-    web-&gt;&gt;srv: /joint_trajectory（関節名と角度）
-    Note over srv: 操作権を確かめる
+    user-&gt;&gt;web: Change an angle in the "Servo" tab
+    web-&gt;&gt;srv: /joint_trajectory (joint names and angles)
+    Note over srv: Check control
     srv-&gt;&gt;esp: /joint_trajectory
-    loop 20 msごと
-        Note over esp: max_speedの範囲で、目標の角度に近づける
+    loop Every 20 ms
+        Note over esp: Move toward the goal angle within max_speed
     end
-    loop 1秒に20回（既定）
-        esp-&gt;&gt;srv: /joint_states（サーボの角度）
+    loop 20 times a second (default)
+        esp-&gt;&gt;srv: /joint_states (servo angles)
     end
 </pre>
 
-: ロボットアームのコントローラー制御 {#fig-k55}
+: The robot arm's controller control {#fig-k55}
 
-## エンコーダー付
+## Encoder mobile robot
 
-対象のガイド： [エンコーダー付](/guides/encmobile/)
+Guide: [Encoder Mobile Robot](/guides/encmobile/)
 
-@fig-robot-encmobileは、このガイドを終えたときのsmaboです。配線と、中に隠れるサーボ・電池ボックスは描いていません。
+@fig-robot-encmobile is smabo after finishing this guide. The wiring and the servos and battery box hidden inside are not drawn.
 
-![エンコーダー付の完成形。白い本体の前に、青い目を映したスマホが付いている](/images/design/robots/encmobile.png)
+![The finished encoder mobile robot. A phone showing blue eyes is attached to the front of the white body](/images/design/robots/encmobile.png)
 
-: エンコーダー付の完成形：本体の下に、エンコーダー付きのモーターと車輪が付く {#fig-robot-encmobile}
+: The finished encoder mobile robot: motors with encoders and wheels under the body {#fig-robot-encmobile}
 
-### エンコーダー走行の有効化
+### Enabling encoder driving
 
-「encoder」を有効にすると、モードは `dc_drive` から `encoder_drive` に替わります（@fig-f54）。
+Enabling "encoder" switches the mode from `dc_drive` to `encoder_drive` (@fig-f54).
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
+    participant srv as Server (in smabo-app)
     participant esp as smabo-mcu
 
-    user-&gt;&gt;web: 「dc_drive」の中の「encoder」を有効化
+    user-&gt;&gt;web: Enable "encoder" inside "dc_drive"
     web-&gt;&gt;srv: POST /devices/smabo-mcu/mode {"encoder_drive": true, "dc_drive": false, …}
-    srv-&gt;&gt;esp: POST /mode（中継）
-    Note over esp: 保存し、エンコーダーと車輪の速度制御を始める
-    esp--&gt;&gt;web: {"ok": true}（サーバー経由）
-    esp-&gt;&gt;srv: /config（変わったことの知らせ）
-    srv-&gt;&gt;web: /config・/mobile_robot_info
+    srv-&gt;&gt;esp: POST /mode (relayed)
+    Note over esp: Save, and start the encoders and wheel speed control
+    esp--&gt;&gt;web: {"ok": true} (via the server)
+    esp-&gt;&gt;srv: /config (notice of the change)
+    srv-&gt;&gt;web: /config, /mobile_robot_info
 </pre>
 
-: エンコーダー走行の有効化 {#fig-f54}
+: Enabling encoder driving {#fig-f54}
 
-### 走行と自己位置の表示
+### Driving and showing the position
 
-@fig-m82に、走行と自己位置の表示を示します。
+@fig-m82 shows driving and showing the position.
 
 <pre class="mermaid">
 sequenceDiagram
-    actor user as人
+    actor user as Person
     participant web as smabo-web
-    participant srv asサーバー（smabo-app内）
+    participant srv as Server (in smabo-app)
     participant esp as smabo-mcu
 
-    user-&gt;&gt;web: 「走行」タブのコントローラーを操作
+    user-&gt;&gt;web: Use the controller in the "Drive" tab
     web-&gt;&gt;srv: /cmd_vel
     srv-&gt;&gt;esp: /cmd_vel
-    loop 1秒に20回（既定）
-        Note over esp: エンコーダーで車輪の速さを測り、目標の速さに合わせる
-        Note over esp: 積分して自己位置を計算
-        esp-&gt;&gt;srv: /odom・/joint_states（自己位置と車輪の速さ）
-        srv-&gt;&gt;web: /odom・/joint_states
-        Note over web: 「位置」と「走行の軌跡」に表示
+    loop 20 times a second (default)
+        Note over esp: Measure the wheel speeds with the encoders and match the target speed
+        Note over esp: Integrate to calculate the position
+        esp-&gt;&gt;srv: /odom, /joint_states (position and wheel speeds)
+        srv-&gt;&gt;web: /odom, /joint_states
+        Note over web: Shown in "Position" and "Driven path"
     end
 </pre>
 
-: 走行と自己位置の表示 {#fig-m82}
+: Driving and showing the position {#fig-m82}

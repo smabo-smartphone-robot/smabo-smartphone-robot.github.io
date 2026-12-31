@@ -1,21 +1,21 @@
 ---
-title: "外部のプログラムの概要"
-description: "外部のプログラムの章で扱うことと、ページの一覧です。"
+title: "External programs: overview"
+description: "What the external programs chapter covers, and its pages."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 自分のプログラムをsmaboにつなぐ手順。
-- そのまま使えるテンプレート。
+- The steps to connect your own program to smabo.
+- A template you can use as it is.
 
 </div>
 
-## この章で扱うこと
+## What this chapter covers
 
-smabo本体を変えずに、機能を足す方法を書きます。例のsmabo-rosの中の作りは、9. コンポーネントの中にあります。
+How to add features without changing smabo itself. How the example, smabo-ros, is built inside is in 9. Inside the components.
 
-## ページの一覧
+## Pages
 
-つなぐ手順と、そのまま使えるテンプレートは、外部のプログラムの作り方にまとめています。
+The steps to connect, and a template you can use as it is, are on Writing external programs.

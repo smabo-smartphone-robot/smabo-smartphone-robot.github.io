@@ -1,30 +1,30 @@
 ---
-title: "設計の考え方"
-description: "smabo全体で決めていることと、その理由です。"
+title: "Design principles"
+description: "What is decided across all of smabo, and why."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- サーバーはスマホの中に置き、コンポーネントはサーバーとだけつながる。
-- 安全の決まりは、サーバーとマイコンが持つ。
-- ほかの案と比べて選んだ理由は、設計の判断のページにある。
+- The server lives in the phone, and the components connect only to the server.
+- The safety rules are held by the server and the microcontroller.
+- Why each choice was made over the alternatives is on the design decisions page.
 
 </div>
 
-@tbl-k46に、決めたことと理由をまとめます。
+@tbl-k46 lists what is decided and why.
 
-| 決めたこと | 理由 |
+| Decision | Reason |
 |---|---|
-| サーバーはスマホの中に置く | PCがなくても、スマホとマイコンだけで動く |
-| コンポーネントは、サーバーとだけつながる | 相手の場所を知らなくてよく、コンポーネントを1つずつ足したり外したりできる |
-| 安全の決まりは、サーバーとマイコンが持つ | 人・画面・LLM・外部のプログラムの、どこから指令が来ても同じように効く |
-| 動かす側は、マイコンの設定を直接読まない | マイコンがほかの機器に変わっても、上の仕組みはそのまま使える（[共通の情報](/architecture/design/robot-info/)） |
-| smabo-rosは、外部のプログラムの1つの例として扱う | ほかのプログラムも同じ方法でつなげる |
-| トピックと型は1か所に書き、各リポジトリーの写しは生成する | コンポーネントごとの食い違いを、CIで見つけられる |
-| 信頼できる人だけが使うWi-Fiの中で使う | 認証はない。ほかのサイトのページからの接続は断る（[セキュリティー](/architecture/design/security/)） |
+| The server lives in the phone | It works with just a phone and a microcontroller, without a PC |
+| Components connect only to the server | They need not know where the others are, and components can be added or removed one at a time |
+| The safety rules are held by the server and the microcontroller | They apply the same way wherever a command comes from: a person, a screen, the LLM or an external program |
+| The side that moves things does not read the microcontroller's settings directly | If the microcontroller is replaced by another device, the parts above work as they are ([Shared information](/architecture/design/robot-info/)) |
+| smabo-ros is treated as one example of an external program | Other programs connect the same way |
+| Topics and types are written in one place, and the copies in each repository are generated | CI can catch mismatches between components |
+| It is used on a Wi-Fi network used by people you trust | There is no authentication. Connections from other sites' pages are refused ([Security](/architecture/design/security/)) |
 
-: 決めたことと理由 {#tbl-k46}
+: Decisions and reasons {#tbl-k46}
 
-ほかの案と比べて選んだ理由は、[設計の判断](/architecture/design/decisions/)にあります。
+Why each was chosen over the alternatives is in [Design decisions](/architecture/design/decisions/).

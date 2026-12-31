@@ -1,169 +1,172 @@
 ---
 title: "LLM"
-description: "smabo に話しかけた内容や文字を LLM に送り、返信を smabo が読み上げます。外部のプログラムのツールも追加できます。"
+description: "Send what you say or type to smabo to an LLM, and smabo reads the reply aloud. Programs outside can add tools."
 ---
 
-## ロードマップ
+## Roadmap
 
-本ページは、以下ロードマップ「LLM」のガイドページです。
+This page is the guide for the "LLM" node on the roadmap below.
 
-また、本ページは「[音声処理](/guides/audioproc/)」のガイドを実施している前提で話を進めます。
+This guide assumes you have completed the [Audio Processing](/guides/audioproc/) guide.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="llm"
-       aria-label="smabo 製作ガイドのロードマップ図（LLM をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (LLM highlighted)"></svg>
 </div>
 
-## 概要
+## Overview
 
-本ページでは「LLM」との会話機能について解説します。
+This page explains how to talk with an **LLM** through smabo.
 
-具体的には、以下の内容を実施します。
-- smaboに話しかけた内容をLLMに送信し、返信をsmaboが読み上げ
-- smabo-webから、文字でLLMに話しかける
-![smabo-webのLLMタブで、文字で話しかけた画面](/images/web-llm-chat.png)
-- 外部のプログラムのツールを、LLMから使えるようにする
+Specifically, you will:
 
-## 必要パーツ
+- Send what you say to smabo to an LLM, and have smabo read the reply aloud
+- Talk to the LLM in text from smabo-web
 
-| 部品名 | 商品URL | 備考 |
+    ![Talking in text in smabo-web's LLM tab](/images/web-llm-chat-en.png)
+
+- Let the LLM use tools of programs outside
+
+## Required Parts
+
+| Part | Product URL | Notes |
 | --- | --- | --- |
-| スマートフォン | - | smabo-appをインストール済みのスマホ |
+| Smartphone | - | A phone with smabo-app installed |
 
-また、使用するLLMを1つ用意してください。
+You also need one LLM.
 
-| LLM | 料金 | 必要なもの |
+| LLM | Cost | What you need |
 | --- | --- | --- |
-| OpenAI、Gemini、Claudeなどの外部サービス | サービスの料金表を確認してください | APIキー |
-| Ollama、LM StudioなどをPCで動かす | 無料 | スマホと同じWi-FiにつないだPC |
+| An outside service such as OpenAI, Gemini or Claude | See the service's price list | An API key |
+| Ollama, LM Studio, etc. running on a PC | Free | A PC on the same Wi-Fi as the phone |
 
 :::caution
-有料サービスを使う場合、smaboに話しかけるたびに料金がかかります。使いすぎを防ぐため、サービス側で利用額の上限を設定しておくと安心です。
+With a paid service, you are charged each time you talk to smabo. Setting a spending limit on the service's site keeps you safe.
 :::
 
-## パーツの印刷
+## Printing Parts
 
-今回、印刷するパーツはありません。
+There are no parts to print this time.
 
-## 組み立て手順
+## Assembly
 
-今回、組み立てはありません。
+There is no assembly this time.
 
-## 配線
+## Wiring
 
-今回、配線はありません。
+There is no wiring this time.
 
-## 完成形
+## Finished Form
 
-今回、完成形の変更はありません。
+The finished form does not change this time.
 
-## 動作手順
+## Operation
 
-### 起動手順
+### Startup
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認">こちらの起動手順</a>」の内容を実行してください。
+<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認">Follow the startup procedure here</a>.
 
-### LLMの設定
+### Set the LLM
 
-smabo-webの「設定」タブの「LLM（会話と MCP）」を開き、「LLM」の項目を入力して「保存」をクリックしてください。
+Open **LLM (conversation and MCP)** in smabo-web's **Config** tab, fill in the **LLM** section and click **Save**.
 
-| 項目 | 内容 |
+| Field | What to enter |
 | --- | --- |
-| 種類 | Claudeを使う場合は「Claude (Messages API)」、それ以外は「OpenAI 互換」 |
-| アドレス | 例: OpenAIは`https://api.openai.com/v1`、PCのOllamaは`http://<PCのアドレス>:11434/v1` |
-| モデル | 使用するモデルの名前 |
-| API キー | 外部サービスのAPIキー（Ollamaなどでは不要） |
+| Kind | **Claude (Messages API)** for Claude, **OpenAI-compatible** for the others |
+| Address | e.g. `https://api.openai.com/v1` for OpenAI, `http://<PC's address>:11434/v1` for Ollama on a PC |
+| Model | The name of the model to use |
+| API key | The outside service's API key (not needed for Ollama etc.) |
 
-![smabo-webのLLMの設定](/images/web-llm-settings.png)
+![The LLM settings in smabo-web (Japanese)](/images/web-llm-settings-en.png)
 
-保存後、「試す」をクリックして「OK（ツールも使えました）」と表示されれば、設定は完了です。
+Then click **Test**. The setup is complete when **OK, and it called a tool** appears.
 
-### LLMを使用する
+### Turn the LLM on
 
-以下のどちらかで、LLMをONにしてください。
+Turn the LLM on in either place:
 
-- smabo-webの「LLM を使用する」をONにする
-- smabo-appの顔の画面で「LLM」ボタンをONにする
+- **Use the LLM** in smabo-web
+- The **LLM** button on smabo-app's face screen
 
-![smabo-appの顔の画面の「LLM」ボタンと「話しかける」ボタン](/images/app-llm-button.png)
+![The LLM and Talk buttons on smabo-app's face screen (Japanese)](/images/app-llm-button.png)
 
-### 声で話しかける
+### Talk by voice
 
-smabo-appの「音声」ボタンをONにして、「smabo」と話しかけるか、顔の画面の「話しかける」ボタンを押してください。
+Turn on the **Voice** button in smabo-app, then say "smabo" or press the **Talk** button on the face screen.
 
-続けて話した内容がLLMに送信されます。「読み上げ」をONにしている場合は、返信をsmaboが読み上げます。
+What you say next is sent to the LLM. With **Speak** on, smabo reads the reply aloud.
 
 :::note
-ボタンが隠れているときは、画面をダブルタップすると表示されます。
+When the buttons are hidden, double-tap the screen to show them.
 :::
 
-音声認識をする場所は、「設定」タブの「スマホ (smabo-app)」→「音声」で選べます。
+Choose where speech is recognized under **Config** → **Phone (smabo-app)** → **Voice**.
 
-| 場所 | 内容 |
+| Where | What happens |
 | --- | --- |
-| スマホ（無料） | スマホ内部で音声認識を実施します |
-| 外部サービス | 話しかけた音声を外部サービスに送信し、音声認識した結果の文字列をLLMに渡します（有料サービスの場合、LLMがOFFでも、話しかけるたびに料金がかかります） |
-| 機能拡張に送る | 話しかけた音声を`/speech/audio`に送り、`/speech_to_text`で返ってきた文字列（音声と同じidのもの）をLLMに渡します |
+| The phone (free) | Speech is recognized inside the phone |
+| An outside service | The audio is sent to the service, and the recognized text goes to the LLM. A paid service charges each time you talk, even while the LLM is off |
+| Send to an extension | The audio is sent on `/speech/audio`, and the text that comes back on `/speech_to_text` with the same id goes to the LLM |
 
-### 文字で話しかける
+### Talk in text
 
-smabo-webの「LLM」タブで文章を入力し、「送信」をクリックしてください。声で話しかけた内容と返信も、ここに表示されます。
+Type in smabo-web's **LLM** tab and click **Send**. What you said by voice and the replies appear here too.
 
-## ツールの追加（MCP）
+## Adding tools (MCP)
 
-LLMは「ツール」を使って、話す以外のこともできます。ツールとは、LLMが呼び出せる機能のことです。smaboには、はじめから以下のツールがあります。
+With tools, the LLM can do more than talk. Tools are functions an LLM can call. smabo has these from the start:
 
-| ツール | 内容 |
+| Tool | What it does |
 | --- | --- |
-| `say` | 話す |
-| `set_expression` | 表情を変える |
-| `get_status` | smaboの状態（つながっている機器など）を読む |
-| `look` | スマホのカメラで写真を撮り、LLMが見る |
-| `get_detections` | 画像処理が見つけたもの（ARマーカー、QRコードなど）を読む（画像処理がONのとき） |
-| `get_distances` | まわりの物までの距離を読む（LiDARか距離センサーを接続しているとき） |
-| `get_posture` | スマホの傾きと、動かされているかを読む（IMUがONのとき） |
-| `get_location` | スマホのGPSの位置を読む |
-| `move`、`turn` | 走行する、その場で回る |
-| `move_servo` | サーボを動かす |
-| `move_arm` | ロボットアームの手先を、前後・左右・上下に動かす |
-| `set_gripper` | グリッパーを開閉する |
-| `stop` | 止まる |
+| `say` | Speak |
+| `set_expression` | Change the expression |
+| `get_status` | Read smabo's state (which devices are connected, etc.) |
+| `look` | Take a photo with the phone's camera for the LLM to see |
+| `get_detections` | Read what the image processing finds (AR markers, QR codes, etc.; with image processing on) |
+| `get_distances` | Read the distances to things around (with a LiDAR or a distance sensor connected) |
+| `get_posture` | Read how the phone is held and whether it is being moved (with the IMU on) |
+| `get_location` | Read the phone's GPS position |
+| `move`, `turn` | Drive, turn on the spot |
+| `move_servo` | Move a servo |
+| `move_arm` | Move the tip of the robot arm forward, back, sideways, up or down |
+| `set_gripper` | Open and close the gripper |
+| `stop` | Stop |
 
-### カメラを見せる、ロボットを動かす
+### Show the camera, move the robot
 
-`look`・`get_detections`・`get_location`と、ロボットを動かすツールは、はじめはOFFになっています。使う場合は、「設定」タブの「LLM・MCP に許可すること」でONにしてください。
+`look`, `get_detections`, `get_location` and the tools that move the robot are off at first. To use them, turn them on under **Config** → **What the LLM and MCP may do**.
 
-| 項目 | 内容 |
+| Setting | What it does |
 | --- | --- |
-| カメラを見る | 必要なときだけ、LLMが写真を撮ります。smabo-appのカメラがONの間だけ使えます。画像を読めるモデルが必要です |
-| 位置を知る | LLMがGPSの位置を読みます。smabo-appのGPSがONの間だけ使えます |
-| ロボットを動かす | 1回に1 mか1回転まで、ゆっくり動きます |
+| See the camera | The LLM takes a photo only when it needs one, while the camera is on in smabo-app. It needs a model that can read images |
+| Know the position | The LLM reads the GPS position, while the GPS is on in smabo-app |
+| Move the robot | The robot moves slowly, up to 1 m or one turn at a time |
 
-動いている間に「止まって」と話しかけるか、smabo-webからロボットを操作すると、止まります。
+Say "stop", or move the robot from smabo-web, to stop it while it moves.
 
 :::caution
-- 小さなLLM（例：Ollamaの`qwen2.5:7b`）は、ツールを使わずに調べたような距離や場所を答えたり、違うツールを選んだりすることがあります。
-- `move`は、LiDARか距離センサーを接続していれば、障害物の約10 cm手前で止まります。センサーの高さと向きにない物は見えません。センサーがなければ止まりません。距離センサーは自分で追加できます（[smabo-mcuのREADME](https://github.com/smabo-smartphone-robot/smabo-mcu#センサーを足す)）。
-- `move`、`turn`、`move_arm`は障害物をよけません。床の上の広い場所で、ロボットが見える所で使ってください。
-- 「止まって」は、音声認識が終わってから効きます。すぐに止めたいときは、電源を切ってください。
-- 撮った写真と読んだ位置は、使用しているLLMのサービスに送信されます。
+- A small LLM (e.g. `qwen2.5:7b` on Ollama) may answer with a made-up distance or place without using a tool, or pick the wrong tool.
+- With a LiDAR or a distance sensor connected, `move` stops about 10 cm before an obstacle. Things outside a sensor's height and direction are not seen. Without a sensor it does not stop. You can add distance sensors yourself ([smabo-mcu's README](https://github.com/smabo-smartphone-robot/smabo-mcu#adding-a-sensor)).
+- `move`, `turn` and `move_arm` do not go around obstacles. Use them on the floor in an open space, where you can see the robot.
+- Saying "stop" works only after the speech is recognized. To stop it at once, turn the power off.
+- The photo and the position are sent to the LLM's service you use.
 :::
 
-### 外部のツールを追加する
+### Add tools from outside
 
-smaboに接続した外部のプログラムは、任意のツールを追加できます。例えば、smabo-rosは、自律移動（Nav2）と動作計画（MoveIt2）が動いている間、以下のツールを追加します。
+A program connected to smabo can add any tools. For example, smabo-ros adds these while autonomous navigation (Nav2) and motion planning (MoveIt2) run:
 
-| ツール | 内容 |
+| Tool | What it does |
 | --- | --- |
-| `where_am_i` | 地図の上の位置を読む |
-| `remember_place` | 今いる場所に名前を付けて覚える |
-| `go_to_place`、`go_to_position` | 覚えた場所、または地図の上の位置へ、障害物をよけて移動する |
-| `move_arm_to_pose` | アームを、名前の付いた姿勢にする |
+| `where_am_i` | Read the position on the map |
+| `remember_place` | Remember where the robot is now under a name |
+| `go_to_place`, `go_to_position` | Go to a remembered place, or a position on the map, around obstacles |
+| `move_arm_to_pose` | Move the arm to a named pose |
 
 <div style="max-width:560px;margin-inline:auto">
   <svg viewBox="0 0 560 130" role="img" style="width:100%;height:auto" font-size="16" fill="currentColor"
-       aria-label="smabo と外部のプログラムが接続されている間だけ、外部のツールが使える">
+       aria-label="The outside program's tools can be used only while it is connected to smabo">
     <g fill="none" stroke="currentColor" stroke-width="1.5">
       <rect x="10" y="20" width="170" height="60" rx="8" />
       <rect x="380" y="20" width="170" height="60" rx="8" />
@@ -171,37 +174,35 @@ smaboに接続した外部のプログラムは、任意のツールを追加で
     </g>
     <g text-anchor="middle">
       <text x="95" y="56">smabo</text>
-      <text x="465" y="56">外部</text>
-      <text x="280" y="38" font-size="13">接続</text>
-      <text x="280" y="115" font-size="14">接続されている間だけ、外部のツールが使える</text>
+      <text x="465" y="56">Outside program</text>
+      <text x="280" y="38" font-size="13">connected</text>
+      <text x="280" y="115" font-size="14">Its tools can be used only while it is connected</text>
     </g>
   </svg>
 </div>
 
-ツールの定義は、MCP（Model Context Protocol）のツールと同じ形です。追加の方法は[smabo-protocolのREADME](https://github.com/smabo-smartphone-robot/smabo-protocol)を参照してください。
+A tool is defined in the same shape as an MCP (Model Context Protocol) tool. See [smabo-protocol's README](https://github.com/smabo-smartphone-robot/smabo-protocol) for how to add one.
 
 :::note
-外部のプログラムが追加した、ロボットを動かすツールも、「ロボットを動かす」がONの間だけ使えます。
+Tools from outside that move the robot can also be used only while **Move the robot** is on.
 :::
 
-### 外部のLLMアプリからsmaboを使う
+### Use smabo from LLM apps outside
 
-反対に、Claude CodeなどのMCPに対応したアプリから、smaboのツールを使うこともできます。接続先は「設定」タブの「MCP サーバー」に表示されます。
+The other way around, apps that support MCP (such as Claude Code) can use smabo's tools. The address is shown under **MCP server** in the **Config** tab.
 
 :::caution
-同じWi-Fiにつないでいる人も、LLMを使ったり設定を変えたりできます。家のWi-Fiなど、信頼できるWi-Fiで使ってください。
+Anyone on the same Wi-Fi can also use the LLM and change its settings. Use it on a Wi-Fi you trust, such as at home.
 :::
 
-## 次回
+## Next
 
-次回は、以下ロードマップの
+Next, the following node on the roadmap is explained:
 
-- [ベースパーツの作成](/guides/base/)
-
-について解説します。
+- [Base Parts](/guides/base/)
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="baseparts"
-       aria-label="smabo 製作ガイドのロードマップ図（次回：ベースパーツの作成 をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (next: Base Parts highlighted)"></svg>
 </div>

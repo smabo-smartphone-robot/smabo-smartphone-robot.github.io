@@ -5,8 +5,8 @@ import starlightLinksValidator from 'starlight-links-validator';
 import partytown from '@astrojs/partytown';
 import remarkFigrefs from './src/plugins/remark-figrefs.mjs';
 
-// smabo site on Starlight. Japanese is the root locale (/, /guides/…),
-// English lives under /en/ (/en/, /en/guides/…).
+// smabo site on Starlight. English is the root locale (/, /guides/…),
+// Japanese lives under /ja/ (/ja/, /ja/guides/…).
 export default defineConfig({
 	site: 'https://smabo-smartphone-robot.github.io',
 	// Text exactly as written: no automatic curly quotes or dashes.
@@ -40,8 +40,8 @@ export default defineConfig({
 			logo: { src: './src/assets/smabo-icon.png', alt: 'smabo' },
 			defaultLocale: 'root',
 			locales: {
-				root: { label: '日本語', lang: 'ja' },
-				en: { label: 'English', lang: 'en' },
+				root: { label: 'English', lang: 'en' },
+				ja: { label: '日本語', lang: 'ja' },
 			},
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/smabo-smartphone-robot' },
@@ -87,39 +87,39 @@ export default defineConfig({
 			// (/architecture/design/) is reached by URL only, and so is
 			// the LLM guide (/guides/llm/) for now.
 			sidebar: [
-				{ label: 'はじめに', translations: { en: 'Getting Started' }, slug: 'guides/getting-started', attrs: { class: 'sb-ico sb-ico--route' } },
+				{ label: 'Getting Started', translations: { ja: 'はじめに' }, slug: 'guides/getting-started', attrs: { class: 'sb-ico sb-ico--route' } },
 				{
-					label: '基礎（スマホだけ）',
-					translations: { en: 'Basics (phone only)' },
+					label: 'Basics (phone only)',
+					translations: { ja: '基礎（スマホだけ）' },
 					items: [
-						{ label: 'smabo-app', translations: { en: "smabo-app" }, slug: 'guides/smabo-app', attrs: { class: 'sb-ico sb-ico--device-mobile' } },
-						{ label: 'smabo-web', translations: { en: "smabo-web" }, slug: 'guides/smabo-web', attrs: { class: 'sb-ico sb-ico--device-desktop' } },
-						{ label: 'smaboの顔', translations: { en: "smabo's Face" }, slug: 'guides/smabo_face', attrs: { class: 'sb-ico sb-ico--mood-smile' } },
-						{ label: 'スマホセンサ', translations: { en: "Phone Sensors" }, slug: 'guides/smabo_sensors', attrs: { class: 'sb-ico sb-ico--device-mobile-vibration' } },
-						{ label: '音声処理', translations: { en: "Audio Processing" }, slug: 'guides/audioproc', attrs: { class: 'sb-ico sb-ico--microphone' } },
-						{ label: '画像処理', translations: { en: "Image Processing" }, slug: 'guides/imgproc', attrs: { class: 'sb-ico sb-ico--eye' } },
-						{ label: 'ベースパーツの作成', translations: { en: "Base Parts" }, slug: 'guides/base', attrs: { class: 'sb-ico sb-ico--puzzle' } },
+						{ label: "smabo-app", translations: { ja: 'smabo-app' }, slug: 'guides/smabo-app', attrs: { class: 'sb-ico sb-ico--device-mobile' } },
+						{ label: "smabo-web", translations: { ja: 'smabo-web' }, slug: 'guides/smabo-web', attrs: { class: 'sb-ico sb-ico--device-desktop' } },
+						{ label: "smabo's Face", translations: { ja: 'smaboの顔' }, slug: 'guides/smabo_face', attrs: { class: 'sb-ico sb-ico--mood-smile' } },
+						{ label: "Phone Sensors", translations: { ja: 'スマホセンサ' }, slug: 'guides/smabo_sensors', attrs: { class: 'sb-ico sb-ico--device-mobile-vibration' } },
+						{ label: "Audio Processing", translations: { ja: '音声処理' }, slug: 'guides/audioproc', attrs: { class: 'sb-ico sb-ico--microphone' } },
+						{ label: "Image Processing", translations: { ja: '画像処理' }, slug: 'guides/imgproc', attrs: { class: 'sb-ico sb-ico--eye' } },
+						{ label: "Base Parts", translations: { ja: 'ベースパーツの作成' }, slug: 'guides/base', attrs: { class: 'sb-ico sb-ico--puzzle' } },
 					],
 				},
 				{
-					label: '変形（スマホ+マイコン）',
-					translations: { en: 'Transform (phone + microcontroller)' },
+					label: 'Transform (phone + microcontroller)',
+					translations: { ja: '変形（スマホ+マイコン）' },
 					items: [
-						{ label: 'smabo-mcu', translations: { en: "smabo-mcu" }, slug: 'guides/smabo-mcu', attrs: { class: 'sb-ico sb-ico--cpu' } },
-						{ label: 'ハンド', translations: { en: "Hand" }, slug: 'guides/hand', attrs: { class: 'sb-ico sb-ico--hand-grab' } },
-						{ label: '首振り', translations: { en: "Head Rotation" }, slug: 'guides/neck', attrs: { class: 'sb-ico sb-ico--rotate-360' } },
-						{ label: '移動ロボット', translations: { en: "Mobile Robot" }, slug: 'guides/mobile', attrs: { class: 'sb-ico sb-ico--car' } },
-						{ label: 'ロボットアーム', translations: { en: "Robot Arm" }, slug: 'guides/arm', attrs: { class: 'sb-ico sb-ico--robot-arm' } },
-						{ label: 'エンコーダ付', translations: { en: "w/ Encoder" }, slug: 'guides/encmobile', attrs: { class: 'sb-ico sb-ico--gauge' } },
+						{ label: "smabo-mcu", translations: { ja: 'smabo-mcu' }, slug: 'guides/smabo-mcu', attrs: { class: 'sb-ico sb-ico--cpu' } },
+						{ label: "Hand", translations: { ja: 'ハンド' }, slug: 'guides/hand', attrs: { class: 'sb-ico sb-ico--hand-grab' } },
+						{ label: "Head Rotation", translations: { ja: '首振り' }, slug: 'guides/neck', attrs: { class: 'sb-ico sb-ico--rotate-360' } },
+						{ label: "Mobile Robot", translations: { ja: '移動ロボット' }, slug: 'guides/mobile', attrs: { class: 'sb-ico sb-ico--car' } },
+						{ label: "Robot Arm", translations: { ja: 'ロボットアーム' }, slug: 'guides/arm', attrs: { class: 'sb-ico sb-ico--robot-arm' } },
+						{ label: "w/ Encoder", translations: { ja: 'エンコーダ付' }, slug: 'guides/encmobile', attrs: { class: 'sb-ico sb-ico--gauge' } },
 					],
 				},
 				{
-					label: '機能拡張（スマホ+マイコン+PC/SBC）',
-					translations: { en: 'Extensions (phone + microcontroller + PC/SBC)' },
+					label: 'Extensions (phone + microcontroller + PC/SBC)',
+					translations: { ja: '機能拡張（スマホ+マイコン+PC/SBC）' },
 					items: [
-						{ label: 'smabo-ros', translations: { en: "smabo-ros" }, slug: 'guides/smabo-ros', attrs: { class: 'sb-ico sb-ico--pc-smabo' } },
-						{ label: 'ナビゲーション', translations: { en: "Navigation" }, slug: 'guides/nav', attrs: { class: 'sb-ico sb-ico--map-2' } },
-						{ label: '動作計画', translations: { en: "Motion Planning" }, slug: 'guides/plan', attrs: { class: 'sb-ico sb-ico--route' } },
+						{ label: "smabo-ros", translations: { ja: 'smabo-ros' }, slug: 'guides/smabo-ros', attrs: { class: 'sb-ico sb-ico--pc-smabo' } },
+						{ label: "Navigation", translations: { ja: 'ナビゲーション' }, slug: 'guides/nav', attrs: { class: 'sb-ico sb-ico--map-2' } },
+						{ label: "Motion Planning", translations: { ja: '動作計画' }, slug: 'guides/plan', attrs: { class: 'sb-ico sb-ico--route' } },
 					],
 				},
 			],

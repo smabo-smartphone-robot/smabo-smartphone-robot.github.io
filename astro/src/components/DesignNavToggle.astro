@@ -3,12 +3,14 @@
 // with its contents: "非表示" beside the sidebar's heading hides it, and a button
 // before the page title brings it back. Phones keep Starlight's own menu button.
 // The choice is kept for the next page and the next visit.
+import { langOf, tr } from '../designNav';
+const lang = langOf(Astro.url);
 ---
 
 <div class="nav-head print:hidden">
-	<span class="nav-head__label">メインメニュー</span>
-	<button type="button" class="nav-hide" data-design-nav="close" aria-controls="starlight__sidebar" aria-label="メインメニューを隠す">
-		非表示
+	<span class="nav-head__label">{tr('メインメニュー', lang)}</span>
+	<button type="button" class="nav-hide" data-design-nav="close" aria-controls="starlight__sidebar" aria-label={tr('メインメニューを隠す', lang)}>
+		{tr('非表示', lang)}
 	</button>
 </div>
 

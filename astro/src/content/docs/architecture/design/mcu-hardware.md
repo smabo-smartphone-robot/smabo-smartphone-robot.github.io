@@ -1,81 +1,77 @@
 ---
-title: "マイコンのハードウェア"
-description: "サーボとモーターの信号の分け方、ピンの割り当て、配線の注意です。"
+title: "The microcontroller's hardware"
+description: "How the servo and motor signals are split, the pin assignments, and wiring notes."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- サーボはPCA9685（50 Hz）、モーターはマイコンのPWM（1 kHz）で動かす。
-- ボードごとのピンの割り当ては `configs/` のファイルを使う。
-- GPIO 34〜39は入力専用。モーターには使えない。
+- Servos are driven by a PCA9685 (50 Hz), motors by the microcontroller's PWM (1 kHz).
+- The pin assignments for each board come from the files in `configs/`.
+- GPIO 34–39 are input-only and cannot be used for motors.
 
 </div>
 
-## PWMバスの分離
+## Separate PWM buses
 
 ```
-PCA9685 (I2C)  ←→  サーボ全軸（首・ハンド・アーム）  @ 50 Hz
-マイコン LEDC PWM ←→  DCモータードライバー（TB6612FNG）    @ 1 kHz
+PCA9685 (I2C)  ←→  all servo axes (neck, hand, arm)  @ 50 Hz
+MCU LEDC PWM   ←→  DC motor driver (TB6612FNG)       @ 1 kHz
 ```
 
-> PCA9685 の PWM 周波数は 16ch 共通のため、サーボ(50 Hz)とモーター(1 kHz)を
-> 同一デバイスに混在させると両立しません。
+> The PCA9685's PWM frequency is shared by all 16 channels, so servos (50 Hz) and motors (1 kHz)
+> cannot both be driven from the same device.
 
-@fig-j58に、PWMバスの分離を示します。
+@fig-j58 shows the separate PWM buses.
 
-![マイコンはI2CでPCA9685につなぎ、首・ハンド・アームのサーボを動かす。モーターはLEDCのPWMと方向ピンでTB6612FNGにつなぐ。エンコーダーはGPIO割り込み、LiDARはUARTで読む](/images/design/mcu-parts.drawio.svg)
+![The microcontroller connects to the PCA9685 over I2C and drives the neck, hand and arm servos. The motors connect to the TB6612FNG with LEDC PWM and direction pins. The encoders are read with GPIO interrupts and the LiDAR over UART](/images/design/mcu-parts.drawio.svg)
 
-: PWMバスの分離 {#fig-j58}
+: Separate PWM buses {#fig-j58}
 
-## エンコーダーピンの注意
+## Notes on encoder pins
 
-エンコーダーのピンには、次の注意があります。
+- The A/B phase pins enable the internal pull-up, so open-collector encoders work without external resistors
+- GPIO **34–39** are input-only with no internal pull-up → **external pull-up resistors are required** on these pins
+- Counting is done in software IRQs, so pulses are missed at high speed
+- If high precision is needed, custom firmware with the microcontroller's PCNT binding is recommended
 
-- A/B相のピンは内部プルアップを有効にするので、オープンコレクターのエンコーダーも外付け抵抗なしで使える
-- GPIO **34–39** は入力専用・内部プルアップ無し → このピンにつなぐなら**外部プルアップ抵抗が必須**
-- ソフトウェアIRQカウントのため高速回転では取りこぼしが発生する
-- 高精度が必要な場合はマイコンのPCNTバインディング入りカスタムファームウェアを推奨
+## LiDAR wiring
 
-## LiDARの配線
+- The LD06 / LD19 connects directly to the microcontroller over UART. Only one wire is needed: the LiDAR's TX → the microcontroller's RX
+- Some units sold as LD19 are compatibles that speak the YDLIDAR format. The driver tells the format apart automatically by the packet CRC / checksum and logs the format it found
 
-LiDARの配線は、次のとおりです。
+## Default PCA9685 channel assignment
 
-- LD06 / LD19はUARTでマイコンに直接つなぐ。必要なのはLiDARのTX → マイコンのRXの1本だけ
-- LD19として売られているものにはYDLIDAR形式で話す互換品がある。ドライバーはパケットのCRC / チェックサムで形式を自動判別し、見つけた形式をログに出す
+@tbl-j94 lists the default PCA9685 channel assignment.
 
-## デフォルトPCA9685チャンネル割り当て
-
-@tbl-j94に、デフォルトPCA9685チャンネル割り当てをまとめます。
-
-| ch | `servos.joints` のキー名 | デフォルト用途 |
+| ch | Key in `servos.joints` | Default use |
 |---|---|---|
-| 0 | `left_hand` | 左ハンド |
-| 1 | `right_hand` | 右ハンド |
-| 2 | `head_pan` | 首 パン |
-| 3 | `head_tilt` | 首 チルト |
-| 4 | `arm_joint_1` | アーム 第1軸 |
-| 5 | `arm_joint_2` | アーム 第2軸 |
-| 6 | `arm_joint_3` | アーム 第3軸 |
-| 7 | `arm_joint_4` | アーム 第4軸 |
+| 0 | `left_hand` | Left hand |
+| 1 | `right_hand` | Right hand |
+| 2 | `head_pan` | Neck pan |
+| 3 | `head_tilt` | Neck tilt |
+| 4 | `arm_joint_1` | Arm joint 1 |
+| 5 | `arm_joint_2` | Arm joint 2 |
+| 6 | `arm_joint_3` | Arm joint 3 |
+| 7 | `arm_joint_4` | Arm joint 4 |
 
-: デフォルトPCA9685チャンネル割り当て {#tbl-j94}
+: Default PCA9685 channel assignment {#tbl-j94}
 
-## ボード別ピンプリセット（`configs/`）
+## Pin presets per board (`configs/`)
 
-TB6612FNGの制御7本（`PWMA → AIN2 → AIN1 → STBY → BIN1 → BIN2 → PWMB`）・I2C・エンコーダー・LiDARは、
-**ヘッダー上で隣り合うパッド**にします。これがボード別のテンプレートです。使うボードのファイルを
-デバイス直下に `config.json` としてコピーするだけで、起動時に `DEFAULTS` へdeep-mergeされます。
-走行を使うには `"modes": {"dc_drive": true}`（エンコーダー付きなら `encoder_drive`）を追記して有効化します（@tbl-j49）。
+The seven TB6612FNG control lines (`PWMA → AIN2 → AIN1 → STBY → BIN1 → BIN2 → PWMB`), I2C, the encoders and the LiDAR
+are put on **pads next to each other on the header**. These are the per-board templates. Copy the file for your board
+to the device root as `config.json`, and it is deep-merged into `DEFAULTS` at startup.
+To use driving, add `"modes": {"dc_drive": true}` (`encoder_drive` with encoders) to enable it (@tbl-j49).
 
-| ボード | ファイル | DC 7本 (PWMA→PWMB) | I2C (SCL / SDA) | エンコーダー（左A/B・右A/B） | LiDAR（UART / RX） |
+| Board | File | DC 7 lines (PWMA→PWMB) | I2C (SCL / SDA) | Encoders (left A/B, right A/B) | LiDAR (UART / RX) |
 |---|---|---|---|---|---|
-| ESP32（無印）DevKitC | `config.esp32-classic.json` | 32, 33, 25, 26, 27, 14, 12 | 5 / 18 | 19/21・22/23 | 2 / 4 |
-| ESP32-S3-DevKitC-1 / M-1系 | `config.esp32s3-devkitc1.json` | 4, 5, 6, 7, 15, 16, 17 | 10 / 11 | 41/42・2/1 | 1 / 18 |
+| ESP32 (classic) DevKitC | `config.esp32-classic.json` | 32, 33, 25, 26, 27, 14, 12 | 5 / 18 | 19/21, 22/23 | 2 / 4 |
+| ESP32-S3-DevKitC-1 / M-1 series | `config.esp32s3-devkitc1.json` | 4, 5, 6, 7, 15, 16, 17 | 10 / 11 | 41/42, 2/1 | 1 / 18 |
 
-: ボード別ピンプリセット（`configs/`）{#tbl-j49}
+: Pin presets per board (`configs/`) {#tbl-j49}
 
-> ESP32（無印）のデフォルト（`config.py` の `DEFAULTS`）は `config.esp32-classic.json` と同じピン並びです。
-> GPIO 34–39 は入力専用のためモーター出力には使いません。互換クローンは印字順が異なる場合があるので、
-> 基板のシルク印刷と必ず照合してください。
+> The ESP32 (classic) defaults (`DEFAULTS` in `config.py`) use the same pin order as `config.esp32-classic.json`.
+> GPIO 34–39 are input-only, so they are not used for motor outputs. Compatible clones may print the labels in a different order,
+> so always check against the board's silkscreen.

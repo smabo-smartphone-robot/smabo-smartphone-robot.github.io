@@ -1,21 +1,21 @@
 ---
-title: "全体の構成の概要"
-description: "全体の構成の章で扱うことと、ページの一覧です。"
+title: "Overall structure: overview"
+description: "What the overall structure chapter covers, and its pages."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- smaboを作るコンポーネントと、それぞれの役割・実装・つなぎ方。
-- どの機器のどのポートで動くかと、起動の順番。
+- The components that make up smabo, and the role, implementation and connections of each.
+- Which device and port each one runs on, and the startup order.
 
 </div>
 
-## この章で扱うこと
+## What this chapter covers
 
-smaboを作るコンポーネントと、それぞれがどこで動くかを書きます。コンポーネントどうしのやり取りは4. 通信に、1つのコンポーネントの中の作りは9・10章にあります。
+The components that make up smabo, and where each one runs. How the components talk to each other is in 4. Communication; how one component is built inside is in chapters 9 and 10.
 
-## ページの一覧
+## Pages
 
-コンポーネントの役割で全体を知り、動かす場所の構成で、それぞれがどこで動くかを確かめます。起動の順番と、起動したあとに動いているプロセスは、システム起動構成にあります。
+Component roles gives the whole picture, and Deployment shows where each one runs. The startup order, and the processes running after startup, are in System startup.

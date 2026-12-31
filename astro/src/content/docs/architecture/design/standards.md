@@ -1,120 +1,120 @@
 ---
-title: "規格との関係"
-description: "smaboが合わせている規格・仕様と、合わせていない主な規格（安全・セキュリティー・Web）の一覧です。"
+title: "Standards"
+description: "The standards and specifications smabo follows, and the main ones it does not (safety, security, web)."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 通信は、rosbridge v2.0・WebSocket・WebRTC・MCPなどの公開された仕様に合わせている。
-- データの型・単位・座標の名前は、ROS 2の標準（標準メッセージ型・REP-103・REP-105）に合わせている。
-- 安全とセキュリティーの規格には、今は合わせていない。認証も受けていない。
+- Communication follows published specifications such as rosbridge v2.0, WebSocket, WebRTC and MCP.
+- The names of data types, units and coordinates follow the ROS 2 standards (standard message types, REP-103, REP-105).
+- smabo does not follow safety or security standards for now, and is not certified.
 
 </div>
 
-このページは、規格ごとに、smaboがどこで合わせているか、合わせていないかを書きます。
+For each standard, this page says where smabo follows it and where it does not.
 
-- **合わせている**: 仕様どおりに作っている。一部だけ使うものは、使う範囲を書く。
-- **一部**: 考え方や名前だけを使っている。
-- **合わせていない**: 今は対応していない。特に理由がないものは「理由は特になし」と書く。
-- **対象外**: 規格が扱うものと、smaboの種類が違う。
+- **Follows**: built as the specification says. Where only part is used, the part used is given.
+- **Partly**: only the ideas or names are used.
+- **Does not follow**: not supported for now. Where there is no particular reason, it says "no particular reason".
+- **Out of scope**: the standard covers a different kind of thing from smabo.
 
-## 合わせている規格・仕様
+## Standards and specifications followed
 
-### 通信
+### Communication
 
-@tbl-c39に、通信をまとめます。
+@tbl-c39 lists communication.
 
-| 規格・仕様 | 状態 | 使っているところ |
+| Standard or specification | Status | Where it is used |
 |---|---|---|
-| [rosbridge v2.0プロトコル](https://github.com/RobotWebTools/rosbridge_suite/blob/ros2/ROSBRIDGE_PROTOCOL.md) | 合わせている | サーバーと全コンポーネントの間のメッセージ（`op` の `subscribe`・`publish` など）。[通信の決まり](/architecture/design/communication/#通信の決まり) |
-| [WebSocket（RFC 6455）](https://www.rfc-editor.org/rfc/rfc6455) | 合わせている | コンポーネントとサーバーの間の通信路 |
-| [JSON（RFC 8259）](https://www.rfc-editor.org/rfc/rfc8259) | 合わせている | メッセージと設定の形 |
-| HTTP（REST） | 合わせている | 機器の設定（`GET/POST /config` など）と、サーバーの中継（`/devices/…`）。[設定の中継](/architecture/design/config-relay/) |
-| [mDNS（RFC 6762）](https://www.rfc-editor.org/rfc/rfc6762) | 合わせている | スマホを `smabo-app.local` の名前で見つける |
-| [WebRTC（W3C）](https://www.w3.org/TR/webrtc/) | 合わせている | カメラの映像。シグナリングだけサーバーを通る |
-| [Improv Wi-Fi](https://www.improv-wifi.com/) | 合わせている | BluetoothでマイコンにWi-Fiの設定を送る |
+| [rosbridge v2.0 protocol](https://github.com/RobotWebTools/rosbridge_suite/blob/ros2/ROSBRIDGE_PROTOCOL.md) | Follows | The messages between the server and all components (`op` values such as `subscribe` and `publish`). [The communication rules](/architecture/design/communication/#the-communication-rules) |
+| [WebSocket (RFC 6455)](https://www.rfc-editor.org/rfc/rfc6455) | Follows | The channel between the components and the server |
+| [JSON (RFC 8259)](https://www.rfc-editor.org/rfc/rfc8259) | Follows | The form of messages and settings |
+| HTTP (REST) | Follows | The devices' settings (`GET/POST /config` and so on) and the server's relay (`/devices/…`). [Config relay](/architecture/design/config-relay/) |
+| [mDNS (RFC 6762)](https://www.rfc-editor.org/rfc/rfc6762) | Follows | Finding the phone by the name `smabo-app.local` |
+| [WebRTC (W3C)](https://www.w3.org/TR/webrtc/) | Follows | The camera video. Only the signaling goes through the server |
+| [Improv Wi-Fi](https://www.improv-wifi.com/) | Follows | Sending the Wi-Fi settings to the microcontroller over Bluetooth |
 
-: 通信 {#tbl-c39}
+: Communication {#tbl-c39}
 
-### ロボット
+### Robots
 
-@tbl-c77に、ロボットをまとめます。
+@tbl-c77 lists robots.
 
-| 規格・仕様 | 状態 | 使っているところ |
+| Standard or specification | Status | Where it is used |
 |---|---|---|
-| [ROS 2の標準メッセージ型（common_interfaces）](https://github.com/ros2/common_interfaces) | 合わせている | `sensor_msgs`・`geometry_msgs`・`nav_msgs`・`trajectory_msgs` の型を、そのままJSONにして使う。[トピックとメッセージ](/architecture/design/topics/) |
-| [vision_msgs](https://github.com/ros-perception/vision_msgs) | 合わせている | 画像処理の結果（`Detection2DArray` 互換） |
-| [REP-103（単位と座標）](https://www.ros.org/reps/rep-0103.html) | 合わせている | m・rad・秒。xが前、yが左、zが上 |
-| [REP-105（座標系の名前）](https://www.ros.org/reps/rep-0105.html) | 合わせている | `odom`・`base_link` の名前と、`odom → base_link` のつながり |
-| [ROS 2のアクションの状態（GoalStatus）](https://github.com/ros2/rcl_interfaces/blob/rolling/action_msgs/msg/GoalStatus.msg) | 一部 | 結果の返る指令の `status` の名前（accepted・succeeded・aborted・rejected）。[結果の返る指令](/architecture/design/routing/#結果の返る指令) |
+| [ROS 2 standard message types (common_interfaces)](https://github.com/ros2/common_interfaces) | Follows | The `sensor_msgs`, `geometry_msgs`, `nav_msgs` and `trajectory_msgs` types, used as they are in JSON. [Topics and messages](/architecture/design/topics/) |
+| [vision_msgs](https://github.com/ros-perception/vision_msgs) | Follows | The results of image processing (compatible with `Detection2DArray`) |
+| [REP-103 (units and coordinates)](https://www.ros.org/reps/rep-0103.html) | Follows | m, rad, seconds. x forward, y left, z up |
+| [REP-105 (coordinate frame names)](https://www.ros.org/reps/rep-0105.html) | Follows | The names `odom` and `base_link`, and the link `odom → base_link` |
+| [ROS 2 action states (GoalStatus)](https://github.com/ros2/rcl_interfaces/blob/rolling/action_msgs/msg/GoalStatus.msg) | Partly | The names of `status` in commands with a result (accepted, succeeded, aborted, rejected). [Commands with a result](/architecture/design/routing/#commands-with-a-result) |
 
-: ロボット {#tbl-c77}
+: Robots {#tbl-c77}
 
 ### LLM
 
-@tbl-n30に、LLMをまとめます。
+@tbl-n30 lists the LLM.
 
-| 規格・仕様 | 状態 | 使っているところ |
+| Standard or specification | Status | Where it is used |
 |---|---|---|
-| [Model Context Protocol（MCP）](https://modelcontextprotocol.io/specification/2025-06-18) | 一部 | 外のアプリ向けのMCPサーバー（`/mcp`）。版は2025-06-18・2025-03-26・2024-11-05。サーバーから知らせる流れ（`GET`）は使わない |
-| [JSON-RPC 2.0](https://www.jsonrpc.org/specification) | 合わせている | MCPの中のメッセージ |
-| [JSON Schema](https://json-schema.org/) | 一部 | ツールの引数の確かめ。`type`・`properties`・`required`・`enum`・`minimum`・`maximum` だけを使う |
-| OpenAI互換のChat Completions・AnthropicのMessages API | 合わせている | LLMの呼び出し。公の規格ではなく、各社のAPIの形。[LLMとMCP](/architecture/design/llm/) |
+| [Model Context Protocol (MCP)](https://modelcontextprotocol.io/specification/2025-06-18) | Partly | The MCP server for outside apps (`/mcp`). Versions 2025-06-18, 2025-03-26 and 2024-11-05. The server-to-client stream (`GET`) is not used |
+| [JSON-RPC 2.0](https://www.jsonrpc.org/specification) | Follows | The messages inside MCP |
+| [JSON Schema](https://json-schema.org/) | Partly | Checking tool arguments. Only `type`, `properties`, `required`, `enum`, `minimum` and `maximum` are used |
+| OpenAI-compatible Chat Completions, Anthropic's Messages API | Follows | Calling the LLM. Not public standards but the shapes of each company's API. [LLM and MCP](/architecture/design/llm/) |
 
 : LLM {#tbl-n30}
 
-### 設計書
+### This design document
 
-@tbl-e45に、設計書をまとめます。
+@tbl-e45 lists the design document.
 
-| 規格・指針 | 状態 | 使っているところ |
+| Standard or guideline | Status | Where it is used |
 |---|---|---|
-| ISO/IEC/IEEE 42010・IEEE 1016 | 一部 | 読む人と関心ごとに章を分ける考え方。[この設計書の作り方](/architecture/design/about-this-doc/) |
-| ISO/IEC/IEEE 29119・IEEE 829 | 一部 | テスト方針の項目。[テスト方針](/architecture/design/testing/) |
-| [IPA非機能要求グレード](https://www.ipa.go.jp/archive/digital/iot-en-ci/jyouryuu/hikinou/ps6vr700000077he-att/000004622.pdf) | 一部 | 非機能要件の並び。[非機能要件](/architecture/design/non-functional/) |
-| [OWASPの攻撃の一覧](https://owasp.org/www-community/attacks/) | 一部 | 攻撃の名前。[セキュリティー](/architecture/design/security/) |
+| ISO/IEC/IEEE 42010, IEEE 1016 | Partly | The idea of splitting chapters by reader and concern. [How this document is made](/architecture/design/about-this-doc/) |
+| ISO/IEC/IEEE 29119, IEEE 829 | Partly | The items of the testing policy. [Testing policy](/architecture/design/testing/) |
+| [IPA Non-Functional Requirements Grade](https://www.ipa.go.jp/archive/digital/iot-en-ci/jyouryuu/hikinou/ps6vr700000077he-att/000004622.pdf) | Partly | The order of the non-functional requirements. [Non-functional requirements](/architecture/design/non-functional/) |
+| [OWASP list of attacks](https://owasp.org/www-community/attacks/) | Partly | The names of attacks. [Security](/architecture/design/security/) |
 
-: 設計書 {#tbl-e45}
+: This design document {#tbl-e45}
 
-## 合わせていない主な規格
+## Main standards not followed
 
-### ロボットと機械の安全
+### Robot and machine safety
 
-@tbl-f55に、ロボットと機械の安全をまとめます。
+@tbl-f55 lists robot and machine safety.
 
-| 規格 | 扱うもの | 状態 | 理由 |
+| Standard | What it covers | Status | Reason |
 |---|---|---|---|
-| ISO 12100 | 機械のリスクアセスメントの進め方 | 合わせていない | 理由は特になし |
-| ISO 13482 | 生活支援ロボット（人のそばで動く移動ロボットなど） | 合わせていない | 理由は特になし |
-| ISO 10218-1・-2、ISO/TS 15066 | 産業用ロボット、協働ロボット | 対象外 | smaboは産業用ロボットではない |
-| IEC 61508・ISO 13849 | 機能安全（止める仕組みの信頼性） | 合わせていない | 理由は特になし。止める仕組み（マイコンのデッドマン、STOP）はあるが、規格の手順で評価していない |
+| ISO 12100 | How to carry out a machine risk assessment | Does not follow | No particular reason |
+| ISO 13482 | Personal care robots (mobile robots working near people and so on) | Does not follow | No particular reason |
+| ISO 10218-1, -2, ISO/TS 15066 | Industrial robots, collaborative robots | Out of scope | smabo is not an industrial robot |
+| IEC 61508, ISO 13849 | Functional safety (how reliable the stopping mechanisms are) | Does not follow | No particular reason. There are stopping mechanisms (the microcontroller's dead man, STOP), but they have not been assessed by the standards' procedures |
 
-: ロボットと機械の安全 {#tbl-f55}
+: Robot and machine safety {#tbl-f55}
 
-### セキュリティー
+### Security
 
-@tbl-j56に、セキュリティーをまとめます。
+@tbl-j56 lists security.
 
-| 規格 | 扱うもの | 状態 | 理由 |
+| Standard | What it covers | Status | Reason |
 |---|---|---|---|
-| [ETSI EN 303 645](https://www.etsi.org/deliver/etsi_en/303600_303699/303645/) | 消費者向けIoT機器のセキュリティー | 合わせていない | 信頼できるWi-Fiの中で使う前提で、認証と暗号化がない（[セキュリティー](/architecture/design/security/)） |
-| [JC-STAR（IPA）](https://www.ipa.go.jp/security/jc-star/) | 日本のIoT製品のセキュリティー適合性評価 | 合わせていない | 同上。評価も受けていない |
-| [NIST IR 8259A](https://csrc.nist.gov/pubs/ir/8259/a/final) | IoT機器のセキュリティーの基本の機能 | 合わせていない | 同上 |
-| IEC 62443 | 制御システムのセキュリティー | 合わせていない | 理由は特になし |
-| [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/) | Webアプリのセキュリティーの確かめ項目 | 合わせていない | 理由は特になし。攻撃の名前だけを使っている |
-| TLS（`https`・`wss`） | 通信の暗号化 | 合わせていない | 信頼できるWi-Fiの中で使う前提。LLMのサービスへは、設定のアドレスが `https` なら暗号化される |
-| SROS 2 | ROS 2（DDS）の認証と暗号化 | 合わせていない | 理由は特になし |
+| [ETSI EN 303 645](https://www.etsi.org/deliver/etsi_en/303600_303699/303645/) | Security of consumer IoT devices | Does not follow | It is meant for a trusted Wi-Fi network and has no authentication or encryption ([Security](/architecture/design/security/)) |
+| [JC-STAR (IPA)](https://www.ipa.go.jp/security/jc-star/) | Japan's security conformity assessment for IoT products | Does not follow | As above. Not assessed either |
+| [NIST IR 8259A](https://csrc.nist.gov/pubs/ir/8259/a/final) | Core security capabilities of IoT devices | Does not follow | As above |
+| IEC 62443 | Security of control systems | Does not follow | No particular reason |
+| [OWASP ASVS](https://owasp.org/www-project-application-security-verification-standard/) | Security checks for web apps | Does not follow | No particular reason. Only the names of attacks are used |
+| TLS (`https`, `wss`) | Encrypting communication | Does not follow | It is meant for a trusted Wi-Fi network. Traffic to an LLM service is encrypted if its address in the settings is `https` |
+| SROS 2 | Authentication and encryption for ROS 2 (DDS) | Does not follow | No particular reason |
 
-: セキュリティー {#tbl-j56}
+: Security {#tbl-j56}
 
 ### Web
 
-@tbl-f81に、Webをまとめます。
+@tbl-f81 lists the web.
 
-| 規格 | 扱うもの | 状態 | 理由 |
+| Standard | What it covers | Status | Reason |
 |---|---|---|---|
-| [WCAG 2.2](https://www.w3.org/TR/WCAG22/) | Webのアクセシビリティー | 合わせていない | 理由は特になし。確かめていない |
+| [WCAG 2.2](https://www.w3.org/TR/WCAG22/) | Web accessibility | Does not follow | No particular reason. Not checked |
 
 : Web {#tbl-f81}

@@ -1,241 +1,241 @@
 ---
-title: "マイコンの設定"
-description: "設定の項目・既定値と、変えたときにいつ効くかの一覧です。"
+title: "The microcontroller's settings"
+description: "A list of setting items and defaults, and when each takes effect after a change."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- ふつうはsmabo-webのConfigタブで変える。ここはファイル（`config.json`）やRESTで変えるときの一覧。
-- 多くの値は、次の動きからすぐ効く。
-- ピンとバスの設定だけは、保存のあと自動で再起動する。
-- ドライバーの設定の欄は、ドライバーが知らせる項目（`SETTINGS`）から作る。
+- Usually changed from smabo-web's Config tab. This is the list for changing them by file (`config.json`) or REST.
+- Most values take effect from the next action.
+- Only pin and bus settings restart the microcontroller automatically after saving.
+- The driver settings fields are made from the items the drivers announce (`SETTINGS`).
 
 </div>
 
-## 変えた設定が効くまで
+## Until a changed setting takes effect
 
-`POST /config` で送られた内容は、まず `config.json` に**すぐ保存**され（`save_now()`）、次のルールで反映されます。
-最後に `/config` をサーバーへ送ります（@fig-h84）。
+What is sent with `POST /config` is first **saved at once** to `config.json` (`save_now()`), then applied by the following rules.
+Finally `/config` is sent to the server (@fig-h84).
 
 <pre class="mermaid">
 flowchart TD
-    p["POST /config（部分パッチ）"] --&gt; save["config.jsonにすぐ保存"]
-    save --&gt; k{"変わったキー"}
-    k --&gt;|"i2c・pca9685・wifi・dc.pins&lt;br/&gt;encoder.left / right&lt;br/&gt;servos・dc・encoderのdriver"| reset["noticeを送り500 ms後に&lt;br/&gt;machine.reset()"]
-    k --&gt;|"servos・dc・encoder・lidar&lt;br/&gt;（ピン以外）"| restart["そのサブシステムのタスクを作り直す"]
-    k --&gt;|"ループで毎回読む値"| next["次の処理サイクルから効く"]
-    k --&gt;|"server・http・improv"| boot["次の起動から"]
-    restart --&gt; pub["/configをサーバーへ送る"]
+    p["POST /config (partial patch)"] --&gt; save["Save to config.json at once"]
+    save --&gt; k{"Changed keys"}
+    k --&gt;|"i2c, pca9685, wifi, dc.pins&lt;br/&gt;encoder.left / right&lt;br/&gt;driver of servos, dc, encoder"| reset["Send a notice, then after 500 ms&lt;br/&gt;machine.reset()"]
+    k --&gt;|"servos, dc, encoder, lidar&lt;br/&gt;(other than pins)"| restart["Recreate that subsystem's tasks"]
+    k --&gt;|"Values read every loop"| next["Takes effect from the next cycle"]
+    k --&gt;|"server, http, improv"| boot["From the next startup"]
+    restart --&gt; pub["Send /config to the server"]
     next --&gt; pub
     boot --&gt; pub
 </pre>
 
-: 変えた設定が効くまで {#fig-h84}
+: Until a changed setting takes effect {#fig-h84}
 
-### ループ内で毎回読み直す値
+### Values re-read every loop
 
-次の値は使う処理が毎回Configから読むため、新しい値は次の処理サイクルから効きます（@tbl-m4）。
+These values are read from Config each time by the code that uses them, so new values take effect from the next cycle (@tbl-m4).
 
-| 設定 | 反映タイミング |
+| Setting | When it takes effect |
 |---|---|
-| `servos.behavior`・`servos.random_groups[*]` の `interval`・`joints`・チューニング値 | 各ランダムグループの次のループ・次の発火 |
-| `servos.joint_states_rate` | 次の `/joint_states` 送信後 |
-| `dc.cmd_timeout` | 次のwatchdogチェック （100 ms以内） |
-| `dc.max_linear` などの走行パラメーター・速度制御のゲイン | 次の `/cmd_vel`・次の速度制御ステップ |
-| `encoder.publish_rate` | 次の `/odom` 送信後 |
-| `encoder.covariance.*`・frame名 | マイコンでは使わない（`/mobile_robot_info` で送り、サーバーが使う） |
+| `servos.behavior`, `interval` and `joints` in `servos.random_groups[*]`, tuning values | Each random group's next loop or next firing |
+| `servos.joint_states_rate` | After the next `/joint_states` is sent |
+| `dc.cmd_timeout` | The next watchdog check (within 100 ms) |
+| Driving parameters such as `dc.max_linear`, speed control gains | The next `/cmd_vel` or next speed control step |
+| `encoder.publish_rate` | After the next `/odom` is sent |
+| `encoder.covariance.*`, frame names | Not used on the microcontroller (sent in `/mobile_robot_info` and used by the server) |
 
-: ループ内で毎回読み直す値 {#tbl-m4}
+: Values re-read every loop {#tbl-m4}
 
-### サブシステム再起動
+### Subsystem restart
 
-ピン以外の変更は、変更されたトップレベルのキーに応じて、そのサブシステムのタスクをキャンセルし、
-新設定でインスタンスを作り直します。サブシステムのモードが無効なら何もしません（@tbl-k42）。
+For changes other than pins, depending on the changed top-level key, that subsystem's tasks are canceled
+and its instances recreated with the new settings. Nothing happens if the subsystem's mode is off (@tbl-k42).
 
-| 変更キー | 再起動されるサブシステム | 具体的なトリガー例 |
+| Changed key | Subsystem restarted | Example triggers |
 |---|---|---|
-| `servos.*` | `servo_follower`・`servo_persist`・`random_*` 全タスク・`joint_states` | サーボのチャンネル・角度範囲変更、グループ追加・削除、アーム軸の追加・削除 |
-| `dc.*`（`pins` 以外） | `drive_wd`・`odom`（`dc_drive` / `encoder_drive` のとき） | 速度上限・反転設定・速度制御のゲイン変更 |
-| `encoder.*`（ピン以外） | `drive_wd`・`odom`（`encoder_drive` のとき） | CPR値変更 |
-| `lidar.*` | `scan`（UARTも開き直す。`lidar` のとき） | UARTピン・ボーレート・角度の向き |
+| `servos.*` | `servo_follower`, `servo_persist`, all `random_*` tasks, `joint_states` | Changing servo channels or angle ranges, adding or removing groups, adding or removing arm joints |
+| `dc.*` (other than `pins`) | `drive_wd`, `odom` (in `dc_drive` / `encoder_drive`) | Changing speed limits, inversion, speed control gains |
+| `encoder.*` (other than pins) | `drive_wd`, `odom` (in `encoder_drive`) | Changing the CPR value |
+| `lidar.*` | `scan` (also reopens the UART; in `lidar`) | UART pins, baud rate, angle direction |
 
-: サブシステム再起動 {#tbl-k42}
+: Subsystem restart {#tbl-k42}
 
-> サーボは作り直しても `last_angle` から始めるので、今の角度を保ちます。`enabled` を `false` にする変更では、
-> その時点の角度を `last_angle` として一緒に保存します。
+> Servos start from `last_angle` even when recreated, so they keep their current angles. A change that sets `enabled` to `false`
+> also saves the angle at that moment as `last_angle`.
 
-### 強制再起動（`machine.reset()`）
+### Forced restart (`machine.reset()`)
 
-ピン割り当て・バスパラメーターはペリフェラルの再初期化が必要なため、
-設定を保存してからマイコンをリセットします（@tbl-m14）。
+Pin assignments and bus parameters require reinitializing peripherals,
+so the settings are saved and then the microcontroller is reset (@tbl-m14).
 
-| 変更キー | 理由 |
+| Changed key | Why |
 |---|---|
-| `i2c.*` | `machine.I2C` の再生成が必要 |
-| `pca9685.*` | I2Cバス上のデバイス再初期化 |
-| `wifi.*` | `network.WLAN` の再接続 |
-| `dc.pins.*` | `machine.PWM` / `machine.Pin` の再生成 |
-| `encoder.left.*` | `machine.Pin` + IRQの再設定 |
-| `encoder.right.*` | 同上 |
+| `i2c.*` | `machine.I2C` must be recreated |
+| `pca9685.*` | Devices on the I2C bus are reinitialized |
+| `wifi.*` | `network.WLAN` reconnects |
+| `dc.pins.*` | `machine.PWM` / `machine.Pin` must be recreated |
+| `encoder.left.*` | `machine.Pin` + IRQ are set up again |
+| `encoder.right.*` | Same as above |
 
-: 強制再起動（`machine.reset()`）{#tbl-m14}
+: Forced restart (`machine.reset()`) {#tbl-m14}
 
-**再起動フロー:**
-1. `config.json` に保存（`save_now()`）
-2. `{"op":"notice","message":"Rebooting to apply pin/hw changes: ..."}` を送信
-3. 500 ms後に `machine.reset()`
-4. 起動後に新設定が自動的に読み込まれる
+**Restart flow:**
+1. Save to `config.json` (`save_now()`)
+2. Send `{"op":"notice","message":"Rebooting to apply pin/hw changes: ..."}`
+3. `machine.reset()` after 500 ms
+4. The new settings are loaded automatically after startup
 
-### そのほかのキー
+### Other keys
 
-`server.*`・`http.*`・`improv.*` は保存だけで、次の起動から使われます。モードは `POST /mode` で変えます。
+`server.*`, `http.*` and `improv.*` are only saved, and used from the next startup. Modes are changed with `POST /mode`.
 
-## 設定の項目
+## Setting items
 
 ### Wi-Fi
 
-@tbl-f79に、Wi-Fiをまとめます。
+@tbl-f79 lists the Wi-Fi settings.
 
-| キー | 型 | デフォルト | 説明 |
+| Key | Type | Default | Description |
 |---|---|---|---|
-| `wifi.ssid` | string | `"your-ssid"` | 接続先SSID |
-| `wifi.password` | string | `"your-password"` | パスワード（`GET /config` では `"****"`） |
-| `wifi.hostname` | string | `"smabo-mcu"` | ホスト名 |
+| `wifi.ssid` | string | `"your-ssid"` | SSID to connect to |
+| `wifi.password` | string | `"your-password"` | Password (`"****"` in `GET /config`) |
+| `wifi.hostname` | string | `"smabo-mcu"` | Host name |
 
 : Wi-Fi {#tbl-f79}
 
-> Wi-Fi は、Bluetooth の Improv（smabo-web の Wi-Fi 設定）か、`config.json` の直接編集で設定します。
-> REST で変えると再起動後に新しい設定で接続するため、間違えるとネットワークから外れます（そのときは Improv で設定し直せます）。
+> Wi-Fi is set with Bluetooth Improv (smabo-web's Wi-Fi setup) or by editing `config.json` directly.
+> Changing it over REST connects with the new settings after a restart, so a mistake drops it off the network (Improv can then set it again).
 
-### BluetoothのWi-Fi設定（Improv）
+### Wi-Fi setup over Bluetooth (Improv)
 
-@tbl-n86に、BluetoothのWi-Fi設定（Improv）をまとめます。
+@tbl-n86 lists the Wi-Fi setup over Bluetooth (Improv).
 
-| キー | 型 | デフォルト | 説明 |
+| Key | Type | Default | Description |
 |---|---|---|---|
-| `improv.enabled` | bool | `true` | 起動時にWi-Fiにつながらないとき、BluetoothでWi-Fi設定を受け付ける |
-| `improv.name` | string | `""` | Bluetoothの表示名（空なら `"smabo-" + wifi.hostname`） |
+| `improv.enabled` | bool | `true` | Accept Wi-Fi settings over Bluetooth when Wi-Fi does not connect at startup |
+| `improv.name` | string | `""` | Bluetooth display name (`"smabo-" + wifi.hostname` if empty) |
 
-: BluetoothのWi-Fi設定（Improv）{#tbl-n86}
+: Wi-Fi setup over Bluetooth (Improv) {#tbl-n86}
 
-> Improv は Wi-Fi が切れているときだけ動き、設定が済むとすぐ止まります。ネットワークにつながっているロボットは、無線で新しい資格情報を受け付けません。
+> Improv runs only while Wi-Fi is down, and stops as soon as setup is done. A robot connected to the network does not accept new credentials over the air.
 
-### 接続先サーバー（WebSocket）
+### Server to connect to (WebSocket)
 
-@tbl-m52に、接続先サーバー（WebSocket）をまとめます。
+@tbl-m52 lists the server to connect to (WebSocket).
 
-| キー | 型 | デフォルト | 説明 |
+| Key | Type | Default | Description |
 |---|---|---|---|
-| `server.host` | string | `"192.168.1.100"` | サーバー（smabo-appを動かすスマホ）のホスト / IP。`configs/` のテンプレートでは `"smabo-app.local"` |
-| `server.port` | int | `9090` | サーバーの待ち受けポート |
+| `server.host` | string | `"192.168.1.100"` | Host / IP of the server (the phone running smabo-app). `"smabo-app.local"` in the `configs/` templates |
+| `server.port` | int | `9090` | The server's listening port |
 
-: 接続先サーバー（WebSocket）{#tbl-m52}
+: Server to connect to (WebSocket) {#tbl-m52}
 
 ### REST API
 
-@tbl-g67に、REST APIをまとめます。
+@tbl-g67 lists the REST API settings.
 
-| キー | 型 | デフォルト | 説明 |
+| Key | Type | Default | Description |
 |---|---|---|---|
-| `http.port` | int | `80` | REST APIのポート |
+| `http.port` | int | `80` | REST API port |
 
 : REST API {#tbl-g67}
 
-### ドライバーの設定の項目（`/config/schema`）
+### Driver setting items (`/config/schema`)
 
-smabo-webのConfigタブは、部品ごとのドライバーの欄を `GET /config/schema` から作ります。
-ドライバーのクラスが `SETTINGS` で項目を知らせるので、自分で足したドライバーの設定も画面で変えられます（@tbl-c71）。
+smabo-web's Config tab makes the driver fields for each part from `GET /config/schema`.
+Driver classes announce their items with `SETTINGS`, so the settings of drivers you added yourself can also be changed on screen (@tbl-c71).
 
-| 決まり | 値 | 根拠 |
+| Rule | Value | Evidence |
 |---|---|---|
-| 返すもの | 部品ごと（`dc`・`encoder`・`lidar`・`servos`・関節ごとのサーボ・`sensors.<名前>`・`batteries.<名前>`）の、今のドライバー・使えるドライバー・項目 | 画面が部品ごとに欄を作る |
-| 使えるドライバー | マイコンの中の `<種類>_<名前>.py` の名前。選んでいないドライバーは読み込まない | マイコンのメモリを使わない |
-| 項目の形 | `key`・`type`（`int`・`float`・`str`・`bool`・`pin`・`pins`）・`min`・`max`・`unit`・`help`・`reboot` | 画面が型と範囲を確かめる |
-| 関節ごとの項目 | `"per": "joint"` の項目は、関節ごとに `servos.joints.<関節>.<key>` に広げる。画面ではサーボの表の列 | チャンネルなどは関節ごとに違う |
-| ドライバーを替えたとき | `lidar` 以外は、再起動のあとに新しい項目が出る | 新しいドライバーは再起動で読み込む |
-| `/config/schema` がないとき | 画面は、決め打ちの欄（TB6612・PCA9685・LD06）を出す | 古いファームウェアでも設定を変えられる |
-| smabo-sim | 同じ内容を返す。ESP32の `SETTINGS` と同じかを、テストで確かめる | シミュレーターで画面を確かめられる |
+| What it returns | For each part (`dc`, `encoder`, `lidar`, `servos`, the servo of each joint, `sensors.<name>`, `batteries.<name>`), the current driver, available drivers and items | The screen makes fields per part |
+| Available drivers | The names of `<kind>_<name>.py` on the microcontroller. Drivers not selected are not loaded | Saves the microcontroller's memory |
+| Item shape | `key`, `type` (`int`, `float`, `str`, `bool`, `pin`, `pins`), `min`, `max`, `unit`, `help`, `reboot` | The screen checks types and ranges |
+| Per-joint items | Items with `"per": "joint"` are expanded per joint into `servos.joints.<joint>.<key>`. On screen they are columns of the servo table | Channels and such differ per joint |
+| When the driver is changed | Except for `lidar`, the new items appear after a restart | New drivers are loaded on restart |
+| When there is no `/config/schema` | The screen shows hard-coded fields (TB6612, PCA9685, LD06) | Settings can be changed even with old firmware |
+| smabo-sim | Returns the same content. Tests check it matches the ESP32's `SETTINGS` | The screen can be checked with the simulator |
 
-: ドライバーの設定の項目 {#tbl-c71}
+: Driver setting items {#tbl-c71}
 
 ### I2C / PCA9685
 
-@tbl-m94に、sensors[]の項目をまとめます。
+@tbl-m94 lists the I2C and PCA9685 settings.
 
-| キー | 型 | デフォルト | 説明 |
+| Key | Type | Default | Description |
 |---|---|---|---|
-| `i2c.sda` | int | `18` | SDAピン番号 |
-| `i2c.scl` | int | `5` | SCLピン番号 |
-| `i2c.freq` | int | `400000` | クロック周波数 (Hz) |
-| `pca9685.address` | int | `0x40` | I2Cアドレス |
-| `pca9685.freq` | int | `50` | PWM周波数 (Hz)。サーボ標準は50 Hz |
+| `i2c.sda` | int | `18` | SDA pin number |
+| `i2c.scl` | int | `5` | SCL pin number |
+| `i2c.freq` | int | `400000` | Clock frequency (Hz) |
+| `pca9685.address` | int | `0x40` | I2C address |
+| `pca9685.freq` | int | `50` | PWM frequency (Hz). 50 Hz is standard for servos |
 
-: sensors[]の項目 {#tbl-m94}
+: I2C / PCA9685 {#tbl-m94}
 
-### モード
+### Modes
 
-@tbl-m98に、モードをまとめます。
+@tbl-m98 lists the modes.
 
-| キー | 型 | デフォルト | 説明 |
+| Key | Type | Default | Description |
 |---|---|---|---|
-| `modes.servos` | bool | `true` | サーボ制御（首・ハンド・アームを含む全サーボ） |
-| `modes.dc_drive` | bool | `false` | DCモーター走行（開ループ） |
-| `modes.encoder_drive` | bool | `false` | エンコーダー付き走行（車輪の速度制御と `/odom`・車輪の `/joint_states`） |
+| `modes.servos` | bool | `true` | Servo control (all servos, including neck, hands and arm) |
+| `modes.dc_drive` | bool | `false` | DC motor driving (open loop) |
+| `modes.encoder_drive` | bool | `false` | Driving with encoders (wheel speed control, `/odom` and the wheels' `/joint_states`) |
 | `modes.lidar` | bool | `false` | LiDAR → `/scan` |
 
-: モード {#tbl-m98}
+: Modes {#tbl-m98}
 
-> 複数のモードを同時に有効にできます。ただし `dc_drive` と `encoder_drive` は排他です（`encoder_drive` が優先）。
+> Several modes can be on at once. However, `dc_drive` and `encoder_drive` are exclusive (`encoder_drive` wins).
 
-### サーボ共通スペック
+### Common servo spec
 
-各サーボ設定（`servos.joints.*`）が持つフィールドです（@tbl-f83）。
+These are the fields each servo setting (`servos.joints.*`) has (@tbl-f83).
 
-| フィールド | 型 | 説明 |
+| Field | Type | Description |
 |---|---|---|
-| `channel` | int | PCA9685チャンネル番号 (0–15) |
-| `min_angle` | float | 動かせる最小の角度 (deg)。0°がサーボの中央。サーボタブで変える |
-| `max_angle` | float | 動かせる最大の角度 (deg) |
-| `min_us` | int | サーボの一方の端のパルス幅 (µs)。デフォルト `500` |
-| `max_us` | int | サーボのもう一方の端のパルス幅 (µs)。デフォルト `2500` |
-| `actuation_range` | float | `min_us` から `max_us` までにサーボが回る角度 (deg)。0°はその中央。デフォルト `180` |
-| `init_angle` | float | `last_angle` が無いときの起動時の角度 (deg) |
-| `max_speed` | float | 最大角速度 (deg/s)。`0` = 即時移動 |
-| `enabled` | bool | `true` で角度を保持、`false` で脱力（PWM停止）。デフォルト `true` |
-| `invert` | bool | 角度をサーボの中央（0°）で反転して出力（左右のハンドを対称に動かす）。デフォルト `false` |
-| `last_angle` | float | 最後の角度 (deg)。自動で保存され、起動時と `enabled` に戻したときにこの角度から始める |
+| `channel` | int | PCA9685 channel number (0–15) |
+| `min_angle` | float | The smallest angle it may move to (deg). 0° is the servo's center. Changed in the Servo tab |
+| `max_angle` | float | The largest angle it may move to (deg) |
+| `min_us` | int | Pulse width at one end of the servo (µs). Default `500` |
+| `max_us` | int | Pulse width at the other end of the servo (µs). Default `2500` |
+| `actuation_range` | float | The angle the servo turns from `min_us` to `max_us` (deg). 0° is its center. Default `180` |
+| `init_angle` | float | Angle at startup when there is no `last_angle` (deg) |
+| `max_speed` | float | Maximum angular speed (deg/s). `0` = move instantly |
+| `enabled` | bool | `true` holds the angle, `false` goes limp (PWM off). Default `true` |
+| `invert` | bool | Output the angle mirrored around the servo's center (0°) (to move the left and right hands symmetrically). Default `false` |
+| `last_angle` | float | The last angle (deg). Saved automatically; at startup and when `enabled` is turned back on, it starts from this angle |
 
-: サーボ共通スペック {#tbl-f83}
+: Common servo spec {#tbl-f83}
 
-サーボそのもの（`min_us`・`max_us`・`actuation_range`）と、関節を動かせる範囲（`min_angle`・`max_angle`）は別々に設定します。範囲を変えても、角度とパルス幅の対応は変わりません。
+The servo itself (`min_us`, `max_us`, `actuation_range`) and the joint's allowed range (`min_angle`, `max_angle`) are set separately. Changing the range does not change how angles map to pulse widths.
 
-サーボそのものは設定タブで、関節を動かせる範囲はサーボタブで変えます。範囲はsmabo-mcuに保存し、どの指令もこの範囲に収めます。
+The servo itself is changed in the Config tab, and the joint's allowed range in the Servo tab. The range is saved in smabo-mcu, and every command is kept within it.
 
-範囲は±`actuation_range`/2を超えられません。超える値を保存すると、smabo-mcuがその端の値に直します。
+The range cannot exceed ±`actuation_range`/2. If a value beyond it is saved, smabo-mcu corrects it to that end value.
 
-### サーボ（`servos`）
+### Servos (`servos`)
 
-首・ハンド・アームを含む全サーボを一括管理します（@tbl-k31）。
+All servos, including neck, hands and arm, are managed together (@tbl-k31).
 
-| キー | 型 | デフォルト | 説明 |
+| Key | Type | Default | Description |
 |---|---|---|---|
-| `servos.driver` | string | `"pca9685"` | サーボのドライバー（`servo_<名前>.py`）。関節ごとに変えるときは `servos.joints.<名前>.driver` |
+| `servos.driver` | string | `"pca9685"` | Servo driver (`servo_<name>.py`). To change it per joint, `servos.joints.<name>.driver` |
 | `servos.behavior` | string | `"random"` | `"manual"` / `"random"` |
-| `servos.joints` | dict | @tbl-f71 | 全サーボ定義。`joint名 → servo spec` |
-| `servos.random_groups` | list | @tbl-g59 | ランダム動作のタイミンググループ定義 |
-| `servos.joint_states_rate` | float | `20.0` | `/joint_states` 送信レート (Hz)。`0` で無効 |
-| `servos.joints.<名前>.mode` | string | なし | `"velocity"` で360°サーボ。`/joint_command` の速さで回り、パルスの範囲の真ん中が停止。`max_speed` は端での速さ（deg/s） |
+| `servos.joints` | dict | @tbl-f71 | All servo definitions. `joint name → servo spec` |
+| `servos.random_groups` | list | @tbl-g59 | Timing group definitions for random motion |
+| `servos.joint_states_rate` | float | `20.0` | `/joint_states` sending rate (Hz). `0` turns it off |
+| `servos.joints.<name>.mode` | string | None | `"velocity"` for a 360° servo. It turns at the speed in `/joint_command`, and the middle of the pulse range is stop. `max_speed` is the speed at the ends (deg/s) |
 
-: サーボ（`servos`）{#tbl-k31}
+: Servos (`servos`) {#tbl-k31}
 
-@tbl-f71に、デフォルトの `servos.joints`をまとめます。
+@tbl-f71 lists the default `servos.joints`.
 
-| キー | デフォルト |
+| Key | Default |
 |---|---|
-| `servos.joints.left_hand` | ch=0, ±90°, max_speed=0（即時） |
-| `servos.joints.right_hand` | ch=1, ±90°, max_speed=0（即時） |
+| `servos.joints.left_hand` | ch=0, ±90°, max_speed=0 (instant) |
+| `servos.joints.right_hand` | ch=1, ±90°, max_speed=0 (instant) |
 | `servos.joints.head_pan` | ch=2, ±90°, max_speed=120 |
 | `servos.joints.head_tilt` | ch=3, ±10°, max_speed=120 |
 | `servos.joints.arm_joint_1` | ch=4, ±90°, max_speed=90 |
@@ -243,157 +243,157 @@ smabo-webのConfigタブは、部品ごとのドライバーの欄を `GET /conf
 | `servos.joints.arm_joint_3` | ch=6, ±90°, max_speed=90 |
 | `servos.joints.arm_joint_4` | ch=7, ±90°, max_speed=90 |
 
-: デフォルトの `servos.joints` {#tbl-f71}
+: Default `servos.joints` {#tbl-f71}
 
-> 首はパン（`head_pan`）とチルト（`head_tilt`）です。チルトは±10°を超えると首の部品どうしが当たるので、範囲を±10°にしています。
-> アームの軸数を変えるには `servos.joints` に `arm_joint_N` エントリーを追加・削除します。`POST /config` で変更すると `servos` サブシステムが再起動されます。
+> The neck is pan (`head_pan`) and tilt (`head_tilt`). Beyond ±10° of tilt the neck parts hit each other, so the range is ±10°.
+> To change the number of arm joints, add or remove `arm_joint_N` entries in `servos.joints`. Changing it with `POST /config` restarts the `servos` subsystem.
 
-@tbl-g58に、`servos.random_groups`（グループの定義）をまとめます。
+@tbl-g58 lists `servos.random_groups` (group definitions).
 
-| フィールド | 型 | 説明 |
+| Field | Type | Description |
 |---|---|---|
-| `name` | string | グループ識別名（タスク名 `random_<name>` に使用） |
-| `joints` | list of string | このグループに属するサーボ名のリスト |
-| `interval` | [float, float] | ランダム発火の待機時間範囲 (s)。`[最小, 最大]` |
-| `saccade_prob` | float | 大きく素早い注視（サッカード）の確率0–1（既定0.18） |
-| `drift` | float | ドリフト幅（可動域に対する割合・ガウスstep、既定0.07） |
-| `center_pull` | float | 中立角への引き戻しの強さ0–1（既定0.12） |
-| `drift_speed` | float | ドリフト速度（`max_speed` に対する割合、既定0.4） |
-| `long_pause_prob` | float | 時々の長い静止（settle）の確率0–1（既定0.22） |
-| `saccade_spread` | float | サッカードで見る範囲（可動域に対する割合0–1、中立角が中心、既定0.76） |
-| `step` | {関節名: [float, float]} | 1回に動く角度の `[最小, 最大]` (deg)。関節ごと。省略した関節は決めない |
-| `main_sequence` | [float, float] | `[a, b]` で、一番速いところの速さを a + b × 角度 (deg/s) にする。加速して減速する。省略時は一定の速さ |
-| `pause_on_command` | float | 外から指令（`/joint_trajectory`）を受けた関節を、最後の指令から休ませる時間 (s)。既定3.0 |
+| `name` | string | Group name (used in the task name `random_<name>`) |
+| `joints` | list of string | Names of the servos in this group |
+| `interval` | [float, float] | Range of waiting time between random firings (s). `[min, max]` |
+| `saccade_prob` | float | Probability of a large, quick glance (saccade), 0–1 (default 0.18) |
+| `drift` | float | Drift width (fraction of the range of motion, Gaussian step, default 0.07) |
+| `center_pull` | float | Strength of the pull back to the neutral angle, 0–1 (default 0.12) |
+| `drift_speed` | float | Drift speed (fraction of `max_speed`, default 0.4) |
+| `long_pause_prob` | float | Probability of an occasional long rest (settle), 0–1 (default 0.22) |
+| `saccade_spread` | float | Range looked at in saccades (fraction of the range of motion 0–1, centered on the neutral angle, default 0.76) |
+| `step` | {joint name: [float, float]} | `[min, max]` of the angle moved at once (deg), per joint. Joints left out are not constrained |
+| `main_sequence` | [float, float] | With `[a, b]`, the peak speed is a + b × angle (deg/s). It accelerates and then decelerates. Constant speed if omitted |
+| `pause_on_command` | float | How long a joint that received an outside command (`/joint_trajectory`) rests after the last command (s). Default 3.0 |
 
-: `servos.random_groups`（グループの定義）{#tbl-g58}
+: `servos.random_groups` (group definitions) {#tbl-g58}
 
-@tbl-g59に、デフォルトの `servos.random_groups` をまとめます。
+@tbl-g59 lists the default `servos.random_groups`.
 
-| フィールド | 値 |
+| Field | Value |
 |---|---|
 | `name` | `neck` |
-| `joints` | `head_pan`・`head_tilt` |
+| `joints` | `head_pan`, `head_tilt` |
 | `interval` | `[1.0, 5.0]` |
-| `step` | `head_pan`：`[3.0, 30.0]`、`head_tilt`：`[2.0, 6.0]` |
+| `step` | `head_pan`: `[3.0, 30.0]`, `head_tilt`: `[2.0, 6.0]` |
 | `saccade_spread` | `0.4` |
 | `drift` | `0.04` |
 | `center_pull` | `0.15` |
 | `main_sequence` | `[13.2, 1.27]` |
 
-: デフォルトの `servos.random_groups` {#tbl-g59}
+: Default `servos.random_groups` {#tbl-g59}
 
-首のパンとチルトは、同じグループで一緒に動きます。
+The neck's pan and tilt move together in the same group.
 
-画像処理の追従やサーボタブで首を動かしている間は、ランダム動作はその関節を動かしません。最後の指令から `pause_on_command` 秒たつと、その位置からまた動き出します。
+While the neck is moved by image-processing tracking or the Servo tab, random motion does not move those joints. `pause_on_command` seconds after the last command, it starts moving again from that position.
 
-人は、頭を上下より左右に大きく回します。そのため、1回の動きはパンを3〜30°、チルトを2〜6°にしています。チルトは±10°しか回らず、2°より小さい動きは見えにくいためです。
+People turn their heads more left and right than up and down. So one move is 3–30° of pan and 2–6° of tilt. Tilt turns only ±10°, and moves smaller than 2° are hard to see.
 
-大きく見回すのは中立角のまわり4割の範囲です。小さな動きは中立角に引き戻します。こうして、パンはたいてい±30°の内に収まります。
+Large looks around stay within 40% of the range around the neutral angle. Small moves are pulled back to the neutral angle. This keeps pan mostly within ±30°.
 
-速さは、頭が同じ角度を回るときの速さに合わせます（13.2 + 1.27 × 角度、deg/s）。動き始めと止まる前はゆっくり動きます。次に動くまでは1〜5秒です。
+The speed matches how fast a head turns through the same angle (13.2 + 1.27 × angle, deg/s). It moves slowly at the start and just before stopping. The wait until the next move is 1–5 seconds.
 
-> `saccade_prob` 以降は**生物的ランダム動作のチューニング**用です（すべて任意）。
-> 省略時は既定値。サッカード時はフル `max_speed`、ドリフト時は `max_speed × drift_speed`。
-> `main_sequence` があるときは、その速さ（ドリフト時は `drift_speed` 倍）で、`max_speed` を超えません。
-> 中立角は `init_angle`（可動域外なら中央）です。`max_speed`=0 のサーボはランダム時 120°/s で滑らかに動きます。
+> Items from `saccade_prob` on are for **tuning lifelike random motion** (all optional).
+> Defaults apply when omitted. Saccades use the full `max_speed`, and drift uses `max_speed × drift_speed`.
+> With `main_sequence`, it moves at that speed (times `drift_speed` when drifting), never exceeding `max_speed`.
+> The neutral angle is `init_angle` (the center if outside the range of motion). Servos with `max_speed`=0 move smoothly at 120°/s in random mode.
 
-**グループ構成の例**
+**Example group setup**
 
 ```
-neck  グループ: ["head_pan","head_tilt"]    — 1.0〜5.0 秒ごとに発火
-hands グループ: ["left_hand","right_hand"] — 2.0〜5.0 秒ごとに同時発火
+neck  group: ["head_pan","head_tilt"]    — fires every 1.0–5.0 s
+hands group: ["left_hand","right_hand"] — fires together every 2.0–5.0 s
 ```
 
-> グループに属さないサーボは手動コマンド（`/joint_trajectory`）でのみ動きます。
+> Servos not in any group move only by manual commands (`/joint_trajectory`).
 
-### DCモーター
+### DC motors
 
-> デフォルトは**ESP32（無印）DevKitC** 向け。左ヘッダーの出力可能な連続パッド
-> `32,33,25,26,27,14,12` に TB6612FNG 制御 7 本を**基板の印字順**で割り当てており、
-> 剥く前の連結ジャンプワイヤーを一直線に挿せます。ESP32-S3 は `configs/` のプリセットを使用してください。
+> The defaults are for the **ESP32 (classic) DevKitC**. The 7 TB6612FNG control lines are assigned, **in the order printed on the board**,
+> to the consecutive output-capable pads `32,33,25,26,27,14,12` on the left header,
+> so a joined strip of jumper wires can be plugged in straight before being split. For the ESP32-S3, use the presets in `configs/`.
 
-@tbl-h12に、DCモーターをまとめます。
+@tbl-h12 lists the DC motor settings.
 
-| キー | 型 | デフォルト | 説明 |
+| Key | Type | Default | Description |
 |---|---|---|---|
-| `dc.driver` | string | `"tb6612"` | モーターのドライバー（`motor_<名前>.py`） |
-| `dc.pins.pwma` | int | `32` | 左モーターPWM |
-| `dc.pins.ain2` | int | `33` | 左モーターIN2 |
-| `dc.pins.ain1` | int | `25` | 左モーターIN1 |
-| `dc.pins.stby` | int | `26` | TB6612 STBYピン |
-| `dc.pins.bin1` | int | `27` | 右モーターIN1 |
-| `dc.pins.bin2` | int | `14` | 右モーターIN2 |
-| `dc.pins.pwmb` | int | `12` | 右モーターPWM |
-| `dc.pwm_freq` | int | `1000` | PWM周波数 (Hz) |
-| `dc.drive` | str | `"diff"` | 台車の種類（`drive_<名前>.py`）。今あるのは `diff`（左右 2 輪）だけ。変えると再起動 |
-| `dc.max_linear` | float | `0.30` | duty 1.0に対応する直進速度 (m/s) |
-| `dc.max_angular` | float | `1.50` | duty 1.0に対応する旋回速度 (rad/s) |
-| `dc.max_lateral` | float | `0.0` | 横の速さの上限 (m/s)。横に動ける台車（`LATERAL`）だけ。`0` なら横に動かない |
-| `dc.min_turning_radius` | float | `0.0` | 曲がれるいちばん小さい円の半径 (m)。その場で回れない台車だけ。`0` ならその場で回れる |
-| `dc.wheel_radius` | float | `0.030` | 車輪半径 (m) |
-| `dc.wheel_separation` | float | `0.130` | 車輪間距離（タイヤ中心間, m） |
-| `dc.trim` | float | `0.0` | 直進の左右差の補正。右に寄るなら正、左に寄るなら負（0.01 = 1 %）。目安0.13 × 横ずれ (m) ÷ 走った距離 (m)²。[車輪の速度制御](/architecture/design/mcu-flows/#車輪の状態を送るループと車輪の速度制御) |
-| `dc.min_duty` | float | `0.0` | 回っている車輪のdutyの下限（止まりかけを防ぐ。`0` で無効、開ループのみ） |
-| `dc.start_duty` | float | `0.0` | 停止から・逆転時のキックduty（静止摩擦を破る。`0` で無効、開ループのみ） |
-| `dc.kick_ms` | int | `150` | キックを続ける時間 (ms) |
-| `dc.speed_control` | bool | `true` | `encoder_drive` のとき車輪の速度制御（PI）を使う |
-| `dc.speed_kp` | float | `2.0` | 速度誤差1 m/sあたりのduty |
-| `dc.speed_ki` | float | `15.0` | 誤差の積分1 mあたりのduty |
-| `dc.speed_i_max` | float | `0.6` | 積分の上限（エンコーダー故障時に出せるdutyの上限） |
-| `dc.brake` | bool | `true` | 停止をショートブレーキで行う（`false` で惰性停止） |
-| `dc.invert_left` | bool | `false` | 左モーター回転方向反転 |
-| `dc.invert_right` | bool | `false` | 右モーター回転方向反転 |
-| `dc.cmd_timeout` | float | `0.5` | デッドマンタイムアウト (s) |
+| `dc.driver` | string | `"tb6612"` | Motor driver (`motor_<name>.py`) |
+| `dc.pins.pwma` | int | `32` | Left motor PWM |
+| `dc.pins.ain2` | int | `33` | Left motor IN2 |
+| `dc.pins.ain1` | int | `25` | Left motor IN1 |
+| `dc.pins.stby` | int | `26` | TB6612 STBY pin |
+| `dc.pins.bin1` | int | `27` | Right motor IN1 |
+| `dc.pins.bin2` | int | `14` | Right motor IN2 |
+| `dc.pins.pwmb` | int | `12` | Right motor PWM |
+| `dc.pwm_freq` | int | `1000` | PWM frequency (Hz) |
+| `dc.drive` | str | `"diff"` | Kind of base (`drive_<name>.py`). Only `diff` (two wheels, left and right) exists now. Changing it restarts |
+| `dc.max_linear` | float | `0.30` | Straight speed corresponding to duty 1.0 (m/s) |
+| `dc.max_angular` | float | `1.50` | Turning speed corresponding to duty 1.0 (rad/s) |
+| `dc.max_lateral` | float | `0.0` | Sideways speed limit (m/s). Only for bases that can move sideways (`LATERAL`). `0` means no sideways motion |
+| `dc.min_turning_radius` | float | `0.0` | Radius of the smallest circle it can turn (m). Only for bases that cannot turn in place. `0` means it can turn in place |
+| `dc.wheel_radius` | float | `0.030` | Wheel radius (m) |
+| `dc.wheel_separation` | float | `0.130` | Distance between wheels (between tire centers, m) |
+| `dc.trim` | float | `0.0` | Correction for left-right difference when going straight. Positive if it drifts right, negative if left (0.01 = 1 %). Rule of thumb: 0.13 × sideways offset (m) ÷ distance driven (m)². [Wheel speed control](/architecture/design/mcu-flows/#the-loop-sending-wheel-state-and-wheel-speed-control) |
+| `dc.min_duty` | float | `0.0` | Lower limit of duty for a turning wheel (prevents stalling; `0` turns it off; open loop only) |
+| `dc.start_duty` | float | `0.0` | Kick duty from a stop or when reversing (breaks static friction; `0` turns it off; open loop only) |
+| `dc.kick_ms` | int | `150` | How long the kick lasts (ms) |
+| `dc.speed_control` | bool | `true` | Use wheel speed control (PI) in `encoder_drive` |
+| `dc.speed_kp` | float | `2.0` | Duty per 1 m/s of speed error |
+| `dc.speed_ki` | float | `15.0` | Duty per 1 m of integrated error |
+| `dc.speed_i_max` | float | `0.6` | Upper limit of the integral (the most duty it can output if an encoder fails) |
+| `dc.brake` | bool | `true` | Stop with a short brake (`false` coasts to a stop) |
+| `dc.invert_left` | bool | `false` | Reverse the left motor's direction |
+| `dc.invert_right` | bool | `false` | Reverse the right motor's direction |
+| `dc.cmd_timeout` | float | `0.5` | Dead-man timeout (s) |
 
-: DCモーター {#tbl-h12}
+: DC motors {#tbl-h12}
 
-### エンコーダー / オドメトリー
+### Encoders / odometry
 
-@tbl-e12に、エンコーダー / オドメトリーをまとめます。
+@tbl-e12 lists the encoder and odometry settings.
 
-| キー | 型 | デフォルト | 説明 |
+| Key | Type | Default | Description |
 |---|---|---|---|
-| `encoder.driver` | string | `"irq"` | エンコーダーのドライバー（`encoder_<名前>.py`） |
-| `encoder.left.a` | int | `19` | 左エンコーダーA相ピン |
-| `encoder.left.b` | int | `21` | 左エンコーダーB相ピン |
-| `encoder.right.a` | int | `22` | 右エンコーダーA相ピン |
-| `encoder.right.b` | int | `23` | 右エンコーダーB相ピン |
-| `encoder.<車輪の名前>` | object | なし | 左右2輪でない台車の、車輪ごとのエンコーダー（`a`・`b`）。名前は台車の `WHEELS`。マイコンが `/odom` を送る |
-| `encoder.cpr` | int | `1440` | 車輪1回転あたりのカウント数 |
-| `encoder.publish_rate` | float | `20.0` | `/odom`・車輪の `/joint_states` 送信レート (Hz)。速度制御の周期も同じ |
-| `encoder.odom_frame` | string | `"odom"` | odomのframe_id |
+| `encoder.driver` | string | `"irq"` | Encoder driver (`encoder_<name>.py`) |
+| `encoder.left.a` | int | `19` | Left encoder phase A pin |
+| `encoder.left.b` | int | `21` | Left encoder phase B pin |
+| `encoder.right.a` | int | `22` | Right encoder phase A pin |
+| `encoder.right.b` | int | `23` | Right encoder phase B pin |
+| `encoder.<wheel name>` | object | None | Per-wheel encoder (`a`, `b`) for bases that are not two-wheeled. The names are the base's `WHEELS`. The microcontroller sends `/odom` |
+| `encoder.cpr` | int | `1440` | Counts per wheel revolution |
+| `encoder.publish_rate` | float | `20.0` | Sending rate of `/odom` and the wheels' `/joint_states` (Hz). Also the speed control period |
+| `encoder.odom_frame` | string | `"odom"` | odom's frame_id |
 | `encoder.base_frame` | string | `"base_link"` | child_frame_id |
-| `encoder.covariance.pose_xx` | float | `0.001` | x位置分散 (m²) |
-| `encoder.covariance.pose_yy` | float | `0.001` | y位置分散 (m²) |
-| `encoder.covariance.pose_aa` | float | `0.001` | yaw分散 (rad²) |
-| `encoder.covariance.twist_vv` | float | `0.001` | 線速度分散 ((m/s)²) |
-| `encoder.covariance.twist_ww` | float | `0.001` | 角速度分散 ((rad/s)²) |
+| `encoder.covariance.pose_xx` | float | `0.001` | x position variance (m²) |
+| `encoder.covariance.pose_yy` | float | `0.001` | y position variance (m²) |
+| `encoder.covariance.pose_aa` | float | `0.001` | yaw variance (rad²) |
+| `encoder.covariance.twist_vv` | float | `0.001` | Linear velocity variance ((m/s)²) |
+| `encoder.covariance.twist_ww` | float | `0.001` | Angular velocity variance ((rad/s)²) |
 
-: エンコーダー / オドメトリー {#tbl-e12}
+: Encoders / odometry {#tbl-e12}
 
-> `encoder.odom_frame` 以降は、マイコンが送る `/odom` に使います（`odom.py`）。`/mobile_robot_info` でも送り、smabo-rosの `odom_source:=ros` が使います。
+> Items from `encoder.odom_frame` on are used in the `/odom` sent by the microcontroller (`odom.py`). They are also sent in `/mobile_robot_info`, and used by smabo-ros's `odom_source:=ros`.
 
 ### LiDAR
 
-@tbl-m69に、LiDARをまとめます。
+@tbl-m69 lists the LiDAR settings.
 
-| キー | 型 | デフォルト | 説明 |
+| Key | Type | Default | Description |
 |---|---|---|---|
-| `lidar.driver` | string | `"ld06"` | LiDARのドライバー（`lidar_<名前>.py`） |
-| `lidar.uart` | int | `2` | UART番号 |
-| `lidar.rx` | int | `4` | マイコンのRXピン（LiDARのTXをつなぐ） |
-| `lidar.tx` | int | `0` | マイコンのTXピン（配線しない。UARTが既定のTXピンを使わないように指定） |
-| `lidar.baud` | int | `230400` | ボーレート |
-| `lidar.frame_id` | string | `"laser"` | `/scan` のframe_id（smabo_descriptionのLiDARのframeと同じ） |
-| `lidar.bins` | int | `360` | `ranges` の個数（1ビン ≈ 1°） |
-| `lidar.range_min` | float | `0.05` | 最小距離 (m) |
-| `lidar.range_max` | float | `12.0` | 最大距離 (m) |
-| `lidar.clockwise` | bool | `true` | LiDARの角度が時計回り（LD06 / LD19 / YDLIDAR系） |
-| `lidar.angle_offset` | float | `0.0` | ロボットの角度 = （時計回りなら −生の角度） + `angle_offset`（deg、反時計回りが正）。正面の物が左（+90°）に出るなら −90 |
-| `lidar.x`・`lidar.y` | float | なし（0） | `base_link` から見たLiDARの位置 (m)。中心以外に付けたときに書く |
-| `lidar.z` | float | なし（0） | 床からのLiDARの高さ (m) |
-| `sensors.<name>` | object | なし | 自分で足したセンサー（`driver`・`x`・`y`・`z`・`yaw_deg`・`pitch_deg`・`max_range` など）。項目はsmabo-mcuのREADME |
-| `batteries.<name>` | object | なし | 電池（`driver`・`pin`・`divider`・`full`・`empty`・`rate`）。名前が `/battery_state` の `location` になる |
-| `body` | object | なし | 本体の大きさ（`front`・`back`・`left`・`right`、`base_link` から端までm）。変えたときに書く |
+| `lidar.driver` | string | `"ld06"` | LiDAR driver (`lidar_<name>.py`) |
+| `lidar.uart` | int | `2` | UART number |
+| `lidar.rx` | int | `4` | The microcontroller's RX pin (connect the LiDAR's TX) |
+| `lidar.tx` | int | `0` | The microcontroller's TX pin (not wired; set so the UART does not use its default TX pin) |
+| `lidar.baud` | int | `230400` | Baud rate |
+| `lidar.frame_id` | string | `"laser"` | frame_id of `/scan` (the same as the LiDAR frame in smabo_description) |
+| `lidar.bins` | int | `360` | Number of `ranges` (1 bin ≈ 1°) |
+| `lidar.range_min` | float | `0.05` | Minimum distance (m) |
+| `lidar.range_max` | float | `12.0` | Maximum distance (m) |
+| `lidar.clockwise` | bool | `true` | The LiDAR's angle is clockwise (LD06 / LD19 / YDLIDAR family) |
+| `lidar.angle_offset` | float | `0.0` | Robot angle = (−raw angle if clockwise) + `angle_offset` (deg, counterclockwise positive). −90 if something in front shows up on the left (+90°) |
+| `lidar.x`, `lidar.y` | float | None (0) | Position of the LiDAR seen from `base_link` (m). Written when mounted off center |
+| `lidar.z` | float | None (0) | Height of the LiDAR above the floor (m) |
+| `sensors.<name>` | object | None | Sensors you added (`driver`, `x`, `y`, `z`, `yaw_deg`, `pitch_deg`, `max_range` and so on). Items are in smabo-mcu's README |
+| `batteries.<name>` | object | None | Batteries (`driver`, `pin`, `divider`, `full`, `empty`, `rate`). The name becomes `location` in `/battery_state` |
+| `body` | object | None | Body size (`front`, `back`, `left`, `right`, in m from `base_link` to each edge). Written when changed |
 
 : LiDAR {#tbl-m69}

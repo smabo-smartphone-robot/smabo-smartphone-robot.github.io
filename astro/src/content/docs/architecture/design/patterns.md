@@ -1,66 +1,66 @@
 ---
-title: "構成とデザインパターン"
-description: "各リポジトリーのコードの分け方と、使っているデザインパターンです。"
+title: "Structure and design patterns"
+description: "How each repository's code is split, and the design patterns used."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 全体は、サーバーを真ん中にした出版・購読の形。トピックと型は1か所の定義から生成する。
-- 部品・物理エンジン・LLMなど、替わりうるものは差し替え口（抽象クラスやファイル名での読み込み）の後ろに置く。
-- 計算は通信から切り離し、PCのテストで確かめられるようにする。
-- DRY・KISS・YAGNI・SOLID・関心の分離・デメテルの法則を守る。意図して外しているところと理由は、@tbl-p03に書く。
+- The whole is publish-subscribe with the server in the middle. Topics and types are generated from one definition.
+- Things that may change, such as parts, physics engines and LLMs, sit behind replacement points (abstract classes, loading by file name).
+- Calculations are kept apart from communication, so they can be checked in tests on a PC.
+- DRY, KISS, YAGNI, SOLID, separation of concerns and the Law of Demeter are followed. Where they are intentionally broken, and why, is in @tbl-p03.
 
 </div>
 
-保守しやすくするために、各リポジトリーで意識している形をまとめます。
-書き方の決まりは[コーディング規約](/architecture/design/coding/)、検査の道具は[静的解析](/architecture/design/static-analysis/)にあります。
-表の「根拠」の書き方は、コーディング規約と同じです。
+This page gathers the shapes each repository keeps in mind to stay maintainable.
+The writing rules are in [Coding conventions](/architecture/design/coding/), and the checking tools in [Static analysis](/architecture/design/static-analysis/).
+The "Basis" column is written the same way as in the coding conventions.
 
-## 全部のリポジトリーで
+## In every repository
 
-@tbl-p01に、全部のリポジトリーに共通する形をまとめます。
+@tbl-p01 lists the shapes shared by every repository.
 
-| 形 | どこで | 根拠 |
+| Shape | Where | Basis |
 |---|---|---|
-| 出版・購読（Pub/Sub） | コンポーネントはサーバーとだけつながり、トピックを送る・受け取る。相手の場所を知らない | 例：ROS 2の[トピック](https://docs.ros.org/en/jazzy/Concepts/Basic/About-Topics.html)と同じ形 |
-| 1つの定義からの生成 | トピックと型は smabo-protocol に書き、各リポジトリーの写しは `gen.py` が作る | 例：[rosidl](https://docs.ros.org/en/jazzy/Concepts/Advanced/About-Internal-Interfaces.html)・[Protocol Buffers](https://protobuf.dev/overview/)と同じ |
-| 共通のテストの値 | オドメトリの計算は、smabo-protocol の `odometry_cases.json` を各言語のテストが読む | 独自 |
-| 差し替え口 | 替わりうるものは、決まった口（抽象クラス・ファイル名）の後ろに置く（Strategy） | 独自 |
-| 計算と通信を分ける | 計算は値を返すだけにして、送る・受け取るのは外側に置く。時刻は外から渡す | 独自 |
+| Publish-subscribe (Pub/Sub) | Components connect only to the server and send and receive topics. They do not know where the others are | Example: the same shape as ROS 2 [topics](https://docs.ros.org/en/jazzy/Concepts/Basic/About-Topics.html) |
+| Generating from one definition | Topics and types are written in smabo-protocol, and `gen.py` makes the copies in each repository | Example: the same as [rosidl](https://docs.ros.org/en/jazzy/Concepts/Advanced/About-Internal-Interfaces.html) and [Protocol Buffers](https://protobuf.dev/overview/) |
+| Shared test values | For the odometry calculation, each language's tests read smabo-protocol's `odometry_cases.json` | Own |
+| Replacement points | Things that may change sit behind a fixed point (an abstract class, a file name) (Strategy) | Own |
+| Separating calculation and communication | Calculations only return values, and sending and receiving sit outside. Time is passed in from outside | Own |
 
-: 全部のリポジトリーに共通する形 {#tbl-p01}
+: Shapes shared by every repository {#tbl-p01}
 
-## リポジトリーごと
+## Per repository
 
-@tbl-p02に、リポジトリーごとの分け方と、主なデザインパターンをまとめます。
+@tbl-p02 lists how each repository is split, and its main design patterns.
 
-| リポジトリー | 分け方 | 主なデザインパターン | 根拠 |
+| Repository | How it is split | Main design patterns | Basis |
 |---|---|---|---|
-| smabo-app | `core`（通信・モデル）→ `services` → `state` → `ui` の層。`state` は `ui` を読み込まない（顔の画像を描く処理は、`main.dart` が渡す）。サーバー（`smabo_server`）は、Flutterを使わない別のパッケージ | 状態の変化を画面に知らせる（Observer。`ChangeNotifier` とProvider）。画面だけで使う状態は、画面のビューモデルに置く（`ui/chrome_view_model.dart`）。LLM・秘密の保存・道具の置き場などを抽象クラスにし、テストで偽物に替える（依存性の注入） | 参考：Flutterの[アプリの構成の手引き](https://docs.flutter.dev/app-architecture/guide)は、画面の層とデータの層に分け、`ChangeNotifier` を使う |
-| smabo-web | `tabs`（画面）・`components`・`hooks`・`store`（状態）・`ws`・`ble`・`rtc`（通信）・`i18n` | 状態を1か所に置き、画面が購読する（zustand）。受け取ったトピックごとの処理を表にする（`serverHandlers.ts`） | 独自 |
-| smabo-ros | 役割ごとのパッケージ（`smabo_bringup`・`smabo_description`・`smabo_interfaces`・`smabo_moveit_config`・`smabo_navigation`・`smabo_ros`・`smabo_ros_bridge`）。アップロードされたロボットのパッケージは、確かめる（`robot_package_check.py`）・保存する（`robot_package.py`）・起動に使う（`robot_package_launch.py`）に分ける | ブリッジは、生成した表でトピックを振り分ける。ノードの起動と終わり方は `node_main.run` の1か所 | 規格：パッケージの名前は[REP-144](https://reps.openrobotics.org/rep-0144/)（`_description`・`_bringup`） |
-| smabo-sim | `engines`（物理エンジン）・`phone`（スマホの真似）・`worlds`（置く物） | 物理エンジンを抽象クラス `Engine` にし、名前で作り分ける（Strategy・Factory）。マイコンの処理の真似（`firmware.py`）は時刻を外から受け取る。起動は、役割ごとの小さな関数を `run` が組み合わせる | 独自 |
-| smabo-mcu | 部品ごとのドライバーのファイル（`<種類>_<名前>.py`）と、それを使う走行・サーボ・通信。ボードによる既定のピンとWi-Fiの作り方は `board_<名前>.py`（`board.py` が `sys.platform` で選ぶ）。MicroPythonとPCのPythonの違いは `compat.py` の1か所 | ドライバーを、設定の名前でファイルから読み込む（プラグイン）。写して使うひな形（`*_example.py`）を置く | 参考：上の処理を部品から切り離す形は、ハードウェア抽象化層（HAL）・BSPと同じ考え（[Apache Mynewt](https://mynewt.apache.org/latest/os/modules/hal/hal.html)） |
-| smabo-protocol | 定義（`protocol.json`・`messages.json`）と生成の `gen.py` だけ | 1つの定義から各言語の写しを作る | @tbl-p01と同じ |
+| smabo-app | Layers `core` (communication, models) → `services` → `state` → `ui`. `state` does not import `ui` (drawing the face image is passed in by `main.dart`). The server (`smabo_server`) is a separate package that does not use Flutter | Telling the screens about state changes (Observer; `ChangeNotifier` and Provider). State used only by a screen sits in the screen's view model (`ui/chrome_view_model.dart`). The LLM, secret storage, tool registry and so on are abstract classes, replaced with fakes in tests (dependency injection) | Reference: Flutter's [guide to app architecture](https://docs.flutter.dev/app-architecture/guide) splits into a UI layer and a data layer and uses `ChangeNotifier` |
+| smabo-web | `tabs` (screens), `components`, `hooks`, `store` (state), `ws`, `ble`, `rtc` (communication), `i18n` | State in one place, with the screens subscribing (zustand). The handling of each received topic is a table (`serverHandlers.ts`) | Own |
+| smabo-ros | Packages by role (`smabo_bringup`, `smabo_description`, `smabo_interfaces`, `smabo_moveit_config`, `smabo_navigation`, `smabo_ros`, `smabo_ros_bridge`). Uploaded robot packages are split into checking (`robot_package_check.py`), saving (`robot_package.py`) and using for launch (`robot_package_launch.py`) | The bridge routes topics by a generated table. Node startup and shutdown are in one place, `node_main.run` | Standard: package names follow [REP-144](https://reps.openrobotics.org/rep-0144/) (`_description`, `_bringup`) |
+| smabo-sim | `engines` (physics engines), `phone` (imitating the phone), `worlds` (what is placed) | Physics engines are the abstract class `Engine`, built by name (Strategy, Factory). The imitation of the microcontroller's processing (`firmware.py`) receives time from outside. Startup is `run` combining small functions for each role | Own |
+| smabo-mcu | A driver file per part (`<kind>_<name>.py`), and the driving, servos and communication that use them. Board-specific default pins and how Wi-Fi is set up are in `board_<name>.py` (`board.py` chooses by `sys.platform`). Differences between MicroPython and Python on a PC are in one place, `compat.py` | Drivers are loaded from files by the name in the settings (plugins). Templates to copy (`*_example.py`) are provided | Reference: separating the processing above from the parts is the same idea as a hardware abstraction layer (HAL) and BSP ([Apache Mynewt](https://mynewt.apache.org/latest/os/modules/hal/hal.html)) |
+| smabo-protocol | Only the definitions (`protocol.json`, `messages.json`) and the generator `gen.py` | Makes each language's copy from one definition | Same as @tbl-p01 |
 
-: リポジトリーごとの分け方とデザインパターン {#tbl-p02}
+: How each repository is split, and its design patterns {#tbl-p02}
 
-## 設計の原則
+## Design principles
 
-@tbl-p03に、保守のための主な原則と、それをどう守っているかをまとめます。
-「意図して外しているところ」は、外したほうが分かりやすい・速い・安全な場合で、理由を書きます。
+@tbl-p03 lists the main principles for maintenance and how they are kept.
+"Where it is intentionally broken" covers cases where breaking it is clearer, faster or safer, with the reason.
 
-| 原則 | 守り方 | 意図して外しているところ（理由） | 根拠 |
+| Principle | How it is kept | Where it is intentionally broken (reason) | Basis |
 |---|---|---|---|
-| DRY（同じことを2か所に書かない） | トピックと型は1つの定義から生成する。MicroPythonとPCの違いは `compat.py`、ノードの起動は `node_main.run`、smabo-webの数値の入力欄は1つの部品にまとめる | マイコンの `fastpath.py`（viper）と `lidar_ld06.py` の同じ読み取り：viperはマイコンで速く、Pythonの方はPCのテストで動かすため。LD06とYDLIDARの読み取り：似ているが、パケットの形が違う。smabo-simの `firmware.py`：マイコンの走行・サーボの処理の写しで、`test_firmware_parity.py` がマイコンの処理と同じ答えになるかを確かめる。smabo-rosの画面とsmabo-webの似た部分：smabo-rosの画面はrosbridgeにつなぐ別の拡張で、smabo-webとは共有しない | 参考：[DRY](https://en.wikipedia.org/wiki/Don%27t_repeat_yourself)。3回目で共通にする[Rule of three](https://en.wikipedia.org/wiki/Rule_of_three_(computer_programming)) |
-| KISS（簡単に保つ） | 長い関数は、役割ごとの小さな関数に分ける（smabo-simの起動、smabo-rosの起動の設定） | smabo-simの `view.add_view_routes`：aiohttpの書き方に合わせ、道（ルート）ごとの処理を1つの関数の中に並べる | 参考：[KISS](https://en.wikipedia.org/wiki/KISS_principle) |
-| YAGNI（今いらないものは作らない） | 使っていないコードを残さない（静的解析で、使っていない変数・読み込みを見つける） | ない | 参考：[YAGNI](https://martinfowler.com/bliki/Yagni.html) |
-| 単一責任（SRP） | 1つのファイル・クラスは1つの役割。マイコンの設定の決まり（`config_rules.py`）・非同期の仕事の管理（`tasks.py`）は `robot.py` から分ける | smabo-appの `AppState`：顔・音声・センサー・設定の状態を持つ。サーバーからの指令・設定のREST・画面が同じ状態を書き換えるので、1か所にまとめて食い違いをなくす。画面だけで使う状態は、ビューモデルに分ける | 参考：[SOLID](https://en.wikipedia.org/wiki/SOLID) |
-| 開放閉鎖・置換・依存性逆転（OCP・LSP・DIP） | 部品・物理エンジン・LLMは差し替え口の後ろに置き、上の処理は口だけを使う | 走り方（運動学）は2輪に決め打ち：今のsmaboは2輪だけなので | 参考：[SOLID](https://en.wikipedia.org/wiki/SOLID) |
-| インターフェース分離（ISP） | 差し替え口は、使う側が要る分だけにする（例：マイコンのドライバーは種類ごとに口が違う） | ない | 参考：[SOLID](https://en.wikipedia.org/wiki/SOLID) |
-| 関心の分離 | 計算と通信、画面と状態、ボードと部品の処理を分ける | ない | 参考：[関心の分離](https://en.wikipedia.org/wiki/Separation_of_concerns) |
-| デメテルの法則（遠くのものを直接たどらない） | クラスは、持っているものの口だけを使う | ROS 2のメッセージのたどり（`goal.pose.pose.position.x` など）：メッセージは振る舞いのないデータで、形が規格で決まっているため | 参考：[デメテルの法則](https://en.wikipedia.org/wiki/Law_of_Demeter)。データの入れ物を外すのは独自 |
+| DRY (do not write the same thing in two places) | Topics and types are generated from one definition. Differences between MicroPython and a PC are in `compat.py`, node startup in `node_main.run`, and smabo-web's number inputs are one component | The same parsing in the microcontroller's `fastpath.py` (viper) and `lidar_ld06.py`: viper is fast on the microcontroller, and the Python one runs in tests on a PC. Parsing LD06 and YDLIDAR: similar, but the packet shapes differ. smabo-sim's `firmware.py`: a copy of the microcontroller's driving and servo processing, and `test_firmware_parity.py` checks it gives the same answers as the microcontroller's. Similar parts of smabo-ros's screen and smabo-web: smabo-ros's screen is a separate extension that connects to rosbridge and shares nothing with smabo-web | Reference: [DRY](https://en.wikipedia.org/wiki/Don%27t_repeat_yourself). The [Rule of three](https://en.wikipedia.org/wiki/Rule_of_three_(computer_programming)), making things shared the third time |
+| KISS (keep it simple) | Long functions are split into small functions by role (smabo-sim's startup, smabo-ros's launch settings) | smabo-sim's `view.add_view_routes`: to match aiohttp's style, each route's handler is lined up inside one function | Reference: [KISS](https://en.wikipedia.org/wiki/KISS_principle) |
+| YAGNI (do not build what is not needed now) | Do not keep unused code (static analysis finds unused variables and imports) | None | Reference: [YAGNI](https://martinfowler.com/bliki/Yagni.html) |
+| Single responsibility (SRP) | One file or class has one role. The microcontroller's settings rules (`config_rules.py`) and the management of asynchronous work (`tasks.py`) are split from `robot.py` | smabo-app's `AppState`: holds the state of the face, voice, sensors and settings. Commands from the server, the settings REST and the screens rewrite the same state, so it is kept in one place to avoid mismatches. State used only by screens is split into view models | Reference: [SOLID](https://en.wikipedia.org/wiki/SOLID) |
+| Open-closed, substitution, dependency inversion (OCP, LSP, DIP) | Parts, physics engines and LLMs sit behind replacement points, and the processing above uses only those points | The way of driving (kinematics) is fixed to two wheels: the current smabo has only two wheels | Reference: [SOLID](https://en.wikipedia.org/wiki/SOLID) |
+| Interface segregation (ISP) | A replacement point has only what its user needs (for example, the microcontroller's drivers have a different point for each kind) | None | Reference: [SOLID](https://en.wikipedia.org/wiki/SOLID) |
+| Separation of concerns | Separate calculation and communication, screens and state, and board and part processing | None | Reference: [Separation of concerns](https://en.wikipedia.org/wiki/Separation_of_concerns) |
+| Law of Demeter (do not reach through to distant things) | A class uses only the interfaces of what it holds | Reaching into ROS 2 messages (`goal.pose.pose.position.x` and so on): messages are data without behavior, and their shape is fixed by the standard | Reference: [Law of Demeter](https://en.wikipedia.org/wiki/Law_of_Demeter). Exempting data containers is our own choice |
 
-: 設計の原則と、意図して外しているところ {#tbl-p03}
+: Design principles, and where they are intentionally broken {#tbl-p03}

@@ -1,21 +1,21 @@
 ---
-title: "シーケンス図集の概要"
-description: "シーケンス図集の章で扱うことと、ページの一覧です。"
+title: "Sequence diagrams: overview"
+description: "What the sequence diagrams chapter covers, and its pages."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 製作ガイドの操作ごとの流れ。
-- 攻撃ごとの流れ。
+- The flow of each step in the build guides.
+- The flow of each attack.
 
 </div>
 
-## この章で扱うこと
+## What this chapter covers
 
-本文で説明した流れを、操作ごと・攻撃ごとのシーケンス図で示します。流れを細かく追いたいときに使います。
+The flows described in the text, shown as sequence diagrams, one per step or per attack. Use them to follow a flow in detail.
 
-## ページの一覧
+## Pages
 
-製作ガイドの流れは、一覧から基礎・変形・機能拡張の図へ進みます。攻撃ごとの流れは、セキュリティーの章と合わせて読みます。
+For the build guides, go from the list to the diagrams for Basics, Transform and Extensions. Read the attack flows together with the security chapter.

@@ -1,298 +1,297 @@
 ---
-title: "このサイトのしくみ"
-description: "ガイドと設計書を載せているこのサイトの作りです。ロードマップや組み立ての3D動画のしくみ、トップページの紹介動画や、縦長の動画の作り方も書いています。"
+title: "How this site works"
+description: "How this site, which hosts the guides and the design document, is built. It also covers how the roadmap and the 3D assembly videos work, and how the top page's intro videos and the portrait videos are made."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- サイトはAstroのStarlightで作り、GitHub Actionsでビルドして、GitHub Pagesに置く。
-- 日本語がもとの言語で、英語は `/en/` の下に置く。設計書は日本語だけ。
-- トップページの紹介動画は、場面ごとに分けたカルーセル。スマホでは縦長、768px以上では横長の動画を流す。
-- 紹介動画は、smaboの3DモデルをBlenderで描いて作る。縦長の動画は、カメラを縦長にして描き直す。
-- ロードマップ、左の一覧、システムの図のアイコンは、絵文字ではなく線の絵。組み立ての3D動画の部品は、STEPファイルから作る。
+- The site is made with Astro's Starlight, built by GitHub Actions and hosted on GitHub Pages.
+- English is the default (`/`), and Japanese lives under `/ja/`. The design document is also kept in both languages.
+- The top page's intro video is a carousel split by scene. Phones get portrait videos, and screens 768px or wider get landscape videos.
+- The intro videos are made by rendering smabo's 3D model in Blender. Portrait videos are rendered again with a portrait camera.
+- Icons in the roadmap, the left list and the system diagram are line drawings, not emoji. Parts in the 3D assembly videos are made from STEP files.
 
 </div>
 
-このページは、サイトを直す人のための説明です。
-サイトのリポジトリーは `smabo-smartphone-robot.github.io` で、サイトの本体は `astro` にあります。
+This page is an explanation for people who fix the site.
+The site's repository is `smabo-smartphone-robot.github.io`, and the site itself is in `astro`.
 
-## 全体の作り
+## Overall structure
 
-@tbl-s10に、サイトを作っているものをまとめます。
+@tbl-s10 lists what the site is made of.
 
-| 役割 | 使っているもの | 場所 |
+| Role | What is used | Where |
 |---|---|---|
-| ページの生成 | Astro（静的サイトジェネレーター）とStarlight（文書サイトのテーマ） | `astro/astro.config.mjs` |
-| 言語 | 日本語がもと（`/`）、英語は `/en/`。言語の切り替えは、同じページの別の言語へのリンク | `astro/src/content/docs/` と `en/` |
-| 公開 | `main` に入ると、GitHub Actionsでビルドし、GitHub Pagesに置く | `.github/workflows/deploy.yml` |
-| 検査 | プルリクエストごとに、JavaScriptのテスト、設計書の文章の検査（textlint）、ビルドを動かす | `.github/workflows/check.yml` |
-| リンク切れ | ページの間のリンクと見出しへのリンクが切れていると、ビルドが止まる（starlight-links-validator） | `astro.config.mjs` |
-| アクセス解析 | 外部のスクリプトを、ページとは別のスレッドで動かす（Partytown） | `astro.config.mjs` |
+| Page generation | Astro (static site generator) and Starlight (documentation site theme) | `astro/astro.config.mjs` |
+| Language | English is the default (`/`), Japanese is `/ja/`. Pages without a Japanese version show the English content. The language switch is a link to the same page in the other language | `astro/src/content/docs/` and `ja/` |
+| Publishing | When something lands on `main`, GitHub Actions builds it and puts it on GitHub Pages | `.github/workflows/deploy.yml` |
+| Checks | For each pull request, it runs the JavaScript tests, the design document text checks (textlint) and the build | `.github/workflows/check.yml` |
+| Broken links | The build stops if links between pages or links to headings are broken (starlight-links-validator) | `astro.config.mjs` |
+| Analytics | External scripts run in a thread separate from the page (Partytown) | `astro.config.mjs` |
 
-: サイトを作っているもの {#tbl-s10}
+: What the site is made of {#tbl-s10}
 
-Starlightの部品のうち、次のものを差し替えています。
-どれも `astro/src/components/` にあります。
+These Starlight components are replaced.
+All are in `astro/src/components/`.
 
-- **Header**: スマホでも、ロゴとサイト名、言語の切り替え、GitHubへのリンクをヘッダーに残す。
-- **PageTitle**: ページの題の下に、ガイドの1行の説明を出す。
-- **Sidebar・PageSidebar・Pagination・MarkdownContent**: 設計書だけの左の一覧、右の目次、次のページのカード、章の概要のカード。
+- **Header**: Keeps the logo and site name, the language switch and the GitHub link in the header, even on phones.
+- **PageTitle**: Shows a guide's one-line description under the page title.
+- **Sidebar, PageSidebar, Pagination, MarkdownContent**: The design document's own left list, right table of contents, next-page card and chapter overview cards.
 
-## ページの種類
+## Kinds of pages
 
-@tbl-s20に、ページの種類ごとの作りをまとめます。
+@tbl-s20 lists how each kind of page is built.
 
-| 種類 | 場所 | 作り |
+| Kind | Where | How it is built |
 |---|---|---|
-| トップページ | `/`、`/en/` | Starlightの `splash`（左の一覧なし）。紹介動画、機能の動画、ロードマップを並べる |
-| ガイド | `/guides/…` | 左の一覧は、ロードマップと同じ3つの段階に分ける（`astro.config.mjs` の `sidebar`） |
-| はじめに | `/guides/getting-started/` | トップページの「smaboの作成をはじめる」の行き先。3つの段階と、段階ごとに要るものをまとめる |
-| 設計書 | `/architecture/design/…` | ガイドの一覧には載せず、URLで開く。左の一覧は、ページを開くたびに組み立てる（`astro/src/designSidebar.ts`） |
-| 組み立ての動画 | `/assembly_movie/…` | 1つのHTMLに、three.jsと部品の3Dモデル（glTF）を入れたもの。部品をはめる順番と向きを3Dで見せる |
+| Top page | `/`, `/ja/` | Starlight's `splash` (no left list). Shows the intro video, feature videos and the roadmap |
+| Guides | `/guides/…` | The left list is split into the same three stages as the roadmap (`sidebar` in `astro.config.mjs`) |
+| Getting Started | `/guides/getting-started/` | Where the top page's "Start building smabo" leads. Summarizes the three stages and what each stage needs |
+| Design document | `/architecture/design/…` | Not listed with the guides; opened by URL. The left list is assembled each time a page opens (`astro/src/designSidebar.ts`) |
+| Assembly videos | `/assembly_movie/…` | A single HTML file containing three.js and the parts' 3D models (glTF). Shows the order and direction parts fit together in 3D |
 
-: ページの種類 {#tbl-s20}
+: Kinds of pages {#tbl-s20}
 
-設計書の図と表の番号は、ビルドのときに付けます（`astro/src/plugins/remark-figrefs.mjs`）。
-書き方は、[この設計書の作り方](/architecture/design/about-this-doc/)にあります。
+Figure and table numbers in the design document are added at build time (`astro/src/plugins/remark-figrefs.mjs`).
+How to write them is in [About this document](/architecture/design/about-this-doc/).
 
-## 動く図
+## Interactive diagrams
 
-ページの中の動く図は、`astro/public/js/` のスクリプトで描きます。
-どれも外部のライブラリーを使わず（設計書のMermaidの図だけは別）、JavaScriptが動かないときは、ふつうのリンクや文字で読めるようにしています。
+Interactive diagrams in pages are drawn by scripts in `astro/public/js/`.
+None uses external libraries (except the design document's Mermaid diagrams), and when JavaScript does not run, they can still be read as ordinary links or text.
 
-@tbl-s30に、スクリプトごとの役割をまとめます。
+@tbl-s30 lists what each script does.
 
-| スクリプト | 描くもの | 使うページ |
+| Script | What it draws | Pages that use it |
 |---|---|---|
-| `roadmap.js` | ガイドのロードマップ。箱を押すと説明が出て、ガイドに移れる | トップページ、はじめに、各ガイド |
-| `sysmap.js` | コンポーネントの間で何が流れるかの図 | 各ガイド、ロードマップの説明 |
-| `hero-slides.js` | トップページの紹介動画のカルーセル | トップページ |
-| `site.js` | 起動手順のポップアップと、トップページの中身がスクロールで現れる動き | 全ページ |
-| `design-ui.js` | 設計書の長い表を、最初の数行だけ見せて、ボタンで開く | 設計書 |
+| `roadmap.js` | The guide roadmap. Pressing a box shows a description and lets you move to the guide | Top page, Getting Started, each guide |
+| `sysmap.js` | A diagram of what flows between components | Each guide, roadmap descriptions |
+| `hero-slides.js` | The top page's intro video carousel | Top page |
+| `site.js` | Startup procedure pop-ups, and the top page's content appearing on scroll | All pages |
+| `design-ui.js` | Shows only the first few rows of long design document tables, opened with a button | Design document |
 
-: 動く図のスクリプト {#tbl-s30}
+: Scripts for interactive diagrams {#tbl-s30}
 
-`roadmap.js` と `sysmap.js` には、`astro/tests/js/` にテストがあります。
+`roadmap.js` and `sysmap.js` have tests in `astro/tests/js/`.
 
-### ロードマップ
+### Roadmap
 
-ロードマップの箱と線は、`roadmap.js` の `NODES` と `EDGES` の1か所に書いています。
-トップページ、はじめに、各ガイドのロードマップは、どれもこのデータから描きます。
+The roadmap's boxes and lines are written in one place, `NODES` and `EDGES` in `roadmap.js`.
+The roadmaps on the top page, Getting Started and each guide are all drawn from this data.
 
-@tbl-s31に、ロードマップで決めたことをまとめます。
+@tbl-s31 lists what was decided for the roadmap.
 
-| 決めたこと | 方法 |
+| Decided | How |
 |---|---|
-| 前に読むガイドを見せる | 箱にカーソルを乗せると、その前に読む箱と線（`is-prereq`）と、あとで読める箱と線（`is-unlock`）の色を変える。前と後の箱は、線をたどって前もって求めておく |
-| 今いるガイドを見せる | ガイドのページは、`data-active` に自分の箱を書く。その箱が光る。2つ以上書くと、0.9秒ごとに順に光る |
-| 線の交わり | 上を通る線を橋のような弧で描き、下を通る線に白いすき間を空ける |
-| 段の区切り | 背景を、要る機器ごとに3つの段（基礎・変形・機能拡張）に塗り分ける |
-| 説明の吹き出し | 箱を押すと出る。箱の右に置き、入らなければ左、それも入らなければ画面の真ん中に置く。つまみで動かせ、外を押すと閉じる |
-| 光っていない箱 | 文字とアイコンを、明るい画面では#5b6372、暗い画面では#c3c7cfにする（`smabo.css`） |
+| Show which guides to read first | Hovering over a box changes the color of the boxes and lines to read before it (`is-prereq`) and those that can be read after it (`is-unlock`). The boxes before and after are found in advance by following the lines |
+| Show the current guide | A guide page writes its own box in `data-active`, and that box glows. With two or more, they glow in turn every 0.9 seconds |
+| Line crossings | The line passing over is drawn with a bridge-like arc, and the line passing under gets a white gap |
+| Stage divisions | The background is colored in three bands (Basics, Transform, Extensions) by the devices needed |
+| Description bubbles | Shown when a box is pressed. Placed to the right of the box, or to the left if it does not fit, or in the middle of the screen if that does not fit either. It can be moved by its handle, and pressing outside closes it |
+| Boxes that are not glowing | Text and icons are #5b6372 on light screens and #c3c7cf on dark screens (`smabo.css`) |
 
-: ロードマップで決めたこと {#tbl-s31}
+: What was decided for the roadmap {#tbl-s31}
 
-### アイコン
+### Icons
 
-ロードマップの箱、ガイドの左の一覧、システムの図の箱には、同じ線のアイコンを付けます。
-前は絵文字でしたが、絵文字はOSによって絵が違い、CSSで色を変えられないため、線のアイコンに替えました。
+The roadmap boxes, the guides' left list and the system diagram boxes carry the same line icons.
+They used to be emoji, but emoji look different on each OS and their color cannot be changed with CSS, so they were replaced with line icons.
 
-アイコンは、Tabler Icons（v3.62.0、MITライセンス）の線のアイコンです。
-ロボットアームとsmabo-rosの2つだけは、同じ線の太さで、smaboのために描きました。
-ロボットアームはTablerに合うものがなく、smabo-rosはPCとsmaboをつないだ形にしています。
+The icons are line icons from Tabler Icons (v3.62.0, MIT license).
+Only two, the robot arm and smabo-ros, were drawn for smabo with the same line width.
+Tabler had nothing suitable for the robot arm, and smabo-ros is shaped as a PC joined to smabo.
 
-@tbl-s32に、アイコンの描き方をまとめます。
+@tbl-s32 lists how the icons are drawn.
 
-| 場所 | 描き方 |
+| Where | How it is drawn |
 |---|---|
-| ロードマップ | `roadmap.js` の `ICONS` に、使うアイコンの線（`path`）だけを持つ。線の色と太さ（1.8）は `.node__icon` で決め、光っている箱では白にする |
-| ガイドの左の一覧 | 項目に `sb-ico--<名前>` のクラスを付ける（`astro.config.mjs`）。`smabo.css` で、アイコンをCSSのマスクにし、文字の色で塗る |
-| システムの図 | `sysmap.js` の `ICONS` に、4つの箱のアイコンの線だけを持つ。名前の前に置き、アイコンと名前を合わせて箱の真ん中にそろえる。線の色は `.sys-icon` で決める |
+| Roadmap | `ICONS` in `roadmap.js` holds only the lines (`path`) of the icons used. Line color and width (1.8) are set by `.node__icon`, and white on glowing boxes |
+| Guides' left list | Items get the class `sb-ico--<name>` (`astro.config.mjs`). `smabo.css` makes the icon a CSS mask and fills it with the text color |
+| System diagram | `ICONS` in `sysmap.js` holds only the lines of the four boxes' icons. They are placed before the name, and the icon and name together are centered in the box. Line color is set by `.sys-icon` |
 
-: アイコンの描き方 {#tbl-s32}
+: How the icons are drawn {#tbl-s32}
 
-### システムの図
+### System diagram
 
-`sysmap.js` は、smabo-web・smabo-app・smabo-mcu・smabo-rosの間で何が流れるかを描きます。
-各ページは、そのページで流れるものを `data-flows` に書きます。
-書いた流れだけを色付きで描き、ほかの線は薄くして名前を付けません。
+`sysmap.js` draws what flows between smabo-web, smabo-app, smabo-mcu and smabo-ros.
+Each page writes what flows on that page in `data-flows`.
+Only those flows are drawn in color; other lines are faded and unnamed.
 
-線は、次の決まりで描きます。
+Lines are drawn by these rules.
 
-- **線の色**: つなぎ方で分ける。WebSocketは青、WebRTCは黄、RESTは緑。
-- **smabo-mcuの設定**: smabo-webからsmabo-mcuへの設定（REST）は、smabo-appを通る2本の線で描く。smabo-appのサーバーが中継するため。
-- **smabo-ros**: smabo本体の枠の下に、機能拡張の枠をつなげて描く。
+- **Line colors**: By how things connect. WebSocket is blue, WebRTC yellow, REST green.
+- **smabo-mcu settings**: Settings (REST) from smabo-web to smabo-mcu are drawn as two lines through smabo-app, because smabo-app's server relays them.
+- **smabo-ros**: The extensions frame is drawn joined below the frame of smabo itself.
 
-### そのほかの動き
+### Other behavior
 
-`site.js` は、次のことをします。
+`site.js` does the following.
 
-- **起動手順の小窓**: 起動手順へのリンクに、`data-steps` で見出しのidを書くと、ページを移らずに、その手順だけを小窓に出す。JavaScriptが動かないときは、ふつうのリンクとして開く。
-- **図の拡大**: 設計書の図は、ボタンで大きくして見られる（`<dialog>`）。
-- **Mermaid**: 原稿に `pre.mermaid` があるページだけ、CDNからMermaidを読み込んで図を描く。
-- **古いリンク**: 別のページに移した節への古いリンク（`ページ#見出し`）は、移った先のページに送る。
+- **Startup procedure pop-ups**: When a link to the startup procedure has heading ids in `data-steps`, only those steps are shown in a pop-up without leaving the page. When JavaScript does not run, it opens as an ordinary link.
+- **Enlarging diagrams**: Design document diagrams can be enlarged with a button (`<dialog>`).
+- **Mermaid**: Only on pages whose source has `pre.mermaid`, Mermaid is loaded from a CDN to draw the diagrams.
 
-## 組み立ての3D動画
+## 3D assembly videos
 
-ガイドの組み立て手順と可動範囲は、`astro/public/assembly_movie/` のHTMLで見せ、ガイドに `<iframe>` で入れています。
-ドラッグで回し、ピンチで拡大して、好きな向きから見られます。
+The guides' assembly steps and ranges of motion are shown in HTML files in `astro/public/assembly_movie/`, embedded in the guides with `<iframe>`.
+You can rotate by dragging and zoom by pinching to see them from any direction.
 
-@tbl-s35に、組み立ての3D動画で決めたことをまとめます。
+@tbl-s35 lists what was decided for the 3D assembly videos.
 
-| 決めたこと | 方法 |
+| Decided | How |
 |---|---|
-| 1つのファイルで動く | three.jsと部品の3Dモデル（glTFのGLB）を、HTMLの中に入れる。モデルはBase64にして `<script id="glbData">` に入れ、空のときだけ `models/` から読む |
-| 手順の見せ方 | 部品は、ばらした位置から組み立てた位置へ動く。下のスライダーと前後のボタンで手順を進め、左の一覧で手順を選ぶ。部品を押すと、その手順に移る |
-| 部品の形 | STEPファイルから、面ごとに三角形に分けて作る（OCP）。面の境目で点を共有しないので、角がはっきりし、平らな面が平らに光る |
-| 検索 | 動画のページだけでは検索に出さず、ガイドに入れたときはガイドの一部として読ませる（`noindex, indexifembedded`） |
-| 可動範囲の動画 | モデルを入れない小さなファイルで、three.js（0.160.0）をunpkgから読む |
+| Works as one file | three.js and the parts' 3D models (glTF GLB) are put inside the HTML. The model is Base64-encoded into `<script id="glbData">`, and read from `models/` only when that is empty |
+| How steps are shown | Parts move from their exploded positions to their assembled positions. The slider and the back/forward buttons below advance the steps, and the list on the left picks a step. Pressing a part moves to its step |
+| Part shapes | Made from STEP files by splitting each face into triangles (OCP). Faces do not share points at their borders, so edges are crisp and flat faces shine flat |
+| Search | The video pages alone do not appear in search; when embedded in a guide, they are read as part of the guide (`noindex, indexifembedded`) |
+| Range-of-motion videos | Small files without models, loading three.js (0.160.0) from unpkg |
 
-: 組み立ての3D動画で決めたこと {#tbl-s35}
+: What was decided for the 3D assembly videos {#tbl-s35}
 
-部品は、前はSTLファイルから作っていました。
-STLは細長い三角形が多く、光り方にむらが出て、くしゃっと見えるため、STEPファイルから作り直しました。
-部品の位置は前のモデルに重ねて求め、部品の名前も前と同じにしたので、HTMLの動きはそのままです。
+Parts used to be made from STL files.
+STL has many long, thin triangles, which made the shading uneven and crumpled-looking, so they were remade from STEP files.
+Part positions were found by overlaying the old model, and the part names were kept the same, so the HTML's behavior is unchanged.
 
-## ガイドの画像
+## Guide images
 
-ガイドの画像のうち、次の2つは、smabo-hardwareの3Dモデルから描いています。
+Of the guide images, these two kinds are rendered from smabo-hardware's 3D models.
 
-- **印刷するパーツの画像**: STEPファイルから、印刷するときの向きで、220mmの造形ベッドの上に置いた形で描く。向きは `tools/print-images/orientations.json` にある。
-- **smaboの姿の絵**: STEPやSTLのファイルから、Blenderで描く。作り方は `tools/robot-figures/README.md` にある。
+- **Images of parts to print**: Rendered from STEP files in their printing orientation, placed on a 220mm build plate. The orientations are in `tools/print-images/orientations.json`.
+- **Pictures of smabo**: Rendered in Blender from STEP and STL files. How to make them is in `tools/robot-figures/README.md`.
 
-## 設計書のページ
+## Design document pages
 
-設計書のページは、Starlightの部品を差し替えて作っています。
-@tbl-s37に、設計書のページの作りをまとめます。
+Design document pages are built by replacing Starlight components.
+@tbl-s37 lists how design document pages are built.
 
-| 部分 | 作り | 場所 |
+| Part | How it is built | Where |
 |---|---|---|
-| 区分のタブ | ヘッダーの下に、設計書の4つの区分をタブで並べる | `DesignTabs.astro` |
-| ページの頭 | 章の番号、区分、読む時間（600字で1分）を出す | `PageTitle.astro` |
-| 目次 | ページの上に枠で出す。その枠が画面から外れると、右の列に出す | `PageToc.astro`・`PageSidebar.astro` |
-| 左の一覧を隠す | 「非表示」で隠し、題の前のボタンで戻す。選んだことは、次のページでも残す（`localStorage`）。一覧を描く前に読み、隠した一覧が一瞬出ないようにする | `DesignNavToggle.astro` |
-| 次のページ | 次のページを、絵の付いたカードで出す | `Pagination.astro` |
-| 章の概要 | 章の概要のページの最後に、章のページをカードで並べる。説明は、各ページの `description` から取る | `ChapterPages.astro` |
-| 長い表 | 最初の数行だけを見せ、残りはボタンで開く | `design-ui.js` |
-| ロボットの絵 | 絵の下のボタンで、同じ名前のGLBを3Dで見られる（model-viewer）。ボタンを押してから読み込む | `RobotView.astro` |
+| Section tabs | Shows the design document's four sections as tabs under the header | `DesignTabs.astro` |
+| Page head | Shows the chapter number, section and reading time (1 minute per 600 characters) | `PageTitle.astro` |
+| Table of contents | Shown in a box at the top of the page. When that box leaves the screen, it is shown in the right column | `PageToc.astro`, `PageSidebar.astro` |
+| Hiding the left list | Hidden with "Hide" and brought back with the button before the title. The choice is kept on the next page (`localStorage`). It is read before the list is drawn, so a hidden list does not flash | `DesignNavToggle.astro` |
+| Next page | Shows the next page as a card with a picture | `Pagination.astro` |
+| Chapter overview | At the end of a chapter overview page, lists the chapter's pages as cards. Descriptions come from each page's `description` | `ChapterPages.astro` |
+| Long tables | Shows only the first few rows; the rest opens with a button | `design-ui.js` |
+| Robot pictures | A button under the picture shows the GLB of the same name in 3D (model-viewer). It loads after the button is pressed | `RobotView.astro` |
 
-: 設計書のページの作り {#tbl-s37}
+: How design document pages are built {#tbl-s37}
 
-## トップページの紹介動画
+## The top page's intro video
 
-紹介動画は、1本の長い動画ではなく、場面ごとに分けた8本の短い動画です。
-横にスワイプするか、動画の下の丸を押すと、場面が変わります。
-最後の場面からさらに進めると、最初の場面に戻ります。
+The intro video is not one long video but eight short videos split by scene.
+Swiping sideways, or pressing the dots under the video, changes the scene.
+Going further from the last scene returns to the first.
 
-### しくみ
+### How it works
 
-`hero-slides.js` は、次の順に動きます。
+`hero-slides.js` works in this order.
 
-1. 8本の動画を横に並べ、CSSのスクロールスナップで1本ずつ止まるようにする。
-2. 半分より多く見えている動画だけを、最初から流す。ほかの動画は、最初のコマで止めておく。
-3. 動画が終わると、次の場面に移る。最後の次は最初に戻る。
-4. 最初の動画が流せるようになってから、残りの動画を読み込む。
+1. Line up the eight videos sideways, and make CSS scroll snap stop at one video at a time.
+2. Only the video more than half visible plays from the start. Other videos are paused on their first frame.
+3. When a video ends, move to the next scene. After the last comes the first.
+4. Load the remaining videos only after the first video can play.
 
-動画の列は端より先にスクロールできないため、最後の場面から先へのスワイプは、指の動き（タッチ）とトラックパッドの横の動きから読み取ります。
-スワイプを始めたときに最後の場面にいたときだけ、最初に戻します。
+The video row cannot scroll past its ends, so a swipe beyond the last scene is read from finger movement (touch) and horizontal trackpad movement.
+It returns to the first only if the swipe started on the last scene.
 
-動画の下の丸は、ページネーションです。
-動画の下の端に重ね、どの絵の上でも見えるように、白に薄い影を付けています。
+The dots under the video are the pagination.
+They overlap the bottom edge of the video, and are white with a light shadow so they are visible over any picture.
 
-### スマホと広い画面で動画を替える
+### Switching videos between phones and wide screens
 
-画面の幅が768px未満のときは縦長（9:16）、768px以上のときは横長（16:9）の動画を流します。
-画面の形に合わせて別の絵を出すことを、アートディレクションといいます。
+When the screen is narrower than 768px, portrait (9:16) videos play; at 768px or wider, landscape (16:9) videos.
+Showing a different picture to fit the screen's shape is called art direction.
 
-`<video>` の `<source media>` でも動画を選べますが、画面の向きが変わったときに選び直しません。
-そのため、`matchMedia` で幅の変化を見て、スクリプトで動画を替えています。
+`<source media>` in `<video>` can also choose a video, but it does not choose again when the screen's orientation changes.
+So a script watches width changes with `matchMedia` and switches the video.
 
-@tbl-s40に、スマホの画面での見せ方をまとめます。
+@tbl-s40 lists how it is shown on phone screens.
 
-| 決めたこと | 方法 | 根拠 |
+| Decided | How | Evidence |
 |---|---|---|
-| 動画を選ぶ幅 | 768px未満は縦長の動画（`data-dir-sp`）、768px以上は横長の動画（`data-dir`） | 手引き（[web.dev: Art direction](https://web.dev/articles/codelab-art-direction)）。`<source media>` が画面の変化で選び直さない点は、[HTMHell](https://htmhell.dev/adventcalendar/2024/19/)と[Filament Group](https://github.com/filamentgroup/html-video-responsive)が書いている |
-| 左右の余白をなくす | 本文の枠の外まで、画面の幅いっぱいに広げる（`width: 100vw` と `margin-inline: calc(50% - 50vw)`） | 例（フルブリードと呼ばれる書き方。[Piccalilli](https://piccalil.li/blog/creating-a-full-bleed-css-utility)・[Frontend Masters](https://frontendmasters.com/blog/full-bleed-layout-with-modern-css/)） |
-| 動画の高さ | ヘッダーの下から画面の下までにする（`100svh` からヘッダーの高さを引く） | 参考（出典は1つだけ。[LOVOTのサイト](https://lovot.life/)が、紹介動画の高さを `100svh` にしている） |
-| 画面の形の違い | 高さは、幅の1.53倍から2倍の間にする。動画は枠いっぱいに広げ（`object-fit: cover`）、左右は最大6%ずつ、上下は最大7%ずつ切れる | 独自。字幕やラベルを、切れない範囲に収めるため |
+| Width at which videos are chosen | Portrait videos (`data-dir-sp`) below 768px, landscape videos (`data-dir`) at 768px or wider | Guidance ([web.dev: Art direction](https://web.dev/articles/codelab-art-direction)). That `<source media>` does not choose again on screen changes is written by [HTMHell](https://htmhell.dev/adventcalendar/2024/19/) and [Filament Group](https://github.com/filamentgroup/html-video-responsive) |
+| No side margins | Extends past the body frame to the full screen width (`width: 100vw` and `margin-inline: calc(50% - 50vw)`) | Example (a technique called full bleed; [Piccalilli](https://piccalil.li/blog/creating-a-full-bleed-css-utility), [Frontend Masters](https://frontendmasters.com/blog/full-bleed-layout-with-modern-css/)) |
+| Video height | From under the header to the bottom of the screen (`100svh` minus the header height) | Reference (only one source; [LOVOT's site](https://lovot.life/) sets its intro video height to `100svh`) |
+| Differences in screen shape | The height is between 1.53 and 2 times the width. The video fills the frame (`object-fit: cover`), cutting up to 6% on each side and up to 7% at top and bottom | Original. To keep captions and labels within the uncut area |
 
-: スマホの画面での紹介動画の見せ方 {#tbl-s40}
+: How the intro video is shown on phone screens {#tbl-s40}
 
-`svh` は、ブラウザーのアドレスバーや下のタブが出ているときの画面の高さです。
-`vh` だとこれらのバーの分だけ動画が長くなり、下の端がバーに隠れます。
+`svh` is the screen height while the browser's address bar and bottom tabs are showing.
+With `vh`, the video becomes longer by those bars and its bottom edge is hidden behind them.
 
-### スマホの画面の字幕
+### Captions on phone screens
 
-縦長の動画の字幕は、スマホで切れたり、丸とかぶったりしないように、次の5つの決まりで置きます。
+Captions in portrait videos are placed by these five rules so that they are not cut off on phones and do not overlap the dots.
 
-- **幅**: 動画の幅の78%に収まるまで、文字を小さくする。
-- **高さ**: 動画の下から15%より上に置く。下の端には、ページネーションの丸が重なる。
-- **上の端**: 動画の上から7%には、ラベルや小窓を置かない。
-- **場面ごとの位置**: ロボットのすぐ下の床に置く。ボールが下を動く「スマホのセンサーの活用」は、下のほうに置く。
-- **2画面・4画面の場面**: 画面の境目に置く（「変形」と「機能拡張」）。
+- **Width**: Make the text smaller until it fits within 78% of the video width.
+- **Height**: Place above the bottom 15% of the video. The pagination dots overlap the bottom edge.
+- **Top edge**: Put no labels or small windows in the top 7% of the video.
+- **Position per scene**: On the floor just below the robot. In "Using the phone's sensors", where a ball moves below, place it lower down.
+- **Two- and four-screen scenes**: At the border between screens ("Transform" and "Extensions").
 
-## トップページのほかの部分
+## Other parts of the top page
 
-トップページは、紹介動画の下に、機能の動画4本とロードマップを並べます。
-@tbl-s45に、その作りをまとめます。
+Under the intro video, the top page shows four feature videos and the roadmap.
+@tbl-s45 lists how they are built.
 
-| 決めたこと | 方法 |
+| Decided | How |
 |---|---|
-| 動画の流し方 | `<video autoplay loop muted playsinline>`。音を消し、`playsinline` を付けると、iPhoneでも画面いっぱいにならずに、その場で流れる（[WebKit](https://webkit.org/blog/6784/new-video-policies-for-ios/)）。ガイドの動画も同じ |
-| 動画の枠 | どの動画も16:9の枠に入れる（`object-fit: cover`）。`ros-nav-plan-16x9.mp4` は、`ros-nav-plan.mp4` の2つ並んだ画面を、それぞれ切って16:9にしたもの |
-| 動画の上の文字 | 動画の下に、黒から透明へのグラデーションを敷き、白い文字を重ねる。文字の大きさは動画の幅に合わせ（`cqi`）、スマホでも1行が折り返さない |
-| スクロールで現れる | 動画のまとまりが15%見えると、下から浮かび上がる（`IntersectionObserver`）。一度だけ動く。動きを減らす設定（`prefers-reduced-motion`）では動かさない |
-| 「工具不要で組み立て」の動画 | 組み立てたベースのSTEPファイルを部品に分け、Blenderで描く。前のカバー、スマホを支える4つの部品、後ろのカバーの順に、横から滑り込む。はまるときに少し行き過ぎて戻る |
+| How videos play | `<video autoplay loop muted playsinline>`. Muted and with `playsinline`, they play in place without going full screen, even on iPhone ([WebKit](https://webkit.org/blog/6784/new-video-policies-for-ios/)). Guide videos are the same |
+| Video frames | Every video is put in a 16:9 frame (`object-fit: cover`). `ros-nav-plan-16x9.mp4` is `ros-nav-plan.mp4`'s two side-by-side screens, each cropped to 16:9 |
+| Text over videos | A gradient from black to transparent is laid under the video's bottom, with white text on top. Text size follows the video width (`cqi`), so a line does not wrap even on phones |
+| Appearing on scroll | When 15% of a group of videos is visible, it floats up from below (`IntersectionObserver`). It runs only once. With the reduced-motion setting (`prefers-reduced-motion`), it does not move |
+| The "Assembly without tools" video | The STEP file of the assembled base is split into parts and rendered in Blender. The front cover, the four parts holding the phone, and the back cover slide in from the side in that order. Each overshoots a little and settles back as it fits |
 
-: トップページのほかの部分 {#tbl-s45}
+: Other parts of the top page {#tbl-s45}
 
-## 紹介動画の作り方
+## How the intro videos are made
 
-紹介動画は、smaboの3Dモデルを使って、Blenderで描いています。
-作り方は、サイトのリポジトリーの `tools/robot-figures/README.md` にあります。
+The intro videos are rendered in Blender using smabo's 3D model.
+How to make them is in `tools/robot-figures/README.md` in the site's repository.
 
-@tbl-s50に、動画の種類をまとめます。
+@tbl-s50 lists the kinds of videos.
 
-| 動画 | 大きさ | 置き場所 |
+| Video | Size | Where |
 |---|---|---|
-| 紹介動画（全体） | 1280×720 | `astro/public/video/intro/smabo-full.mp4`、場面ごとの動画も同じ所 |
-| トップページの場面（横長） | 1280×720 | `astro/public/video/intro/top/`（英語は `top/en/`） |
-| トップページの場面（縦長） | 720×1280 | `astro/public/video/intro/top/sp/`（英語は `top/sp/en/`） |
-| 紹介動画の縦長版（全体） | 720×1280 | `astro/public/video/intro/portrait/`（英語は `portrait/en/`）。今は、どのページにも載せていない |
+| Intro video (whole) | 1280×720 | `astro/public/video/intro/smabo-full.mp4`; the per-scene videos are in the same place |
+| Top page scenes (landscape) | 1280×720 | `astro/public/video/intro/top/` (English in `top/en/`) |
+| Top page scenes (portrait) | 720×1280 | `astro/public/video/intro/top/sp/` (English in `top/sp/en/`) |
+| Portrait version of the intro video (whole) | 720×1280 | `astro/public/video/intro/portrait/` (English in `portrait/en/`). Not on any page now |
 
-: 紹介動画の種類 {#tbl-s50}
+: Kinds of intro videos {#tbl-s50}
 
-### 横長の動画
+### Landscape videos
 
-場面ごとに、Blenderのファイルが2つの部分でできています。
+For each scene, the Blender file has two parts.
 
-- **3Dの場面**: smaboの3Dモデルを動かし、1コマずつ画像に描く（EEVEE）。
-- **動画の編集**: 描いた画像を並べ、字幕や吹き出しを重ねて、動画にする（Blenderの動画編集の機能）。
+- **3D scene**: Animates smabo's 3D model and renders it frame by frame to images (EEVEE).
+- **Video editing**: Lines up the rendered images, overlays captions and speech bubbles, and makes the video (Blender's video editing features).
 
-### 縦長の動画
+### Portrait videos
 
-縦長の動画は、横長の動画を切り抜かず、同じ3Dの場面を縦長のカメラで描き直して作ります。
-切り抜かないので、画質は落ちず、ロボットが画面から外れません。
+Portrait videos are not cropped from the landscape videos; the same 3D scenes are rendered again with a portrait camera.
+Without cropping, the quality does not drop and the robot does not leave the frame.
 
-横長の動画を縦長に作り直すことを、リフレームといいます。
-動画編集のソフトの機能（Adobe Premiere ProのAuto Reframe）は、撮った映像を切り抜き、主役を追いかけて作ります（[Adobe](https://helpx.adobe.com/premiere/mobile/manage-clips/auto-reframe-video-for-different-aspect-ratios.html)）。
-smaboの動画はもとが3Dなので、カメラの側で同じことをしています。
+Remaking a landscape video as a portrait one is called reframing.
+Video editing software features (Adobe Premiere Pro's Auto Reframe) crop the shot footage and follow the subject ([Adobe](https://helpx.adobe.com/premiere/mobile/manage-clips/auto-reframe-video-for-different-aspect-ratios.html)).
+smabo's videos start out as 3D, so the same thing is done on the camera side.
 
-縦長の動画は、次の順に作ります。
+Portrait videos are made in this order.
 
-1. ロボットの部品の位置から、コマごとにロボットの真ん中と大きさを測る。前後12コマでならして、急に動かないようにする。
-2. カメラを縦長にし、レンズのずらし（Blenderの `Shift X`・`Shift Y`）と寄り具合を、コマごとにキーフレームで付ける。ロボットが画面の真ん中に、幅の8割ほどで入る。
-3. 字幕・吹き出し・カメラの映像の小窓を、縦長の画面に合わせて置き直す。題は上、字幕は下。
-4. 「変形」と「機能拡張」のように、いくつかの場面を並べるものは、描いた画像をつないで作る（PythonのPillowとffmpeg）。
+1. From the positions of the robot's parts, measure the robot's center and size for each frame. Smooth over 12 frames before and after so it does not move suddenly.
+2. Make the camera portrait, and keyframe the lens shift (Blender's `Shift X`, `Shift Y`) and zoom for each frame. The robot sits in the middle of the frame at about 80% of its width.
+3. Re-place captions, speech bubbles and the small camera-video windows for the portrait screen. Titles at the top, captions at the bottom.
+4. Scenes that line up several shots, such as "Transform" and "Extensions", are made by joining the rendered images (Python's Pillow and ffmpeg).
 
-## 残っていること
+## Remaining work
 
-次の5つが残っています。
+These five things remain.
 
-- 縦長の動画を作るスクリプトは、まだリポジトリーに入れていない。
-- 紹介動画の縦長版（全体）は、どのページにも載せていない。
-- 機能の動画のうち、もとが640×360のものは、広い画面で少しぼやける。
-- 組み立ての3D動画の部品をSTEPから作り直すスクリプトと、「工具不要で組み立て」の動画を作るスクリプトは、まだリポジトリーに入れていない。
-- `PurposePaths`・`SmaboMap`・`FlowPlayer` の部品は、どのページにも使っていない。
+- The scripts that make the portrait videos are not in the repository yet.
+- The portrait version of the whole intro video is not on any page.
+- Of the feature videos, those originally 640×360 are slightly blurry on wide screens.
+- The script that remakes the 3D assembly video parts from STEP, and the script that makes the "Assembly without tools" video, are not in the repository yet.
+- The `PurposePaths`, `SmaboMap` and `FlowPlayer` components are not used on any page.

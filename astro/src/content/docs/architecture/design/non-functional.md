@@ -1,120 +1,120 @@
 ---
-title: "非機能要件"
-description: "止まり方・速さ・広げやすさ・保守・移行・安全・使う環境についての決まりです。"
+title: "Non-functional requirements"
+description: "The rules on stopping, speed, extensibility, maintenance, migration, safety and the environment."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 止まったときに安全なことを先に決めている。指令がとぎれたら0.5秒で車輪が止まる。
-- コンポーネントが落ちても、自分からつなぎ直す。予備の機器（冗長化）は置かない。
-- 認証と暗号化はない。信頼できる人だけが使うWi-Fiの中で使う。
+- Being safe when something stops is decided first. If commands stop, the wheels stop within 0.5 seconds.
+- When a component goes down, it reconnects by itself. There are no spare devices (no redundancy).
+- There is no authentication or encryption. Use it only on a Wi-Fi network used by people you trust.
 
 </div>
 
-非機能要件は、機能の「質」についての決まりです。このページは、IPAの非機能要求グレードの6つの大項目（可用性・性能・拡張性・運用・保守性・移行性・セキュリティー・システム環境・エコロジー）に合わせて並べています（[IPA: 非機能要求グレード](https://www.ipa.go.jp/archive/digital/iot-en-ci/jyouryuu/hikinou/ps6vr700000077he-att/000004622.pdf)）。
-非機能要求グレードは業務システムの基盤向けの表なので、smaboに関わる項目だけを書いています。
+Non-functional requirements are the rules on the "quality" of the features. This page follows the major categories of IPA's Non-Functional Requirements Grade (availability, performance and scalability, operability and maintainability, migration, security, system environment and ecology) ([IPA: Non-Functional Requirements Grade](https://www.ipa.go.jp/archive/digital/iot-en-ci/jyouryuu/hikinou/ps6vr700000077he-att/000004622.pdf), in Japanese).
+The grade is a table for the platforms of business systems, so only the items that concern smabo are written here.
 
-## 可用性
+## Availability
 
-@tbl-n89に、可用性をまとめます。
+@tbl-n89 lists availability.
 
-| 項目 | 決まり |
+| Item | Rule |
 |---|---|
-| 冗長化 | しない。サーバーはスマホの中の1つだけで、止まると全部の通信が止まる |
-| 止まったときの安全 | 走行の指令が0.5秒（`dc.cmd_timeout`）とぎれると、マイコンが自分で車輪を止める。サーバーとの接続が切れたときも止まる |
-| 切断の検知 | サーバーは5秒ごとにpingを送り、電源を切ったマイコンも約10秒で切断と見る |
-| つなぎ直し | マイコンは3秒ごと、smabo-rosの `server_bridge` は2秒ごとに、サーバーへつなぎ直す |
-| 一部が壊れたとき | 動かない部品（ドライバー）だけを止め、ほかの機能は動かし続ける（マイコン） |
-| スマホの画面 | アプリを前面に出している間だけ動く。その間は画面を消さない（[制限](/architecture/design/limits/)） |
+| Redundancy | None. There is only one server, in the phone, and when it stops all communication stops |
+| Safety when stopped | If driving commands stop for 0.5 seconds (`dc.cmd_timeout`), the microcontroller stops the wheels by itself. It also stops when the connection to the server drops |
+| Detecting disconnection | The server sends a ping every 5 seconds, and treats even a microcontroller whose power was cut as disconnected in about 10 seconds |
+| Reconnecting | The microcontroller reconnects to the server every 3 seconds, and smabo-ros's `server_bridge` every 2 seconds |
+| When a part breaks | Only the part (driver) that does not work is stopped; the other features keep running (microcontroller) |
+| The phone's screen | It runs only while the app is in the foreground. Meanwhile the screen is kept on ([Limits](/architecture/design/limits/)) |
 
-: 可用性 {#tbl-n89}
+: Availability {#tbl-n89}
 
-## 性能
+## Performance
 
-@tbl-j60に、性能をまとめます。
+@tbl-j60 lists performance.
 
-| 項目 | 値 |
+| Item | Value |
 |---|---|
-| 関節の角度（`/joint_states`） | 既定20 Hz |
-| 自己位置と車輪の回転（`/odom`・`/joint_states`） | 既定20 Hz |
-| 距離センサー（`/range`） | 既定10 Hz |
-| LiDAR（`/scan`） | 1周ごと（約0.1秒に1回） |
-| サーボの追従 | 20 msごと |
-| デッドマンの監視 | 100 msごと |
-| 画像処理 | スマホでは最大10 fps（`capture_fps`） |
-| LLMの会話 | 答えるのは1分に10回まで、順番待ちは3つまで。1回の話しかけでのツールの往復は `max_steps`（既定5）まで |
-| 結果の返る指令 | 同じidは、返事から60秒まで2回処理しない |
-| Wi-Fiの遅れ | 実測で中央値は数ms、まれに1秒近く（[smabo-rosの調整](/architecture/design/smabo-ros-tuning/)） |
+| Joint angles (`/joint_states`) | 20 Hz by default |
+| Position and wheel rotation (`/odom`, `/joint_states`) | 20 Hz by default |
+| Range sensors (`/range`) | 10 Hz by default |
+| LiDAR (`/scan`) | Once per turn (about every 0.1 seconds) |
+| Servo following | Every 20 ms |
+| Dead-man check | Every 100 ms |
+| Image processing | Up to 10 fps on the phone (`capture_fps`) |
+| LLM conversation | Answers up to 10 times a minute, with up to 3 waiting. Tool round trips per request up to `max_steps` (5 by default) |
+| Commands with a result | The same id is not handled twice within 60 seconds of the reply |
+| Wi-Fi delay | Measured median of a few ms, occasionally close to 1 second ([Tuning smabo-ros](/architecture/design/smabo-ros-tuning/)) |
 
-: 性能 {#tbl-j60}
+: Performance {#tbl-j60}
 
-## 拡張性
+## Extensibility
 
-@tbl-c74に、拡張性をまとめます。
+@tbl-c74 lists extensibility.
 
-| 項目 | 決まり |
+| Item | Rule |
 |---|---|
-| 機器 | マイコン以外の機器も、自分が動かせるものを知らせれば動かせる（[関節・走行・センサー](/architecture/design/robot-info/)） |
-| センサー | 距離を測るセンサーは、設定に書くだけで足せる。それ以外の種類は、smabo-protocolにトピックを足す |
-| 外部のプログラム | つなぐだけで、独自のトピックとLLMのツールを足せる。smabo-rosはその1つの例 |
-| トピックと型 | smabo-protocolの `protocol.json` に足し、`gen.py` で各リポジトリーの写しを作る |
-| 画面 | smabo-webは、1つの画面を4つまで分けて、タブを並べて使える |
+| Devices | Devices other than microcontrollers can be driven too, once they tell what they can move ([Joints, driving and sensors](/architecture/design/robot-info/)) |
+| Sensors | Sensors that measure distance can be added just by writing them in the settings. Other kinds add topics to smabo-protocol |
+| External programs | Just by connecting, they can add topics of their own and LLM tools. smabo-ros is one example |
+| Topics and types | Add them to smabo-protocol's `protocol.json`, and `gen.py` makes the copies in each repository |
+| Screens | smabo-web can split one screen into up to four, with tabs side by side |
 
-: 拡張性 {#tbl-c74}
+: Extensibility {#tbl-c74}
 
-## 運用・保守性
+## Operability and maintainability
 
-@tbl-k58に、運用・保守性をまとめます。
+@tbl-k58 lists operability and maintainability.
 
-| 項目 | 決まり |
+| Item | Rule |
 |---|---|
-| ログ | smabo-appの設定画面と、smabo-webの「ログ」タブで見る |
-| 状態の確認 | smabo-webの「接続の確認」で、つながっているものを見る。マイコンとはPingで往復を確かめる |
-| 版の確認 | つないだときに `/hello` でプロトコル番号と版を送る。番号が違えば警告する |
-| 検査 | 各リポジトリーのCIが、pull requestのたびにテストを走らせる（[テスト方針](/architecture/design/testing/)） |
-| 配布 | smabo-webは版のタグでGitHub Releasesに出し、smabo-appがそのzipを取り込む。smabo-appはAPKをGitHub Releasesに出す |
-| 設定の保存 | 各機器が自分の設定を持つ（マイコンは `config.json`、スマホはアプリの設定）。サーバーにデータベースは置かない |
+| Logs | Seen on smabo-app's settings screen and in smabo-web's "Log" tab |
+| Checking the state | smabo-web's "Connection check" shows what is connected. The round trip to the microcontroller is checked with Ping |
+| Checking versions | On connecting, `/hello` sends the protocol number and version. A different number raises a warning |
+| Checks | Each repository's CI runs the tests on every pull request ([Testing policy](/architecture/design/testing/)) |
+| Distribution | smabo-web is released on GitHub Releases with a version tag, and smabo-app takes in that zip. smabo-app releases its APK on GitHub Releases |
+| Keeping settings | Each device keeps its own settings (the microcontroller in `config.json`, the phone in the app's settings). The server has no database |
 
-: 運用・保守性 {#tbl-k58}
+: Operability and maintainability {#tbl-k58}
 
-## 移行性
+## Migration
 
-@tbl-d22に、移行性をまとめます。
+@tbl-d22 lists migration.
 
-| 項目 | 決まり |
+| Item | Rule |
 |---|---|
-| 古い版との互換 | 持たない。全部のコンポーネントを同じプロトコル番号（今は7）にそろえる |
-| 番号の食い違い | マイコンとサーバーは、違う番号を見つけたら警告する |
-| アプリの入れ替え | 署名の鍵が違うAPKには上書きできない。鍵を替えるときは、一度消してから入れる（設定も消える） |
+| Compatibility with old versions | None. All components use the same protocol number (currently 7) |
+| Mismatched numbers | The microcontroller and server warn when they find a different number |
+| Replacing the app | An APK signed with a different key cannot be installed over the old one. When the key changes, uninstall first and then install (the settings are lost too) |
 
-: 移行性 {#tbl-d22}
+: Migration {#tbl-d22}
 
-## セキュリティー
+## Security
 
-信頼できる人だけが使うWi-Fiの中で使う前提です。くわしくは[セキュリティー](/architecture/design/security/)にあります（@tbl-d66）。
+It is meant to be used on a Wi-Fi network used by people you trust. The details are in [Security](/architecture/design/security/) (@tbl-d66).
 
-| 項目 | 決まり |
+| Item | Rule |
 |---|---|
-| 認証 | なし |
-| 暗号化 | なし（同じWi-Fiの中では読み取られうる） |
-| ほかのサイトからの操作 | ほかのサイトのページからのWebSocket・REST・MCPの接続と、DNSリバインディングは断る |
-| LLMとMCP | 利用者が許可したツールだけを使える。APIキーはスマホのKeystore・Keychainで暗号化して保存する |
+| Authentication | None |
+| Encryption | None (it can be read within the same Wi-Fi) |
+| Operation from other sites | WebSocket, REST and MCP connections from other sites' pages, and DNS rebinding, are refused |
+| LLM and MCP | Only the tools the user allowed can be used. API keys are stored encrypted in the phone's Keystore or Keychain |
 
-: セキュリティー {#tbl-d66}
+: Security {#tbl-d66}
 
-## システム環境
+## System environment
 
-@tbl-j73に、システム環境をまとめます。
+@tbl-j73 lists the system environment.
 
-| 項目 | 決まり |
+| Item | Rule |
 |---|---|
-| ネットワーク | 全部のコンポーネントを同じWi-Fiにつなぐ。インターネット越しには使わない |
-| スマホ | Android 7.0（API 24）以上、iOS 13以上 |
-| ブラウザー | BluetoothでのWi-Fiの設定はChromeかEdgeだけ |
-| 言語 | 画面は日本語と英語 |
+| Network | All components join the same Wi-Fi. Not used over the internet |
+| Phone | Android 7.0 (API 24) or later, iOS 13 or later |
+| Browser | Wi-Fi setup over Bluetooth works only in Chrome or Edge |
+| Languages | The screens are in Japanese and English |
 
-: システム環境 {#tbl-j73}
+: System environment {#tbl-j73}
 
-使う機器と版の一覧は[環境要件](/architecture/design/environment/)にあります。
+The list of devices and versions used is in [Environment requirements](/architecture/design/environment/).

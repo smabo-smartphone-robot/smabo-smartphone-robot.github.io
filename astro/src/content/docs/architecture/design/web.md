@@ -1,90 +1,90 @@
 ---
 title: "smabo-web"
-description: "操作と設定の画面（ブラウザー）の、中の作りです。"
+description: "How the control and settings screens (browser) are built inside."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- smabo-webはスマホから配られるので、アドレスを開くだけで使える。
+- smabo-web is served from the phone, so opening the address is all it takes.
 
 </div>
 
-役割とつなぎ方は、[コンポーネントの役割](/architecture/design/components/)にあります。このページでは、中の作りを書きます。
-タブはFace / Sensors / Drive / Servo / Vision / LLM / Config / Logです。
+Its role and how it connects are in [Component roles](/architecture/design/components/). This page describes how it is built inside.
+The tabs are Face / Sensors / Drive / Servo / Vision / LLM / Config / Log.
 
-- **設定の送り方**: Configタブのマイコンのサーボ・走行・LiDARの値は、「保存」を押したときにまとめて送る。機能のオン・オフと、サーボの有効・無効はすぐに反映する。
-- **関節**: Servoタブと画像処理の追従先は、マイコンの設定ではなく関節の一覧 `/joint_info` を使う。
-- **LLM タブ**: 文字での会話と、声での会話の記録を扱う。
-- **扱う範囲**: smabo本体（smabo-app・smabo-mcu）の画面で、ROSのことと、ほかのプログラムの画面は扱いません。
-- **つながっているもの**:「接続」の「つながっているもの」に、サーバーが `/server/clients` で知らせる一覧（[項目](/architecture/design/topics/#serverclients)）を出す。
-- **Wi-Fi の設定**: Bluetooth（Web Bluetooth、Improv）でマイコンにWi-Fiの設定を送ることもできる。
+- **How settings are sent**: In the Config tab, the microcontroller's servo, driving and LiDAR values are sent together when "Save" is pressed. Turning features on or off and enabling or disabling servos take effect at once.
+- **Joints**: The Servo tab and the image processing follow targets use the joint list `/joint_info`, not the microcontroller's settings.
+- **LLM tab**: Handles text conversation and the record of voice conversation.
+- **Scope**: These are the screens for smabo itself (smabo-app, smabo-mcu). ROS matters and other programs' screens are not handled.
+- **What is connected**: "What is connected" under "Connection" shows the list the server sends on `/server/clients` ([fields](/architecture/design/topics/#serverclients)).
+- **Wi-Fi setup**: Wi-Fi settings can also be sent to the microcontroller over Bluetooth (Web Bluetooth, Improv).
 
-## コードの構成
+## Code structure
 
-@fig-k92に、smabo-webの3つの層を示します。
+@fig-k92 shows smabo-web's three layers.
 
-![smabo-webの中は3つの層。画面（作業場所・タブ・部品）が状態（store/ のuseServer・serverHandlers）を使う。通信（ws/server.tsのWebSocket、ws/mcu.tsほかのHTTP、rtc/webrtc.tsのカメラの映像）がサーバーに、ble/improv.tsがBluetoothでマイコンにつなぐ](/images/design/web-parts.drawio.svg)
+![smabo-web has three layers inside. The screens (workspace, tabs, components) use the state (useServer and serverHandlers in store/). The communication layer (WebSocket in ws/server.ts, HTTP in ws/mcu.ts and others, camera video in rtc/webrtc.ts) connects to the server, and ble/improv.ts connects to the microcontroller over Bluetooth](/images/design/web-parts.drawio.svg)
 
-: smabo-webの3つの層 {#fig-k92}
+: smabo-web's three layers {#fig-k92}
 
-@tbl-e13に、層ごとの中身とファイルをまとめます。
+@tbl-e13 lists what each layer contains and its files.
 
-| 層 | 中身 | ファイル（`src/` の下） |
+| Layer | What | Files (under `src/`) |
 |---|---|---|
-| 画面 | 作業場所（枠を右か下に分ける・入れ替える・大きさを変える。4つまで。768 pxより狭いと縦に並べる）、8つのタブ、ジョイスティック・LiDARの図・走った跡などの部品 | `workspace/`・`tabs/`・`tabs/config/`・`components/` |
-| 状態 | 接続の状態と、受け取った値（zustandの1つのストア）。届いたメッセージは `serverHandlers.ts` が受け、`convert.ts` が画面で使う形（四元数をロール・ピッチ・ヨーの度に、など）に直す | `store/` |
-| 通信 | サーバーへのWebSocket（rosbridgeのあいさつ、3秒でつなぎ直す）、設定・LLM・音声認識・ツールの許可のREST、カメラの映像、BluetoothでのWi-Fiの設定 | `ws/`・`rtc/webrtc.ts`・`ble/improv.ts` |
-| そのほか | リロード後も残す状態、テーマ、画面の言葉 | `hooks/`・`theme.ts`・`i18n/` |
+| Screens | The workspace (split a pane right or down, swap, resize; up to four; stacked vertically below 768 px), the eight tabs, and components such as the joystick, the LiDAR view and the driven path | `workspace/`, `tabs/`, `tabs/config/`, `components/` |
+| State | The connection state and the values received (one zustand store). Incoming messages are received by `serverHandlers.ts`, and `convert.ts` turns them into the form the screens use (quaternions into roll, pitch and yaw in degrees, and so on) | `store/` |
+| Communication | WebSocket to the server (rosbridge greeting, reconnecting every 3 seconds), REST for settings, the LLM, speech recognition and tool permissions, the camera video, Wi-Fi setup over Bluetooth | `ws/`, `rtc/webrtc.ts`, `ble/improv.ts` |
+| Other | State kept across reloads, the theme, the screen text | `hooks/`, `theme.ts`, `i18n/` |
 
-: 層ごとの中身とファイル {#tbl-e13}
+: What each layer contains, and its files {#tbl-e13}
 
-Configタブの区画（[W-07 設定](/architecture/design/screens/#w-07設定)）とファイルの対応は次のとおりです（@tbl-h78）。
+The Config tab's sections ([W-07 Config](/architecture/design/screens/#w-07-config)) map to files as follows (@tbl-h78).
 
-| 区画 | ファイル（`src/tabs/config/` の下） |
+| Section | Files (under `src/tabs/config/`) |
 |---|---|
-| マイコン | `ServoTable.tsx`・`RandomGroupSettings.tsx`（サーボ）、`McuDraft.tsx`・`mcuForm.ts`（「保存」で送る値と、保存できない理由） |
-| マイコンの接続確認 | `McuCommCheck.tsx`。RESTは `GET /config`、WebSocketは `/ping` → `/pong` |
-| BluetoothでのWi-Fiの設定 | `ImprovWifiSetup.tsx` |
-| スマホ | `PhoneSettings.tsx`、`SpeechRecognition.tsx`（音声認識）、`ExpressionEditor.tsx`（表情。`GET /face/schema` からフォームを作る） |
-| LLM | `LlmSettings.tsx`・`llmForm.ts`・`draft.tsx`（「保存」まで送らない入力） |
-| LLM・MCPに許可すること | `ToolPermissions.tsx`（`/tools/config`） |
+| Microcontroller | `ServoTable.tsx`, `RandomGroupSettings.tsx` (servos), `McuDraft.tsx`, `mcuForm.ts` (the values sent by "Save", and why they cannot be saved) |
+| Microcontroller connection check | `McuCommCheck.tsx`. REST is `GET /config`, WebSocket is `/ping` → `/pong` |
+| Wi-Fi setup over Bluetooth | `ImprovWifiSetup.tsx` |
+| Phone | `PhoneSettings.tsx`, `SpeechRecognition.tsx` (speech recognition), `ExpressionEditor.tsx` (expressions; builds the form from `GET /face/schema`) |
+| LLM | `LlmSettings.tsx`, `llmForm.ts`, `draft.tsx` (input not sent until "Save") |
+| What the LLM and MCP are allowed | `ToolPermissions.tsx` (`/tools/config`) |
 
-: Configタブの区画とファイル {#tbl-h78}
+: The Config tab's sections and files {#tbl-h78}
 
-## 走行（Driveタブ）のキー操作
+## Driving keys (Drive tab)
 
-矢印キーを押している間だけ速度指令を送り、**キーを離したら**（またはウィンドウからフォーカスが外れたら）
-すぐ停止（速度0）を送ります。短く押しただけで、マイコンのデッドマン（`dc.cmd_timeout`）まで進み続けることはありません。
+Speed commands are sent only while an arrow key is held, and a stop (speed 0) is sent at once **when the key is released** (or the window loses focus).
+A short press never keeps it going until the microcontroller's dead man (`dc.cmd_timeout`).
 
-## ジョイスティックの効き方
+## How the joystick responds
 
-スティックの倒し具合を、速さの割合にします（`components/joystickCurve.ts`）。
-中心のまわりの10 % は0にし、その外は2乗の曲線にします。小さく倒すとゆっくり進み、端まで倒すと上限の速さになります。
+How far the stick is pushed becomes a fraction of the speed (`components/joystickCurve.ts`).
+The 10 % around the center is 0, and outside that it follows a squared curve. A small push moves slowly, and pushing to the edge gives the top speed.
 
-キー（W/A/S/Dと矢印キー）は、押しているキーの向きにスティックを端まで倒したのと同じです。
-式は、[計算のしかた](/architecture/design/algorithms/#ジョイスティックの効き方)にあります。
+The keys (W/A/S/D and the arrow keys) are the same as pushing the stick all the way in the direction of the keys held.
+The formula is in [Calculations](/architecture/design/algorithms/#how-the-joystick-responds).
 
-## リロード後の状態保持
+## Keeping the state after a reload
 
-ページを読み込み直しても、利用者が選んだ状態はブラウザーの `localStorage` から戻します。
-測定値・接続状態・実行中かどうかなどの「その場の状態」は保存しません（@fig-j16）。
+Even after the page is reloaded, what the user chose is restored from the browser's `localStorage`.
+"Momentary state" such as measurements, the connection state and whether something is running is not saved (@fig-j16).
 
-![画面の入力・選択・開閉をusePersistentStateでlocalStorageに保存し、開いたときに型を確かめて戻す。壊れた値は既定値にする](/images/design/web-state.drawio.svg)
+![Screen input, selections and open/closed states are saved to localStorage with usePersistentState, and restored after checking their types when opened. Broken values become the defaults](/images/design/web-state.drawio.svg)
 
-: 状態を残すしくみ {#fig-j16}
+: How state is kept {#fig-j16}
 
-@tbl-c42に、保存するものとキーをまとめます。
+@tbl-c42 lists what is saved and its keys.
 
-| 保存するもの | キー |
+| What is saved | Key |
 |---|---|
-| サーバー（smabo-app）・マイコンの接続先 | `smabo-server-host`・`smabo-mcu-host` |
-| Driveの速度上限 | `smabo-ui:drive.*` |
-| Faceの表情名・発話の履歴、Logのフィルター・送信欄、表情エディターの選択 | `smabo-ui:face.*`・`smabo-ui:log.*`・`smabo-ui:expr.*` |
-| LLMの返事を読み上げるか | `smabo-ui:llm.*` |
-| Configの各セクションの開閉 | `smabo-ui:details.*` |
-| 言語・テーマ・タブの配置 | `smabo-web.lang`・`smabo-web.theme`・`smabo-web.workspace` |
-| Sensors・Drive・Servo・Configのカードの並び、Servoの関節角 | `smabo-sensors-order`・`smabo-drive-order`・`smabo-arm-order`・`smabo-config-servos-order`・`smabo-arm-angles` |
+| Where the server (smabo-app) and microcontroller are | `smabo-server-host`, `smabo-mcu-host` |
+| Drive speed limits | `smabo-ui:drive.*` |
+| Face expression name and speech history, Log filter and send box, expression editor selection | `smabo-ui:face.*`, `smabo-ui:log.*`, `smabo-ui:expr.*` |
+| Whether LLM replies are read aloud | `smabo-ui:llm.*` |
+| Open/closed state of each Config section | `smabo-ui:details.*` |
+| Language, theme, tab layout | `smabo-web.lang`, `smabo-web.theme`, `smabo-web.workspace` |
+| Card order in Sensors, Drive, Servo and Config, Servo joint angles | `smabo-sensors-order`, `smabo-drive-order`, `smabo-arm-order`, `smabo-config-servos-order`, `smabo-arm-angles` |
 
-: 保存するものとキー {#tbl-c42}
+: What is saved, and its keys {#tbl-c42}

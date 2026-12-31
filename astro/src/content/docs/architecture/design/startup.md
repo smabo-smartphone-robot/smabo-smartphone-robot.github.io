@@ -1,139 +1,139 @@
 ---
-title: "システム起動構成"
-description: "各コンポーネントが起動するときの順番と、起動したあとに動いているプロセスの一覧です。"
+title: "System startup"
+description: "The order in which each component starts, and the processes running once it has started."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 最初にsmabo-appを起動する。サーバーはその中で立ち上がる。
-- マイコンとsmabo-rosは、サーバーが見つかるまで自分からつなぎ直すので、起動の順番は問わない。
-- smabo-rosは3つのコンテナ。coreは起動してすぐ動き、ナビゲーションと動作計画は画面で始めたときだけ動く。
+- Start smabo-app first. The server starts inside it.
+- The microcontroller and smabo-ros keep reconnecting by themselves until they find the server, so the startup order does not matter.
+- smabo-ros is three containers. core runs as soon as it starts, and navigation and motion planning run only when started from the screen.
 
 </div>
 
-どの機器のどのポートで何が動くかは[動かす場所の構成](/architecture/design/deployment/)に、利用者の手順は[起動手順](/guides/startup/)にあります。
+What runs on which port of which device is in [Deployment](/architecture/design/deployment/), and the user's steps are in [Startup Procedure](/guides/startup/).
 
-## 全体の起動の流れ
+## Overall startup flow
 
-@fig-j40に、全体の起動の流れを示します。
+@fig-j40 shows the overall startup flow.
 
 <pre class="mermaid">
 sequenceDiagram
     autonumber
-    participant app as smabo-app（スマホ）
+    participant app as smabo-app (phone)
     participant esp as smabo-mcu
-    participant web asブラウザー
-    participant ros as smabo-ros（PC・任意）
-    Note over app: アプリを起動
-    app-&gt;&gt;app: 設定を読む → サーバーを起動（:9090、mDNS）→ スマホの設定API（:8081）
-    Note over esp: 電源を入れる
-    esp-&gt;&gt;esp: 設定を読む → Wi-Fi → サーボのドライバー
-    loopつながるまで3秒ごと
-        esp-&gt;&gt;app: WebSocketでつなぐ
+    participant web as Browser
+    participant ros as smabo-ros (PC, optional)
+    Note over app: Start the app
+    app-&gt;&gt;app: Read settings → start the server (:9090, mDNS) → phone settings API (:8081)
+    Note over esp: Power on
+    esp-&gt;&gt;esp: Read settings → Wi-Fi → servo driver
+    loop Every 3 s until connected
+        esp-&gt;&gt;app: Connect over WebSocket
     end
-    esp-&gt;&gt;app: 送るトピックと読むトピック、/hello、関節・走行・センサーの情報
-    web-&gt;&gt;app: http://smabo-app.local:9090/ を開く（画面を受け取る）
-    web-&gt;&gt;app: WebSocketでつなぐ、/hello
+    esp-&gt;&gt;app: Topics to send and read, /hello, joint, driving and sensor information
+    web-&gt;&gt;app: Open http://smabo-app.local:9090/ (receive the screens)
+    web-&gt;&gt;app: Connect over WebSocket, /hello
     Note over ros: docker compose up
-    loopつながるまで2秒ごと
-        ros-&gt;&gt;app: server_bridgeがWebSocketでつなぐ
+    loop Every 2 s until connected
+        ros-&gt;&gt;app: server_bridge connects over WebSocket
     end
     ros-&gt;&gt;app: /hello
 </pre>
 
-: 全体の起動の流れ {#fig-j40}
+: Overall startup flow {#fig-j40}
 
-マイコンは、サーバーが起動する前に電源を入れても、つながるまで3秒ごとに試します。smabo-rosの `server_bridge` も2秒ごとに試します。
+Even if the microcontroller is powered on before the server starts, it tries every 3 seconds until it connects. smabo-ros's `server_bridge` also tries every 2 seconds.
 
 ## smabo-app
 
-アプリは横向きで起動し、画面を消さないようにしてから、次の順に準備します（`AppState.init`）（@tbl-h94）。
+The app starts in landscape, keeps the screen on, and then prepares in the following order (`AppState.init`) (@tbl-h94).
 
-| 順番 | すること |
+| Order | What it does |
 |---|---|
-| 1 | 保存した設定を読む |
-| 2 | 読み上げ（TTS）と画像処理の準備 |
-| 3 | サーバー（`smabo_server`）を起動する。WebSocketとsmabo-webの画面を `:9090` で配り、`smabo-app.local` の名前を出す |
-| 4 | 音声認識の準備と、認識した文字の送り先を決める |
-| 5 | アプリ自身がサーバーにつなぐ |
-| 6 | スマホの設定API（`:8081`）を起動する |
-| 7 | 声の準備と、既定でオンのセンサーを送り始める |
+| 1 | Read the saved settings |
+| 2 | Prepare reading aloud (TTS) and image processing |
+| 3 | Start the server (`smabo_server`). Serves WebSocket and smabo-web's screens on `:9090` and announces the name `smabo-app.local` |
+| 4 | Prepare speech recognition and decide where recognized text goes |
+| 5 | The app itself connects to the server |
+| 6 | Start the phone settings API (`:8081`) |
+| 7 | Prepare the voice, and start sending the sensors that are on by default |
 
 : smabo-app {#tbl-h94}
 
-### アプリの中で動くもの
+### What runs inside the app
 
-@fig-d18に、アプリの中で動くものを示します。
+@fig-d18 shows what runs inside the app.
 
-![smabo-appの1つのプロセスの中で、顔の画面・設定の画面と、画像処理・音声が、アプリのクライアントを通してサーバーsmabo_server（9090）につながる。サーバーはLLMの会話ホストとMCPを持つ。スマホの設定APIは8081](/images/design/app-process.drawio.svg)
+![Inside smabo-app's single process, the face and settings screens, image processing and voice connect to the server smabo_server (9090) through the app's client. The server has the LLM conversation host and MCP. The phone settings API is on 8081](/images/design/app-process.drawio.svg)
 
-: アプリの中で動くもの {#fig-d18}
+: What runs inside the app {#fig-d18}
 
-アプリを閉じたり、スマホがスリープしたりすると、サーバーも止まります。そのときマイコンは[`dc.cmd_timeout`](/architecture/design/mcu-config/)で車輪を止め、3秒ごとにつなぎ直します。
+When the app is closed or the phone sleeps, the server stops too. The microcontroller then stops the wheels after [`dc.cmd_timeout`](/architecture/design/mcu-config/) and reconnects every 3 seconds.
 
 ## smabo-mcu
 
-`main.py` が次の順に起動します（@tbl-j4）。
+`main.py` starts things in the following order (@tbl-j4).
 
-| 順番 | すること |
+| Order | What it does |
 |---|---|
-| 1 | `config.json` を読む |
-| 2 | Wi-Fiにつなぐ。つながらなければ、Bluetooth（Improv）でWi-Fiの設定を受け付ける |
-| 3 | サーボのドライバー（PCA9685など、設定にあるもの）を起動する |
-| 4 | サーバーへつなぐWebSocketのクライアントを作る（`server.host`・`server.port`） |
-| 5 | ロボットの本体（`Robot`）を作り、設定で有効な機能（走行・サーボ・LiDARなど）を始める |
-| 6 | 設定のREST API（`:80`）、設定の保存、Wi-Fiの見張りを始める |
-| 7 | 以後はイベントループで動き続ける |
+| 1 | Read `config.json` |
+| 2 | Join Wi-Fi. If it cannot, accept Wi-Fi settings over Bluetooth (Improv) |
+| 3 | Start the servo drivers (PCA9685 and others in the settings) |
+| 4 | Create the WebSocket client that connects to the server (`server.host`, `server.port`) |
+| 5 | Create the robot itself (`Robot`) and start the features enabled in the settings (driving, servos, LiDAR and so on) |
+| 6 | Start the settings REST API (`:80`), settings saving, and the Wi-Fi watcher |
+| 7 | From then on, keep running in the event loop |
 
 : smabo-mcu {#tbl-j4}
 
-起動したあとに動くタスクの一覧は[マイコンの構成](/architecture/design/mcu/)にあります。ピンやWi-Fiなどの設定を変えると、約500 ms後に自分で再起動します。
+The tasks that run after startup are listed in [The microcontroller's structure](/architecture/design/mcu/). Changing settings such as pins or Wi-Fi makes it restart itself after about 500 ms.
 
 ## smabo-web
 
-smabo-webはサーバーではなく、ブラウザーで動く画面です。smabo-appのサーバーが、同梱した画面を `:9090` で配ります。
-開くと、サーバーにつなぎ、つながっているものの一覧（`/server/clients`）にマイコンとスマホがあれば、それぞれの設定を読みます。
+smabo-web is not a server but screens that run in a browser. smabo-app's server serves the bundled screens on `:9090`.
+When opened, it connects to the server, and if the microcontroller and phone are in the list of what is connected (`/server/clients`), it reads each one's settings.
 
 ## smabo-ros
 
-`docker compose up` で3つのコンテナが起動します（@tbl-f41）。
+`docker compose up` starts three containers (@tbl-f41).
 
-| コンテナ | イメージ | 起動するもの | 動き始めるとき |
+| Container | Image | What it starts | When it starts working |
 |---|---|---|---|
-| core | `smabo-ros:jazzy-core` | `bringup.launch.py` | すぐ |
-| nav | `smabo-ros:jazzy-nav` | `stack_runner`（`stack:=nav`） | 操作画面で始めたとき、Nav2を起動する |
-| plan | `smabo-ros:jazzy-plan` | `stack_runner`（`stack:=plan`） | 操作画面で始めたとき、MoveIt2を起動する |
+| core | `smabo-ros:jazzy-core` | `bringup.launch.py` | At once |
+| nav | `smabo-ros:jazzy-nav` | `stack_runner` (`stack:=nav`) | Starts Nav2 when started from the control screen |
+| plan | `smabo-ros:jazzy-plan` | `stack_runner` (`stack:=plan`) | Starts MoveIt 2 when started from the control screen |
 
-: smabo-rosのコンテナ {#tbl-f41}
+: smabo-ros's containers {#tbl-f41}
 
-coreの `bringup.launch.py` は、次のノードを起動します（@tbl-f14）。
+core's `bringup.launch.py` starts the following nodes (@tbl-f14).
 
-| ノード | 役目 |
+| Node | Job |
 |---|---|
-| `server_bridge` | smabo-appのサーバーとROS 2の間を通訳する |
-| rosbridge（`:9090`） | 操作画面がROS 2につなぐ口 |
-| `odom_node` | オドメトリーをROSの時刻に直す |
-| robot_state_publisher | ロボットのモデル（TF） |
-| カメラ | WebRTCの映像をROSの画像にする |
-| `robot_manager`・`robot_model_server` | ロボットの構成とモデルのファイル |
-| `llm_tools` | LLMのツールをsmabo-appに足す |
-| `ui_server`（`:9091`） | 操作画面を配る |
-| `mdns` | `smabo-ros` の名前を出す |
+| `server_bridge` | Translates between smabo-app's server and ROS 2 |
+| rosbridge (`:9090`) | Where the control screen connects to ROS 2 |
+| `odom_node` | Converts odometry to ROS time |
+| robot_state_publisher | The robot model (TF) |
+| Camera | Turns the WebRTC video into ROS images |
+| `robot_manager`, `robot_model_server` | The robot configuration and model files |
+| `llm_tools` | Adds LLM tools to smabo-app |
+| `ui_server` (`:9091`) | Serves the control screen |
+| `mdns` | Announces the name `smabo-ros` |
 
-: smabo-rosのノード {#tbl-f14}
+: smabo-ros's nodes {#tbl-f14}
 
-`stack_runner` は、coreの `robot_manager` が知らせる状態を見て、Nav2やMoveIt2を子のプロセスとして起動・停止します。自分で終わったときは10秒後に起動し直します。
+`stack_runner` watches the state that core's `robot_manager` reports, and starts and stops Nav2 or MoveIt 2 as child processes. If one ends on its own, it is restarted after 10 seconds.
 
-## スマホと実機なしで動かすとき
+## Running without a phone or the robot
 
-PCで、サーバーとシミュレーターを順に起動します（[各コンポーネントの中身](/architecture/design/sim/)）（@tbl-k75）。
+On a PC, start the server and then the simulator ([Inside each component](/architecture/design/sim/)) (@tbl-k75).
 
-| 順番 | 起動するもの | 例 |
+| Order | What to start | Example |
 |---|---|---|
-| 1 | サーバー | `dart run smabo_server --port 9090 --web ../../assets/web/smabo-web.zip`（smabo-appの `packages/smabo_server` で） |
-| 2 | シミュレーター | smabo-sim。マイコンとスマホの代わりにサーバーへつなぐ |
-| 3 | 必要ならsmabo-ros | `server_url:=ws://localhost:9090`（Dockerでは `ws://host.docker.internal:9090`） |
+| 1 | The server | `dart run smabo_server --port 9090 --web ../../assets/web/smabo-web.zip` (in smabo-app's `packages/smabo_server`) |
+| 2 | The simulator | smabo-sim. Connects to the server in place of the microcontroller and phone |
+| 3 | smabo-ros if needed | `server_url:=ws://localhost:9090` (`ws://host.docker.internal:9090` in Docker) |
 
-: スマホと実機なしで動かすとき {#tbl-k75}
+: Running without a phone or the robot {#tbl-k75}

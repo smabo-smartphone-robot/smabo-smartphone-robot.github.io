@@ -1,133 +1,133 @@
 ---
-title: "セキュリティー"
-description: "どんな攻撃を考え、どこまで防いでいるかの一覧です。"
+title: "Security"
+description: "Which attacks are considered, and how far they are defended against."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 信頼できる人だけが使うWi-Fiの中で使う前提。認証と暗号化はない。
-- ほかのサイトのページからの操作は、どの入口でも断る。
-- 体を動かす・カメラ・位置は、許可するまでLLMにも使わせない。
+- It is meant to be used on a Wi-Fi network used by people you trust. There is no authentication or encryption.
+- Operation from other sites' pages is refused at every entry point.
+- Moving the body, the camera and location are not usable even by the LLM until allowed.
 
 </div>
 
 <div class="tally">
-<div class="st-ok"><b>10</b>対応済み</div>
-<div class="st-part"><b>9</b>一部対応</div>
-<div class="st-no"><b>8</b>未対応</div>
-<div class="st-na"><b>7</b>対応不要</div>
+<div class="st-ok"><b>10</b>Handled</div>
+<div class="st-part"><b>9</b>Partly handled</div>
+<div class="st-no"><b>8</b>Not handled</div>
+<div class="st-na"><b>7</b>Not needed</div>
 </div>
 
-## 前提と表の見方
+## Assumptions and how to read the tables
 
-smaboは、**信頼できる人だけが使う Wi-Fi** の中で動かす前提です。
-守るのは、ロボットの操作（走行・サーボ）、カメラ・マイク・位置、Wi-Fiのパスワード、APIキーです。
+smabo is meant to run on **a Wi-Fi network used by people you trust**.
+What is protected is control of the robot (driving, servos), the camera, microphone and location, the Wi-Fi password, and API keys.
 
-攻撃の名前は、[OWASP の攻撃の一覧](https://owasp.org/www-community/attacks/)・[OWASP IoT](https://owasp.org/www-project-internet-of-things/)・[ROS 2 の脅威モデル](https://design.ros2.org/articles/ros2_threat_model.html) などで使われるものです。決まった名前がないものは、内容で書いています（@tbl-g18）。
+The attack names are those used in [OWASP's list of attacks](https://owasp.org/www-community/attacks/), [OWASP IoT](https://owasp.org/www-project-internet-of-things/), [the ROS 2 threat model](https://design.ros2.org/articles/ros2_threat_model.html) and so on. Attacks without an established name are described by what they do (@tbl-g18).
 
-| 状態 | 意味 |
+| Status | Meaning |
 |---|---|
-| <span class="st st-ok">対応済み</span> | 防ぐ処理がある |
-| <span class="st st-part">一部対応</span> | 防げない場合が残っている |
-| <span class="st st-no">未対応</span> | 防ぐ処理がない。前提（信頼できるWi-Fi）で避ける |
-| <span class="st st-na">対応不要</span> | 攻撃の対象になるものがsmaboにないか、smaboの外で守るもの |
+| <span class="st st-ok">Handled</span> | There is processing that prevents it |
+| <span class="st st-part">Partly handled</span> | Cases it cannot prevent remain |
+| <span class="st st-no">Not handled</span> | There is no processing that prevents it. Avoided by the assumption (a trusted Wi-Fi network) |
+| <span class="st st-na">Not needed</span> | smabo has nothing that is the target of the attack, or it is protected outside smabo |
 
-: 前提と表の見方 {#tbl-g18}
+: Assumptions and how to read the tables {#tbl-g18}
 
-## 信頼の境目
+## Trust boundaries
 
-境目を越えるところで、何を確かめるかの図です（@fig-h38）。
+The diagram shows what is checked where a boundary is crossed (@fig-h38).
 
-![家のWi-Fiの中のsmabo-web・プログラムは認証なしで通し、サーバーとマイコンの間は暗号化しない。インターネットのほかのサイトのページは、OriginとHostを確かめて403で断る。LLMのサービスへはhttps（設定のアドレスによる）。APIキーはスマホのKeystore・Keychainで暗号化する](/images/design/trust-boundary.drawio.svg)
+![smabo-web and programs inside the home Wi-Fi get through without authentication, and traffic between the server and microcontroller is not encrypted. Pages from other sites on the internet are refused with 403 after checking Origin and Host. Traffic to the LLM service uses https (depending on the address in the settings). API keys are encrypted with the phone's Keystore or Keychain](/images/design/trust-boundary.drawio.svg)
 
-: 信頼の境目 {#fig-h38}
+: Trust boundaries {#fig-h38}
 
-## WebとAPIへの攻撃
-
-<div class="attacks">
-
-@tbl-j9に、WebとAPIへの攻撃をまとめます。
-
-| 攻撃 | 状態 | 内容 |
-|---|---|---|
-| [CSRF（クロスサイトリクエストフォージェリー）](/architecture/design/security-flows/#csrf) | <span class="st st-ok">対応済み</span> | ほかのサイトのページからのREST・MCPは、`Origin` を確かめて403 |
-| [CSWSH（クロスサイトWebSocketハイジャック）](/architecture/design/security-flows/#cswsh) | <span class="st st-ok">対応済み</span> | サーバーとsmabo-rosのrosbridgeは、WebSocketでも `Origin` を確かめて403 |
-| [DNSリバインディング](/architecture/design/security-flows/#dnsリバインディング) | <span class="st st-ok">対応済み</span> | `Host` がIPアドレスかLANの中の名前でなければ403 |
-| [パストラバーサル](/architecture/design/security-flows/#パストラバーサル) | <span class="st st-ok">対応済み</span> | 画面のファイル・地図・ロボットのモデルは、決まったフォルダーの外を読み書きしない |
-| [Zip Slip・Zip爆弾](/architecture/design/security-flows/#zip-slipzip爆弾) | <span class="st st-ok">対応済み</span> | ロボットのパッケージのzipは、中のパス・ファイル数（2000まで）・展開後の大きさ（64 MBまで）を確かめる |
-| [XXE（XML外部エンティティー参照）・Billion Laughs](/architecture/design/security-flows/#xxebillion-laughs) | <span class="st st-ok">対応済み</span> | URDF・SRDFを読むXMLパーサー（expat）が拒否する |
-| [OSコマンドインジェクション](/architecture/design/security-flows/#osコマンドインジェクション) | <span class="st st-ok">対応済み</span> | 外のプログラムは、シェルを通さず引数の配列で起動する |
-| [安全でないデシリアライゼーション](/architecture/design/security-flows/#安全でないデシリアライゼーション) | <span class="st st-ok">対応済み</span> | 受け取るのはJSONと、`yaml.safe_load` で読むYAMLだけ |
-| [XSS（クロスサイトスクリプティング）](/architecture/design/security-flows/#xss) | <span class="st st-ok">対応済み</span> | smabo-webとsmabo-rosの画面はReactで文字として表示し、HTMLとして差し込まない |
-| [クリックジャッキング](/architecture/design/security-flows/#クリックジャッキング) | <span class="st st-part">一部対応</span> | サーバーが配る画面は `X-Frame-Options: SAMEORIGIN`。smabo-rosの画面（`:9091`）にはない |
-| [SSRF（サーバーサイドリクエストフォージェリー）](/architecture/design/security-flows/#ssrf) | <span class="st st-part">一部対応</span> | 設定の中継の行き先は、サーバーにつないでいる相手自身のアドレスだけ。LLMと音声認識のアドレスは、同じWi-Fiの機器が自由に変えられる |
-| SQLインジェクション | <span class="st st-na">対応不要</span> | データベースを使っていない |
-| ブルートフォース・パスワードリスト攻撃 | <span class="st st-na">対応不要</span> | ログインもパスワードもない（下の「不正アクセス」を参照） |
-| セッションハイジャック・セッション固定 | <span class="st st-na">対応不要</span> | ログインの状態もCookieも持たない |
-
-: WebとAPIへの攻撃 {#tbl-j9}
-
-</div>
-
-## ネットワークへの攻撃
+## Attacks on the web and APIs
 
 <div class="attacks">
 
-@tbl-m6に、ネットワークへの攻撃をまとめます。
+@tbl-j9 lists attacks on the web and APIs.
 
-| 攻撃 | 状態 | 内容 |
+| Attack | Status | Description |
 |---|---|---|
-| [不正アクセス（認証なし）](/architecture/design/security-flows/#不正アクセス) | <span class="st st-no">未対応</span> | 同じWi-Fiの機器は、どれでも操作・設定の変更・LLMの利用ができる |
-| [なりすまし（スプーフィング）](/architecture/design/security-flows/#なりすまし) | <span class="st st-no">未対応</span> | `/hello` の名前、`/joint_info` などの機器の情報、mDNSの名前は、本物かを確かめていない |
-| [盗聴（スニッフィング）](/architecture/design/security-flows/#盗聴) | <span class="st st-no">未対応</span> | `http`・`ws` で暗号化していない。画面で入力したAPIキーも、Wi-Fiの中をそのまま流れる。サーバーからクラウドのLLMへは、設定のアドレスが `https` なら暗号化される |
-| [中間者攻撃（MITM）・リプレイ攻撃](/architecture/design/security-flows/#中間者攻撃リプレイ攻撃) | <span class="st st-no">未対応</span> | 通信が途中で書き換えられたり、送り直されたりしたことを見分けられない |
-| [DoS（サービス拒否）・DDoS](/architecture/design/security-flows/#dosddos) | <span class="st st-no">未対応</span> | サーバーとマイコンに、接続数・大きさ・回数の上限がない。指令が途絶えたときは、ウォッチドッグが車輪を止める |
-| [DDSへの割り込み（ROS 2）](/architecture/design/security-flows/#ddsへの割り込み) | <span class="st st-no">未対応</span> | smabo-rosはSROS 2（DDSの認証と暗号化）を使っていない |
-| インターネットからの直接の侵入 | <span class="st st-na">対応不要</span> | 外に公開しない。ルーターでポートを開けないこと |
-| Wi-Fiへの攻撃（偽アクセスポイント・認証解除・電波妨害） | <span class="st st-na">対応不要</span> | ルーターとOSの側で守るもの。WPA2 / WPA3と、推測されにくいパスワードを使う |
+| [CSRF (cross-site request forgery)](/architecture/design/security-flows/#csrf) | <span class="st st-ok">Handled</span> | REST and MCP from other sites' pages get 403 after checking `Origin` |
+| [CSWSH (cross-site WebSocket hijacking)](/architecture/design/security-flows/#cswsh) | <span class="st st-ok">Handled</span> | The server and smabo-ros's rosbridge check `Origin` for WebSocket too, and return 403 |
+| [DNS rebinding](/architecture/design/security-flows/#dns-rebinding) | <span class="st st-ok">Handled</span> | 403 unless `Host` is an IP address or a name inside the LAN |
+| [Path traversal](/architecture/design/security-flows/#path-traversal) | <span class="st st-ok">Handled</span> | Screen files, maps and robot models are never read or written outside their set folders |
+| [Zip Slip, zip bombs](/architecture/design/security-flows/#zip-slip-zip-bombs) | <span class="st st-ok">Handled</span> | Robot package zips are checked for the paths inside, the number of files (up to 2000) and the extracted size (up to 64 MB) |
+| [XXE (XML external entities), Billion Laughs](/architecture/design/security-flows/#xxe-billion-laughs) | <span class="st st-ok">Handled</span> | The XML parser that reads URDF and SRDF (expat) refuses them |
+| [OS command injection](/architecture/design/security-flows/#os-command-injection) | <span class="st st-ok">Handled</span> | Outside programs are started with an argument array, not through a shell |
+| [Insecure deserialization](/architecture/design/security-flows/#insecure-deserialization) | <span class="st st-ok">Handled</span> | Only JSON, and YAML read with `yaml.safe_load`, are accepted |
+| [XSS (cross-site scripting)](/architecture/design/security-flows/#xss) | <span class="st st-ok">Handled</span> | smabo-web's and smabo-ros's screens show text as text with React, never inserted as HTML |
+| [Clickjacking](/architecture/design/security-flows/#clickjacking) | <span class="st st-part">Partly handled</span> | Screens served by the server send `X-Frame-Options: SAMEORIGIN`. smabo-ros's screen (`:9091`) does not |
+| [SSRF (server-side request forgery)](/architecture/design/security-flows/#ssrf) | <span class="st st-part">Partly handled</span> | The config relay only goes to the address of the peer connected to the server itself. The LLM and speech recognition addresses can be changed freely by devices on the same Wi-Fi |
+| SQL injection | <span class="st st-na">Not needed</span> | No database is used |
+| Brute force, credential stuffing | <span class="st st-na">Not needed</span> | There is no login and no password (see "Unauthorized access" below) |
+| Session hijacking, session fixation | <span class="st st-na">Not needed</span> | No login state and no cookies are kept |
 
-: ネットワークへの攻撃 {#tbl-m6}
+: Attacks on the web and APIs {#tbl-j9}
 
 </div>
 
-## LLMとMCPへの攻撃
+## Attacks on the network
 
 <div class="attacks">
 
-@tbl-d75に、LLMとMCPへの攻撃をまとめます。
+@tbl-m6 lists attacks on the network.
 
-| 攻撃 | 状態 | 内容 |
+| Attack | Status | Description |
 |---|---|---|
-| [プロンプトインジェクション](/architecture/design/security-flows/#プロンプトインジェクション) | <span class="st st-part">一部対応</span> | 体を動かす・カメラ・位置は、最初は許可しない。許可したあとは、カメラに写った文字などの指示にLLMが従うことを防ぎきれない |
-| [過剰な権限（Excessive Agency）](/architecture/design/security-flows/#過剰な権限) | <span class="st st-ok">対応済み</span> | 許可はツールの層で確かめる。LLMの指示でも、走行とサーボには上限が、走行には障害物の手前での停止が効く |
-| [際限のない消費（Unbounded Consumption）](/architecture/design/security-flows/#際限のない消費) | <span class="st st-part">一部対応</span> | 1回の発話でのツールの往復に上限（`max_steps`）がある。会話は1分に10回まで。1日などの合計の回数と、料金には上限がない |
-| [ツールポイズニング](/architecture/design/security-flows/#ツールポイズニング) | <span class="st st-no">未対応</span> | 同じWi-Fiの機器は、どれでもツールを登録できる。説明文はLLMにそのまま渡る |
-| [APIキーの盗み出し](/architecture/design/security-flows/#apiキーの盗み出し) | <span class="st st-part">一部対応</span> | 読み出しでは末尾4文字だけを返し、接続先を変えるとキーを消す。画面で入力するときの盗聴は防げない |
-| 学習データの汚染・モデルの盗用 | <span class="st st-na">対応不要</span> | smaboはモデルの学習も配布もしない |
+| [Unauthorized access (no authentication)](/architecture/design/security-flows/#unauthorized-access) | <span class="st st-no">Not handled</span> | Any device on the same Wi-Fi can operate it, change settings and use the LLM |
+| [Spoofing](/architecture/design/security-flows/#spoofing) | <span class="st st-no">Not handled</span> | The name in `/hello`, device information such as `/joint_info`, and mDNS names are not checked for authenticity |
+| [Eavesdropping (sniffing)](/architecture/design/security-flows/#eavesdropping) | <span class="st st-no">Not handled</span> | `http` and `ws` are not encrypted. API keys entered on the screens also travel through the Wi-Fi as they are. Traffic from the server to a cloud LLM is encrypted if the address in the settings is `https` |
+| [Man-in-the-middle (MITM), replay attacks](/architecture/design/security-flows/#man-in-the-middle-replay-attacks) | <span class="st st-no">Not handled</span> | It cannot tell whether traffic was rewritten on the way or sent again |
+| [DoS (denial of service), DDoS](/architecture/design/security-flows/#dos-ddos) | <span class="st st-no">Not handled</span> | The server and microcontroller have no limits on connections, size or rate. When commands stop, the watchdog stops the wheels |
+| [Intruding into DDS (ROS 2)](/architecture/design/security-flows/#intruding-into-dds) | <span class="st st-no">Not handled</span> | smabo-ros does not use SROS 2 (DDS authentication and encryption) |
+| Direct intrusion from the internet | <span class="st st-na">Not needed</span> | It is not exposed to the outside. Do not open ports on the router |
+| Attacks on Wi-Fi (rogue access points, deauthentication, jamming) | <span class="st st-na">Not needed</span> | Protected by the router and OS. Use WPA2 / WPA3 and a hard-to-guess password |
 
-: LLMとMCPへの攻撃 {#tbl-d75}
+: Attacks on the network {#tbl-m6}
 
 </div>
 
-## 端末と配布物への攻撃
+## Attacks on the LLM and MCP
 
 <div class="attacks">
 
-@tbl-g23に、端末と配布物への攻撃をまとめます。
+@tbl-d75 lists attacks on the LLM and MCP.
 
-| 攻撃 | 状態 | 内容 |
+| Attack | Status | Description |
 |---|---|---|
-| [偽のアプリでの上書き](/architecture/design/security-flows/#偽のアプリでの上書き) | <span class="st st-part">一部対応</span> | 配布用の鍵でAPKに署名できる。鍵がないときはデバッグ用の鍵で署名し、警告を出す |
-| [サプライチェーン攻撃](/architecture/design/security-flows/#サプライチェーン攻撃) | <span class="st st-part">一部対応</span> | 画面の依存は `package-lock.json` で固定し、`npm ci` で入れる。弱点の自動の検査はない |
-| [悪意のあるロボットのパッケージ](/architecture/design/security-flows/#悪意のあるロボットのパッケージ) | <span class="st st-part">一部対応</span> | zipの形とURDFを確かめる。xacroや設定の中身が安全かは見分けられないので、信頼できる人のものだけを使う |
-| [Bluetoothからの設定の書き換え](/architecture/design/security-flows/#bluetoothからの設定の書き換え) | <span class="st st-part">一部対応</span> | 受け付けるのは、起動時にWi-Fiにつながらない間だけ。その間は、近くの誰でも設定できる。`improv.enabled: false` で止められる |
-| [物理的な攻撃（本体からの読み出し）](/architecture/design/security-flows/#物理的な攻撃) | <span class="st st-no">未対応</span> | マイコンの `config.json` のWi-Fiのパスワードは暗号化していない。手放すときは消す |
-| OTA（無線での更新）の乗っ取り | <span class="st st-na">対応不要</span> | マイコンにOTAの機能がない。書き込みはUSBだけ |
+| [Prompt injection](/architecture/design/security-flows/#prompt-injection) | <span class="st st-part">Partly handled</span> | Moving the body, the camera and location are not allowed at first. Once allowed, the LLM following instructions such as text seen by the camera cannot be fully prevented |
+| [Excessive agency](/architecture/design/security-flows/#excessive-agency) | <span class="st st-ok">Handled</span> | Permissions are checked in the tool layer. Even on the LLM's instructions, driving and servos have limits, and driving stops before obstacles |
+| [Unbounded consumption](/architecture/design/security-flows/#unbounded-consumption) | <span class="st st-part">Partly handled</span> | Tool round trips per utterance have a limit (`max_steps`). Conversation is up to 10 times a minute. There is no limit on total counts per day and so on, or on charges |
+| [Tool poisoning](/architecture/design/security-flows/#tool-poisoning) | <span class="st st-no">Not handled</span> | Any device on the same Wi-Fi can register tools. Their descriptions go to the LLM as they are |
+| [Stealing API keys](/architecture/design/security-flows/#stealing-the-api-key) | <span class="st st-part">Partly handled</span> | Reading returns only the last 4 characters, and changing the endpoint erases the key. Eavesdropping while entering it on the screen cannot be prevented |
+| Training data poisoning, model theft | <span class="st st-na">Not needed</span> | smabo neither trains nor distributes models |
 
-: 端末と配布物への攻撃 {#tbl-g23}
+: Attacks on the LLM and MCP {#tbl-d75}
 
 </div>
 
-攻撃ごとの流れは、[攻撃ごとのシーケンス図](/architecture/design/security-flows/)にあります。
+## Attacks on devices and distributed files
+
+<div class="attacks">
+
+@tbl-g23 lists attacks on devices and distributed files.
+
+| Attack | Status | Description |
+|---|---|---|
+| [Overwriting with a fake app](/architecture/design/security-flows/#overwriting-with-a-fake-app) | <span class="st st-part">Partly handled</span> | APKs can be signed with a release key. Without the key, they are signed with a debug key and a warning is shown |
+| [Supply chain attacks](/architecture/design/security-flows/#supply-chain-attacks) | <span class="st st-part">Partly handled</span> | The screens' dependencies are pinned in `package-lock.json` and installed with `npm ci`. There is no automatic vulnerability scanning |
+| [Malicious robot packages](/architecture/design/security-flows/#malicious-robot-packages) | <span class="st st-part">Partly handled</span> | The zip's shape and the URDF are checked. Whether the xacro or settings are safe cannot be told, so use only packages from people you trust |
+| [Rewriting settings over Bluetooth](/architecture/design/security-flows/#rewriting-settings-over-bluetooth) | <span class="st st-part">Partly handled</span> | Accepted only while it cannot join Wi-Fi at startup. Meanwhile, anyone nearby can set it. `improv.enabled: false` turns it off |
+| [Physical attacks (reading from the device)](/architecture/design/security-flows/#physical-attacks) | <span class="st st-no">Not handled</span> | The Wi-Fi password in the microcontroller's `config.json` is not encrypted. Erase it when giving the device away |
+| Hijacking OTA (over-the-air updates) | <span class="st st-na">Not needed</span> | The microcontroller has no OTA feature. Flashing is over USB only |
+
+: Attacks on devices and distributed files {#tbl-g23}
+
+</div>
+
+The flow of each attack is in [Sequence diagrams for each attack](/architecture/design/security-flows/).

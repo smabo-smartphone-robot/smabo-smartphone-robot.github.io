@@ -1,67 +1,65 @@
 ---
-title: "はじめに"
-description: ""
+title: "Getting Started"
+description: "An overview of how to build smabo: the three stages, and what you need for each."
 ---
 
-smaboは、次のロードマップに示すように
-- スマホのみ
-- スマホ+マイコン
-- スマホ+マイコン+PC/SBC
-
-の3段階で、順次機能を拡張していくことができる構成になっています。
+As the roadmap below shows, smabo is built so that you can add features step by step, in three stages:
+- Phone only
+- Phone + microcontroller
+- Phone + microcontroller + PC/SBC
 
 <br>
 
-ご自身の環境に合わせて、ロードマップから必要なガイドを選択して進めてください。
+Pick the guides you need from the roadmap, to suit your own setup.
 
 :::note
-smaboのソースコードと3Dモデルは、GitHubの[smabo-smartphone-robot](https://github.com/smabo-smartphone-robot)で公開しています。
+smabo's source code and 3D models are published on GitHub at [smabo-smartphone-robot](https://github.com/smabo-smartphone-robot).
 :::
 
-## ロードマップ
+## Roadmap
 
-ガイドは、以下のロードマップの順番に進めます。
-上から順に進めていき、下の段の機能は、つながっている上の段のガイドを終えてから進めてください。
+Follow the guides in the order of the roadmap below.
+Work from the top down, and start a guide in a lower row only after finishing the guides above it that connect to it.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="app"
-       aria-label="smabo 製作ガイドのロードマップ図（smabo-app をハイライト）"></svg>
+       aria-label="Roadmap of the smabo build guides (smabo-app highlighted)"></svg>
 </div>
 
-## 段階ごとに必要なもの
+## What you need for each stage
 
-各段階で必要なものを以下に記載します。
-商品のリンクなどの詳細は、各ガイドの「必要パーツ」を参照してください。
+The table below lists what each stage needs.
+For product links and other details, see "Required Parts" in each guide.
 
-### 1. 基礎（スマホだけ）
+### 1. Basics (phone only)
 
-| ガイド | 必要なもの |
+| Guide | What you need |
 | --- | --- |
-| [smabo-app](/guides/smabo-app/) | スマートフォン |
-| [smabo-web](/guides/smabo-web/) | 同上 |
-| [smaboの顔](/guides/smabo_face/) | 同上 |
-| [スマホセンサ](/guides/smabo_sensors/) | 同上 |
-| [音声処理](/guides/audioproc/) | 同上 |
-| [画像処理](/guides/imgproc/) | 同上 |
-| [ベースパーツの作成](/guides/base/) | 同上 + 3Dプリンタ |
+| [smabo-app](/guides/smabo-app/) | A smartphone |
+| [smabo-web](/guides/smabo-web/) | Same as above |
+| [smabo's Face](/guides/smabo_face/) | Same as above |
+| [Phone Sensors](/guides/smabo_sensors/) | Same as above |
+| [Audio Processing](/guides/audioproc/) | Same as above |
+| [Image Processing](/guides/imgproc/) | Same as above |
+| [Base Parts](/guides/base/) | Same as above + a 3D printer |
 
-### 2. 変形（スマホ+マイコン）
+### 2. Transform (phone + microcontroller)
 
-| ガイド | 必要なもの |
+| Guide | What you need |
 | --- | --- |
-| [smabo-mcu](/guides/smabo-mcu/) | 「ベースパーツの作成」で使用する部品に追加して、以下の部品 <ul><li>ESP32-DevKitC</li><li>ブレッドボード（SAD101）</li><li>ジャンプワイヤー</li><li>電池ボックス（単3×4本、電池スナップ対応）</li><li>電池スナップ</li><li>充電式単三電池 × 4</li><li>電池充電器</li><li>サーボモータドライバ PCA9685</li><li>ミニブレッドボード</li><li>TB6612FNG搭載 デュアルモータードライバ</li></ul> |
-| [ハンド](/guides/hand/) | 「smabo-mcu」で使用する部品に追加して、以下の部品 <ul><li>SG90 × 2</li></ul> |
-| [首振り](/guides/neck/) | 「smabo-mcu」で使用する部品に追加して、以下の部品 <ul><li>MG996R × 2</li></ul> |
-| [移動ロボット](/guides/mobile/) | 「smabo-mcu」で使用する部品に追加して、以下の部品 <ul><li>TTモータ</li><li>トイDCモータ用タイヤ</li><li>どこでもキャスターS</li></ul> |
-| [ロボットアーム](/guides/arm/) | 「smabo-mcu」で使用する部品に追加して、以下の部品 <ul><li>SG90 × 4</li></ul> |
-| [エンコーダ付き移動ロボット](/guides/encmobile/) | 「移動ロボット」で使用する部品に追加して、以下の部品 <ul><li>エンコーダ付きホビーメタルギアドモーター（DG01D-E）</li></ul> |
+| [smabo-mcu](/guides/smabo-mcu/) | The parts used in Base Parts, plus<ul><li>ESP32-DevKitC</li><li>Breadboard (SAD101)</li><li>Jump wires</li><li>Battery box (AA ×4, battery-snap compatible)</li><li>Battery snap</li><li>Rechargeable AA batteries × 4</li><li>Battery charger</li><li>Servo motor driver PCA9685</li><li>Mini breadboard</li><li>TB6612FNG dual motor driver</li></ul> |
+| [Hand](/guides/hand/) | The parts used in smabo-mcu, plus<ul><li>SG90 × 2</li></ul> |
+| [Head Rotation](/guides/neck/) | The parts used in smabo-mcu, plus<ul><li>MG996R × 2</li></ul> |
+| [Mobile Robot](/guides/mobile/) | The parts used in smabo-mcu, plus<ul><li>TT motors</li><li>Tires for the toy DC motor</li><li>Universal caster S</li></ul> |
+| [Robot Arm](/guides/arm/) | The parts used in smabo-mcu, plus<ul><li>SG90 × 4</li></ul> |
+| [w/ Encoder](/guides/encmobile/) | The parts used in Mobile Robot, plus<ul><li>Hobby metal gear motors with encoders (DG01D-E)</li></ul> |
 
-### 3. 機能拡張（スマホ+マイコン+PC/SBC）
+### 3. Extensions (phone + microcontroller + PC/SBC)
 
-| ガイド | 必要なもの |
+| Guide | What you need |
 | --- | --- |
-| [smabo-ros](/guides/smabo-ros/) | 「smabo-mcu」で使用する部品に追加して、以下の部品 <ul><li>PC or SBC</li></ul> |
-| [ナビゲーション](/guides/nav/) | 「エンコーダ付き移動ロボット」「smabo-ros」で使用する部品に追加して、以下の部品 <ul><li>LiDAR（LDROBOT LD19）</li></ul> |
-| [動作計画](/guides/plan/) | 「ロボットアーム」「smabo-ros」で使用する部品|
+| [smabo-ros](/guides/smabo-ros/) | The parts used in smabo-mcu, plus<ul><li>PC or SBC</li></ul> |
+| [Navigation](/guides/nav/) | The parts used in w/ Encoder and smabo-ros, plus<ul><li>LiDAR (LDROBOT LD19)</li></ul> |
+| [Motion Planning](/guides/plan/) | The parts used in Robot Arm and smabo-ros |
 

@@ -1,99 +1,96 @@
 ---
 title: "smabo-app"
-description: "smaboの「顔」とセンサ、各コンポーネントをつなぐサーバーを担う smabo-app をスマホにインストールし、起動と接続を確認します。"
+description: "Install smabo-app — smabo's face, its sensors, and the server that connects every component — on your phone, then check that it starts and connects."
 ---
 
-## ロードマップ
+## Roadmap
 
-本ページは、以下ロードマップ「smabo-app」のガイドページです。
+This page is the guide for the "smabo-app" node on the roadmap below.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="app"
-       aria-label="smabo 製作ガイドのロードマップ図（smabo-app をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (smabo-app highlighted)"></svg>
 </div>
 
-## 概要
+## Overview
 
-本ページでは「smabo-app」のセットアップ手順について解説します。
+This page explains the setup procedure for "smabo-app".
 
-smabo-appはsmaboの中で
+smabo-app serves as:
 
-- smaboの顔
-- smaboのセンサー（スマホのセンサーを使用）
-- 各コンポーネントをつなぐサーバー
+- smabo's face
+- smabo's sensor server (using the phone's built-in sensors)
+- the server that connects every component
 
-の役割を担います。
-
+smabo-web, smabo-mcu and smabo-ros all connect to smabo-app on the phone. smabo-app also serves smabo-web, so you do not need to install smabo-web on your PC.
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"app","to":"web","transport":"webrtc","lines":["画像"]},{"from":"app","to":"web","transport":"ws","lines":["スマホ\u200bセンサ値"]},{"from":"web","to":"app","transport":"ws","lines":["制御値"]},{"from":"app","to":"mcu","transport":"ws","lines":["制御値"]},{"from":"mcu","to":"app","transport":"ws","lines":["センサ値"]}]' data-active="app"
-       aria-label="smabo システム構成図（smabo-app をハイライト）"></svg>
+       data-flows='[{"from":"app","to":"web","transport":"webrtc","lines":["Camera feed"]},{"from":"app","to":"web","transport":"ws","lines":["Phone sensor values"]},{"from":"web","to":"app","transport":"ws","lines":["Control values"]},{"from":"app","to":"mcu","transport":"ws","lines":["Control values"]},{"from":"mcu","to":"app","transport":"ws","lines":["Sensor values"]}]' data-active="app"
+       aria-label="smabo system diagram (smabo-app highlighted)"></svg>
 </div>
 
-## 必要パーツ
+## Required Parts
 
-本機能の実装に必要なパーツを以下に記載します。
+Parts required to implement this feature:
 
-| 部品名 | 商品URL | 備考 |
+| Part | Product URL | Notes |
 | --- | --- | --- |
-| スマートフォン | - | お手持ちのスマートフォン |
+| Smartphone | \- | Your own smartphone |
 
-## パーツの印刷
+## 3D Printing Parts
 
-今回、印刷するパーツはありません。
+There are no parts to print this time.
 
-## 組み立て手順
+## Assembly
 
-今回、組み立てはありません。
+There is no assembly this time.
 
-## 配線
+## Wiring
 
-今回、配線はありません。
+There is no wiring this time.
 
-## 完成形
+## Finished Result
 
-今回、完成形の変更はありません。
+The finished robot does not change this time.
 
-## smabo-appのセットアップ
+## Setting Up smabo-app
 
-### smabo-appのインストール
+### Installing smabo-app
 
-スマホにsmabo-appをインストールします。
+Install smabo-app on your smartphone.
 
-なお、ここではandroidの手順のみを記載します。
+Note: The following steps are for Android only.
 
-> iOSの場合、flutterのインストールなどが必要になり、少し手順が多くなるため、詳しくは[smabo-appのリポジトリ](https://github.com/smabo-smartphone-robot/smabo-app)のREADMEを確認してください。
+> For iOS, Flutter installation and additional steps are required. See the README on the [smabo-app repository](https://github.com/smabo-smartphone-robot/smabo-app) for details.
 >
-> また、iOSの場合、アプリのインストールに、macOSのPCが必要です。
+> Note: Installing on iOS requires a macOS PC.
 
-スマホから[smabo-appのReleaseページ](https://github.com/smabo-smartphone-robot/smabo-app/releases)にアクセスします。
+Access the [smabo-app Releases page](https://github.com/smabo-smartphone-robot/smabo-app/releases) from your phone.
 
-いくつかあるバージョンの中で、一番最新バージョンのapkファイルをダウンロードしてください。
+Download the latest APK file from the available versions.
 
-ダウンロードしたapkファイルを実行するとsmabo-appがインストールされます。
+Run the downloaded APK to install smabo-app.
 
-## 動作手順
+## Operation
 
-### 起動手順
+### Startup Procedure
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認">こちらの起動手順</a>」の内容を実行してください。
+<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認">Follow the startup procedure here</a>.
 
-<br>
+<br />
 
-各種プログラムの起動、通信が確認できればOKです。
+Setup is complete once all programs start and communication is confirmed.
 
-## 次回
+## Next
 
-次回は、以下ロードマップの
+Next, follow the guides for:
 
 - [smabo-web](/guides/smabo-web/)
-
-について解説します。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="web"
-       aria-label="smabo 製作ガイドのロードマップ図（次回：smabo-web をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (next: smabo-web highlighted)"></svg>
 </div>

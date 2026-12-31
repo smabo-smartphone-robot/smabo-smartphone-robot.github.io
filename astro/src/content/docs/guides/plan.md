@@ -1,142 +1,133 @@
 ---
-title: "動作計画"
-description: "必要な構成：smabo-app + smabo-mcu + smabo-ros"
+title: "Motion Planning"
+description: "Required setup: smabo-app + smabo-mcu + smabo-ros"
 ---
 
-## ロードマップ
+## Roadmap
 
-本ページは、以下ロードマップ「動作計画」のガイドページです。
+This page is the guide for the 'Motion Planning' node on the roadmap below.
 
-また、本ページは「[ロボットアーム](/guides/arm/)」「[smabo-ros](/guides/smabo-ros/)」のガイドを実施している前提で話を進めます。
+This guide assumes you have completed the [Robot Arm](/guides/arm/) and [smabo-ros](/guides/smabo-ros/) guides.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="plan"
-       aria-label="smabo 製作ガイドのロードマップ図（動作計画 をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (Motion Planning highlighted)"></svg>
 </div>
 
-## 概要
+## Overview
 
-本ページでは「動作計画」機能の実装について解説します。
+This page explains how to implement the "Motion Planning" feature.
 
-<br>
+<br />
 
-具体的には、以下の内容を実施します。
+Specifically, you will:
 
-- 動作計画の実施
+- Run motion planning
   <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/plan-real.mp4" type="video/mp4"></video>
 
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"ros","to":"app","transport":"ws","lines":["サーボ指令"]},{"from":"app","to":"mcu","transport":"ws","lines":["サーボ指令"]},{"from":"mcu","to":"app","transport":"ws","lines":["関節角度"]},{"from":"app","to":"ros","transport":"ws","lines":["関節角度"]}]' data-active="ros,app,mcu"
-       aria-label="smabo システム構成図（smabo-ros・smabo-app・smabo-mcu をハイライト）"></svg>
+       data-flows='[{"from":"ros","to":"app","transport":"ws","lines":["Servo command"]},{"from":"app","to":"mcu","transport":"ws","lines":["Servo command"]},{"from":"mcu","to":"app","transport":"ws","lines":["Joint angles"]},{"from":"app","to":"ros","transport":"ws","lines":["Joint angles"]}]' data-active="ros,app,mcu"
+       aria-label="smabo system diagram (smabo-ros, smabo-app and smabo-mcu highlighted)"></svg>
 </div>
 
+## Required Parts
 
-## 必要パーツ
+No new parts are needed.
 
-新たに必要なパーツはありません。
+## 3D Printing Parts
 
-## パーツの印刷
+No new parts are added this time.
 
-今回、新たに追加されるパーツはありません。
+## Assembly
 
-## 組み立て手順
+There is no new assembly this time.  
+Use the robot built in [Robot Arm](/guides/arm/) as is.
 
-今回、新たな組み立てはありません。  
-「[ロボットアーム](/guides/arm/)」で組み立てたものをそのまま使います。
+## Wiring
 
-## 配線
+There is no new wiring this time.  
+Keep the wiring from [Robot Arm](/guides/arm/).
 
-今回、新たな配線はありません。  
-「[ロボットアーム](/guides/arm/)」の配線のまま使います。
+## Finished Result
 
-## 完成形
+The completed robot looks like this.
 
-今回作成したロボットの完成形は下図のようになります。
+Note: no new wiring is added, so it is the same as in [Robot Arm](/guides/arm/).
 
-※ 新たに配線はしていないため、「[ロボットアーム](/guides/arm/)」の時と同じになります。
+![smabo with the robot arm](/images/arm-complete.webp)
 
-![ロボットアームを取り付けたsmaboの完成形](/images/arm-complete.webp)
+## Operation
 
+Check that everything works with the steps below.
 
-## 動作手順
+### Startup Procedure
 
-以下手順で、動作の確認を行います。
+<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認,smabo-rosの起動,smabo-rosの操作画面を開く,smabo-app---外部端末smabo-rosの接続確認">Follow the startup procedure here</a>.
 
-### 起動手順
+<br />
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認,smabo-rosの起動,smabo-rosの操作画面を開く,smabo-app---外部端末smabo-rosの接続確認">こちらの起動手順</a>」の内容を実行してください。
+Then open the 'Motion Plan' tab in smabo-ros's control screen.
 
-次に、smabo-rosの操作画面の「動作計画」タブを開いてください。
+### Servo Settings
 
-### サーボ設定
+In 'Modes/servos' in the 'Config' tab of smabo-web:
 
-smabo-webの「設定」タブの「モード/サーボ」にて、
+- enable 'arm\_joint\_1', 'arm\_joint\_2', 'arm\_joint\_3' and 'arm\_joint\_4'
+- set 'mode' to 'manual'
 
-- 「arm_joint_1」「arm_joint_2」「arm_joint_3」「arm_joint_4」を有効化
-- 「モード」を「手動」
+Then click 'Save'.
 
-に設定し、「保存」をクリックしてください。
+![The Config tab of smabo-web, with arm_joint_1 to arm_joint_4 enabled and mode set to manual outlined in red](/images/plan-servo-settings-en.png)
 
-![smabo-webの設定タブ。「arm_joint_1」〜「arm_joint_4」の有効化と「モード」の「手動」を赤枠で囲んだ画面](/images/plan-servo-settings.png)
+### Starting Motion Planning
 
-### 動作計画の起動
+In the Motion Plan tab of smabo-ros's control screen, click 'Start MoveIt' and wait until it shows 'Motion Plan: running'.
 
-smabo-rosの操作画面の「動作計画」タブで、「MoveIt を開始」をクリックし、「動作計画: 実行中」と表示されるまで待ちます。
+![The Motion Plan tab of smabo-ros's control screen, with the 'Start MoveIt' button outlined in red](/images/plan-start-en.png)
 
-![smabo-rosの操作画面のMotion Planタブ。「Start MoveIt」ボタンを赤枠で囲んだ画面](/images/plan-start.png)
+### Setting the Goal Pose
 
+Set the pose you want the robot arm to move to.
 
-### 目標姿勢の指定
+First, select the group to move in 'Planning group'.  
+Here, select 'arm'.
 
-ロボットアームを動かしたい姿勢に設定します。
+![The Motion Plan tab of smabo-ros's control screen, with 'arm' in 'Planning group' outlined in red](/images/plan-group-arm-en.png)
 
+<br />
 
-最初に、「計画グループ」で動かすグループを選択します。
+Next, set the pose of the robot arm.  
+Set arm\_joint\_1 to 3 to any angles you like.
 
-ここでは、「arm」を選択してください。
+![The Motion Plan tab of smabo-ros's control screen, with the goal angle sliders for arm_joint_1 to 3 outlined in red](/images/plan-goal-joints-en.png)
 
-![smabo-rosの操作画面のMotion Planタブ。「Planning group」の「arm」を赤枠で囲んだ画面](/images/plan-group-arm.png)
+### Planning and Executing
 
+Plan the motion and execute it.
 
-<br>
-
-次に、ロボットアームの姿勢を設定します。
-
-arm_joint_1〜3を任意の角度に設定してください。
-
-![smabo-rosの操作画面のMotion Planタブ。arm_joint_1〜3の目標角度のスライダーを赤枠で囲んだ画面](/images/plan-goal-joints.png)
-
-
-
-### 計画と実行
-
-動作計画のプランと実行を行います。
-
-最初に、「計画」をクリックすると、ロボットアームが現在姿勢から目標姿勢までに至る動作が計画されます。
+First, press 'Plan' to plan the motion of the robot arm from the current pose to the goal pose.
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/plan-web.mp4" type="video/mp4"></video>
 
+<br />
 
-<br>
+Then press 'Execute', and you can see the real smabo arm move as planned with 'Plan'.
 
-そして、「実行」をクリックすると、実際のsmaboのアームがPlanで計画した内容に従って、動作することを確認できます。
+<br />
 
-
-<br>
-
-※ 下動画では、「計画して実行」ボタンにより、計画と動作を同時に実施しています。
+Note: in the video below, the 'Plan & Execute' button plans and executes the motion in one step.
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/plan-real.mp4" type="video/mp4"></video>
 
-## 次回
+## Next
 
-本ページは、ロードマップ上の終着点のひとつです。
+This page is one of the end points of the roadmap.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="plan"
-       aria-label="smabo 製作ガイドのロードマップ図（動作計画 をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (Motion Planning highlighted)"></svg>
 </div>

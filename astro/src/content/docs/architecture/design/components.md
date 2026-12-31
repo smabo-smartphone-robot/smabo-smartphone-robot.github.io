@@ -1,50 +1,48 @@
 ---
-title: "コンポーネントの役割"
-description: "smaboを作るコンポーネントと、それぞれの役割・実装・サーバーとのつなぎ方です。"
+title: "Component roles"
+description: "The components that make up smabo, and the role, implementation and server connection of each."
 ---
 
-## コンポーネントの一覧
+## List of components
 
-@tbl-h40に、コンポーネントの一覧をまとめます。
+@tbl-h40 lists the components.
 
-| コンポーネント | 役割 | 実装 | サーバーとの接続 |
+| Component | Role | Implementation | Connection to the server |
 |---|---|---|---|
-| smabo-app | **サーバー**、smaboの「顔（目）」、スマホセンサー（IMU / GPS / カメラ）、音声認識・発話、画像処理、オドメトリー積分、LLMとの会話とMCPサーバー、smabo-webの配信 | Flutter（スマートフォン）。サーバーは純粋なDartのパッケージ `smabo_server` | **サーバー**（`ws://<スマホ>:9090`）。アプリ自身もクライアントとしてつなぐ。設定のRESTは `:8081` |
-| smabo-web | 制御UI・テレメトリー可視化・設定 | React / TypeScript（ブラウザー） | WSクライアント＋ サーバーのHTTP API（`/devices/…`・`/llm/…`）。つながっているものは、サーバーが知らせる一覧で出す |
-| smabo-mcu | アクチュエーター制御・センサー取得 | MicroPython（マイコン） | WSクライアント＋ 設定のREST（`:80`） |
-| smabo-ros | ROS 2との橋渡し（Nav2 / MoveIt2）。任意 | ROS 2 Jazzy（Docker、PC） | WSクライアント（`smabo_ros_bridge`）。自分の画面（Navigation / Motion Plan、`:9091`）と、その画面用のrosbridge（`:9090`）も開く |
-| smabo-sim | 実機なしでマイコンとスマホの代わりをするシミュレーター | Python | マイコン・スマホと同じ（WSクライアント＋REST） |
-| smabo-protocol | トピック表と、メッセージの型の一次情報 | JSON＋ 生成スクリプト | ―（各リポジトリーに写しを生成） |
+| smabo-app | The **server**, smabo's "face (eyes)", phone sensors (IMU / GPS / camera), speech recognition and speaking, image processing, odometry integration, LLM conversation and the MCP server, serving smabo-web | Flutter (smartphone). The server is the pure Dart package `smabo_server` | **Server** (`ws://<phone>:9090`). The app itself also connects as a client. Settings REST on `:8081` |
+| smabo-web | Control UI, telemetry display, settings | React / TypeScript (browser) | WS client + the server's HTTP API (`/devices/…`, `/llm/…`). What is connected is shown from the list the server sends |
+| smabo-mcu | Actuator control, reading sensors | MicroPython (microcontroller) | WS client + settings REST (`:80`) |
+| smabo-ros | Bridge to ROS 2 (Nav2 / MoveIt 2). Optional | ROS 2 Jazzy (Docker, PC) | WS client (`smabo_ros_bridge`). Also opens its own screen (Navigation / Motion Plan, `:9091`) and a rosbridge for that screen (`:9090`) |
+| smabo-sim | A simulator that stands in for the microcontroller and phone without the robot | Python | Same as the microcontroller and phone (WS client + REST) |
+| smabo-protocol | The source of truth for the topic table and message types | JSON + generator script | ― (generates copies in each repository) |
 
-: コンポーネントの一覧 {#tbl-h40}
+: List of components {#tbl-h40}
 
 ## smabo-protocol
 
-smabo-protocolは、次の3つを持ちます。
+smabo-protocol holds three things:
 
-- `protocol.json`: トピック表（[トピックとメッセージ](/architecture/design/topics/#一次情報)）の一次情報
-- `messages.json`: 型の中身
-- `gen.py`: 各リポジトリー向けの写しを作る
+- `protocol.json`: the source of truth for the topic table ([Topics and messages](/architecture/design/topics/#source-of-truth))
+- `messages.json`: what the types contain
+- `gen.py`: makes the copies for each repository
 
-トピックを足すときは、次の順に進めます。
+To add a topic:
 
-1. `protocol.json`（新しい型なら `messages.json` も）を直す。
-2. `gen.py` を実行する。
-3. 生成された写しを各リポジトリーに入れる。
+1. Edit `protocol.json` (and `messages.json` for a new type).
+2. Run `gen.py`.
+3. Put the generated copies into each repository.
 
-@fig-c87に、smabo-protocolを示します。
+@fig-c87 shows smabo-protocol.
 
-![protocol.jsonとmessages.jsonから、gen.pyがsmabo-ros・smabo-sim・smabo-mcu・smabo-web・smabo-appの写しを作る。写しが古ければ、各リポジトリーのCIが失敗する](/images/design/protocol-gen.drawio.svg)
+![From protocol.json and messages.json, gen.py makes the copies for smabo-ros, smabo-sim, smabo-mcu, smabo-web and smabo-app. If a copy is out of date, that repository's CI fails](/images/design/protocol-gen.drawio.svg)
 
 : smabo-protocol {#fig-c87}
 
-## コンポーネントごとのページ
-
-コンポーネントごとのページは、次のとおりです。
+## Pages for each component
 
 - smabo-app: [smabo-app](/architecture/design/app/)
 - smabo-web: [smabo-web](/architecture/design/web/)
 - smabo-sim: [smabo-sim](/architecture/design/sim/)
-- smabo-mcu: [マイコンの構成](/architecture/design/mcu/)
+- smabo-mcu: [The microcontroller's structure](/architecture/design/mcu/)
 - smabo-ros: [smabo-ros](/architecture/design/smabo-ros/)
-- smabo-extension-template: [外部のプログラムの作り方](/architecture/design/external-programs/#テンプレート)
+- smabo-extension-template: [Writing external programs](/architecture/design/external-programs/#template)

@@ -1,86 +1,86 @@
 ---
-title: "通信のしくみ"
-description: "コンポーネントがどうつながり、指令とデータがどこを通るかの説明です。"
+title: "How communication works"
+description: "How the components connect, and where commands and data travel."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- つなぐ先はスマホのサーバー（`ws://<スマホ>:9090`）の1か所だけ。どのプログラムも同じアドレスにつなぎ、同じように扱われる。
-- データはWebSocket、設定はREST（HTTP）、カメラの映像はWebRTCで送る。
+- There is only one place to connect to: the server in the phone (`ws://<phone>:9090`). Every program connects to the same address and is treated the same way.
+- Data goes over WebSocket, settings over REST (HTTP), and the camera video over WebRTC.
 
 </div>
 
-## 全体の形
+## Overall shape
 
-@fig-c84に、全体の形を示します。
+@fig-c84 shows the overall shape.
 
-![スマホのsmabo-appがサーバーになり、全員がそこにつながる。smabo-webと外部のプログラム（任意）はWebSocket、外のAIアプリ（任意）はHTTPの /mcp、smabo-mcuはWebSocket。smabo-webからの設定はHTTPで、サーバーがsmabo-mcuに渡す。LLMのサービス（任意）へはHTTP](/images/design/overall.drawio.svg)
+![smabo-app on the phone is the server, and everyone connects to it. smabo-web and external programs (optional) use WebSocket, outside AI apps (optional) use HTTP /mcp, and smabo-mcu uses WebSocket. Settings from smabo-web go over HTTP and the server passes them to smabo-mcu. The LLM service (optional) is reached over HTTP](/images/design/overall.drawio.svg)
 
-: 全体の形 {#fig-c84}
+: Overall shape {#fig-c84}
 
-smaboは、スマホの **smabo-app** がサーバーを兼ね、ほかのコンポーネントがWebSocketクライアントとして
-つなぐ、**サーバーを中心にした構成**です。各コンポーネントはサーバー（スマホ）の宛先だけを知っていればよく、
-相互の直接接続は持ちません（設定系のRESTもサーバーが中継します）。
+smabo is **built around a server**: **smabo-app** on the phone doubles as the server, and the other components connect to it
+as WebSocket clients. Each component only needs to know the server's (the phone's) address,
+and they do not connect to each other directly (the server relays the settings REST too).
 
-使う機能によって要るコンポーネントは、[はじめに](/architecture/design/#全体の構成)にあります。
+Which components each feature needs is in [Introduction](/architecture/design/#overall-structure).
 
-smabo-rosは、サーバーにつなぐ外部のプログラムの1つの例です。決まりと安全の仕組みはサーバーとプロトコルにあるので、
-ほかのプログラムも同じ方法でつなげます。
+smabo-ros is one example of an external program that connects to the server. The rules and safety mechanisms live in the server and the protocol,
+so other programs connect the same way.
 
-マイコン以外の機器も、自分が動かせるものを知らせれば、ロボットを動かす機器になれます
-（[関節と移動ロボットの共通の情報](/architecture/design/robot-info/#しくみ)）。
+Devices other than the microcontroller can also become devices that move the robot, once they tell what they can move
+([Shared information for joints and mobile robots](/architecture/design/robot-info/#how-it-works)).
 
-## 通信の決まり
+## The communication rules
 
-@tbl-n79に、通信の決まりをまとめます。
+@tbl-n79 lists the communication rules.
 
-| 項目 | 内容 |
+| Item | Description |
 |---|---|
-| プロトコル | RFC 6455 WebSocket、UTF-8 JSON（rosbridge v2.0互換）、1メッセージ = 1フレーム |
-| 待受 | smabo-appのサーバーが `:9090` の **`/` 1か所**で待ち受ける。同じポートのHTTPでsmabo-webの画面と `/devices/…`、音声認識の設定（`/speech/config`）、ツールに許可すること（`/tools/config`）、LLMの設定と会話（`/llm/…`）、MCPサーバー（`/mcp`）も配る。mDNSで `smabo-app.local` として見つかる |
-| 接続手順 | 接続 → 送るトピックを `advertise`、読むトピックを `subscribe` → `/hello` を1回送る → `publish`（[つなぐときの流れ](/architecture/design/connect/#つなぐときの流れ)） |
-| 設定系 | マイコン（`:80`）とスマホ（`:8081`）がそれぞれREST APIを持つ。smabo-webはサーバーの `/devices/smabo-mcu/…`・`/devices/smabo-app/…` へ送り、サーバーが機器へ**中継**する |
-| 認証 | なし（信頼済みLAN内利用前提）。同じWi-Fiにいる機器なら、どれでもつながる |
-| 接続元の確認 | ブラウザーのページは、LANの中で開いたもの（`Origin` がLANのアドレスか名前）だけを受け付ける。ほかのサイトのページや、`Host` がLANの名前でない接続（DNSリバインディング）は403。WebSocket・REST・MCPのすべてと、マイコン・スマホ・smabo-rosのREST・rosbridgeに共通（[セキュリティー](/architecture/design/security/#前提と表の見方)） |
+| Protocol | RFC 6455 WebSocket, UTF-8 JSON (compatible with rosbridge v2.0), 1 message = 1 frame |
+| Listening | smabo-app's server listens at **the single path `/`** on `:9090`. HTTP on the same port also serves smabo-web's screens and `/devices/…`, the speech recognition settings (`/speech/config`), what tools are allowed (`/tools/config`), LLM settings and conversation (`/llm/…`) and the MCP server (`/mcp`). It can be found as `smabo-app.local` over mDNS |
+| Connecting | Connect → `advertise` the topics to send and `subscribe` to the topics to read → send `/hello` once → `publish` ([The connection flow](/architecture/design/connect/#the-connection-flow)) |
+| Settings | The microcontroller (`:80`) and phone (`:8081`) each have a REST API. smabo-web sends to the server's `/devices/smabo-mcu/…` and `/devices/smabo-app/…`, and the server **relays** to the device |
+| Authentication | None (meant for use on a trusted LAN). Any device on the same Wi-Fi can connect |
+| Checking where connections come from | Browser pages are accepted only when opened inside the LAN (`Origin` is a LAN address or name). Pages from other sites, and connections whose `Host` is not a LAN name (DNS rebinding), get 403. This applies to all of WebSocket, REST and MCP, and to the REST and rosbridge of the microcontroller, phone and smabo-ros ([Security](/architecture/design/security/#assumptions-and-how-to-read-the-tables)) |
 
-: 通信の決まり {#tbl-n79}
+: The communication rules {#tbl-n79}
 
-## 全体の流れ（シーケンス図）
+## Overall flow (sequence diagram)
 
-@fig-n77に、全体の流れ（シーケンス図）を示します。
+@fig-n77 shows the overall flow (sequence diagram).
 
 <pre class="mermaid">
 sequenceDiagram
-    participant app as smabo-app（サーバー）
+    participant app as smabo-app (server)
     participant web as smabo-web
     participant mcu as smabo-mcu
 
-    Note over app,mcu: ⓪ 接続（各クライアント共通）
-    mcu-&gt;&gt;app: ws://スマホ:9090に接続
+    Note over app,mcu: ⓪ Connecting (same for every client)
+    mcu-&gt;&gt;app: Connect to ws://phone:9090
     app-&gt;&gt;mcu: /server/info {"protocol":8,…}
     mcu-&gt;&gt;app: advertise / subscribe
     mcu-&gt;&gt;app: publish /hello {"protocol":8,…}
-    mcu-&gt;&gt;app: /joint_info・/mobile_robot_info・/sensor_info
+    mcu-&gt;&gt;app: /joint_info, /mobile_robot_info, /sensor_info
 
-    Note over app,mcu: ① スマホセンサー（app → web）
-    app-&gt;&gt;web: /imu/data・/gps/fixを配信
-    Note over app,web: カメラ映像はWebRTC（app → web、シグナリングは /webrtc/*）
+    Note over app,mcu: ① Phone sensors (app → web)
+    app-&gt;&gt;web: Deliver /imu/data, /gps/fix
+    Note over app,web: Camera video over WebRTC (app → web, signaling on /webrtc/*)
 
-    Note over app,mcu: ② 顔・発話の制御（web → app）
-    web-&gt;&gt;app: publish /robot_face/look_at（/robot_face/expression・/speech/sayはid付き）
-    Note over app: 顔に反映・読み上げ
-    app-&gt;&gt;web: /speech/say/result・/robot_face/expression/result（同じid）
+    Note over app,mcu: ② Face and speech control (web → app)
+    web-&gt;&gt;app: publish /robot_face/look_at (/robot_face/expression and /speech/say carry an id)
+    Note over app: Shown on the face, read aloud
+    app-&gt;&gt;web: /speech/say/result, /robot_face/expression/result (same id)
 
-    Note over app,mcu: ③ 走行・サーボ（web → mcu）
-    web-&gt;&gt;app: publish /cmd_vel・/joint_trajectory
-    Note over app: 操作権の確認（持ち主以外の指令は捨てる。停止は通す）
-    app-&gt;&gt;mcu: /cmd_vel・/joint_trajectoryを配信
+    Note over app,mcu: ③ Driving and servos (web → mcu)
+    web-&gt;&gt;app: publish /cmd_vel, /joint_trajectory
+    Note over app: Control check (commands from anyone but the holder are dropped; stops pass)
+    app-&gt;&gt;mcu: Deliver /cmd_vel, /joint_trajectory
 
-    Note over app,mcu: ④ ロボット状態（mcu → web）
-    mcu-&gt;&gt;app: publish /odom・/joint_states・/scan
-    app-&gt;&gt;web: /odom・/joint_states・/scanを配信
+    Note over app,mcu: ④ Robot state (mcu → web)
+    mcu-&gt;&gt;app: publish /odom, /joint_states, /scan
+    app-&gt;&gt;web: Deliver /odom, /joint_states, /scan
 </pre>
 
-: 全体の流れ（シーケンス図）{#fig-n77}
+: Overall flow (sequence diagram) {#fig-n77}

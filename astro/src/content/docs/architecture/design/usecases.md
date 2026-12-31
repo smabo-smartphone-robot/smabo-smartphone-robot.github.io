@@ -1,220 +1,220 @@
 ---
-title: "ユースケース"
-description: "誰がsmaboを使って何をするかと、そのときの流れの一覧です。"
+title: "Use cases"
+description: "Who uses smabo for what, and the list of the flows involved."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 使う人は4種類。ブラウザーで操作する人、スマホの前で話しかける人、つなぐプログラム、作り手。
-- ふだんの操作はブラウザー（smabo-web）から。声とLLMは、スマホに話しかけても文字でも使える。
-- ナビゲーションと動作計画だけは、PCのsmabo-rosが要る。
+- There are four kinds of users: people operating it from a browser, people talking to it in front of the phone, programs that connect to it, and makers.
+- Everyday operation is from a browser (smabo-web). Voice and the LLM can be used by talking to the phone or by typing.
+- Only navigation and motion planning need smabo-ros on a PC.
 
 </div>
 
-ユースケースは「誰が（アクター）」「何をしたいか」と、その手順と例外を書いたものです。
-このページでは、アクター・前提・基本の流れ・例外・終わったあとの状態を書きます（参考： [Figma: ユースケースとは](https://www.figma.com/ja-jp/resource-library/what-is-a-use-case/)・[@IT: ユースケース記述](https://atmarkit.itmedia.co.jp/fjava/devs/renew_uml08/renew_uml08.html)）。
-画面の細かい操作は[画面仕様](/architecture/design/screens/)に、データの流れは[ガイドの流れ](/architecture/design/guide-flows/)にあります。
+A use case describes "who" (the actor) "wants to do what", with its steps and exceptions.
+This page gives the actor, preconditions, basic flow, exceptions and the state afterwards (see [Figma: What is a use case](https://www.figma.com/resource-library/what-is-a-use-case/) and [@IT: Use case descriptions](https://atmarkit.itmedia.co.jp/fjava/devs/renew_uml08/renew_uml08.html)).
+The details of operating the screens are in [Screens](/architecture/design/screens/), and the data flows are in [Guide flows](/architecture/design/guide-flows/).
 
-## アクター
+## Actors
 
-@tbl-g20に、アクターをまとめます。
+@tbl-g20 lists the actors.
 
-| アクター | 誰か | 使うもの |
+| Actor | Who | What they use |
 |---|---|---|
-| 操作する人 | ロボットを動かし、設定する人 | PCやスマホのブラウザー（smabo-web）、smabo-rosの操作画面 |
-| 話しかける人 | スマホ（ロボットの顔）の前にいる人 | smabo-appのマイクと画面 |
-| つなぐプログラム | サーバーにつなぐ外部のプログラムや、MCPに対応したアプリ | WebSocket、MCP（`/mcp`） |
-| 作り手 | ロボットを組み立て、ソフトを直したり足したりする人 | smabo-sim、各リポジトリー、マイコンの設定 |
+| Operator | The person who moves and sets up the robot | A browser on a PC or phone (smabo-web), smabo-ros's control screen |
+| Speaker | The person in front of the phone (the robot's face) | smabo-app's microphone and screen |
+| Connected program | An external program that connects to the server, or an app that supports MCP | WebSocket, MCP (`/mcp`) |
+| Maker | The person who builds the robot and changes or adds to the software | smabo-sim, each repository, the microcontroller's settings |
 
-: アクター {#tbl-g20}
+: Actors {#tbl-g20}
 
-## 全体の図
+## Overall diagram
 
-@fig-f55に、全体の図を示します。
+@fig-f55 shows the overall diagram.
 
-![操作する人は、動かす・見る、話す、smabo-ros、設定を使う。話しかける人は話すを使う。つなぐプログラムは話すとsmabo-rosを使う。作り手は開発を使う](/images/design/usecases.drawio.svg)
+![The operator uses moving and watching, talking, smabo-ros and settings. The speaker uses talking. Connected programs use talking and smabo-ros. The maker uses development](/images/design/usecases.drawio.svg)
 
-: 全体の図 {#fig-f55}
+: Overall diagram {#fig-f55}
 
-線は、人とユースケースのまとまりの間に引いています。ユースケースごとのアクターは、下の一覧にあります。
+The lines join people to groups of use cases. The actors of each use case are in the list below.
 
-## 一覧
+## List
 
-@tbl-g85に、一覧をまとめます。
+@tbl-g85 gives the list.
 
-| ID | ユースケース | アクター | 要るもの | ガイド |
+| ID | Use case | Actor | Needs | Guide |
 |---|---|---|---|---|
-| UC-01 | 走らせる | 操作する人 | スマホ・マイコン・台車 | [移動ロボット](/guides/mobile/) |
-| UC-02 | アーム・首・ハンドを動かす | 操作する人 | スマホ・マイコン・サーボ | [ロボットアーム](/guides/arm/)・[首振り](/guides/neck/)・[ハンド](/guides/hand/) |
-| UC-03 | 表情を変え、話させる | 操作する人 | スマホ | [smaboの顔](/guides/smabo_face/) |
-| UC-04 | センサーと映像を見る | 操作する人 | スマホ（LiDARなどはマイコン） | [スマホのセンサー](/guides/smabo_sensors/) |
-| UC-05 | 画像処理で追いかける | 操作する人 | スマホ（体を向けるにはマイコン） | [画像処理](/guides/imgproc/) |
-| UC-06 | 声で話しかける | 話しかける人 | スマホ（答えるにはLLM） | [音声処理](/guides/audioproc/)・[LLM](/guides/llm/) |
-| UC-07 | 文字でLLMに頼む | 操作する人・つなぐプログラム | スマホ・LLM | [LLM](/guides/llm/) |
-| UC-08 | 地図を作り、目的地まで走る | 操作する人 | スマホ・マイコン・LiDAR・PC（smabo-ros） | [ナビゲーション](/guides/nav/) |
-| UC-09 | アームの動きを計画する | 操作する人 | スマホ・マイコン・PC（smabo-ros） | [動作計画](/guides/plan/) |
-| UC-10 | 設定を変える | 操作する人 | スマホ（マイコンの設定はマイコン） | [smabo-web](/guides/smabo-web/) |
-| UC-11 | 実機なしで試す | 作り手 | PC（サーバーとsmabo-sim） | ― |
-| UC-12 | 機器やセンサーを足す | 作り手 | 足す機器 | ― |
+| UC-01 | Drive | Operator | Phone, microcontroller, base | [Mobile Robot](/guides/mobile/) |
+| UC-02 | Move the arm, neck and hand | Operator | Phone, microcontroller, servos | [Robot Arm](/guides/arm/), [Head Rotation](/guides/neck/), [Hand](/guides/hand/) |
+| UC-03 | Change expressions and make it speak | Operator | Phone | [smabo's Face](/guides/smabo_face/) |
+| UC-04 | Watch the sensors and video | Operator | Phone (a microcontroller for LiDAR and the like) | [Phone Sensors](/guides/smabo_sensors/) |
+| UC-05 | Follow things with image processing | Operator | Phone (a microcontroller to turn the body) | [Image Processing](/guides/imgproc/) |
+| UC-06 | Talk to it | Speaker | Phone (an LLM for it to answer) | [Audio Processing](/guides/audioproc/), [LLM](/guides/llm/) |
+| UC-07 | Ask the LLM in text | Operator, connected program | Phone, LLM | [LLM](/guides/llm/) |
+| UC-08 | Make a map and drive to a goal | Operator | Phone, microcontroller, LiDAR, PC (smabo-ros) | [Navigation](/guides/nav/) |
+| UC-09 | Plan the arm's motion | Operator | Phone, microcontroller, PC (smabo-ros) | [Motion Planning](/guides/plan/) |
+| UC-10 | Change settings | Operator | Phone (the microcontroller for its own settings) | [smabo-web](/guides/smabo-web/) |
+| UC-11 | Try it without the robot | Maker | PC (the server and smabo-sim) | ― |
+| UC-12 | Add devices and sensors | Maker | The device to add | ― |
 
-: 一覧 {#tbl-g85}
+: List {#tbl-g85}
 
-## 各ユースケース
+## Each use case
 
-### UC-01走らせる
+### UC-01 Drive
 
-@tbl-c16に、UC-01「走らせる」の中身をまとめます。
+@tbl-c16 describes UC-01 "Drive".
 
-| 項目 | 内容 |
+| Item | Description |
 |---|---|
-| 前提 | スマホ・マイコン・ブラウザーが同じWi-Fiにいて、マイコンがサーバーにつながっている |
-| 基本の流れ | 1. 「走行」タブを開く2. 矢印キーかコントローラーを操作する3. ブラウザーが `/cmd_vel` を送り、マイコンが車輪を回す4. 離すと停止（0）を送る |
-| 例外 | ほかのブラウザーが操縦中なら見るだけになり、「操作を引き継ぐ」で操作権を移す（[操作権](/architecture/design/routing/#操作権同時に操縦できるのは1つのブラウザーだけ)）。指令が[`dc.cmd_timeout`](/architecture/design/mcu-config/)の間とぎれると、マイコンが自分で止める |
-| 終わったあと | 車輪は止まっている |
+| Preconditions | The phone, microcontroller and browser are on the same Wi-Fi, and the microcontroller is connected to the server |
+| Basic flow | 1. Open the "Drive" tab 2. Use the arrow keys or a controller 3. The browser sends `/cmd_vel` and the microcontroller turns the wheels 4. Letting go sends a stop (0) |
+| Exceptions | If another browser is driving, this one only watches, and "Take control" moves control over ([Control](/architecture/design/routing/#control-only-one-browser-can-drive-at-a-time)). If commands stop for [`dc.cmd_timeout`](/architecture/design/mcu-config/), the microcontroller stops by itself |
+| Afterwards | The wheels are stopped |
 
-: UC-01「走らせる」{#tbl-c16}
+: UC-01 "Drive" {#tbl-c16}
 
-### UC-02アーム・首・ハンドを動かす
+### UC-02 Move the arm, neck and hand
 
-@tbl-j69に、UC-02アーム・首・ハンドを動かすをまとめます。
+@tbl-j69 describes UC-02 "Move the arm, neck and hand".
 
-| 項目 | 内容 |
+| Item | Description |
 |---|---|
-| 前提 | マイコンの設定でサーボが有効になっている |
-| 基本の流れ | 1. 「サーボ」タブを開く2. 関節の角度を変える3. ブラウザーが `/joint_trajectory` を送り、マイコンが速さの上限を守って動かす4. `/joint_states` で今の角度が画面に戻る |
-| 例外 | マイコンがつながっていないと送れない。標準のサーボは実際の角度を読めないので、戻る角度は指令した角度（[制限](/architecture/design/limits/)） |
-| 終わったあと | 関節は指令した角度にある。角度はマイコンに保存され、次の起動で戻る |
+| Preconditions | The servos are enabled in the microcontroller's settings |
+| Basic flow | 1. Open the "Servo" tab 2. Change a joint's angle 3. The browser sends `/joint_trajectory` and the microcontroller moves within the speed limit 4. The current angles come back to the screen on `/joint_states` |
+| Exceptions | Nothing can be sent unless the microcontroller is connected. Standard servos cannot read their real angle, so the angle that comes back is the commanded one ([Limits](/architecture/design/limits/)) |
+| Afterwards | The joints are at the commanded angles. The angles are saved on the microcontroller and restored at the next startup |
 
-: UC-02「アーム・首・ハンドを動かす」{#tbl-j69}
+: UC-02 "Move the arm, neck and hand" {#tbl-j69}
 
-### UC-03表情を変え、話させる
+### UC-03 Change expressions and make it speak
 
-@tbl-j72に、UC-03表情を変え、話させるをまとめます。
+@tbl-j72 describes UC-03 "Change expressions and make it speak".
 
-| 項目 | 内容 |
+| Item | Description |
 |---|---|
-| 前提 | smabo-appが起動している |
-| 基本の流れ | 1. 「顔」タブで表情を選ぶか、文章を入れる2. `/robot_face/expression`・`/speech/say` がid付きでスマホに届く3. スマホが表情を変え、読み上げる4. 結果が同じidで戻る |
-| 例外 | 知らない表情の名前では表示が変わらず、rejected（`unknown_name`）が戻る |
-| 終わったあと | スマホの顔が選んだ表情になっている |
+| Preconditions | smabo-app is running |
+| Basic flow | 1. Pick an expression or enter text in the "Face" tab 2. `/robot_face/expression` and `/speech/say` reach the phone with an id 3. The phone changes its expression and reads the text aloud 4. The result comes back with the same id |
+| Exceptions | An unknown expression name does not change the display, and rejected (`unknown_name`) comes back |
+| Afterwards | The phone's face shows the chosen expression |
 
-: UC-03「表情を変え、話させる」{#tbl-j72}
+: UC-03 "Change expressions and make it speak" {#tbl-j72}
 
-### UC-04センサーと映像を見る
+### UC-04 Watch the sensors and video
 
-@tbl-k60に、UC-04センサーと映像を見るをまとめます。
+@tbl-k60 describes UC-04 "Watch the sensors and video".
 
-| 項目 | 内容 |
+| Item | Description |
 |---|---|
-| 前提 | スマホの画面下で、使うセンサー（カメラ・IMU・GPS）がオンになっている |
-| 基本の流れ | 1. 「センサー」タブを開く2. IMU・GPS・オドメトリー・LiDAR・距離センサーの値が届く3. カメラの映像はWebRTCでスマホから直接届く |
-| 例外 | センサーがオフ、または機器がないときは値が出ない |
-| 終わったあと | 変わらない（見るだけ） |
+| Preconditions | The sensors to use (camera, IMU, GPS) are turned on at the bottom of the phone's screen |
+| Basic flow | 1. Open the "Sensors" tab 2. Values from the IMU, GPS, odometry, LiDAR and range sensors arrive 3. The camera video comes straight from the phone over WebRTC |
+| Exceptions | No values appear when a sensor is off or the device is missing |
+| Afterwards | Nothing changes (watching only) |
 
-: UC-04「センサーと映像を見る」{#tbl-k60}
+: UC-04 "Watch the sensors and video" {#tbl-k60}
 
-### UC-05画像処理で追いかける
+### UC-05 Follow things with image processing
 
-@tbl-g98に、UC-05「画像処理で追いかける」の中身をまとめます。
+@tbl-g98 describes UC-05 "Follow things with image processing".
 
-| 項目 | 内容 |
+| Item | Description |
 |---|---|
-| 前提 | スマホのカメラがオンになっている |
-| 基本の流れ | 1. 「画像処理」タブでモード（顔・色・ArUco・QR）と動き（目で追う・首を向ける・体を向ける）を選ぶ2. スマホがカメラの画像から対象の位置を求める3. スマホが、選んだ動きの指令（`/robot_face/look_at`・`/joint_trajectory`・`/cmd_vel`）を出す |
-| 例外 | 目で追っている間は、「顔」タブの手で視線を動かす操作を使えない（同じ視線を取り合わないため） |
-| 終わったあと | 動きを止めると、追いかけるのをやめる |
+| Preconditions | The phone's camera is on |
+| Basic flow | 1. In the "Image processing" tab, pick the mode (face, color, ArUco, QR) and the motion (follow with the eyes, turn the neck, turn the body) 2. The phone finds the target's position in the camera image 3. The phone sends the command for the chosen motion (`/robot_face/look_at`, `/joint_trajectory`, `/cmd_vel`) |
+| Exceptions | While following with the eyes, moving the gaze by hand in the "Face" tab cannot be used (so the two do not fight over the same gaze) |
+| Afterwards | Stopping the motion stops the following |
 
-: UC-05「画像処理で追いかける」{#tbl-g98}
+: UC-05 "Follow things with image processing" {#tbl-g98}
 
-### UC-06声で話しかける
+### UC-06 Talk to it
 
-@tbl-m11に、UC-06「声で話しかける」の中身をまとめます。
+@tbl-m11 describes UC-06 "Talk to it".
 
-| 項目 | 内容 |
+| Item | Description |
 |---|---|
-| 前提 | 音声認識の場所が決まっている（スマホ・LLMのサービス・機能拡張）。答えさせるにはLLMがオン |
-| 基本の流れ | 1. スマホの画面のマイクを押して話す2. 認識した文字が `/speech_to_text` に流れる3. LLMがオンなら、会話ホストが答えを考え、必要ならツールで体を動かす4. 答えを読み上げ、`/llm/response` に流す |
-| 例外 | LLMが未設定なら、設定を促す。1分に10回を超えると答えない |
-| 終わったあと | 会話の記録が残る（直近の往復だけ。しばらく話さなければ消える） |
+| Preconditions | Where speech is recognized is chosen (the phone, an LLM service or an extension). The LLM is on for it to answer |
+| Basic flow | 1. Press the microphone on the phone's screen and speak 2. The recognized text flows on `/speech_to_text` 3. If the LLM is on, the conversation host works out an answer and moves the body with tools if needed 4. The answer is read aloud and sent on `/llm/response` |
+| Exceptions | If the LLM is not set up, it asks you to set it up. Past 10 times a minute, it does not answer |
+| Afterwards | The conversation is kept (only the last exchanges, cleared after a while without talking) |
 
-: UC-06「声で話しかける」{#tbl-m11}
+: UC-06 "Talk to it" {#tbl-m11}
 
-### UC-07文字でLLMに頼む
+### UC-07 Ask the LLM in text
 
-@tbl-k6に、UC-07「文字でLLMに頼む」の中身をまとめます。
+@tbl-k6 describes UC-07 "Ask the LLM in text".
 
-| 項目 | 内容 |
+| Item | Description |
 |---|---|
-| 前提 | LLMの設定が済み、オンになっている |
-| 基本の流れ | 1. 「LLM」タブに文字を入れる（プログラムは `/llm/prompt`、MCPのアプリはツールを呼ぶ）2. 会話ホストが答え、許可されたツールを使う3. 同じidで `/llm/response` が返る |
-| 例外 | 許可していないツールは呼べない（[LLMとMCP](/architecture/design/llm/)）。同じidの依頼は2回処理しない |
-| 終わったあと | 答えが返り、ツールの結果が記録される |
+| Preconditions | The LLM is set up and on |
+| Basic flow | 1. Type in the "LLM" tab (a program uses `/llm/prompt`, an MCP app calls a tool) 2. The conversation host answers and uses the allowed tools 3. `/llm/response` comes back with the same id |
+| Exceptions | Tools that are not allowed cannot be called ([LLM and MCP](/architecture/design/llm/)). A request with the same id is not handled twice |
+| Afterwards | The answer comes back and the tool results are recorded |
 
-: UC-07「文字でLLMに頼む」{#tbl-k6}
+: UC-07 "Ask the LLM in text" {#tbl-k6}
 
-### UC-08地図を作り、目的地まで走る
+### UC-08 Make a map and drive to a goal
 
-@tbl-k28に、UC-08地図を作り、目的地まで走るをまとめます。
+@tbl-k28 describes UC-08 "Make a map and drive to a goal".
 
-| 項目 | 内容 |
+| Item | Description |
 |---|---|
-| 前提 | PCでsmabo-rosが動き、サーバーにつながっている。マイコンから `/scan` と車輪の回転が届いている |
-| 基本の流れ | 1. smabo-rosの操作画面「Navigation」でSLAMを始める2. 走らせて地図を作り、保存する3. 地図でナビゲーションを始め、目的地を選ぶ4. Nav2が `/cmd_vel` を出し、目的地まで走る |
-| 例外 | 走っている間にブラウザーで動かすと、両方の指令が届く。ナビゲーション中は手動で動かさない |
-| 終わったあと | 地図がPCに保存されている |
+| Preconditions | smabo-ros runs on a PC and is connected to the server. `/scan` and the wheel rotation arrive from the microcontroller |
+| Basic flow | 1. Start SLAM on "Navigation" in smabo-ros's control screen 2. Drive around to make a map and save it 3. Start navigation on the map and pick a goal 4. Nav2 sends `/cmd_vel` and the robot drives to the goal |
+| Exceptions | Moving it from a browser while it drives delivers both commands. Do not move it by hand during navigation |
+| Afterwards | The map is saved on the PC |
 
-: UC-08「地図を作り、目的地まで走る」{#tbl-k28}
+: UC-08 "Make a map and drive to a goal" {#tbl-k28}
 
-### UC-09アームの動きを計画する
+### UC-09 Plan the arm's motion
 
-@tbl-g67に、UC-09アームの動きを計画するをまとめます。
+@tbl-g67 describes UC-09 "Plan the arm's motion".
 
-| 項目 | 内容 |
+| Item | Description |
 |---|---|
-| 前提 | PCでsmabo-rosが動き、アームのある構成になっている |
-| 基本の流れ | 1. smabo-rosの操作画面「Motion Plan」で目標を決める2. MoveIt2が軌道を作る3. 軌道が `/joint_trajectory` でマイコンに届く4. 着いたかどうかが結果として戻る |
-| 例外 | 軌道の終わりから2秒以内に目標に入らなければ失敗として戻る |
-| 終わったあと | アームが目標の姿勢にある |
+| Preconditions | smabo-ros runs on a PC, with a robot that has the arm |
+| Basic flow | 1. Set the goal on "Motion Plan" in smabo-ros's control screen 2. MoveIt 2 makes a trajectory 3. The trajectory reaches the microcontroller on `/joint_trajectory` 4. Whether it got there comes back as the result |
+| Exceptions | If it does not reach the goal within 2 seconds of the trajectory's end, failure comes back |
+| Afterwards | The arm is in the goal pose |
 
-: UC-09「アームの動きを計画する」{#tbl-g67}
+: UC-09 "Plan the arm's motion" {#tbl-g67}
 
-### UC-10設定を変える
+### UC-10 Change settings
 
-@tbl-d39に、UC-10設定を変えるをまとめます。
+@tbl-d39 describes UC-10 "Change settings".
 
-| 項目 | 内容 |
+| Item | Description |
 |---|---|
-| 前提 | 設定を変える機器がサーバーにつながっている |
-| 基本の流れ | 1. 「設定」タブで値を変える2. 「保存」で、サーバーの `/devices/…` を通して機器のRESTに送る3. 機器が保存する |
-| 例外 | 機器がつながっていなければ `504 device_offline`。ピンやWi-Fiの設定はマイコンの再起動が要る。Wi-Fiにつながらないマイコンには、BluetoothでWi-Fiの設定を送る |
-| 終わったあと | 設定は機器に保存され、次の起動でも使われる |
+| Preconditions | The device whose settings change is connected to the server |
+| Basic flow | 1. Change a value in the "Config" tab 2. "Save" sends it to the device's REST through the server's `/devices/…` 3. The device saves it |
+| Exceptions | `504 device_offline` if the device is not connected. Pin and Wi-Fi settings need the microcontroller to restart. A microcontroller that cannot join Wi-Fi gets its Wi-Fi settings over Bluetooth |
+| Afterwards | The settings are saved on the device and used at the next startup too |
 
-: UC-10「設定を変える」{#tbl-d39}
+: UC-10 "Change settings" {#tbl-d39}
 
-### UC-11実機なしで試す
+### UC-11 Try it without the robot
 
-@tbl-g71に、UC-11「実機なしで試す」の中身をまとめます。
+@tbl-g71 describes UC-11 "Try it without the robot".
 
-| 項目 | 内容 |
+| Item | Description |
 |---|---|
-| 前提 | PCにサーバー（`dart run smabo_server`）とsmabo-simを入れている |
-| 基本の流れ | 1. サーバーを起動する2. smabo-simを起動し、マイコンとスマホの代わりにサーバーへつなぐ3. ブラウザーやsmabo-rosを同じサーバーにつなぐ |
-| 例外 | なし（実機のマイコンと同じトピックとREST APIを使う） |
-| 終わったあと | シミュレーターを止めれば元に戻る |
+| Preconditions | The server (`dart run smabo_server`) and smabo-sim are installed on a PC |
+| Basic flow | 1. Start the server 2. Start smabo-sim, which connects to the server in place of the microcontroller and phone 3. Connect a browser or smabo-ros to the same server |
+| Exceptions | None (it uses the same topics and REST API as the real microcontroller) |
+| Afterwards | Stopping the simulator puts things back as they were |
 
-: UC-11「実機なしで試す」{#tbl-g71}
+: UC-11 "Try it without the robot" {#tbl-g71}
 
-### UC-12機器やセンサーを足す
+### UC-12 Add devices and sensors
 
-@tbl-h22に、UC-12機器やセンサーを足すをまとめます。
+@tbl-h22 describes UC-12 "Add devices and sensors".
 
-| 項目 | 内容 |
+| Item | Description |
 |---|---|
-| 前提 | 足す機器が、サーバーの決まり（`/hello`、止まる決まり）を守る |
-| 基本の流れ | 1. 機器がサーバーにつなぐ2. 関節・移動ロボット・距離センサーの情報を送る3. 上の仕組み（画面・LLM・障害物の判断）がそのまま使う |
-| 例外 | 距離以外のセンサーは、独自のトピックで外部のプログラムへ送れる。画面やLLMでも使うには、smabo-protocolにトピックを足す |
-| 終わったあと | 新しい機器が、ほかの部品と同じように使える（[関節・走行・センサー](/architecture/design/robot-info/)） |
+| Preconditions | The device to add follows the server's rules (`/hello`, the stopping rules) |
+| Basic flow | 1. The device connects to the server 2. It sends its joint, mobile-robot and range-sensor information 3. The parts above (screens, LLM, obstacle checks) use it as it is |
+| Exceptions | Sensors other than range sensors can send to external programs on topics of their own. To use them on the screens or with the LLM too, add the topics to smabo-protocol |
+| Afterwards | The new device can be used like the other parts ([Joints, driving and sensors](/architecture/design/robot-info/)) |
 
-: UC-12「機器やセンサーを足す」{#tbl-h22}
+: UC-12 "Add devices and sensors" {#tbl-h22}

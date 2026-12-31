@@ -1,21 +1,21 @@
 ---
-title: "判断と課題の概要"
-description: "判断と課題の章で扱うことと、ページの一覧です。"
+title: "Decisions and issues: overview"
+description: "What the decisions and issues chapter covers, and its pages."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- なぜその方式を選んだかと、選んだ技術。
-- できないことと、まだ確かめていないこと。
+- Why each approach was chosen, and the technologies chosen.
+- What smabo cannot do, and what has not been checked yet.
 
 </div>
 
-## この章で扱うこと
+## What this chapter covers
 
-設計で選んだことの理由と、残っている課題を書きます。smabo全体の考え方は、14. その他の設計の考え方にあります。
+The reasons for the choices made in the design, and the issues that remain. The thinking behind smabo as a whole is in Design principles in 15. Other.
 
-## ページの一覧
+## Pages
 
-選んだ理由は設計の判断に、使う技術を比べた結果は技術選定に、まだ解いていないことは制限と残っている課題にあります。
+The reasons for each choice are in Design decisions, the comparison of the technologies used is in Technology choices, and what is still unsolved is in Limits and open issues.

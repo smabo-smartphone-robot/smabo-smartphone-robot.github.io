@@ -1,82 +1,82 @@
 ---
-title: "3Dプリントの部品"
-description: "箱・面の部品・首の部品を、どんな考えで形にしたかです。"
+title: "3D-printed parts"
+description: "The thinking behind the shapes of the box, the face parts and the neck parts."
 ---
 
 <div class="points">
 
-**要旨**
+**Summary**
 
-- 箱は4枚の同じ板をはめ込んで作り、機能は面に付ける部品で足す。
-- 外から見える面の部品は中が見えない形にし、底面の部品だけ大きく抜く。
-- 首のチルトは、デフォルトの板のまま動くように、中の部品の側で形を合わせる。
+- The box is made of four identical plates snapped together, and features are added with parts attached to its faces.
+- Face parts seen from outside are shaped so the inside cannot be seen, and only the bottom parts have large cutouts.
+- The neck tilt is made to work with the default plates as they are, by fitting the shapes of the inner parts.
 
 </div>
 
-## 箱
+## Box
 
-箱は、同じ形の板（`base.stl`）4枚をはめ込んで作ります。
-@tbl-w01に、箱の形の考え方をまとめます。
+The box is made by snapping together four plates of the same shape (`base.stl`).
+@tbl-w01 lists the thinking behind the box's shape.
 
-| 決めたこと | 理由 | 根拠 |
+| Decision | Reason | Basis |
 |---|---|---|
-| 箱は4枚の板に分け、1つにまとめない | 板を替えるだけで、ほかのロボットの形に組み替えられる | 拡張しやすさを優先する、という決定 |
-| 板の真ん中に、66×62 mmの四角い穴を開ける | 材料を減らし、首の部品が通れる広さにする | 首を振ったときに中の部品が当たらないことを、組み立てのファイルで確かめた |
-| 穴の四隅の、直径5 mmの穴のまわりは輪として残す | 外側の部品を付ける穴をなくさない | 四隅の穴は、面の部品を付けるのに使う |
+| The box is split into four plates rather than made in one piece | Just swapping plates rebuilds it into other robot shapes | The decision to put extensibility first |
+| A 66×62 mm square hole in the middle of each plate | Uses less material and leaves room for the neck parts to pass | The assembly file confirmed the inner parts do not collide when the neck moves |
+| A ring is kept around the 5 mm holes at the hole's four corners | So the holes for attaching outer parts are not lost | The corner holes are used to attach the face parts |
 
-: 箱の形の考え方 {#tbl-w01}
+: Thinking behind the box's shape {#tbl-w01}
 
-## 面に付ける部品
+## Parts attached to the faces
 
-箱の各面には、機能ごとの部品を付けます。
-部品は、裏のピンを板の穴に差してはめます。
-@tbl-w02に、面の部品の形の考え方をまとめます。
+Each face of the box gets a part for each feature.
+Parts snap in with the pins on their back pushed into the plate's holes.
+@tbl-w02 lists the thinking behind the face parts' shapes.
 
-| 決めたこと | 理由 | 根拠 |
+| Decision | Reason | Basis |
 |---|---|---|
-| 外から見える面の部品は、中が見えない形にする | ロボットの中が外から見えないようにする | 組み立てた形で、上面・側面から中の部品が見えないことを確かめた |
-| 底面の部品は、穴を大きく開けてよい | 底面は外から見えないので、材料を少なくできる | `tt_motor_bottom` と `DG1D-E_bottom` は、四角い大きな穴を持つ |
-| 穴を開けるときも、ほかの部品が載る所は残す | ストッパーやキャスターが浮かないようにする | 全部の組み立てで、ストッパーとキャスターが板に接していることを確かめた |
-| `padding_plate` の差し込む部分は、中まで埋める | 拡張のための部品で、ほかの部品を付ける土台になる | 拡張しやすさを優先する、という決定 |
-| 何も付けない面は、`half_wall_plate` 2枚でふさぐ | 面をふさぐ板は、1枚の大きな板だと割れる | 厚さ1 mmと2 mmの板を印刷して比べ、2 mmにした |
+| Face parts seen from outside are shaped so the inside cannot be seen | So the inside of the robot is not visible from outside | Confirmed in the assembled shape that the inner parts cannot be seen from the top or sides |
+| Bottom parts may have large holes | The bottom cannot be seen from outside, so material can be saved | `tt_motor_bottom` and `DG1D-E_bottom` have large square holes |
+| Even with holes, keep the areas where other parts sit | So stoppers and casters do not float | Confirmed in every assembly that the stoppers and casters touch the plate |
+| The insert of `padding_plate` is filled solid | It is a part for extension and the base for attaching other parts | The decision to put extensibility first |
+| Faces with nothing attached are closed with two `half_wall_plate`s | One large plate for closing a face cracks | Plates 1 mm and 2 mm thick were printed and compared, and 2 mm was chosen |
 
-: 面の部品の形の考え方 {#tbl-w02}
+: Thinking behind the face parts' shapes {#tbl-w02}
 
-## 首のチルト
+## Neck tilt
 
-首を上下に振るサーボは、MG996Rを1つ使います。
-@tbl-w03に、首の部品の形の考え方をまとめます。
+One MG996R servo tilts the neck up and down.
+@tbl-w03 lists the thinking behind the neck parts' shapes.
 
-| 決めたこと | 理由 | 根拠 |
+| Decision | Reason | Basis |
 |---|---|---|
-| 首の専用の板は作らず、底にもデフォルトの板を使う | 板の種類を増やさず、どのロボットでも同じ板を使う | ±10.5°まで中の部品が当たらないことを、組み立てのファイルで確かめた |
-| 首とパンの台は、パンの板が板の端に当たらない高さにする | 首を振ったとき、パンの板が板の端に入り込まないようにする | 振る範囲で当たらないことを、組み立てのファイルで確かめた |
-| `tilt_post` の下の板と脚は、板の縁と `tilt_holder_side` のリブに当たらない形にする | 首を振れるようにする | 振る範囲で当たらないことを、組み立てのファイルで確かめた |
-| 振る範囲は±10°にする | 中の部品が当たらずに動ける範囲に収める | ±11°で `tilt_post` が当たる |
-| サーボは `tilt_holder_top` と `tilt_holder_bottom` で上下から挟む | サーボの位置を決める | 2つの部品がサーボに接していることを、組み立てのファイルで確かめた |
-| 底の板は、前の縁をかけてから後ろを振り上げてはめる | 中の部品をすべて付けたあとでも、底をふさげる | 2〜5°傾けてはめる動きで、中の部品に当たらないことを確かめた |
-| `tilt_holder_bottom` と `tilt_holder_side` の板は、高さ79.7 mmにする | 板の両端を、底と天井の板の溝に入れる | 両端が溝に入ることを、組み立てのファイルで確かめた |
-| `tilt_post` の左にも柱を付け、首を左右の両側で支える | スマホを付けたとき、首が片側に傾かないようにする | 振る範囲で当たらないことを、組み立てのファイルで確かめた |
-| `tilt_holder_side` の軸の穴は、`tilt_post` の軸（直径12.0 mm）より0.3 mm大きい丸穴にする | 軸をがたつかせず、首を軸のまわりで回せるようにする | 首を±10.5°振っても、軸と穴が当たらないことを組み立てのファイルで確かめた |
-| `tilt_holder_side` の電池の台は厚さ4 mmにし、根元の両端に三角の補強を付ける | 電池の重さで台がしならないようにする | 台の下には、ほかの部品がないことを組み立てのファイルで確かめた |
+| No special plate for the neck; the bottom also uses the default plate | Do not add kinds of plates, and use the same plate in every robot | The assembly file confirmed the inner parts do not collide up to ±10.5° |
+| The neck and pan stands are tall enough that the pan plate does not hit the plate's edge | So the pan plate does not get into the plate's edge when the neck moves | The assembly file confirmed nothing collides within the range of motion |
+| The plate and legs under `tilt_post` are shaped to avoid the plate's rim and the ribs of `tilt_holder_side` | So the neck can move | The assembly file confirmed nothing collides within the range of motion |
+| The range of motion is ±10° | Kept within the range where the inner parts move without colliding | `tilt_post` collides at ±11° |
+| The servo is held from above and below by `tilt_holder_top` and `tilt_holder_bottom` | Sets the servo's position | The assembly file confirmed both parts touch the servo |
+| The bottom plate goes in by hooking the front edge first and then swinging the back up | The bottom can be closed even after all the inner parts are attached | Confirmed that tilting it 2–5° while fitting does not hit the inner parts |
+| The plates of `tilt_holder_bottom` and `tilt_holder_side` are 79.7 mm tall | Both ends of the plate go into the grooves of the bottom and top plates | The assembly file confirmed both ends go into the grooves |
+| A post is added on the left of `tilt_post` too, supporting the neck on both sides | So the neck does not lean to one side when the phone is attached | The assembly file confirmed nothing collides within the range of motion |
+| The shaft hole in `tilt_holder_side` is a round hole 0.3 mm larger than the shaft of `tilt_post` (12.0 mm diameter) | The shaft does not wobble, and the neck turns around the shaft | The assembly file confirmed the shaft and hole do not collide even when the neck moves ±10.5° |
+| The battery shelf of `tilt_holder_side` is 4 mm thick, with triangular braces at both ends of its base | So the shelf does not bend under the batteries' weight | The assembly file confirmed there are no other parts under the shelf |
 
-: 首の部品の形の考え方 {#tbl-w03}
+: Thinking behind the neck parts' shapes {#tbl-w03}
 
-## ホーンの固定
+## Fixing the horn
 
-`tilt_post` は、サーボのホーンにはめて固定します。
-@tbl-w04に、ホーンの固定の考え方をまとめます。
+`tilt_post` is fixed by fitting it onto the servo's horn.
+@tbl-w04 lists the thinking behind fixing the horn.
 
-| 決めたこと | 理由 | 根拠 |
+| Decision | Reason | Basis |
 |---|---|---|
-| `tilt_post` に、ホーンがぴったり入るくぼみを作る | ホーンの回る力を、そのまま首に伝える | テスト用の小さな部品を印刷し、ホーンがちょうど入った |
-| くぼみの上は、上からはめる蓋（`tilt_horn_lid`）でふさぐ | ホーンが上に抜けないようにする | テスト用の部品を印刷し、問題がなかった |
-| 蓋は、直径5 mmのピン3本で `tilt_post` の穴にはめる | ほかの部品と同じはめ込みで、蓋が簡単に外れないようにする | ピンの直径は、[寸法とはめあい](/architecture/design/hardware-fit/)のはめ込みのピンと同じ |
-| 蓋に、`tilt_post` の盛り上がりを避ける切り欠きを入れる | 蓋が `tilt_post` の上の丸い部分に当たらないようにする | 蓋が当たらないことを、組み立てのファイルで確かめた |
+| `tilt_post` has a pocket the horn fits into exactly | The horn's turning force goes straight to the neck | A small test part was printed, and the horn fit just right |
+| The top of the pocket is closed with a cover fitted from above (`tilt_horn_lid`) | So the horn does not come out upward | A test part was printed, with no problems |
+| The cover fits into the holes of `tilt_post` with three 5 mm pins | The same snap fit as the other parts, so the cover does not come off easily | The pin diameter is the same as the snap-fit pins in [Dimensions and fits](/architecture/design/hardware-fit/) |
+| The cover has a notch to clear the raised part of `tilt_post` | So the cover does not hit the round part on top of `tilt_post` | The assembly file confirmed the cover does not collide |
 
-: ホーンの固定の考え方 {#tbl-w04}
+: Thinking behind fixing the horn {#tbl-w04}
 
-## 印刷の向き
+## Print orientation
 
-ガイドの印刷の画像は、サポート材ありで印刷するときの向きで描きます。
-はめ込みの凸部がある部品は、凸部を横向きにすることを最優先にします。
+The guides' print images are drawn in the orientation for printing with supports.
+For parts with snap-fit pins, putting the pins sideways comes first.

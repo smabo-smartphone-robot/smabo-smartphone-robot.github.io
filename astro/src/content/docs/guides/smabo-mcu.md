@@ -1,301 +1,306 @@
 ---
 title: "smabo-mcu"
-description: "アクチュエータの制御とセンサ値の取得を担う smabo-mcu をセットアップし、必要パーツの印刷・配線・動作確認までを行います。"
+description: "Set up smabo-mcu, which controls the actuators and reads the sensors, then print the required parts, wire them and check that everything works."
 ---
 
-## ロードマップ
+## Roadmap
 
-本ページは、以下ロードマップ「smabo-mcu」のガイドページです。
+This page is the guide for the 'smabo-mcu' node on the roadmap below.
 
-また、本ページは「[ベースパーツの作成](/guides/base/)」のガイドを実施している前提で話を進めます。
+This guide assumes you have completed the [Base Parts](/guides/base/) guide.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="mcu"
-       aria-label="smabo 製作ガイドのロードマップ図（smabo-mcu をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (smabo-mcu highlighted)"></svg>
 </div>
 
-## 概要
+## Overview
 
-本ページでは「smabo-mcu」のセットアップ手順について解説します。
+This page explains how to set up smabo-mcu.
 
-smabo-mcuは
-- マイコン（既定はESP32）に繋いだセンサやアクチュエータの制御
+smabo-mcu is responsible for:
 
-の役割を担います。
+- Controlling sensors and actuators connected to the ESP32
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"mcu","transport":"rest","lines":["マイコンの設定"]},{"from":"app","to":"mcu","transport":"ws","lines":["制御値"]},{"from":"mcu","to":"app","transport":"ws","lines":["センサ値"]}]' data-active="mcu"
-       aria-label="smabo システム構成図（smabo-mcu をハイライト）"></svg>
+       data-flows='[{"from":"web","to":"mcu","transport":"rest","lines":["smabo-mcu config"]},{"from":"app","to":"mcu","transport":"ws","lines":["Control values"]},{"from":"mcu","to":"app","transport":"ws","lines":["Sensor values"]}]' data-active="mcu"
+       aria-label="smabo system diagram (smabo-mcu highlighted)"></svg>
 </div>
 
-## 必要パーツ
+## Required Parts
 
-本機能の実装に必要なパーツを以下に記載します。
+The following parts are required to implement this feature.
 
-| 部品名 | 商品URL | 備考 |
+:::note[Buying outside Japan]
+The links go to shops in Japan and are only examples. These are common parts: search for the name or model number in the first column at a shop near you.
+:::
+
+| Part | Example (Japanese shop) | Notes |
 | --- | --- | --- |
-| ESP32-DevKitC | [link](https://www.amazon.co.jp/dp/B0GTY64KDC) | 互換品でも可 |
-| ブレッドボード（SAD101）<br> | [link](https://www.amazon.co.jp/dp/B00DSKCS68) | 一般的なブレッドボードは5穴ですが、こちらは6穴になっています。<br>6穴でないとESP32のサイズ的に横幅が足りないので注意してください |
-| ジャンプワイヤー | [link](https://www.amazon.co.jp/dp/B06Y48V9DL) | - |
-| 電池ボックス（単3×4本、電池スナップ対応） | [link](https://www.amazon.co.jp/dp/B011IJQ4DI) | 電池スナップ対応の方が、取り回しが良いのでお勧めです。 |
-| 電池スナップ（電池ボックス用） | [link](https://www.monotaro.com/p/6866/1105/) | コネクタピン付きの方が、ブレッドボードに差しやすくて、抜けにくいのでお勧めです。 |
-| 充電式単三電池 × 4 | [link](https://www.amazon.co.jp/dp/B00CWNMV4G) | 充電式の方がおすすめです。 |
-| 電池充電器 | [link](https://www.amazon.co.jp/dp/B07FQJJ58Z) | - |
-| サーボモータドライバ PCA9685 | [link](https://www.amazon.co.jp/dp/B01D1D0CX2) | 互換品でも可<br><br>「ハンド」「首振り」「ロボットアーム」のページの内容を実装する際に必要です。<br>これらの内容を実施しない場合は不要 |
-| ミニブレッドボード | [link](https://www.amazon.co.jp/dp/B01KRAS4NC) | 裏面が粘着テープになっているもの |
-| TB6612FNG搭載 デュアルモータードライバ | [link](https://www.amazon.co.jp/dp/B09C5MSYCC) | 互換品でも可（ただし、ピンヘッダ付きでないものは自分ではんだ付けする必要があります）<br><br>「移動ロボット」「エンコーダ付き移動ロボット」のページの内容を実装する際に必要です。<br>これらの内容を実施しない場合は不要 |
+| ESP32-DevKitC | [link](https://www.amazon.co.jp/dp/B0GTY64KDC) | Compatible alternatives OK |
+| Breadboard (SAD101)<br> | [link](https://www.amazon.co.jp/dp/B00DSKCS68) | Standard breadboards have 5 holes per row, but this one has 6 — required for the ESP32's width. |
+| Jump wires | [link](https://www.amazon.co.jp/dp/B06Y48V9DL) | \- |
+| Battery box (AA ×4, battery-snap compatible) | [link](https://www.amazon.co.jp/dp/B011IJQ4DI) | Battery snap version is recommended for easier handling. |
+| Battery snap (for battery box) | [link](https://www.monotaro.com/p/6866/1105/) | A version with connector pins is recommended — easier to insert into the breadboard and less likely to come loose. |
+| Rechargeable AA batteries × 4 | [link](https://www.amazon.co.jp/dp/B00CWNMV4G) | Rechargeable batteries are recommended. |
+| Battery charger | [link](https://www.amazon.co.jp/dp/B07FQJJ58Z) | \- |
+| Servo motor driver PCA9685 | [link](https://www.amazon.co.jp/dp/B01D1D0CX2) | Compatible alternatives OK, but only needed if implementing Hand / Neck / Robot Arm features. |
+| Mini breadboard | [link](https://www.amazon.co.jp/dp/B01KRAS4NC) | Choose one with an adhesive backing. |
+| TB6612FNG dual motor driver | [link](https://www.amazon.co.jp/dp/B09C5MSYCC) | Compatible alternatives OK (though a version without pre-soldered pin headers will require soldering yourself).<br><br>Only needed if implementing Mobile Robot / Encoder Mobile Robot features. |
 
-## パーツの印刷
+## 3D Printing Parts
 
-今回、新たに追加されるパーツを3Dプリンタで印刷します。
+Print the newly added parts on your 3D printer.
 
-> 3Dプリンタは機種によって「印刷する際に使用するソフト」が異なるため、ここでは具体的な設定手順ではなく、ポイントのみを記載します。
+> Because slicer software varies by printer model, only key points are noted here rather than step-by-step slicer instructions.
 
-以下のパーツを図の向きに設定して、印刷してください。
+Print the following parts oriented as shown in the images.
 
-:::note[印刷の際の注意点]
-- パーツのつけ外しの際に、根本から折れにくくするため、凸部は横向きにして印刷
-- サポート材は必ずONにした状態で印刷
+:::note[Printing tips]
+- Orient the convex parts sideways to prevent breakage at the base when attaching/detaching.
+- Always enable support material.
 :::
 
-- smabo-hardware/stl/base/bread_board_stopper_bottom_l.stl
-    ![3Dプリントしたブレッドボード固定パーツbread_board_stopper_bottom_l](/images/mcu-print-bread-board-stopper-bottom-l.png)
+- smabo-hardware/stl/base/bread\_board\_stopper\_bottom\_l.stl
 
-<br>
+    <br />
 
-- smabo-hardware/stl/base/bread_board_stopper_bottom_r.stl
-    ![3Dプリントしたブレッドボード固定パーツbread_board_stopper_bottom_r](/images/mcu-print-bread-board-stopper-bottom-r.png)
+    ![bread_board_stopper_bottom_l](/images/mcu-print-bread-board-stopper-bottom-l.png)
 
-<br>
+<br />
 
-- smabo-hardware/stl/base/bread_board_stopper.stl
-    ![3Dプリントしたブレッドボード固定パーツbread_board_stopper](/images/mcu-print-bread-board-stopper.png)
+- smabo-hardware/stl/base/bread\_board\_stopper\_bottom\_r.stl
 
-<br>
+    <br />
 
-- smabo-hardware/stl/base/mini_bread_board_stand.stl
-    ![3Dプリントしたミニブレッドボード用スタンド](/images/mcu-print-mini-bread-board-stand.png)
+    ![bread_board_stopper_bottom_r](/images/mcu-print-bread-board-stopper-bottom-r.png)
 
-<br>
+<br />
 
-- smabo-hardware/stl/base/pca9685_stopper_l.stl
-    ![3Dプリントしたサーボドライバ固定パーツpca9685_stopper_l](/images/mcu-print-pca9685-stopper-l.png)
+- smabo-hardware/stl/base/bread\_board\_stopper.stl
 
-<br>
+    <br />
 
-- smabo-hardware/stl/base/pca9685_stopper_r_bottom.stl
-    ![3Dプリントしたサーボドライバ固定パーツpca9685_stopper_r_bottom](/images/mcu-print-pca9685-stopper-r-bottom.png)
+    ![bread_board_stopper](/images/mcu-print-bread-board-stopper.png)
 
-<br>
+<br />
 
-- smabo-hardware/stl/base/pca9685_stopper_r_top.stl
-    ![3Dプリントしたサーボドライバ固定パーツpca9685_stopper_r_top](/images/mcu-print-pca9685-stopper-r-top.png)
+- smabo-hardware/stl/base/mini\_bread\_board\_stand.stl
 
-<br>
+    <br />
 
-- 【オプション】smabo-hardware/stl/base/in_base_plate_wire_hole.stl  
-    本パーツは、「smabo内の仕切り」として使用できます。
-    ![3Dプリントした仕切りパーツin_base_plate_wire_hole](/images/mcu-print-in-base-plate-wire-hole.png)
+    ![mini_bread_board_stand](/images/mcu-print-mini-bread-board-stand.png)
 
-## ブレッドボードについて
+<br />
 
-SAD101は購入時の状態では、＋極の真ん中にジャンプワイヤーが挿さっています。
+- smabo-hardware/stl/base/pca9685\_stopper\_l.stl
 
-smaboでは、
-- +極の「**右側**」を6V電源（乾電池×4）用
-- +極の「**左側**」を3.3V電源（ESP32からの出力）用
+    <br />
 
-として使用します。
+    ![pca9685_stopper_l](/images/mcu-print-pca9685-stopper-l.png)
 
-※ 左側を3.3Vにするのは、ESP32の信号ピン（3.3V系）に、3.3Vより高い電圧の信号が入らないようにするためです。
+<br />
 
-![ブレッドボードの電源レーン（左側が3.3V、右側が6V）](/images/mcu-breadboard-power-rails.png)
+- smabo-hardware/stl/base/pca9685\_stopper\_r\_bottom.stl
 
-<br>
+    <br />
 
-そのため、真ん中のジャンプワイヤーは外してください。
+    ![pca9685_stopper_r_bottom](/images/mcu-print-pca9685-stopper-r-bottom.png)
 
-![ブレッドボード中央のジャンプワイヤーを外す](/images/mcu-breadboard-remove-jumper.png)
+<br />
 
-:::note[ブレッドボードの中身について]
-ブレッドボードの裏面を見てみると、金属の棒が固定してあることがわかります。
+- smabo-hardware/stl/base/pca9685\_stopper\_r\_top.stl
 
-<img src="/images/mcu-breadboard-back.png" width="300">
+    <br />
 
-<br>
-<br>
+    ![pca9685_stopper_r_top](/images/mcu-print-pca9685-stopper-r-top.png)
 
-そのため、「同じ棒と繋がっている穴」に、複数のジャンプワイヤーを刺した場合、それらは回路的に繋がることになります。
+<br />
 
-![ブレッドボード上で回路が繋がる穴の並び](/images/mcu-breadboard-connection.png)
+- \[Optional\] smabo-hardware/stl/base/in\_base\_plate\_wire\_hole.stl
+    This part can be used as a divider inside smabo.
+    ![in_base_plate_wire_hole](/images/mcu-print-in-base-plate-wire-hole.png)
 
-<br>
+## About the Breadboard
 
-特に、SAD101の場合
-- +極のみ真ん中で途切れていて左右に分かれている
+The SAD101 ships with a jumper wire inserted in the middle of the + rail.
 
-ため、ジャンプワイヤーは、「+極を1直線に繋ぐために付いていた」ということになります。
+In smabo, the + rail is split into two zones:
 
-※ 今回は、先述の通り左右で違う電源を使用するため、外しています
+- **Right** side of + rail → 6 V (battery box)
+- **Left** side of + rail → 3.3 V (ESP32 output)
+
+The left side is 3.3 V so that no signal above 3.3 V reaches the ESP32's signal pins (they are 3.3 V pins).
+
+![Breadboard power rails](/images/mcu-breadboard-power-rails.png)
+
+<br />
+
+Therefore, remove the factory-installed jumper wire in the center of the + rail.
+
+![Remove jumper wire](/images/mcu-breadboard-remove-jumper.png)
+
+:::note[Inside the breadboard]
+Looking at the back of the breadboard, you can see metal strips running along each row.
+
+<img src="/images/mcu-breadboard-back.png" alt="Metal strips on the back of the breadboard" width="300">
+
+<br />
+
+<br />
+
+Any holes connected to the same strip are electrically connected, so multiple jump wires inserted in those holes form a circuit.
+
+![Breadboard connections](/images/mcu-breadboard-connection.png)
+
+On the SAD101 in particular, the + rail is split in the middle — left and right are separate. The factory jumper wire was there to bridge them into one continuous rail.
+
+Because we use different voltages on each side, that jumper must be removed.
 :::
 
-## 組み立て手順
+## Assembly
 
-以下動画のように、必要パーツを組み立てます。
+Assemble the required parts as shown in the video below.
 
-※ 動画には、前回までに印刷したパーツも含まれます
+Note: the video also includes parts printed in previous steps.
 
 <p>
-  <iframe src="/assembly_movie/base_bread_board.html" title="smabo-mcu 組み立て手順"
+  <iframe src="/assembly_movie/base_bread_board.html" title="smabo-mcu Assembly"
           loading="lazy" allowfullscreen
           style="width:100%; height:520px; max-height:80vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#0a0e16;"></iframe>
 </p>
 
-:::note[組み立ての際のポイント]
-各パーツを使って、ブレッドボード、PCA9685、ミニブレッドボードを取り付けてください。
+:::note[Assembly tips]
+Use the printed parts to mount the breadboard, PCA9685, and mini breadboard. Pay particular attention to the following:
 
-なお、特に以下の点には注意してください。
-- ESP32はブレッドボードの左端に差し込んでください
-- ミニブレッドボードは、背面の粘着テープを使って貼り付けてください
-- バッテリーボックスはsmaboの中に配置し、ジャンプワイヤーのみを外側に出して、ブレッドボードに挿す形で配線してください
-  - 配線位置については、「配線」の章にて説明します
+- Insert the ESP32 into the left end of the breadboard.
+- Attach the mini breadboard using its adhesive backing.
+- Place the battery box inside smabo and route only the jump wires outside, connecting them to the breadboard.
+    - Wiring positions are explained in the Wiring section below.
 
-![ESP32・ブレッドボード・サーボドライバの組み立て位置](/images/mcu-assembly-points.jpg)
+![Assembly key points](/images/mcu-assembly-points.jpg)
 :::
 
-## 配線
+## Wiring
 
-:::caution[ブレッドボードの+極について]
-SAD101購入時についていた、<strong class="red">+極のジャンプワイヤーは必ず外してください</strong>。
-ついたままだと、<strong class="red">ESP32, アクチュエータが破損する</strong>可能性があります。
-![ブレッドボード中央のジャンプワイヤーを外す](/images/mcu-breadboard-remove-jumper.png)
+:::caution[About the breadboard + rail]
+Always remove the + rail jumper wire that came with the SAD101. Leaving it in may <strong class="red">damage the ESP32 and actuators</strong>.
+
+![Remove jumper wire](/images/mcu-breadboard-remove-jumper.png)
 :::
 
-<br>
+<br />
 
-今回は、アクチュエータなどは動かさないため、以降の準備として「乾電池バッテリーの配線」のみを行います。
+For this step we are not yet driving any actuators, so only the battery wiring is needed as preparation for later steps.
 
-※ 下記表において、「接続先1」と「接続先2」は、両者が回路的に直接繋がっていることを指します。
+In the tables below, "Point A" and "Point B" are directly connected in the circuit.
 
-### 乾電池
+### Battery
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| 乾電池バッテリーボックスの+極 | ブレッドボードの+極の<strong class="red">右側</strong> | 以降、右側を6V電圧として扱うため注意 |
-| 乾電池バッテリーボックスの-極 | ブレッドボードの-極 | - |
+| Battery box (+) | Breadboard + rail (<strong class="red">right</strong> side) | From here on, the right side is the 6 V rail |
+| Battery box (-) | Breadboard - rail | \- |
 
 ### ESP32
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| ESP32の3.3V | ブレッドボードの+極の<strong class="red">左側</strong> | 以降、左側を3.3V電圧として扱うため注意 |
-| ESP32のGND | ブレッドボードの-極 | - |
+| ESP32 3.3V | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 3.3 V rail |
+| ESP32 GND | Breadboard - rail | \- |
 
-先述したように、+極は右側と左側で扱う電圧が異なるため
-- 今後の配線で、<strong class="red">+極の片方に6V, 3.3V電源を混在させると、ESP32やアクチュエータが破損する原因になる</strong>
+As noted above, the left and right sides of the + rail carry different voltages.
 
-ため、配線の際は十分に注意してください。
+- Mixing 6 V and 3.3 V on the same rail half will <strong class="red">damage the ESP32 and actuators</strong>.
 
-<br>
+Please wire carefully.
 
-ESP32-DevKitC（config.esp32-classic.jsonに記載のデフォルト設定の場合）の配線図は、以下になります。
+<br />
 
-![ESP32-DevKitCと電池ボックスの配線図](/fritzing/png/mcu-battery-box.png)
+The wiring diagram for the ESP32-DevKitC (with the defaults in config.esp32-classic.json) is shown below.
 
-<!-- ## 完成形
+![Wiring diagram](/fritzing/png/mcu-battery-box.png)
 
-今回作成したロボットの完成形は下図のようになります。
+## Setting Up smabo-mcu
 
-＜ここに完成形の画像を入れる＞ -->
+### Installing Thonny (Flash Tool)
 
-## smabo-mcuのセットアップ
+Download and install Thonny for your OS from:
 
-### Thonny（書き込みソフト）のインストール
+[https://thonny.org/](https://thonny.org/)
 
-以下サイトから、PCのOSにあったThonnyのインストーラーのDL、インストールを行います。
+<br />
 
-https://thonny.org/
+Once installation is complete, launch Thonny.
 
-<br>
+#### Flashing the Source Code
 
-インストールが完了したら、Thonnyを起動してください。
+Connect the ESP32 to your PC via USB, then click the bottom-right button and select 'MicroPython (ESP32)'.
 
-#### ソースコードの書き込み
+![Thonny — select interpreter](/images/mcu-thonny-select-interpreter.png)
 
-ESP32とパソコンをUSBケーブルで接続した状態で、右下のボタンをクリックし「MicroPython(ESP32)」を選択します。
+<br />
 
-![ThonnyでインタプリタにMicroPython(ESP32)を選択](/images/mcu-thonny-select-interpreter.png)
+Select all Python files inside 'smabo-mcu', right-click and choose 'Upload to /' to flash them to the ESP32.
 
-<br>
+![Thonny — upload source](/images/mcu-thonny-upload-source.png)
 
-その後、「smabo-mcu」内のpythonファイルを全て選択した状態で右クリックし、「/にアップロード」を選択すると、esp32に書き込まれます。
+#### Flashing the Config File
 
-![Thonnyでソースコードをesp32にアップロード](/images/mcu-thonny-upload-source.png)
+Next, flash the config file.
 
-#### 設定ファイルの書き込み
+From the configs directory, select the JSON file matching your ESP32 model and copy it as 'config.json'.
 
-次に、設定ファイルを書き込みます。
+![Copy config file](/images/mcu-config-copy.png)
 
-configsディレクトリからお手持ちのesp32の種類にあったjsonファイルを選択し、「config.json」という名前でコピーを作成します。
+<br />
 
-![設定ファイルをコピーしてconfig.jsonを作成](/images/mcu-config-copy.png)
+Fill in the following fields for your environment:
 
-<br>
+- `wifi/ssid` — SSID of the network to connect to
+- `wifi/password` — password of that network
 
-以下項目を、環境に応じて記載してください。
-- `wifi/ssid`：接続ネットワークのSSID
-- `wifi/password`：接続ネットワークのpassword
+:::note[WiFi frequency note]
+ESP32 only supports 2.4 GHz WiFi.
 
-:::note[接続先WiFiの周波数について]
+- SSIDs ending in 'G' (e.g., Buffalo-G-xxxx) are 2.4 GHz
+- SSIDs ending in 'A' (e.g., Buffalo-A-xxxx) are 5 GHz
 
-WiFiの周波数には2.4GHzと、5GHzの2種類がありますが、
-- esp32は、2.4GHzにしか対応していない
-
-ため注意してください。
-
-<br>
-
-一般に、
-- Buffalo-G-ooooのようにSSIDに「G」がついている場合は、2.4GHz
-- Buffalo-A-ooooのようにSSIDに「A」がついている場合は、5GHz
-
-となるため、ここで指定するSSIDは「G」がついている方にしてください。
+Use the 'G' SSID here.
 :::
 
-![config.jsonにWi-FiのSSID・パスワードを設定](/images/mcu-config-wifi.png)
+![Config WiFi settings](/images/mcu-config-wifi.png)
 
-<br>
+<br />
 
-設定の記入が完了したら、ソースコードの時と同様に、config.jsonをesp32へ書き込みます。
+Once you have filled in the settings, flash config.json to the ESP32 the same way you flashed the source code.
 
-![Thonnyでconfig.jsonをesp32へ書き込み](/images/mcu-config-upload.png)
+![Upload config to ESP32](/images/mcu-config-upload.png)
 
-## 動作手順
+## Operation
 
-### 起動手順
+### Startup Procedure
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認">こちらの起動手順</a>」の内容を実行してください。
+<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認">Follow the startup procedure here</a>.
 
-<br>
+<br />
 
-各種プログラムの起動、通信が確認できればOKです。
+Setup is complete once all programs start and communication is confirmed.
 
-## 次回
+## Next
 
-次回は、以下ロードマップの
+Next, follow the guide for:
 
-- [ハンド](/guides/hand/)
-- [首振り](/guides/neck/)
-- [移動ロボット](/guides/mobile/)
-- [ロボットアーム](/guides/arm/)
+- [Hand](/guides/hand/)
+- [Head Rotation (Neck)](/guides/neck/)
+- [Mobile Robot](/guides/mobile/)
+- [Robot Arm](/guides/arm/)
 - [smabo-ros](/guides/smabo-ros/)
-
-について解説します。
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="hand,neck,mobile,arm,ros"
-       aria-label="smabo 製作ガイドのロードマップ図（次回：ハンド・首振り・移動ロボット・ロボットアーム・smabo-ros を交互にハイライト）"></svg>
+       aria-label="smabo build guide roadmap (next: Hand, Neck, Mobile, Arm, smabo-ros highlighted alternately)"></svg>
 </div>
