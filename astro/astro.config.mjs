@@ -20,7 +20,9 @@ export default defineConfig({
 		starlight({
 			title: 'smabo',
 			// Fail the build on broken links between pages and to headings.
-			plugins: [starlightLinksValidator()],
+			// While the design document is being translated, links into it from English pages are not checked
+			// (its pages not yet in English are shown from Japanese). Remove the exclude when it is done.
+			plugins: [starlightLinksValidator({ exclude: ['/architecture/design/', '/architecture/design/**'] })],
 			// The design document's own sidebar.
 			routeMiddleware: './src/designSidebar.ts',
 			favicon: '/favicon.ico',

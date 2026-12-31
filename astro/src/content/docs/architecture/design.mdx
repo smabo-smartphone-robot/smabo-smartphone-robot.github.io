@@ -1,0 +1,179 @@
+---
+title: "smabo design document"
+description: "How smabo works, from the overall shape down to the inside of each component."
+---
+
+import PageToc from '../../../components/PageToc.astro';
+
+<div class="dhero shell">
+<div class="dhero-text">
+<p class="dhero-kicker"><span class="eyebrow">smabo design document</span></p>
+<p class="dhero-title">A small robot with a phone for a brain</p>
+<p class="dhero-sub">The server runs inside smabo-app on the phone, and every other component connects to it. This document explains how it is built, from the whole down to the inside of each component.</p>
+</div>
+<img src="/images/arm-complete.webp" alt="smabo with the arm attached, eyes shown on the phone's screen" />
+</div>
+
+<PageToc variant="box" />
+
+## Overall structure
+
+smabo is a small robot with a phone for a brain. The **server** runs inside **smabo-app** on the phone, and every other component connects to it over WebSocket.
+Commands and data always go through the server, so a component only needs to know where the server is (only the camera video goes straight from the phone to the screen, over WebRTC).
+
+The messages follow JSON compatible with rosbridge v2.0. Data is split into topics (one name per kind of data), and the server hands each topic that arrives to everyone who subscribed to it.
+Topics and types are written in one place, smabo-protocol, and their names and types follow the ones commonly used in ROS 2.
+Only the settings are read and written through each device's REST API; reads and writes from smabo-web are relayed by the server.
+
+<div class="ccards ccards-links">
+<a class="ccard" href="/architecture/design/communication-overview/"><span class="ccard-t"><strong>4. Communication</strong><span class="ccard-k">Chapter overview</span></span></a>
+</div>
+
+@fig-o11 shows the components and where each one runs.
+
+![A picture of smabo. smabo-app is on the phone and smabo-mcu on the microcontroller inside the robot. smabo-web runs in a browser on a PC or tablet, and smabo-ros (optional) on a PC or SBC](/images/design/overall-look.drawio.svg)
+
+: The components, and where they run \{#fig-o11\}
+
+@fig-o12 shows the components in three groups.
+
+![The smabo body is smabo-app and smabo-mcu. The external tool smabo-web and the extension smabo-ros (optional) connect to smabo-app. smabo-app connects to an LLM service (optional)](/images/design/overall-blocks.drawio.svg)
+
+: Body, external tool and extensions \{#fig-o12\}
+
+- **smabo body**: smabo-app and smabo-mcu. These alone run the basic features.
+- **External tool**: smabo-web. Its screens are served by the server in the phone, so you only open them in a browser.
+- **Extensions**: smabo-ros and others. Added only when used.
+
+The role of each, where it runs and the startup order are in chapter 3, Overall structure.
+
+<div class="ccards ccards-links">
+<a class="ccard" href="/architecture/design/structure-overview/"><span class="ccard-t"><strong>3. Overall structure</strong><span class="ccard-k">Chapter overview</span></span></a>
+</div>
+
+All the components join the same Wi-Fi. There is no authentication, so use it only on a Wi-Fi network used by people you trust.
+The reasons for this choice are in the decisions and issues chapter.
+
+<div class="ccards ccards-links">
+<a class="ccard" href="/architecture/design/security-overview/"><span class="ccard-t"><strong>5. Security</strong><span class="ccard-k">Chapter overview</span></span></a>
+<a class="ccard" href="/architecture/design/decisions-overview/"><span class="ccard-t"><strong>14. Decisions and issues</strong><span class="ccard-k">Chapter overview</span></span></a>
+</div>
+
+## Components
+
+The components of the overall structure, by group.
+How they are built inside is in the chapters Inside the components and Inside the microcontroller.
+
+<div class="ccards ccards-links">
+<a class="ccard" href="/architecture/design/inside-overview/"><span class="ccard-t"><strong>9. Inside the components</strong><span class="ccard-k">Chapter overview</span></span></a>
+<a class="ccard" href="/architecture/design/mcu-overview/"><span class="ccard-t"><strong>10. Inside the microcontroller</strong><span class="ccard-k">Chapter overview</span></span></a>
+<a class="ccard" href="/architecture/design/hardware-overview/"><span class="ccard-t"><strong>11. Hardware</strong><span class="ccard-k">Chapter overview</span></span></a>
+</div>
+
+### smabo body (basic features)
+
+smabo's basic features are made of smabo-app and smabo-mcu (@fig-o13).
+
+![smabo-app and smabo-mcu of the smabo body highlighted. smabo-app has the server, face, phone sensors, LLM client, image processing and speech; smabo-mcu drives the motors and servos and reads the sensors](/images/design/overall-basic.drawio.svg)
+
+: The components behind the basic features \{#fig-o13\}
+
+The basic features (driving, the arm, expressions, speaking, showing sensors, settings, the camera, speech recognition and image processing) run on smabo-app and smabo-mcu alone.
+Talking with an LLM adds an LLM service.
+
+smabo-mcu tells the server what it can move and what it can measure. Devices other than microcontrollers connect the same way.
+The safety rules (speed limits and the conditions for stopping) are held by the server and the microcontroller. If driving commands stop arriving, the microcontroller stops the wheels by itself.
+
+<div class="ccards ccards-links">
+<a class="ccard" href="/architecture/design/features-overview/"><span class="ccard-t"><strong>6. Features</strong><span class="ccard-k">Chapter overview</span></span></a>
+<a class="ccard" href="/architecture/design/requirements-overview/"><span class="ccard-t"><strong>2. Requirements</strong><span class="ccard-k">Chapter overview</span></span></a>
+</div>
+
+<div class="ccards">
+<a class="ccard" href="/architecture/design/app/"><span class="ccard-t"><strong>smabo-app</strong><span class="ccard-k">smabo body · phone</span></span><img src="/images/design/screens/app-face.png" alt="smabo-app's face screen, showing two eyes" loading="lazy" /></a>
+<a class="ccard" href="/architecture/design/mcu/"><span class="ccard-t"><strong>smabo-mcu</strong><span class="ccard-k">smabo body · microcontroller</span></span><img src="/images/mcu-assembly-points.jpg" alt="The microcontroller, PCA9685 and TB6612FNG inside the robot" loading="lazy" /></a>
+</div>
+
+### External tool
+
+With smabo-web you can change smabo's settings and do the basic operations, such as showing sensor values and moving it by hand, from a browser (@fig-o14).
+smabo-web's screens are served by the server in the phone.
+
+![The external tool smabo-web highlighted. smabo-web handles settings, showing sensors and moving by hand, and connects to smabo-app](/images/design/overall-tool.drawio.svg)
+
+: The external tool smabo-web \{#fig-o14\}
+
+Only one screen can drive the robot. The other screens only watch until they take over. The flow of each operation on the screens can be followed in the sequence diagrams.
+
+<div class="ccards ccards-links">
+<a class="ccard" href="/architecture/design/screens-overview/"><span class="ccard-t"><strong>7. Screens</strong><span class="ccard-k">Chapter overview</span></span></a>
+<a class="ccard" href="/architecture/design/flows-overview/"><span class="ccard-t"><strong>13. Sequence diagrams</strong><span class="ccard-k">Chapter overview</span></span></a>
+</div>
+
+<div class="ccards">
+<a class="ccard" href="/architecture/design/web/"><span class="ccard-t"><strong>smabo-web</strong><span class="ccard-k">External tool · browser</span></span><img src="/images/design/screens/web-drive.png" alt="smabo-web's driving screen" loading="lazy" /></a>
+</div>
+
+### Extensions
+
+Features can be added to smabo by exchanging topics (@fig-o15).
+The example is smabo-ros, which adds navigation (Nav2) and motion planning (MoveIt 2). Other programs connect the same way.
+
+![The extension smabo-ros (optional) highlighted. smabo-ros handles working with ROS 2, Nav2 and MoveIt 2, and connects to smabo-app](/images/design/overall-ext.drawio.svg)
+
+: The extension smabo-ros \{#fig-o15\}
+
+<div class="ccards ccards-links">
+<a class="ccard" href="/architecture/design/extension-overview/"><span class="ccard-t"><strong>8. External programs</strong><span class="ccard-k">Chapter overview</span></span></a>
+</div>
+
+<div class="ccards">
+<a class="ccard" href="/architecture/design/smabo-ros/"><span class="ccard-t"><strong>smabo-ros</strong><span class="ccard-k">Extension · PC or SBC (optional)</span></span><img src="/images/design/screens/ros-nav.png" alt="smabo-ros's Navigation screen, with the map and the robot's position" loading="lazy" /></a>
+</div>
+
+### Components for development
+
+Components not used when running the robot, but when building and testing it. The rules to follow when building are in the development rules chapter.
+
+<div class="ccards ccards-links">
+<a class="ccard" href="/architecture/design/development-overview/"><span class="ccard-t"><strong>12. Development rules</strong><span class="ccard-k">Chapter overview</span></span></a>
+</div>
+
+<div class="ccards">
+<a class="ccard" href="/architecture/design/sim/"><span class="ccard-t"><strong>smabo-sim</strong><span class="ccard-k">Development · PC</span></span><img src="/images/design/screens/sim-phone.png" alt="smabo-sim's stand-in phone screen, showing two eyes" loading="lazy" /></a>
+<a class="ccard" href="/architecture/design/components/#smabo-protocol"><span class="ccard-t"><strong>smabo-protocol</strong><span class="ccard-k">Development</span></span></a>
+<a class="ccard" href="/architecture/design/external-programs/"><span class="ccard-t"><strong>smabo-extension-template</strong><span class="ccard-k">Development</span></span></a>
+</div>
+
+## Glossary
+
+@tbl-h37 lists the words used in this document.
+
+| Word | Meaning |
+|---|---|
+| Component | A program that makes up smabo, built and run on its own: smabo-app, smabo-web, smabo-mcu, smabo-ros and so on |
+| smabo body | smabo-app and smabo-mcu. These alone run the basic features |
+| External tool | smabo-web, used from a browser: settings, showing sensors, moving by hand |
+| Extension | Adding features by exchanging topics, without changing the body. The example is smabo-ros |
+| Server | The relay running inside smabo-app (`smabo_server`, `:9090`). It can also run on a PC |
+| External program | A program added to the server. The example is smabo-ros |
+| Topic | The name of a kind of data (e.g. driving commands are `/cmd_vel`) |
+| Robot device | A program that has told the server what it can move and measure. The example is smabo-mcu. Also just "device" |
+| Control | The right of the one screen (browser) that can drive the robot |
+| Dead man | The microcontroller stopping the wheels by itself when commands stop arriving |
+
+: Words used in this document \{#tbl-h37\}
+
+## Basic information
+
+@tbl-m67 gives the basic information about this document.
+
+| Item | Value |
+|---|---|
+| Scope | smabo-app, smabo-web, smabo-mcu, smabo-ros, smabo-sim, smabo-protocol, smabo-extension-template |
+| Protocol | WebSocket JSON compatible with rosbridge v2.0 (protocol 8) |
+| Settings | Each device's REST API. From smabo-web they go through the server's `/devices/…` |
+| Authentication | None (meant for use inside a home LAN or similar; no pairing or passwords) |
+| Updated | 2026-12-22 |
+
+: Basic information about this document \{#tbl-m67\}

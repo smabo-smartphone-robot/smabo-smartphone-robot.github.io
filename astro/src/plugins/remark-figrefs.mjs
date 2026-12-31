@@ -14,7 +14,7 @@
 
 const CAPTION_END = /\s*\{#((fig|tbl)-[a-z0-9][a-z0-9-]*)\}\s*$/;
 const REF = /@((?:fig|tbl)-[a-z0-9][a-z0-9-]*)/g;
-const NAME = { fig: '図', tbl: '表' };
+const NAME_JA = { fig: '図', tbl: '表' };
 
 const isFigure = (n) =>
 	(n.type === 'html' && /^\s*<pre class="mermaid"/.test(n.value)) ||
@@ -45,7 +45,10 @@ function walk(node, fn, parent) {
 export default function remarkFigrefs() {
 	return (tree, file) => {
 		const path = String(file.path ?? file.history?.[0] ?? '');
-		if (!/architecture\/design(\/|\.mdx$)/.test(path) || /\/en\//.test(path)) return;
+		if (!/architecture\/design(\/|\.mdx$)/.test(path)) return;
+		// English pages (the site's root) say "Figure 1" / "Table 1"; Japanese pages (/ja/) say "図1" / "表1"
+		const ja = /\/docs\/ja\//.test(path);
+		const NAME = ja ? NAME_JA : { fig: 'Figure ', tbl: 'Table ' };
 
 		const problems = [];
 		const items = new Map(); // label → { kind, n, offset }
