@@ -22,7 +22,7 @@ http://smabo-app.local:9090/
 
 smabo-webは、smabo-appの「smabo-webを開く」ボタンからも開くことが可能です。
 
-![smabo-appの設定画面の「smabo-webを開く」ボタン](/images/app_open_web.png)
+![smabo-appの設定画面の「smabo-webを開く」ボタン](/images/app-open-web.png)
 
 :::note
 smabo-appは、バックグラウンド動作に対応していませんが、「smabo-webを開く」ボタン経由で開いた場合は、smabo-app上でsmabo-webを開くことになるため、通信状態は維持されます。
@@ -32,19 +32,19 @@ smabo-appは、バックグラウンド動作に対応していませんが、�
 
 smabo-webアクセス時に、右下に「smabo-app に接続中」と表示されればOKです。
 
-![smabo-web右下の接続表示](/images/web_app_connected.png)
+![smabo-web右下の接続表示](/images/web-app-connected.png)
 
 ## smabo-app <-> smabo-mcuの接続確認
 
 smabo-appの画面上部の「smabo-mcu」の枠で、「WebSocket」のランプが緑になればOKです。
 
-![smabo-appの画面上部の「smabo-mcu」の枠で、WebSocketのランプが緑になった状態](/images/app_mcu_connected.png)
+![smabo-appの画面上部の「smabo-mcu」の枠で、WebSocketのランプが緑になった状態](/images/app-mcu-connected.png)
 
 ## smabo-web <-> smabo-mcuの接続確認
 
-「設定（Config）」タブの「マイコン (smabo-mcu)」→「マイコンの接続確認」で、「REST (web↔smabo-mcu)」の右の「Ping」ボタンをクリックし、OKと表示されれば良いです。
+「設定」タブの「マイコン (smabo-mcu)」→「マイコンの接続確認」で、「REST (web↔smabo-mcu)」の右の「Ping」ボタンをクリックし、OKと表示されれば良いです。
 
-![smabo-webからマイコンへのREST疎通確認（OK表示）](/images/mcu_web_rest_ping.png)
+![smabo-webからマイコンへのREST疎通確認（OK表示）](/images/mcu-web-rest-ping.png)
 
 ## smabo-rosの起動
 
@@ -72,4 +72,4 @@ http://localhost:9091/
 
 smabo-webの「接続の確認」を開き、「つながっているもの」に`smabo-ros-bridge`が表示されればOKです。
 
-![smabo-webの「接続の確認」の「つながっているもの」に、smabo-ros-bridgeが表示された状態](/images/web_ext_connected.png)
+![smabo-webの「接続の確認」の「つながっているもの」に、smabo-ros-bridgeが表示された状態](/images/web-ext-connected.png)

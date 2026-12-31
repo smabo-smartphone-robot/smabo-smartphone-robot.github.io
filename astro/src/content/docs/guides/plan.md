@@ -24,7 +24,7 @@ description: "必要な構成：smabo-app + smabo-mcu + smabo-ros"
 具体的には、以下の内容を実施します。
 
 - 動作計画の実施
-  <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/plan_real.mp4" type="video/mp4"></video>
+  <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/plan-real.mp4" type="video/mp4"></video>
 
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
@@ -58,7 +58,7 @@ description: "必要な構成：smabo-app + smabo-mcu + smabo-ros"
 
 ※ 新たに配線はしていないため、「[ロボットアーム](/guides/arm/)」の時と同じになります。
 
-![ロボットアームを取り付けたsmaboの完成形](/images/arm_complete.webp)
+![ロボットアームを取り付けたsmaboの完成形](/images/arm-complete.webp)
 
 
 ## 動作手順
@@ -69,24 +69,24 @@ description: "必要な構成：smabo-app + smabo-mcu + smabo-ros"
 
 「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認,smabo-rosの起動,smabo-rosの操作画面を開く,smabo-app---外部端末smabo-rosの接続確認">こちらの起動手順</a>」の内容を実行してください。
 
-次に、smabo-rosの操作画面の「動作計画（Motion Plan）」タブを開いてください。
+次に、smabo-rosの操作画面の「動作計画」タブを開いてください。
 
 ### サーボ設定
 
-smabo-webの「設定（Config）」タブの「モード（Modes）/サーボ（servos）」にて、
+smabo-webの「設定」タブの「モード/サーボ」にて、
 
 - 「arm_joint_1」「arm_joint_2」「arm_joint_3」「arm_joint_4」を有効化
-- 「mode」を「manual」
+- 「モード」を「手動」
 
-に設定し、「保存（Save）」をクリックしてください。
+に設定し、「保存」をクリックしてください。
 
-![smabo-webのConfigタブ。「arm_joint_1」〜「arm_joint_4」の有効化と「mode」の「manual」を赤枠で囲んだ画面](/images/plan_servo_settings.png)
+![smabo-webの設定タブ。「arm_joint_1」〜「arm_joint_4」の有効化と「モード」の「手動」を赤枠で囲んだ画面](/images/plan-servo-settings.png)
 
 ### 動作計画の起動
 
-smabo-rosの操作画面の「動作計画（Motion Plan）」タブで、「MoveIt を開始（Start MoveIt）」をクリックし、「動作計画: 実行中（Motion Plan: running）」と表示されるまで待ちます。
+smabo-rosの操作画面の「動作計画」タブで、「MoveIt を開始」をクリックし、「動作計画: 実行中」と表示されるまで待ちます。
 
-![smabo-rosの操作画面のMotion Planタブ。「Start MoveIt」ボタンを赤枠で囲んだ画面](/images/plan_start.png)
+![smabo-rosの操作画面のMotion Planタブ。「Start MoveIt」ボタンを赤枠で囲んだ画面](/images/plan-start.png)
 
 
 ### 目標姿勢の指定
@@ -94,11 +94,11 @@ smabo-rosの操作画面の「動作計画（Motion Plan）」タブで、「Mov
 ロボットアームを動かしたい姿勢に設定します。
 
 
-最初に、「計画グループ（Planning group）」で動かすグループを選択します。
+最初に、「計画グループ」で動かすグループを選択します。
 
 ここでは、「arm」を選択してください。
 
-![smabo-rosの操作画面のMotion Planタブ。「Planning group」の「arm」を赤枠で囲んだ画面](/images/plan_group_arm.png)
+![smabo-rosの操作画面のMotion Planタブ。「Planning group」の「arm」を赤枠で囲んだ画面](/images/plan-group-arm.png)
 
 
 <br>
@@ -107,7 +107,7 @@ smabo-rosの操作画面の「動作計画（Motion Plan）」タブで、「Mov
 
 arm_joint_1〜3を任意の角度に設定してください。
 
-![smabo-rosの操作画面のMotion Planタブ。arm_joint_1〜3の目標角度のスライダーを赤枠で囲んだ画面](/images/plan_goal_joints.png)
+![smabo-rosの操作画面のMotion Planタブ。arm_joint_1〜3の目標角度のスライダーを赤枠で囲んだ画面](/images/plan-goal-joints.png)
 
 
 
@@ -115,21 +115,21 @@ arm_joint_1〜3を任意の角度に設定してください。
 
 動作計画のプランと実行を行います。
 
-最初に、「計画（Plan）」をクリックすると、ロボットアームが現在姿勢から目標姿勢までに至る動作が計画されます。
+最初に、「計画」をクリックすると、ロボットアームが現在姿勢から目標姿勢までに至る動作が計画されます。
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/plan_web.mp4" type="video/mp4"></video>
-
-
-<br>
-
-そして、「実行（Execute）」をクリックすると、実際のsmaboのアームがPlanで計画した内容に従って、動作することを確認できます。
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/plan-web.mp4" type="video/mp4"></video>
 
 
 <br>
 
-※ 下動画では、「計画して実行（Plan & Execute）」ボタンにより、計画と動作を同時に実施しています。
+そして、「実行」をクリックすると、実際のsmaboのアームがPlanで計画した内容に従って、動作することを確認できます。
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/plan_real.mp4" type="video/mp4"></video>
+
+<br>
+
+※ 下動画では、「計画して実行」ボタンにより、計画と動作を同時に実施しています。
+
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/plan-real.mp4" type="video/mp4"></video>
 
 ## 次回
 

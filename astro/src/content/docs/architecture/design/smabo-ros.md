@@ -24,7 +24,7 @@ description: "ROS 2のNav2とMoveIt2を、smaboにつなぐコンポーネント
 
 @fig-k30に、全体像を示します。
 
-![server_bridgeがサーバーとWebSocketでつながり、ROS 2へ /scanなどを渡し、/cmd_velや /joint_trajectoryを受け取る。カメラの映像はWebRTCでwebrtc_camera_nodeに届く。操作画面はrosbridge 9090でROS 2とつながる](/images/design/ros_overview.drawio.svg)
+![server_bridgeがサーバーとWebSocketでつながり、ROS 2へ /scanなどを渡し、/cmd_velや /joint_trajectoryを受け取る。カメラの映像はWebRTCでwebrtc_camera_nodeに届く。操作画面はrosbridge 9090でROS 2とつながる](/images/design/ros-overview.drawio.svg)
 
 : 全体像 {#fig-k30}
 
@@ -62,7 +62,7 @@ smabo-appのサーバー ⇄ ROS 2。
 
 @fig-d97に、server_bridgeがすることを示します。
 
-![smabo-webの /cmd_velはサーバーからsmabo-mcuに届いて走る。server_bridgeもそれを読むが、元の名前のROS 2の /cmd_velに出すと、Nav2の指令と見分けがつかず、台車のドライバーなどがもう一度走らせてしまう。/observed/cmd_velに出せば見るだけで、どのノードも従わない](/images/design/ros_observed.drawio.svg)
+![smabo-webの /cmd_velはサーバーからsmabo-mcuに届いて走る。server_bridgeもそれを読むが、元の名前のROS 2の /cmd_velに出すと、Nav2の指令と見分けがつかず、台車のドライバーなどがもう一度走らせてしまう。/observed/cmd_velに出せば見るだけで、どのノードも従わない](/images/design/ros-observed.drawio.svg)
 
 : server_bridgeがすること {#fig-d97}
 
@@ -83,7 +83,7 @@ smabo-rosは **core**・**nav**（Nav2）・**plan**（MoveIt2）の3つのコ�
 そのモデルを選んで、1つのモデルで両方を動かせます。起動したときは `SMABO_ROBOT` のモデルで、そのモデルにある機能が
 すぐ動きます。どちらか一方のコンテナだけ（`docker compose up core nav`）でも動きます（@fig-j49）。
 
-![操作画面からの開始・停止をcoreコンテナのrobot_managerが受け、/robot/stateでnavとplanのコンテナのstack_runnerに伝える。navではNav2とnav_manager（Cartographerかmap_serverとAMCL）が動く。planではmove_groupとservo_trajectory_bridgeが動く](/images/design/ros_containers.drawio.svg)
+![操作画面からの開始・停止をcoreコンテナのrobot_managerが受け、/robot/stateでnavとplanのコンテナのstack_runnerに伝える。navではNav2とnav_manager（Cartographerかmap_serverとAMCL）が動く。planではmove_groupとservo_trajectory_bridgeが動く](/images/design/ros-containers.drawio.svg)
 
 : コンテナと、機能の開始・停止 {#fig-j49}
 
@@ -115,7 +115,7 @@ smabo-rosは機能を開始するときに取り込みます（`robot_limits.py`
 smaboの部品で組んだロボットではなく、自分のURDFやMoveIt・Nav2の設定を持つロボットもあります。そうしたロボットは、必要なファイルをまとめたzipで使います（@fig-d96）。
 zipは、操作画面のMotion Plan・Navigationタブから送ります（`ui_server.py`）。確かめるのは`robot_package_check.py`、保存するのは`robot_package.py`です。保存したパッケージから関節の範囲やMoveIt・Nav2の設定を作るのは、`robot_package_launch.py`です。
 
-![操作画面からzipをui_serverに送り、robot_package_check.pyが確かめる。そろっていればrobot_package.pyが ~/smabo-robot/<名前>/ と <名前>.yamlに保存し、robot_managerがモデルに選ぶ・読み直す。robot_managerと起動ファイルは、robot_package_launch.pyで関節の範囲やMoveIt・Nav2の設定を作る。合わなければ保存せず、足りないもの・合わないものを画面に出す](/images/design/robot_package.drawio.svg)
+![操作画面からzipをui_serverに送り、robot_package_check.pyが確かめる。そろっていればrobot_package.pyが ~/smabo-robot/<名前>/ と <名前>.yamlに保存し、robot_managerがモデルに選ぶ・読み直す。robot_managerと起動ファイルは、robot_package_launch.pyで関節の範囲やMoveIt・Nav2の設定を作る。合わなければ保存せず、足りないもの・合わないものを画面に出す](/images/design/robot-package.drawio.svg)
 
 : パッケージを送るときの流れ {#fig-d96}
 
@@ -164,7 +164,7 @@ zipは、操作画面のMotion Plan・Navigationタブから送ります（`ui_s
 Navigationタブは、地図を作る **SLAM** と、保存した地図の上で動く **Navigation** の2つのサブタブに分かれます。
 どちらもsmabo-rosのnavコンテナ（Nav2）を使い、3Dビューは共通です（@fig-f29）。
 
-![Navigationタブは、SLAM（開始・停止、地図の保存）とNavigation（地図を選ぶ、開始・停止）に分かれ、もう片方が動いていれば止めてよいか確かめる。下の3Dビューは共通](/images/design/nav_tab.drawio.svg)
+![Navigationタブは、SLAM（開始・停止、地図の保存）とNavigation（地図を選ぶ、開始・停止）に分かれ、もう片方が動いていれば止めてよいか確かめる。下の3Dビューは共通](/images/design/nav-tab.drawio.svg)
 
 : Navigationタブの画面 {#fig-f29}
 
@@ -191,7 +191,7 @@ Navigationタブは、地図を作る **SLAM** と、保存した地図の上で
 
 @fig-c51に、Navigationの状態を示します。
 
-![停止・mapping・navigationのどれか1つになる。/nav/start_mappingでmapping、/nav/start_navigationでnavigationへ移り、/nav/stopで停止に戻る。mappingからnavigationへは、同じ地図なら位置を引き継ぐ](/images/design/nav_state.drawio.svg)
+![停止・mapping・navigationのどれか1つになる。/nav/start_mappingでmapping、/nav/start_navigationでnavigationへ移り、/nav/stopで停止に戻る。mappingからnavigationへは、同じ地図なら位置を引き継ぐ](/images/design/nav-state.drawio.svg)
 
 : Navigationの状態 {#fig-c51}
 

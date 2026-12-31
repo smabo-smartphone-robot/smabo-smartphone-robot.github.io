@@ -23,11 +23,11 @@ Specifically, you will:
 
 - Change smabo's expression from smabo-web
 
-    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye_change.mp4" type="video/mp4"></video>
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye-change.mp4" type="video/mp4"></video>
 
 - Control smabo's eyes from smabo-web
 
-    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye_control_manual.mp4" type="video/mp4"></video>
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye-control-manual.mp4" type="video/mp4"></video>
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
@@ -71,31 +71,31 @@ Then open the **Face** tab in smabo-web.
 
 smabo's face can be changed from **Face Settings**.
 
-![Face Settings button in smabo-app](/images/app_face_settings_button.png)
+![Face Settings button in smabo-app](/images/app-face-settings-button.png)
 
 <br />
 
 In the settings you can change the eye size, the eye type, the background color, and more.
 
-![smabo-app face settings: eye type, background color and more](/images/app_face_settings.png)
+![smabo-app face settings: eye type, background color and more](/images/app-face-settings.png)
 
 ### Changing smabo's Expression
 
 In the **Expression** section of the **Face** tab in smabo-web, enter an expression name (the name given in smabo-app's Face settings) and click **Set**, or click one of the expression-name buttons — smabo's eye type changes. Names are not case-sensitive.
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye_change.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye-change.mp4" type="video/mp4"></video>
 
 ### Moving smabo's Eyes with a Controller
 
 By default smabo's eyes move randomly, but if you change the mode to **Follow**, they can be moved freely by commands from outside.
 
-![Setting the smabo-app face mode to Follow](/images/app_eye_follow_mode.png)
+![Setting the smabo-app face mode to Follow](/images/app-eye-follow-mode.png)
 
 <br />
 
 For example, operate the controller in **Gaze control** in the **Face** tab of smabo-web and the eyes move along with it.
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye_control_manual.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye-control-manual.mp4" type="video/mp4"></video>
 
 ## Next
 

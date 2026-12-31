@@ -1,6 +1,6 @@
 """What smabo's movies share (make_intro.py, make_clip.py): helpers, the desk and its room, the light and camera,
 the captions over the rendered 3D frames, and the render settings. Run inside Blender."""
-import bpy,math,os
+import bpy,bmesh,math,os
 from mathutils import Vector,Matrix
 from types import SimpleNamespace
 
@@ -14,6 +14,7 @@ def L(ja,en):
 TITLE='smabo'; TAGLINE=L('手のひらサイズのスマホロボット','A palm-sized smartphone robot')
 TAGLINE_2=L('手のひらサイズの\nスマホロボット','A palm-sized\nsmartphone robot')   # the title's, in two lines
 FORMS=['base','hand','neck','mobile','arm','nav']
+LEG_SEAM=.0008   # the width of the line drawn where the neck stand's two halves meet, so they show as two legs (m)
 NAMES=dict(base='ベース',hand='ハンド',neck='首振り',mobile='移動ロボット',arm='ロボットアーム',nav='ナビゲーション')
 
 def new_scene():
@@ -76,11 +77,11 @@ def robot(W,forms=FORMS):
     # the movie's Filmic look pales deep blues: the SG90s get a deeper blue here, so they look the same blue as in the guides' pictures
     if 'servo' in bpy.data.materials:
         m=bpy.data.materials['servo']; next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED').inputs['Base Color'].default_value=(.008,.045,.3,1)
-    core=[o for o in raw['base'] if 'padding_plate' not in o.name]; corekeys={key(o) for o in core}
+    core=[o for o in raw['base'] if 'half_wall_plate' not in o.name]; corekeys={key(o) for o in core}
     for o in core: ROOT.objects.link(o)
     extras={}
     for g in forms:
-        ex=[o for o in raw[g] if (g=='base' and 'padding_plate' in o.name) or (g!='base' and key(o) not in corekeys)]
+        ex=[o for o in raw[g] if (g=='base' and 'half_wall_plate' in o.name) or (g!='base' and key(o) not in corekeys)]
         for o in raw[g]:
             if o not in ex and g!='base': bpy.data.objects.remove(o)
         extras[g]=ex
@@ -120,10 +121,21 @@ def robot(W,forms=FORMS):
       for side,part,x in (('左','arm_hand__1',.05-.0566),('右','arm_hand__2',.05-.0434)):
         os_=by('hand',part)
         if os_: HANDS.append((pivot('手_'+side,(x,mid(os_[0]).y,.05),'hand',os_),1 if side=='左' else -1))
-    # neck: the stand stays while the rest turns
+    # neck (MG996R pan-tilt, neck_parts.py): the stand (pan_stand) stays while the rest pans with 本体;
+    # the head tilts on 首_チルト about tilt_post's axle (along y, STEP x 54.33, z -2.48), the post and its horn lid
+    # and pan_plate_top staying with the pan
     if 'neck' in forms: NF=empty('首の台',c=FC['neck'],size=.02); cn=NF.constraints.new('COPY_LOCATION'); cn.target=BODY
     if 'neck' in forms:
-      for o in [o for o in extras['neck'] if any(n in o.name for n in('pan_stand','pan_plate_top'))]: parent_keep(o,NF)
+      for o in [o for o in extras['neck'] if 'pan_stand' in o.name]:
+          # its two halves read as two legs: they stay where they meet, and a thin dark line is drawn where they meet
+          # (in the movie only), around the front, the top and the back (the seam: STEP y 50, world y 0)
+          if mid(o).y<0:   # pan_stand_left
+              bm=bmesh.new(); bm.from_mesh(o.data); o.data.materials.append(mat('脚のつなぎ目',(.16,.16,.17),.6))
+              M=o.matrix_world.inverted()@Matrix.Translation((0,0,-.0386))@Matrix.Diagonal((.1003,LEG_SEAM,.0404,1))
+              new=bmesh.ops.create_cube(bm,size=1,matrix=M)['verts']
+              for f in {f for v in new for f in v.link_faces}: f.material_index=len(o.data.materials)-1
+              bm.to_mesh(o.data); bm.free()
+          parent_keep(o,NF)
     # wheels: mobile (axle X 74, z -16.2 in the STEP) and nav (X 72.19, z -19)
     def wheels(g,ax,az):
         out=[]
@@ -145,6 +157,12 @@ def robot(W,forms=FORMS):
     if 'arm' in forms: J1=pivot('アーム_関節1',(.01,0,.105),'arm',link1+[J2])
     # nav: the LiDAR's head
     if 'nav' in forms: LH=pivot('LiDAR_頭',(0,0,.13),'nav',[o for o in extras['nav'] if bbox(o)[0].z>.1235 and abs(mid(o).x)<.02 and abs(mid(o).y)<.02])
+    NT=None
+    if 'neck' in forms:
+        NT=empty('首_チルト',(.05-.05433,0,-.00248),c=FC['neck'],parent=BODY,size=.03)
+        stay=('pan_stand','pan_plate_top','tilt_post','tilt_horn_lid')
+        for o in [o for o in BODY.children if o not in (NT,FR['neck'])]: parent_keep(o,NT)   # the body and the other forms
+        for o in [o for o in FR['neck'].children if not any(n in o.name for n in stay)]: parent_keep(o,NT)
     bpy.context.view_layer.update()
     return SimpleNamespace(**{k:v for k,v in locals().items() if not callable(v)})
 

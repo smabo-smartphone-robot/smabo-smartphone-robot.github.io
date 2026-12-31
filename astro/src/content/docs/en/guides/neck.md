@@ -25,15 +25,15 @@ Specifically, you will implement:
 
 - Manual controller control
 
-    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo_neck_manual.mp4" type="video/mp4"></video>
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-neck-manual.mp4" type="video/mp4"></video>
 
 - Random motion control
 
-    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo_neck_random.mp4" type="video/mp4"></video>
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-neck-random.mp4" type="video/mp4"></video>
 
 - Image-recognition-based head tracking
 
-    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo_neck_img_proc.mp4" type="video/mp4"></video>
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-neck-img-proc.mp4" type="video/mp4"></video>
 
 <br />
 
@@ -53,7 +53,7 @@ The links go to shops in Japan and are only examples. These are common parts: se
 
 | Part | Example (Japanese shop) | Notes |
 | --- | --- | --- |
-| MG996R | [link](https://akizukidenshi.com/catalog/g/g112534/) | Compatible alternatives OK, but if the horn size differs from the genuine part, the printed parts will not fit well.<br>In that case, you may need to trim the horn or modify the 3D model. |
+| MG996R × 2 | [link](https://akizukidenshi.com/catalog/g/g112534/) | Compatible alternatives OK, but if the horn size differs from the genuine part, the printed parts will not fit well.<br>In that case, you may need to trim the horn or modify the 3D model. |
 
 
 ## 3D Printing Parts
@@ -71,27 +71,53 @@ Print the following parts oriented as shown in the images.
 - Always enable support material.
 :::
 
-- smabo-hardware/stl/pan/mg996r/pan\_adapter.stl
+<br />
 
-    ![pan_adapter](/images/neck_print_pan_adapter.png)
+- smabo-hardware/stl/neck/mg996r/pan\_stand\_left.stl
+
+    ![pan_stand_left](/images/neck-print-pan-stand-left.png)
 
 <br />
 
-- smabo-hardware/stl/pan/mg996r/pan\_plate\_top.stl
+- smabo-hardware/stl/neck/mg996r/pan\_stand\_right.stl
 
-    ![pan_plate_top](/images/neck_print_pan_plate_top.png)
-
-<br />
-
-- smabo-hardware/stl/pan/mg996r/pan\_stand\_left.stl
-
-    ![pan_stand_left](/images/neck_print_pan_stand_left.png)
+    ![pan_stand_right](/images/neck-print-pan-stand-right.png)
 
 <br />
 
-- smabo-hardware/stl/pan/mg996r/pan\_stand\_right.stl
+- smabo-hardware/stl/neck/mg996r/pan\_plate\_top.stl
 
-    ![pan_stand_right](/images/neck_print_pan_stand_right.png)
+    ![pan_plate_top](/images/neck-print-pan-plate-top.png)
+
+<br />
+
+- smabo-hardware/stl/neck/mg996r/tilt\_post.stl
+
+    ![tilt_post](/images/neck-print-tilt-post.png)
+
+<br />
+
+- smabo-hardware/stl/neck/mg996r/tilt\_holder\_bottom.stl
+
+    ![tilt_holder_bottom](/images/neck-print-tilt-holder-bottom.png)
+
+<br />
+
+- smabo-hardware/stl/neck/mg996r/tilt\_holder\_top.stl
+
+    ![tilt_holder_top](/images/neck-print-tilt-holder-top.png)
+
+<br />
+
+- smabo-hardware/stl/neck/mg996r/tilt\_horn\_lid.stl
+
+    ![tilt_horn_lid](/images/neck-print-tilt-horn-lid.png)
+
+<br />
+
+- smabo-hardware/stl/neck/mg996r/tilt\_holder\_side.stl
+
+    ![tilt_holder_side](/images/neck-print-tilt-holder-side.png)
 
 ## Assembly
 
@@ -109,6 +135,7 @@ Note: the video also includes parts printed in previous steps.
 The assembly video does not show how to attach the MG996R servo, so the steps are described here.
 
 The range of motion of the neck is shown below; use it as a reference while assembling.
+The neck turns left and right (head_pan) from -90° to +90°, and up and down (head_tilt) from -10° to +10°.
 <p>
   <iframe src="/assembly_movie/neck_joint_range.html" title="Neck Range of Motion"
           loading="lazy" allowfullscreen
@@ -119,13 +146,25 @@ The range of motion of the neck is shown below; use it as a reference while asse
 
 First, fix the MG996R between pan\_stand\_left and pan\_stand\_right as shown below.
 
-![Neck assembly step 1](/images/neck_create_1.jpg)
+![The MG996R fixed between pan_stand_left and pan_stand_right](/images/neck-create-1.png)
 
 <br />
 
-Slide pan\_plate\_top over from the top and fit the horn in. No tools required, but you may optionally screw the horn to the servo using the included screws.
+Then put pan\_plate\_top over it from the top and fit the horn in (no tools are needed, but you may also fix the horn to the servo with the screws included with the MG996R).
 
-![Neck assembly step 2](/images/neck_create_2.jpg)
+![pan_plate_top put on, with the servo horn fitted in](/images/neck-create-2.png)
+
+<br />
+
+Next, attach a servo horn to tilt\_post and a servo to tilt\_holder\_bottom, and fix them with tilt\_holder\_top and tilt\_horn\_lid.
+
+![The tilt MG996R assembled with tilt_post, tilt_holder_bottom, tilt_holder_top and tilt_horn_lid](/images/neck-create-3.png)
+
+<br />
+
+The assembled parts do not fit into the base as they are, so take off part of the base first, then attach them.
+
+![Attaching the neck parts with part of the base taken off](/images/neck-create-4.png)
 :::
 
 ## Wiring
@@ -162,13 +201,14 @@ In the tables below, "Point A" and "Point B" are directly connected in the circu
 
 | Point A | Point B | Notes |
 | --- | --- | --- |
-| MG996R (neck) connector | PCA9685 channel 2 | Insert so the brown wire (GND) is on the PCA9685's GND side |
+| MG996R (neck pan) connector | PCA9685 channel 2 | Insert so the brown wire (GND) is on the PCA9685's GND side |
+| MG996R (neck tilt) connector | PCA9685 channel 3 | Insert so the brown wire (GND) is on the PCA9685's GND side |
 
 <br />
 
 The wiring diagram for the ESP32-DevKitC (with the defaults in config.esp32-classic.json) is shown below.
 
-Note: with the default settings, connect the neck servo to channel=2.
+Note: with the default settings, connect the neck's pan servo to channel=2 and its tilt servo to channel=3.
 
 ![Neck wiring diagram](/fritzing/png/neck.png)
 
@@ -176,7 +216,7 @@ Note: with the default settings, connect the neck servo to channel=2.
 
 The completed robot looks like this.
 
-![smabo with neck servo](/images/smabo_neck.jpg)
+![smabo with neck servo](/images/smabo-neck.png)
 
 ## Operation
 
@@ -192,56 +232,56 @@ Servo settings can be changed in the 'Modes/servos' section of the 'Config' tab 
 
 Here, enable:
 
-- 'head\_pan'
+- 'head\_pan' and 'head\_tilt'
 
-![Enable head_pan](/images/neck_config_head_pan_enable.jpg)
+![Enable head_pan](/images/neck-config-head-pan-enable-en.png)
 
 ### Manual Control
 
 Steps for manual controller control.
 
-In the 'Config' tab → 'Modes/servos', for head\_pan, set:
+In the 'Config' tab → 'Modes/servos', for head\_pan and head\_tilt, set:
 
 - 'mode' to 'manual'
 
 Then click 'Save'.
 
-![Mode set to manual](/images/neck_config_mode_manual.jpg)
+![Mode set to manual](/images/neck-config-mode-manual-en.png)
 
 <br />
 
-Adjust the servo angle in the 'Servo' tab to rotate smabo left and right.
+Adjust the servo angles in the 'Servo' tab to turn smabo left and right (head\_pan) and up and down (head\_tilt).
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo_neck_manual.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-neck-manual.mp4" type="video/mp4"></video>
 
 ### Random Control
 
 Steps for random motion control.
 
-In the 'Config' tab → 'Modes/servos', for head\_pan, set:
+In the 'Config' tab → 'Modes/servos', for head\_pan and head\_tilt, set:
 
 - 'mode' to 'random'
 - 'group' to 'neck'
 
 Then click 'Save'.
 
-![Mode set to random](/images/neck_config_mode_random.jpg)
+![Mode set to random](/images/neck-config-mode-random-en.png)
 
 :::note[random_group]
 Servos assigned to the same random\_group will move at the same random time.
 
 <br />
 
-New random\_groups can be added by clicking the "Add Random group" button.
+New random\_groups can be added by clicking the "+ Add Random group" button.
 
-![Add random group](/images/hand_add_random_group.png)
+![Add random group](/images/hand-add-random-group-en.png)
 :::
 
 <br />
 
-After a moment, smabo will turn left/right at random intervals.
+After a moment, smabo will turn left/right and up/down at random intervals.
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo_neck_random.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-neck-random.mp4" type="video/mp4"></video>
 
 ### Image-Processing Control
 
@@ -251,14 +291,14 @@ Steps for image-recognition-based control.
 
 Turn on the **Camera** button at the bottom of smabo-app's screen.
 
-![The Camera button at the bottom of smabo-app's screen](/images/app_camera_button_en.png)
+![The Camera button at the bottom of smabo-app's screen](/images/app-camera-button-en.png)
 
 <br>
 
 This time the phone processes the images and passes on the results, so in smabo-web's **Config** tab, under **Phone (smabo-app)** > **Camera**, turn on (this is the default)
 - Image processing results (/vision/\*)
 
-![Phone (smabo-app) > Camera > Send outside in smabo-web's Config tab](/images/app_settings_vision_results_en.png)
+![Phone (smabo-app) > Camera > Send outside in smabo-web's Config tab](/images/app-settings-vision-results-en.png)
 
 :::note
 If you turn on **Video (WebRTC)**, the video is sent to a program outside the phone (such as one on a PC), which can then process it.
@@ -266,13 +306,13 @@ If you turn on **Video (WebRTC)**, the video is sent to a program outside the ph
 
 #### smabo-web Settings
 
-In the 'Config' tab → 'Modes/servos', set head\_pan's:
+In the 'Config' tab → 'Modes/servos', set head\_pan's and head\_tilt's:
 
 - 'mode' to 'manual'
 
 Then click 'Save'.
 
-![Mode set to manual for image control](/images/neck_config_mode_manual.jpg)
+![Mode set to manual for image control](/images/neck-config-mode-manual-en.png)
 
 <br />
 
@@ -281,23 +321,25 @@ In the 'Vision' tab → 'Detection':
 - Enable 'Enabled', and
 - Select your detection mode (e.g., color mode to track a blue object)
 
-![Vision detection settings](/images/neck_vision_detection.jpg)
+![Vision detection settings](/images/neck-vision-detection-en.png)
 
 <br />
 
 In 'Behaviors':
 
 - Enable 'Servo follow', and set
-- 'Pan joint' to 'head\_pan'
-- 'Pan direction' to 'reversed (−1)'
+- 'Pan joint (horizontal)' to 'head\_pan'
+- 'Pan direction' to 'Reverse'
+- 'Tilt joint (vertical)' to 'head\_tilt' (this is the default)
+- 'Tilt direction' to 'Reverse'
 
-![Servo follow settings](/images/neck_vision_servo_follow.jpg)
+![Servo follow settings](/images/neck-vision-servo-follow-en.png)
 
 <br />
 
 After configuring, place the target object in front of the phone camera. smabo will rotate its head to track the object.
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo_neck_img_proc.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-neck-img-proc.mp4" type="video/mp4"></video>
 
 ## Next
 

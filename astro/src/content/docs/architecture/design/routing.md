@@ -53,7 +53,7 @@ flowchart TD
 この3つは、機器が自分のことを知らせる「お知らせ」で、機器の**仕様書**にあたります。指令や測った値を通すかどうかには使いません。
 サーバーや画面が、位置を計算したり、動かせる範囲を示したり、障害物の場所を求めたりするために使います（@fig-f37）。
 
-![お知らせは許可証ではなく仕様書。/cmd_velで走る、/joint_trajectoryで動かす、/scan・/rangeの値を配ることは、届く前からできる。届くと、それぞれで次のことができるようになる。/mobile_robot_infoで位置の計算とLLMの走行、/joint_infoでアームタブのつまみとLLMの関節の操作、/sensor_infoで障害物の場所の正しい計算](/images/design/robot_parts.drawio.svg)
+![お知らせは許可証ではなく仕様書。/cmd_velで走る、/joint_trajectoryで動かす、/scan・/rangeの値を配ることは、届く前からできる。届くと、それぞれで次のことができるようになる。/mobile_robot_infoで位置の計算とLLMの走行、/joint_infoでアームタブのつまみとLLMの関節の操作、/sensor_infoで障害物の場所の正しい計算](/images/design/robot-parts.drawio.svg)
 
 : お知らせでできるようになること {#fig-f37}
 
@@ -67,7 +67,7 @@ flowchart TD
 
 @fig-n9に、お知らせの有無による違いを示します。
 
-![走らせる機器は /mobile_robot_infoを送ったので、サーバーはその /odomをLLMのツールにも使って配る。何も知らせていない自作のプログラムの /scanは、そのまま配るだけ](/images/design/robot_data.drawio.svg)
+![走らせる機器は /mobile_robot_infoを送ったので、サーバーはその /odomをLLMのツールにも使って配る。何も知らせていない自作のプログラムの /scanは、そのまま配るだけ](/images/design/robot-data.drawio.svg)
 
 : お知らせの有無による違い {#fig-n9}
 
@@ -109,7 +109,7 @@ smaboのプログラムと同じアドレスにつなぎ、同じトピックを
 
 LLMのツールは、人の操作で止まります。体を動かすツール（[LLM と MCP](/architecture/design/llm/#しくみ)）の実行中に、ブラウザーから走行かサーボの指令（停止を含む）が来ると、そのツールを止めます（@fig-g93）。
 
-![空きのときに走行かアームの指令を送った画面が操縦中になる。ほかの画面が操作を引き継ぐか、手放すと、ロボットを止めてから移る。操縦中でない画面の指令は捨てるが、停止は通す](/images/design/control_right.drawio.svg)
+![空きのときに走行かアームの指令を送った画面が操縦中になる。ほかの画面が操作を引き継ぐか、手放すと、ロボットを止めてから移る。操縦中でない画面の指令は捨てるが、停止は通す](/images/design/control-right.drawio.svg)
 
 : 操作権（同時に操縦できるのは1つのブラウザーだけ）{#fig-g93}
 

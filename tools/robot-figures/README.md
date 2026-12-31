@@ -41,10 +41,10 @@
 
 | 図 | ファイル | 載っているページ |
 | --- | --- | --- |
-| お知らせは「許可証」ではなく「仕様書」 | `astro/public/images/design/robot_parts.drawio.svg` | 振り分けと操作権 |
-| 位置と向きは、base_link から測る | `astro/public/images/design/robot_frames.drawio.svg` | 関節・走行・センサー |
-| アームの形は、base_link から関節を順にたどって書く | `astro/public/images/design/robot_arm.drawio.svg` | 関節・走行・センサー |
-| smabo のコンポーネントと、動く場所 | `astro/public/images/design/overall_look.drawio.svg` | はじめに |
+| お知らせは「許可証」ではなく「仕様書」 | `astro/public/images/design/robot-parts.drawio.svg` | 振り分けと操作権 |
+| 位置と向きは、base_link から測る | `astro/public/images/design/robot-frames.drawio.svg` | 関節・走行・センサー |
+| アームの形は、base_link から関節を順にたどって書く | `astro/public/images/design/robot-arm.drawio.svg` | 関節・走行・センサー |
+| smabo のコンポーネントと、動く場所 | `astro/public/images/design/overall-look.drawio.svg` | はじめに |
 
 - ロボットの絵は 1 枚の画像として貼ってあります。文字・線・矢印・表は draw.io の部品です。
 - **文字・線・配置を直すとき**は、draw.io で開いて直し、同じファイルに保存します（開き方は [`tools/design-figures`](../design-figures/README.md#直し方)）。
@@ -94,6 +94,7 @@ tools/robot-figures/make_guides.sh
 | ファイル | 役割 |
 | --- | --- |
 | `export_guides.py` | 各ガイドの組み立て STEP（`smabo-hardware/step/assembly/`）を、部品ごとの STL にする（FreeCAD） |
+| `neck_parts.py` | 首振りのガイドの首を、パン・チルトの首（MG996R）に替える。組み立て STEP がまだないので、`smabo-hardware/stl/neck/mg996r/` の部品を組み立てた位置に置く |
 | `fetch_vendor.sh` | 作り手が出している、買う部品の 3D モデル（STEP）を `.work/vendor/` に取ってくる。コミットを固定してある |
 | `export_vendor.py` | 上の STEP を、部品ごとの STL と `parts.json`（名前・種類・大きさ）にする（FreeCAD） |
 | `render_guides.py` | ガイドごとに組み立てて、絵と 3D を書き出す（Blender）。買う部品の形、基板、穴をふさぐ板、向きはここ |
@@ -123,7 +124,7 @@ tools/robot-figures/make_guides.sh
 
 - **3D プリントする部品は、組み立て STEP にある物を全部使う。** 選んで減らさない。
   - 組み立て STEP に入っていなくても、ガイドが前のガイドの上に作るときは、その部品を足す。例えば、アームの STEP には背面のブレッドボードの部品がないが、アームは smabo-mcu の上に作るので足す。
-- **穴をふさぐ板（`padding_plate`）は、物理的にはめられる所だけに付ける。** 上に付く物（アームの土台、LiDAR）がある所や、横にハンドが付く所には付けない。
+- **穴をふさぐ板（`half_wall_plate` を2枚で1つの穴）は、物理的にはめられる所だけに付ける。** 上に付く物（アームの土台、LiDAR）がある所や、横にハンドが付く所には付けない。
 - **買う部品は、作り手の 3D モデルがあればそれを使い、なければ作り手の図面や仕様の数字で作る。** 推測で寸法を決めない。使った出典は、`render_guides.py` の先頭と下の表に書く。
   - 3D モデルは、サイトで公開してよいライセンスの物だけ使う。ライセンスの書かれていない物や、同じライセンスでの公開を求める物（CC-BY-SA など）は使わない。
   - 取り込むときは、`fetch_vendor.sh` に足し、`export_vendor.py` で STL にして、`render_guides.py` の `vmodel` で置く。色は `parts.json` の種類で分ける。
@@ -133,7 +134,7 @@ tools/robot-figures/make_guides.sh
   - 形は箱で済ませず、見える所（軸の平らな面、ねじ穴、ピン、コネクター、チップ、ブレッドボードの穴）まで描く。
 - **データシートの寸法図は、画像として見て読む。** 文字だけ取り出すと、図の数字が抜ける。
 - **部品は、実際に付ける所に置く。** 止める部品（stopper、stand）の面に、裏や底をぴったり付ける。宙に浮かせない。止める部品に部品が入るくぼみや溝があるときは、その形と位置を STL から測って合わせ、止める部品から部品が突き出ないようにする。例えば、ミニブレッドボードは、`mini_bread_board_stand` の L 字のへこみに、裏を両面テープで貼る（裏が板の面、底が下の出っ張りの上）。
-- **基板は、ガイドの組み立て写真（`mcu_assembly_points.jpg`）と、止める部品（stopper）の位置に合わせる。** 寸法は近い値でよい。配線は描かない。そのガイドで使わない基板は描かない（例：PCA9685 はハンド・首振り・アームだけ）。
+- **基板は、ガイドの組み立て写真（`mcu-assembly-points.jpg`）と、止める部品（stopper）の位置に合わせる。** 寸法は近い値でよい。配線は描かない。そのガイドで使わない基板は描かない（例：PCA9685 はハンド・首振り・アームだけ）。
 - **中に隠れる物（中のサーボ、電池ボックス）は描かない。** 設計書の本文に「配線と、中に隠れるサーボ・電池ボックスは描いていません」と書いているので、描いた物と合わなくなったら本文も直す。
 - 本体は白なので、白い背景に溶けないよう、露出を少し下げる（`exposure=-.4`）。
 - 3D のファイルは、CAD の面を間引き（`DECIMATE` 0.3）、角の丸めを 1 段にして軽くする。1 つ 2MB 以下を目安にする。
@@ -204,7 +205,7 @@ tools/robot-figures/make_clip.sh face build llm   # .work/clip_<名前>/clip_<�
 
 | 名前 | 見せること |
 | --- | --- |
-| `phone` | あなたのスマホがロボットに（ホーム画面のスマホが手前から来てはまり、画面が smabo の顔になる。全体の動画のオープニングで、黒から明けて、顔になった後に最後の場面と同じ題名を出す。カメラが少し横に動き、smabo は題名の右に来る） |
+| `phone` | 全体の動画のオープニング（最初のコマから、smabo の顔と、最後の場面と同じ題名が出ている。smabo は題名の右にいて、まばたきして見回し、笑って跳ねて手を振る。タイムラインで最初のコマがサムネイルになるため） |
 | `face` | 表情を変える（アプリの表情の絵を、スマホの画面に順に出す） |
 | `build` | 工具なしで組み立てる（カバー、押さえ 4 つ付きのスマホ、穴埋めの板の順に、パチッとはまる。1 つ目はゆっくり、残りは続けて） |
 | `llm` | LLM と話す（話しかけると、吹き出しで答えて、少し前に進む） |
@@ -257,3 +258,5 @@ Blender -b tools/robot-figures/.work/intro/smabo_intro_en.blend -S 動画 -a
 - 机の上の物は、smabo（10 cm）の横で本物の大きさにする: ノート B5、鉛筆 17.6 cm、ノートパソコン 13 インチ、ペットボトル 500 ml。
 - 動かしたら `check_overlap.py` で、物どうしが重なっていないかを調べる。
 - 映画風の色（Filmic）では濃い青が水色に見えるので、サーボの青は動画の中だけ濃くしてある（`intro_common.py`）。
+- 首振りの台（pan_stand の左右）は、2 つの足に見えるよう、動画の中だけ、くっついている所に細い濃い線を描いてある（`intro_common.py` の `LEG_SEAM`）。
+- 首振りの場面の首は、smabo-mcu のランダム動作と同じ大きさ・速さ・止まり方で動く（`make_intro.py`）。そのため首振りの場面だけ 3 秒長い（`NECK_MORE`）。首振りの後の場面は前と同じ絵になるので、首だけを直したときは、書き出した絵の番号をずらして使える。

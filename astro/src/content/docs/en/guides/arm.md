@@ -23,7 +23,7 @@ Specifically, you will implement:
 
 - Manual controller control of the robot arm
 
-    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo_arm_manual.mp4" type="video/mp4"></video>
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-arm-manual.mp4" type="video/mp4"></video>
 
 ## Required Parts
 
@@ -54,52 +54,52 @@ Print the following parts oriented as shown in the images.
 :::
 
 - smabo-hardware/stl/arm/sg90/sg90\_1\_L.stl
-    ![sg90_1_L](/images/arm_print_sg90_1_l.png)
+    ![sg90_1_L](/images/arm-print-sg90-1-l.png)
 
 <br />
 
 - smabo-hardware/stl/arm/sg90/sg90\_1\_R.stl
-    ![sg90_1_R](/images/arm_print_sg90_1_r.png)
+    ![sg90_1_R](/images/arm-print-sg90-1-r.png)
 
 <br />
 
 - smabo-hardware/stl/arm/sg90/sg90\_2.stl
-    ![sg90_2](/images/arm_print_sg90_2.png)
+    ![sg90_2](/images/arm-print-sg90-2.png)
 
 <br />
 
 - smabo-hardware/stl/arm/sg90/sg90\_3\_concave.stl
-    ![sg90_3_concave](/images/arm_print_sg90_3_concave.png)
+    ![sg90_3_concave](/images/arm-print-sg90-3-concave.png)
 
 <br />
 
 - smabo-hardware/stl/arm/sg90/sg90\_3\_convex.stl
-    ![sg90_3_convex](/images/arm_print_sg90_3_convex.png)
+    ![sg90_3_convex](/images/arm-print-sg90-3-convex.png)
 
 <br />
 
 - smabo-hardware/stl/arm/sg90/sg90\_4\_concave.stl
-    ![sg90_4_concave](/images/arm_print_sg90_4_concave.png)
+    ![sg90_4_concave](/images/arm-print-sg90-4-concave.png)
 
 <br />
 
 - smabo-hardware/stl/arm/sg90/sg90\_4\_convex.stl
-    ![sg90_4_convex](/images/arm_print_sg90_4_convex.png)
+    ![sg90_4_convex](/images/arm-print-sg90-4-convex.png)
 
 <br />
 
 - smabo-hardware/stl/arm/sg90/sg90\_5\_concave.stl
-    ![sg90_5_concave](/images/arm_print_sg90_5_concave.png)
+    ![sg90_5_concave](/images/arm-print-sg90-5-concave.png)
 
 <br />
 
 - smabo-hardware/stl/arm/sg90/sg90\_5\_convex.stl
-    ![sg90_5_convex](/images/arm_print_sg90_5_convex.png)
+    ![sg90_5_convex](/images/arm-print-sg90-5-convex.png)
 
 <br />
 
 - smabo-hardware/stl/arm/sg90/sg90\_5\_hand.stl
-    ![sg90_5_hand](/images/arm_print_sg90_5_hand.png)
+    ![sg90_5_hand](/images/arm-print-sg90-5-hand.png)
 
 <br />
 
@@ -107,7 +107,7 @@ Print the following parts oriented as shown in the images.
 
     - The same part that held the PCA9685 on the back.
 
-    ![pca9685_stopper_l](/images/mcu_print_pca9685_stopper_l.png)
+    ![pca9685_stopper_l](/images/mcu-print-pca9685-stopper-l.png)
 
 <br />
 
@@ -116,7 +116,7 @@ Print the following parts oriented as shown in the images.
     - The same part that held the PCA9685 on the back.
     - The same part is used on the left and right, so print 2.
 
-    ![pca9685_stopper_r_top](/images/mcu_print_pca9685_stopper_r_top.png)
+    ![pca9685_stopper_r_top](/images/mcu-print-pca9685-stopper-r-top.png)
 
 ## Assembly
 
@@ -145,41 +145,41 @@ The range of motion of each joint is shown below; use it as a reference while as
 Fix an SG90 between sg90\_1\_L and sg90\_1\_R as shown, then attach the assembly to the body.
 (Route the cable through the recessed part.)
 
-![sg90_1 holding an SG90](/images/arm_assemble_sg90_1.webp)
-![sg90_1 attached to the body](/images/arm_assemble_sg90_1_body.webp)
+![sg90_1 holding an SG90](/images/arm-assemble-sg90-1.webp)
+![sg90_1 attached to the body](/images/arm-assemble-sg90-1-body.webp)
 
 <br />
 
 Move the PCA9685 servo driver from the back of smabo to the top using pca9685\_stopper\_l.stl and pca9685\_stopper\_r\_top.stl × 2 (the cables are not long enough otherwise).
 
-![PCA9685 moved to the top](/images/arm_assemble_pca9685_top.webp)
+![PCA9685 moved to the top](/images/arm-assemble-pca9685-top.webp)
 
 <br />
 
 Slide sg90\_2 over from the top and fit the horn in. No tools required, but you may optionally screw the horn to the servo using the included screws.
 
-![sg90_2 fitted on the horn](/images/arm_assemble_sg90_2.webp)
+![sg90_2 fitted on the horn](/images/arm-assemble-sg90-2.webp)
 
 <br />
 
 Assemble the arm body.
 Combine sg90\_3\_concave with sg90\_3\_convex, sg90\_4\_concave with sg90\_4\_convex, and sg90\_5\_concave with sg90\_5\_convex to build the arm body.
 
-![sg90_3 assembled](/images/arm_assemble_sg90_3.webp)
-![sg90_4 assembled](/images/arm_assemble_sg90_4.webp)
-![sg90_5 assembled](/images/arm_assemble_sg90_5.webp)
+![sg90_3 assembled](/images/arm-assemble-sg90-3.webp)
+![sg90_4 assembled](/images/arm-assemble-sg90-4.webp)
+![sg90_5 assembled](/images/arm-assemble-sg90-5.webp)
 
 <br />
 
 Attach the hand.
 Attach sg90\_5\_hand.
 
-![sg90_5_hand attached](/images/arm_assemble_hand.webp)
+![sg90_5_hand attached](/images/arm-assemble-hand.webp)
 
 <br />
 
 Finally, attach the arm to the body.
-![Arm attached to the body](/images/arm_complete.webp)
+![Arm attached to the body](/images/arm-complete.webp)
 :::
 
 ## Wiring
@@ -216,16 +216,16 @@ In the tables below, "Point A" and "Point B" are directly connected in the circu
 
 | Point A | Point B | Notes |
 | --- | --- | --- |
-| SG90 (arm joint 1) connector | PCA9685 channel 3 | Insert so the brown wire (GND) is on the PCA9685's GND side |
-| SG90 (arm joint 2) connector | PCA9685 channel 4 | Insert so the brown wire (GND) is on the PCA9685's GND side |
-| SG90 (arm joint 3) connector | PCA9685 channel 5 | Insert so the brown wire (GND) is on the PCA9685's GND side |
-| SG90 (arm joint 4) connector | PCA9685 channel 6 | Insert so the brown wire (GND) is on the PCA9685's GND side |
+| SG90 (arm joint 1) connector | PCA9685 channel 4 | Insert so the brown wire (GND) is on the PCA9685's GND side |
+| SG90 (arm joint 2) connector | PCA9685 channel 5 | Insert so the brown wire (GND) is on the PCA9685's GND side |
+| SG90 (arm joint 3) connector | PCA9685 channel 6 | Insert so the brown wire (GND) is on the PCA9685's GND side |
+| SG90 (arm joint 4) connector | PCA9685 channel 7 | Insert so the brown wire (GND) is on the PCA9685's GND side |
 
 <br />
 
 The wiring diagram for the ESP32-DevKitC (with the defaults in config.esp32-classic.json) is shown below.
 
-Note: with the default settings, connect the arm servos to channel=3, channel=4, channel=5 and channel=6, starting from the joint at the base of the arm.
+Note: with the default settings, connect the arm servos to channel=4, channel=5, channel=6 and channel=7, starting from the joint at the base of the arm.
 
 ![Robot arm wiring diagram](/fritzing/png/arm.png)
 
@@ -233,7 +233,7 @@ Note: with the default settings, connect the arm servos to channel=3, channel=4,
 
 The completed robot looks like this.
 
-![smabo with the robot arm](/images/arm_complete.webp)
+![smabo with the robot arm](/images/arm-complete.webp)
 
 ## Operation
 
@@ -249,7 +249,7 @@ Enable:
 
 - 'arm\_joint\_1', 'arm\_joint\_2', 'arm\_joint\_3' and 'arm\_joint\_4'
 
-![Enable arm_joint_1 to 4](/images/arm_servo_enable.webp)
+![Enable arm_joint_1 to 4](/images/arm-servo-enable-en.png)
 
 ### Manual Control
 
@@ -261,13 +261,13 @@ In the 'Config' tab → 'Modes/servos', for arm\_joint\_1 to 4, set:
 
 Then click 'Save'.
 
-![Mode set to manual](/images/arm_servo_mode_manual.webp)
+![Mode set to manual](/images/arm-servo-mode-manual-en.png)
 
 <br />
 
 Adjust servo angles in the 'Servo' tab to move the arm.
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo_arm_manual.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-arm-manual.mp4" type="video/mp4"></video>
 
 ## Next
 

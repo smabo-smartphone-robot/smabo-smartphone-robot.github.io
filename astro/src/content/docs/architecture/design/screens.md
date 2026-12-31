@@ -52,7 +52,7 @@ description: "smabo-app・smabo-web・smabo-ros・smabo-simの画面の一覧、
 
 @fig-e99に、画面の移り方を示します。
 
-![smabo-appは顔の画面から設定と顔の設定へ、設定からsmabo-webへ移る。smabo-webは全体の枠の中にW-01〜W-08のタブを出す。smabo-rosはNavigationとMotion Planをタブで切り替える](/images/design/screen_map.drawio.svg)
+![smabo-appは顔の画面から設定と顔の設定へ、設定からsmabo-webへ移る。smabo-webは全体の枠の中にW-01〜W-08のタブを出す。smabo-rosはNavigationとMotion Planをタブで切り替える](/images/design/screen-map.drawio.svg)
 
 : 画面の移り方 {#fig-e99}
 
@@ -83,7 +83,7 @@ smabo-webはタブで移ります。ページは1つで、画面の移り変わ�
 ### A-01顔
 
 <div class="annot">
-<img src="/images/design/screens/app_face.png" alt="smabo-app の顔の画面。目の上に状態とボタン、下にセンサーの切り替えと話しかけるボタン" width="1568" height="721" />
+<img src="/images/design/screens/app-face.png" alt="smabo-app の顔の画面。目の上に状態とボタン、下にセンサーの切り替えと話しかけるボタン" width="1568" height="721" />
 <span class="pin" style="left:7.7%;top:2.8%">1</span>
 <span class="pin" style="left:42.7%;top:13.6%">2</span>
 <span class="pin" style="left:27.1%;top:23.6%">3</span>
@@ -118,7 +118,7 @@ smabo-webはタブで移ります。ページは1つで、画面の移り変わ�
 ### A-02設定
 
 <div class="annot portrait">
-<img src="/images/design/screens/app_settings.png" alt="smabo-app の設定画面。目次、通信状態、接続、その他の設定、言語" width="721" height="1568" />
+<img src="/images/design/screens/app-settings.png" alt="smabo-app の設定画面。目次、通信状態、接続、その他の設定、言語" width="721" height="1568" />
 <span class="pin" style="left:3.3%;top:17.2%">1</span>
 <span class="pin" style="left:1.9%;top:26.1%">2</span>
 <span class="pin" style="left:1.9%;top:48.3%">3</span>
@@ -143,7 +143,7 @@ smabo-webはタブで移ります。ページは1つで、画面の移り変わ�
 ### A-03顔の設定
 
 <div class="annot">
-<img src="/images/design/screens/app_face_settings.png" alt="smabo-app の顔の設定画面。左に見本、右に表情の一覧と編集" width="1568" height="721" />
+<img src="/images/design/screens/app-face-settings.png" alt="smabo-app の顔の設定画面。左に見本、右に表情の一覧と編集" width="1568" height="721" />
 <span class="pin" style="left:8.6%;top:5.5%">1</span>
 <span class="pin" style="left:12.8%;top:37.3%">2</span>
 <span class="pin" style="left:51.7%;top:22.5%">3</span>
@@ -185,7 +185,7 @@ smabo-appのサーバーからsmabo-webを開きます。中身はW-00〜W-08と
 ### W-00全体の枠
 
 <div class="annot">
-<img src="/images/design/screens/web_frame.png" alt="smabo-web の全体の枠。上にヘッダー、その下にタブと作業場所" width="1280" height="900" />
+<img src="/images/design/screens/web-frame.png" alt="smabo-web の全体の枠。上にヘッダー、その下にタブと作業場所" width="1280" height="900" />
 <span class="pin" style="left:8.6%;top:1.8%">1</span>
 <span class="pin" style="left:15.1%;top:1.8%">2</span>
 <span class="pin" style="left:28.1%;top:1.8%">3</span>
@@ -224,7 +224,7 @@ smabo-appのサーバーからsmabo-webを開きます。中身はW-00〜W-08と
 ### W-01顔
 
 <div class="annot">
-<img src="/images/design/screens/web_face.png" alt="smabo-web の顔タブ。認識した音声、視線の操作、表情、発話の枠" width="1280" height="900" />
+<img src="/images/design/screens/web-face.png" alt="smabo-web の顔タブ。認識した音声、視線の操作、表情、発話の枠" width="1280" height="900" />
 <span class="pin" style="left:2.8%;top:15.8%">1</span>
 <span class="pin" style="left:2.8%;top:30.1%">2</span>
 <span class="pin" style="left:45.6%;top:59.9%">3</span>
@@ -257,7 +257,7 @@ smabo-appのサーバーからsmabo-webを開きます。中身はW-00〜W-08と
 見出しの横の点は、値が届いているかを示します。
 
 <div class="annot">
-<img src="/images/design/screens/web_sensors.png" alt="smabo-web のセンサータブ。IMU、GPS、カメラ、LiDAR の枠" width="1280" height="900" />
+<img src="/images/design/screens/web-sensors.png" alt="smabo-web のセンサータブ。IMU、GPS、カメラ、LiDAR の枠" width="1280" height="900" />
 <span class="pin" style="left:4.3%;top:15.8%">1</span>
 <span class="pin" style="left:28.2%;top:15.8%">2</span>
 <span class="pin" style="left:26.7%;top:31.9%">3</span>
@@ -285,7 +285,7 @@ smabo-appのサーバーからsmabo-webを開きます。中身はW-00〜W-08と
 ### W-03走行
 
 <div class="annot">
-<img src="/images/design/screens/web_drive.png" alt="smabo-web の走行タブ。左に速度と位置、中央にジョイスティック、右に走行の軌跡" width="1280" height="900" />
+<img src="/images/design/screens/web-drive.png" alt="smabo-web の走行タブ。左に速度と位置、中央にジョイスティック、右に走行の軌跡" width="1280" height="900" />
 <span class="pin" style="left:2.8%;top:18.0%">1</span>
 <span class="pin" style="left:2.8%;top:31.4%">2</span>
 <span class="pin" style="left:2.8%;top:48.0%">3</span>
@@ -325,7 +325,7 @@ smabo-appのサーバーからsmabo-webを開きます。中身はW-00〜W-08と
 関節は `/joint_info` から出します（図は、アームのモデルのシミュレーターにつないだとき）。
 
 <div class="annot">
-<img src="/images/design/screens/web_servo.png" alt="smabo-web のサーボタブ。ホームボタンと、関節ごとの枠" width="1280" height="900" />
+<img src="/images/design/screens/web-servo.png" alt="smabo-web のサーボタブ。ホームボタンと、関節ごとの枠" width="1280" height="900" />
 <span class="pin" style="left:1.6%;top:15.2%">1</span>
 <span class="pin" style="left:4.3%;top:29.8%">2</span>
 <span class="pin" style="left:2.8%;top:33.1%">3</span>
@@ -352,7 +352,7 @@ smabo-appのサーバーからsmabo-webを開きます。中身はW-00〜W-08と
 設定を変えると `/vision/config/set` で送り、スマホが返す `/vision/config` で表示を直します。
 
 <div class="annot">
-<img src="/images/design/screens/web_vision.png" alt="smabo-web の画像処理タブ。検出、動作、検出結果の枠" width="1280" height="900" />
+<img src="/images/design/screens/web-vision.png" alt="smabo-web の画像処理タブ。検出、動作、検出結果の枠" width="1280" height="900" />
 <span class="pin" style="left:2.8%;top:15.8%">1</span>
 <span class="pin" style="left:2.8%;top:19.8%">2</span>
 <span class="pin" style="left:2.8%;top:24.4%">3</span>
@@ -391,7 +391,7 @@ smabo-appのサーバーからsmabo-webを開きます。中身はW-00〜W-08と
 LLMの設定はW-07にあります。
 
 <div class="annot">
-<img src="/images/design/screens/web_llm.png" alt="smabo-web の LLM タブ。オン・オフ、入力欄、会話の記録" width="1280" height="900" />
+<img src="/images/design/screens/web-llm.png" alt="smabo-web の LLM タブ。オン・オフ、入力欄、会話の記録" width="1280" height="900" />
 <span class="pin" style="left:1.9%;top:18.7%">1</span>
 <span class="pin" style="left:1.9%;top:26.7%">2</span>
 <span class="pin" style="left:85.7%;top:26.7%">3</span>
@@ -416,7 +416,7 @@ LLMの設定はW-07にあります。
 区画は開いて閉じられます。図は全部を閉じたところです。
 
 <div class="annot">
-<img src="/images/design/screens/web_config.png" alt="smabo-web の設定タブ。マイコン、スマホ、LLM・MCP に許可すること、LLM の 4 つの区画を閉じた状態" width="1280" height="900" />
+<img src="/images/design/screens/web-config.png" alt="smabo-web の設定タブ。マイコン、スマホ、LLM・MCP に許可すること、LLM の 4 つの区画を閉じた状態" width="1280" height="900" />
 <span class="pin" style="left:1.7%;top:15.6%">1</span>
 <span class="pin" style="left:3.9%;top:21.3%">2</span>
 <span class="pin" style="left:1.7%;top:27.0%">3</span>
@@ -441,7 +441,7 @@ LLMの設定はW-07にあります。
 ### W-08ログ
 
 <div class="annot">
-<img src="/images/design/screens/web_log.png" alt="smabo-web のログタブ。絞り込み、一時停止、消去、記録、手で送る欄" width="1280" height="900" />
+<img src="/images/design/screens/web-log.png" alt="smabo-web のログタブ。絞り込み、一時停止、消去、記録、手で送る欄" width="1280" height="900" />
 <span class="pin" style="left:1.6%;top:15.2%">1</span>
 <span class="pin" style="left:80.3%;top:15.2%">2</span>
 <span class="pin" style="left:87.0%;top:15.2%">3</span>
@@ -463,7 +463,7 @@ LLMの設定はW-07にあります。
 
 : W-08ログ {#tbl-j6}
 
-部品の問題（`/diagnostics` の警告以上）が届いたり変わったりすると、記録に `⚠️` を付けて出します。
+部品の問題（`/diagnostics` の警告以上）が届いたり変わったりすると、記録に注意のアイコン（三角）を付けて出します。
 
 ## smabo-ros
 
@@ -473,7 +473,7 @@ smabo-rosの操作画面は、同じPCのrosbridgeに直接つなぎます（[sm
 ### R-01ナビゲーション
 
 <div class="annot">
-<img src="/images/design/screens/ros_nav.png" alt="smabo-ros のナビゲーションの画面。左に操作、右に地図の表示" width="1280" height="900" />
+<img src="/images/design/screens/ros-nav.png" alt="smabo-ros のナビゲーションの画面。左に操作、右に地図の表示" width="1280" height="900" />
 <span class="pin" style="left:10.4%;top:1.8%">1</span>
 <span class="pin" style="left:1.0%;top:8.7%">2</span>
 <span class="pin" style="left:1.1%;top:15.9%">3</span>
@@ -506,7 +506,7 @@ smabo-rosの操作画面は、同じPCのrosbridgeに直接つなぎます（[sm
 ### R-02動作計画
 
 <div class="annot">
-<img src="/images/design/screens/ros_plan.png" alt="smabo-ros の動作計画の画面。左に計画の操作、右に 3D の表示" width="1280" height="900" />
+<img src="/images/design/screens/ros-plan.png" alt="smabo-ros の動作計画の画面。左に計画の操作、右に 3D の表示" width="1280" height="900" />
 <span class="pin" style="left:1.0%;top:8.7%">1</span>
 <span class="pin" style="left:1.0%;top:24.3%">2</span>
 <span class="pin" style="left:1.0%;top:35.2%">3</span>
@@ -564,7 +564,7 @@ MuJoCoで描いたロボットとワールドの3D表示です（`--engine mujoc
 ### S-02 `/phone`
 
 <div class="annot">
-<img src="/images/design/screens/sim_phone.png" alt="smabo-sim のスマホの画面。顔、前のカメラ、話しかける欄" width="1280" height="900" />
+<img src="/images/design/screens/sim-phone.png" alt="smabo-sim のスマホの画面。顔、前のカメラ、話しかける欄" width="1280" height="900" />
 <span class="pin" style="left:0.9%;top:3.2%">1</span>
 <span class="pin" style="left:0.9%;top:36.1%">2</span>
 <span class="pin" style="left:0.9%;top:46.4%">3</span>

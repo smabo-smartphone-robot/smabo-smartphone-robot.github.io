@@ -82,6 +82,20 @@ const social = config.social ?? [];
 		.smabo-header :global(starlight-lang-select) {
 			display: none;
 		}
+		/* The logo and "smabo" stay whole; the search button gives way instead. */
+		.smabo-header :global(.header > .title-wrapper) {
+			flex-shrink: 0;
+		}
+		.smabo-header :global(.header > .title-wrapper + .sl-flex) {
+			min-width: 0;
+			flex: 0 1 auto;
+			margin-inline-start: auto;   /* only the search button itself opens the search, not the space beside it */
+		}
+		/* look.css makes the search button at least 22rem wide; on a phone it is an icon, so it keeps only its own size
+		   (otherwise the whole right half of the header opens the search). */
+		.smabo-header :global(site-search button) {
+			min-width: 0;
+		}
 	}
 	@media (min-width: 50rem) {
 		/* Wide screens already show these in Starlight's own right-hand group. */

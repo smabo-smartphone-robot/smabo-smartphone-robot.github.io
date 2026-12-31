@@ -139,8 +139,8 @@ sequenceDiagram
     participant srv asサーバー（smabo-app内）
     participant esp as smabo-mcu
 
-    user-&gt;&gt;web: 「head_pan」を有効化
-    web-&gt;&gt;srv: POST /devices/smabo-mcu/config {"servos": {"joints": {"head_pan": {"enabled": true}}}}
+    user-&gt;&gt;web: 「head_pan」と「head_tilt」を有効化
+    web-&gt;&gt;srv: POST /devices/smabo-mcu/config {"servos": {"joints": {"head_pan": {"enabled": true}, "head_tilt": {"enabled": true}}}}
     srv-&gt;&gt;esp: POST /config（中継）
     Note over esp: 保存し、新しい設定でサーボを作り直す
     esp--&gt;&gt;web: {"ok": true}（サーバー経由）
@@ -188,11 +188,11 @@ sequenceDiagram
     participant esp as smabo-mcu
 
     user-&gt;&gt;web: 「mode」を「random」、「group」を選んで「保存」
-    web-&gt;&gt;srv: POST /devices/smabo-mcu/config（head_panをrandom、groupはneck）
+    web-&gt;&gt;srv: POST /devices/smabo-mcu/config（head_panとhead_tiltをrandom、groupはneck）
     srv-&gt;&gt;esp: POST /config（中継）
     esp--&gt;&gt;web: {"ok": true}（サーバー経由）
     loopグループごとの間隔（ランダム）
-        Note over esp: head_panを、ランダムなタイミングで左右に動かす
+        Note over esp: head_panとhead_tiltを、ランダムなタイミングで左右と上下に動かす
     end
     Note over web,esp: 動かすのはマイコンだけ（/joint_trajectoryは流れない）
 </pre>
@@ -201,7 +201,7 @@ sequenceDiagram
 
 ### 画像処理による制御
 
-「カメラ」をON、「head_pan」を「manual」にしたあとの流れです（@fig-f69）。
+「カメラ」をON、「head_pan」と「head_tilt」を「manual」にしたあとの流れです（@fig-f69）。
 
 <pre class="mermaid">
 sequenceDiagram
@@ -211,14 +211,14 @@ sequenceDiagram
     participant app as smabo-app（顔・センサー）
     participant esp as smabo-mcu
 
-    user-&gt;&gt;web: 「検出」と「Servo follow」を有効化し、パンの関節と向きを選ぶ
+    user-&gt;&gt;web: 「検出」と「Servo follow」を有効化し、パンとチルトの関節と向きを選ぶ
     web-&gt;&gt;srv: /vision/config/set
     srv-&gt;&gt;app: /vision/config/set
     loop検出のたび
         esp-&gt;&gt;srv: /joint_states（今の角度）
         srv-&gt;&gt;app: /joint_states
         Note over app: 一番大きい物体が画面の中央に来る角度を計算
-        app-&gt;&gt;srv: /joint_trajectory（head_pan）
+        app-&gt;&gt;srv: /joint_trajectory（head_pan・head_tilt）
         srv-&gt;&gt;esp: /joint_trajectory
         Note over esp: 首を動かす
     end

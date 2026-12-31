@@ -22,7 +22,7 @@ description: "smabo に話しかけた内容や文字を LLM に送り、返信�
 具体的には、以下の内容を実施します。
 - smaboに話しかけた内容をLLMに送信し、返信をsmaboが読み上げ
 - smabo-webから、文字でLLMに話しかける
-![smabo-webのLLMタブで、文字で話しかけた画面](/images/web_llm_chat.png)
+![smabo-webのLLMタブで、文字で話しかけた画面](/images/web-llm-chat.png)
 - 外部のプログラムのツールを、LLMから使えるようにする
 
 ## 必要パーツ
@@ -66,7 +66,7 @@ description: "smabo に話しかけた内容や文字を LLM に送り、返信�
 
 ### LLMの設定
 
-smabo-webの「設定（Config）」タブの「LLM（会話と MCP）」を開き、「LLM」の項目を入力して「保存」をクリックしてください。
+smabo-webの「設定」タブの「LLM（会話と MCP）」を開き、「LLM」の項目を入力して「保存」をクリックしてください。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -75,7 +75,7 @@ smabo-webの「設定（Config）」タブの「LLM（会話と MCP）」を開�
 | モデル | 使用するモデルの名前 |
 | API キー | 外部サービスのAPIキー（Ollamaなどでは不要） |
 
-![smabo-webのLLMの設定](/images/web_llm_settings.png)
+![smabo-webのLLMの設定](/images/web-llm-settings.png)
 
 保存後、「試す」をクリックして「OK（ツールも使えました）」と表示されれば、設定は完了です。
 
@@ -86,19 +86,19 @@ smabo-webの「設定（Config）」タブの「LLM（会話と MCP）」を開�
 - smabo-webの「LLM を使用する」をONにする
 - smabo-appの顔の画面で「LLM」ボタンをONにする
 
-![smabo-appの顔の画面の「LLM」ボタンと「話しかける」ボタン](/images/app_llm_button.png)
+![smabo-appの顔の画面の「LLM」ボタンと「話しかける」ボタン](/images/app-llm-button.png)
 
 ### 声で話しかける
 
-smabo-appの「音声（Voice）」ボタンをONにして、「smabo」と話しかけるか、顔の画面の「話しかける」ボタンを押してください。
+smabo-appの「音声」ボタンをONにして、「smabo」と話しかけるか、顔の画面の「話しかける」ボタンを押してください。
 
-続けて話した内容がLLMに送信されます。「読み上げ（Speak）」をONにしている場合は、返信をsmaboが読み上げます。
+続けて話した内容がLLMに送信されます。「読み上げ」をONにしている場合は、返信をsmaboが読み上げます。
 
 :::note
 ボタンが隠れているときは、画面をダブルタップすると表示されます。
 :::
 
-音声認識をする場所は、「設定（Config）」タブの「スマホ (smabo-app)」→「音声」で選べます。
+音声認識をする場所は、「設定」タブの「スマホ (smabo-app)」→「音声」で選べます。
 
 | 場所 | 内容 |
 | --- | --- |
@@ -132,7 +132,7 @@ LLMは「ツール」を使って、話す以外のこともできます。ツ�
 
 ### カメラを見せる、ロボットを動かす
 
-`look`・`get_detections`・`get_location`と、ロボットを動かすツールは、はじめはOFFになっています。使う場合は、「設定（Config）」タブの「LLM・MCP に許可すること」でONにしてください。
+`look`・`get_detections`・`get_location`と、ロボットを動かすツールは、はじめはOFFになっています。使う場合は、「設定」タブの「LLM・MCP に許可すること」でONにしてください。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -186,7 +186,7 @@ smaboに接続した外部のプログラムは、任意のツールを追加で
 
 ### 外部のLLMアプリからsmaboを使う
 
-反対に、Claude CodeなどのMCPに対応したアプリから、smaboのツールを使うこともできます。接続先は「設定（Config）」タブの「MCP サーバー」に表示されます。
+反対に、Claude CodeなどのMCPに対応したアプリから、smaboのツールを使うこともできます。接続先は「設定」タブの「MCP サーバー」に表示されます。
 
 :::caution
 同じWi-Fiにつないでいる人も、LLMを使ったり設定を変えたりできます。家のWi-Fiなど、信頼できるWi-Fiで使ってください。

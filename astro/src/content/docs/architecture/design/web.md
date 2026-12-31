@@ -25,7 +25,7 @@ description: "操作と設定の画面（ブラウザー）の、中の作りで
 
 @fig-k92に、smabo-webの3つの層を示します。
 
-![smabo-webの中は3つの層。画面（作業場所・タブ・部品）が状態（store/ のuseServer・serverHandlers）を使う。通信（ws/server.tsのWebSocket、ws/mcu.tsほかのHTTP、rtc/webrtc.tsのカメラの映像）がサーバーに、ble/improv.tsがBluetoothでマイコンにつなぐ](/images/design/web_parts.drawio.svg)
+![smabo-webの中は3つの層。画面（作業場所・タブ・部品）が状態（store/ のuseServer・serverHandlers）を使う。通信（ws/server.tsのWebSocket、ws/mcu.tsほかのHTTP、rtc/webrtc.tsのカメラの映像）がサーバーに、ble/improv.tsがBluetoothでマイコンにつなぐ](/images/design/web-parts.drawio.svg)
 
 : smabo-webの3つの層 {#fig-k92}
 
@@ -71,7 +71,7 @@ Configタブの区画（[W-07 設定](/architecture/design/screens/#w-07設定)�
 ページを読み込み直しても、利用者が選んだ状態はブラウザーの `localStorage` から戻します。
 測定値・接続状態・実行中かどうかなどの「その場の状態」は保存しません（@fig-j16）。
 
-![画面の入力・選択・開閉をusePersistentStateでlocalStorageに保存し、開いたときに型を確かめて戻す。壊れた値は既定値にする](/images/design/web_state.drawio.svg)
+![画面の入力・選択・開閉をusePersistentStateでlocalStorageに保存し、開いたときに型を確かめて戻す。壊れた値は既定値にする](/images/design/web-state.drawio.svg)
 
 : 状態を残すしくみ {#fig-j16}
 

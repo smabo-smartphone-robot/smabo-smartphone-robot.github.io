@@ -130,7 +130,7 @@ smabo-web → smabo-appは `/vision/config/set`、今の設定の知らせは `/
   "speak": false,
   "hfov_deg": 60.0,
   "target_marker_id": null,
-  "target_joints": {"pan": "head_pan", "tilt": "", "pan_sign": 1.0, "tilt_sign": 1.0,
+  "target_joints": {"pan": "head_pan", "tilt": "head_tilt", "pan_sign": 1.0, "tilt_sign": 1.0,
                     "kp": 0.5, "ki": 0.0, "kd": 0.03, "lost_tolerance": 0},
   "behaviors": {"look_at": true, "servo": false, "drive": false},
   "drive": {"target_area_frac": 0.10,
@@ -165,7 +165,7 @@ smabo-web → smabo-appは `/vision/config/set`、今の設定の知らせは `/
 
 **起動時初期値と保存**：smabo-appは画像処理の設定を端末に保存します（`shared_preferences` の `smabo_vision_config`）。
 
-- 起動時に読み込み、`/vision/config/set` で変わるたびに保存する。保存が無ければ組み込み既定（`mode=off`・検出無効・`behaviors.look_at=true`・首は `head_pan` のみ・tiltなし）で起動する。
+- 起動時に読み込み、`/vision/config/set` で変わるたびに保存する。保存が無ければ組み込み既定（`mode=off`・検出無効・`behaviors.look_at=true`・首は `head_pan` と `head_tilt`）で起動する。ロボットに無い関節は動かさない。
 
 **型の選定（なぜ設定は String + JSON か）**：検出結果のような**データプレーンは標準型**で、相互運用性を確保します。標準型は `vision_msgs/Detection2DArray`・`geometry_msgs/PoseStamped` です。一方、**設定だけは `std_msgs/String`＋JSON** にしています（項目の決まった指令や結果は専用の型です）。理由は3つです。設定はmode/color/target_joints/behaviors/driveと異種・入れ子・追加が多く、合う標準ROSメッセージ型が無いこと。1トピックに集約でき、型を変えずにフィールドを足せること。rosbridge/Webから扱いやすいこと。
 

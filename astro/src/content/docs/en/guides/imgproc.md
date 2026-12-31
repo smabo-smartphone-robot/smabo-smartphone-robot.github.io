@@ -25,9 +25,9 @@ Specifically, you will:
     - Visualize the results in smabo-web
     - Control smabo's eyes based on the results
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/img_proc_smabo_web.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/img-proc-smabo-web.mp4" type="video/mp4"></video>
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye_control_img_proc.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye-control-img-proc.mp4" type="video/mp4"></video>
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
@@ -67,14 +67,14 @@ Then open the **Vision** tab in smabo-web.
 
 Turn on the **Camera** button at the bottom of smabo-app's screen.
 
-![The Camera button at the bottom of smabo-app's screen](/images/app_camera_button_en.png)
+![The Camera button at the bottom of smabo-app's screen](/images/app-camera-button-en.png)
 
 <br>
 
 This time the phone processes the images and passes on the results, so in smabo-web's **Config** tab, under **Phone (smabo-app)** > **Camera**, turn on (this is the default)
 - Image processing results (/vision/\*)
 
-![Phone (smabo-app) > Camera > Send outside in smabo-web's Config tab](/images/app_settings_vision_results_en.png)
+![Phone (smabo-app) > Camera > Send outside in smabo-web's Config tab](/images/app-settings-vision-results-en.png)
 
 :::note
 If you turn on **Video (WebRTC)**, the video is sent to a program outside the phone (such as one on a PC), which can then process it.
@@ -82,9 +82,9 @@ If you turn on **Video (WebRTC)**, the video is sent to a program outside the ph
 
 ### Image Recognition
 
-Image recognition is configured in the **Vision** tab of smabo-web. Enable **enabled** under **Detection** to turn image recognition on.
+Image recognition is configured in the **Vision** tab of smabo-web. Enable **Enabled** under **Detection** to turn image recognition on.
 
-![Enabling detection in the smabo-web Vision tab](/images/web_vision_detection.png)
+![Enabling detection in the smabo-web Vision tab](/images/web-vision-detection-en.png)
 
 <br />
 
@@ -95,7 +95,7 @@ Several kinds of recognition are available. Change **Mode** to recognize the fol
 - Faces
 - QR codes
 
-![Choosing the detection mode: AR marker, color, face, or QR code](/images/web_vision_mode.png)
+![Choosing the detection mode: AR marker, color, face, or QR code](/images/web-vision-mode-en.png)
 
 <br />
 
@@ -105,7 +105,7 @@ With **Min size** you can set:
 
 When the preview is enabled, a frame of the minimum size is shown at the bottom right.
 
-![Minimum detection size setting and preview frame](/images/web_vision_min_size.png)
+![Minimum detection size setting and preview frame](/images/web-vision-min-size-en.png)
 
 ### Control Based on Object Recognition
 
@@ -115,7 +115,7 @@ Specifically, it:
 
 - controls smabo based on the position and image size of the **largest** recognized object
 
-![Behaviors settings that act on the detected object position](/images/web_vision_behaviors.png)
+![Behaviors settings that act on the detected object position](/images/web-vision-behaviors-en.png)
 
 <br />
 
@@ -138,11 +138,11 @@ For example, for eye control,
 
 - set smabo-app's face mode to **Follow**.
 
-![Setting the smabo-app face mode to Follow](/images/app_eye_follow_mode.png)
+![Setting the smabo-app face mode to Follow](/images/app-eye-follow-mode.png)
 
 Then bring the target object in front of the camera and smabo's eyes follow it.
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye_control_img_proc.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye-control-img-proc.mp4" type="video/mp4"></video>
 
 ## Next
 

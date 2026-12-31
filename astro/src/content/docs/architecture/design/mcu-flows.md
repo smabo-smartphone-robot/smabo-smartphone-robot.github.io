@@ -134,7 +134,7 @@ sequenceDiagram
     participant WheelPublisher
     participant WheelDrive
     participant Robot
-    participant Brain asサーバー
+    participant Server asサーバー
 
     loop 1/publish_rate秒ごと（デフォルト20 Hz）
         WheelPublisher-&gt;&gt;Encoder: enc_left.read_and_reset()
@@ -144,8 +144,8 @@ sequenceDiagram
         WheelDrive-&gt;&gt;WheelDrive: 車輪ごとにPI制御でdutyを決める
         WheelPublisher-&gt;&gt;WheelPublisher: 体の速度を積分 → x・y・θ（odom.py）
         WheelPublisher-&gt;&gt;Robot: publish("/odom", {...})・publish("/joint_states", {name, position, velocity})
-        Robot-&gt;&gt;Brain: {"op":"publish","topic":"/odom","msg":{...}} と /joint_states
-        Brain-&gt;&gt;Brain: どちらもそのまま配信
+        Robot-&gt;&gt;Server: {"op":"publish","topic":"/odom","msg":{...}} と /joint_states
+        Server-&gt;&gt;Server: どちらもそのまま配信
     end
 </pre>
 
@@ -155,7 +155,7 @@ sequenceDiagram
 
 @fig-j55に、車輪の速度制御を示します。
 
-![/cmd_velから目標の車輪速度を求め、PI制御でモーターを回す。エンコーダーで測った速度にtrimを掛けてPI制御に戻し、測った速度は積分して /odomとしてサーバーへも送る](/images/design/wheel_control.drawio.svg)
+![/cmd_velから目標の車輪速度を求め、PI制御でモーターを回す。エンコーダーで測った速度にtrimを掛けてPI制御に戻し、測った速度は積分して /odomとしてサーバーへも送る](/images/design/wheel-control.drawio.svg)
 
 : 車輪の速度制御 {#fig-j55}
 
@@ -301,13 +301,13 @@ sequenceDiagram
 sequenceDiagram
     participant JointGroup as servo_group
     participant Robot
-    participant Brain asサーバー
+    participant Server asサーバー
 
     loop 1/joint_states_rate秒ごと（デフォルト20 Hz）
         Robot-&gt;&gt;JointGroup: get_state()
         JointGroup--&gt;&gt;Robot: {"left_hand": 0.0, "right_hand": 0.0, "head_pan": 0.5, ...}（rad）
-        Robot-&gt;&gt;Brain: {"op":"publish","topic":"/joint_states",&lt;br/&gt;"msg":{"name":[...],"position":[...],...}}
-        Note over Robot,Brain: サーバーが /joint_statesを配信
+        Robot-&gt;&gt;Server: {"op":"publish","topic":"/joint_states",&lt;br/&gt;"msg":{"name":[...],"position":[...],...}}
+        Note over Robot,Server: サーバーが /joint_statesを配信
     end
 </pre>
 
@@ -327,7 +327,7 @@ sequenceDiagram
     participant LiDAR as LD06 / LD19
     participant Ld06
     participant Robot
-    participant Brain asサーバー
+    participant Server asサーバー
 
     loop scanタスク
         LiDAR-&gt;&gt;Ld06: UART（既定230400 bps、LiDARのTX → マイコンのRX）
@@ -336,7 +336,7 @@ sequenceDiagram
         alt 1回転分そろった（生の角度が0° を越えた）
             Ld06-&gt;&gt;Ld06: rangesを測った順（生の角度0° から）に並べ、stamp = 1周の始まり
             Ld06-&gt;&gt;Robot: publish("/scan", 組み立て済みJSON)
-            Robot-&gt;&gt;Brain: {"op":"publish","topic":"/scan",…}（送信キューでは最新だけ）
+            Robot-&gt;&gt;Server: {"op":"publish","topic":"/scan",…}（送信キューでは最新だけ）
         end
     end
 </pre>
@@ -352,7 +352,7 @@ sequenceDiagram
 
 @fig-g60に、LiDAR（/scan）を示します。
 
-![rangesの0番目は生の0度で時刻はstamp、1番目は1度で Δt後、359番目は359Δt後。0番目のロボットから見た角度はangle_min、次はangle_incrementを足した角度](/images/design/lidar_scan.drawio.svg)
+![rangesの0番目は生の0度で時刻はstamp、1番目は1度で Δt後、359番目は359Δt後。0番目のロボットから見た角度はangle_min、次はangle_incrementを足した角度](/images/design/lidar-scan.drawio.svg)
 
 : LiDAR（/scan）{#fig-g60}
 

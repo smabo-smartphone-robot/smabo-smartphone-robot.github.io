@@ -25,11 +25,11 @@ Specifically, you will implement:
 
 - Controller control of the mobile robot
 
-    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/tt_motor_manual_control.mp4" type="video/mp4"></video>
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/tt-motor-manual-control.mp4" type="video/mp4"></video>
 
 - Image-processing based control of the mobile robot
 
-    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/tt_motor_img_proc.mp4" type="video/mp4"></video>
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/tt-motor-img-proc.mp4" type="video/mp4"></video>
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
@@ -70,7 +70,7 @@ Print the following parts in the orientation shown.
 
     <br />
 
-    ![3D-printed mobile robot part dc_motor_caster](/images/mobile_print_dc_motor_caster.png)
+    ![3D-printed mobile robot part dc_motor_caster](/images/mobile-print-dc-motor-caster.png)
 
 <br />
 
@@ -78,7 +78,7 @@ Print the following parts in the orientation shown.
 
     <br />
 
-    ![3D-printed mobile robot part tt_motor_bottom](/images/mobile_print_tt_motor_bottom.png)
+    ![3D-printed mobile robot part tt_motor_bottom](/images/mobile-print-tt-motor-bottom.png)
 
 <br />
 
@@ -87,7 +87,7 @@ Print the following parts in the orientation shown.
 
         <br />
 
-        ![3D-printed TT motor stopper tt_motor_stopper1](/images/mobile_print_tt_motor_stopper1.png)
+        ![3D-printed TT motor stopper tt_motor_stopper1](/images/mobile-print-tt-motor-stopper1.png)
 
 <br />
 
@@ -96,7 +96,7 @@ Print the following parts in the orientation shown.
 
         <br />
 
-        ![3D-printed TT motor stopper tt_motor_stopper2_LR](/images/mobile_print_tt_motor_stopper2_LR.png)
+        ![3D-printed TT motor stopper tt_motor_stopper2_LR](/images/mobile-print-tt-motor-stopper2-LR.png)
 
 ## Assembly
 
@@ -116,12 +116,12 @@ The assembly video doesn't show how to attach the TT motors and the universal ca
 <br />
 
 First, attach the universal caster S to "dc\_motor\_caster.stl" as shown below.<br />
-![dc_motor_caster before attaching the caster](/images/dc_motor_caster_before.jpg) ![dc_motor_caster with the caster attached](/images/dc_motor_caster_after.jpg)
+![dc_motor_caster before attaching the caster](/images/dc-motor-caster-before.jpg) ![dc_motor_caster with the caster attached](/images/dc-motor-caster-after.jpg)
 
 <br />
 
 Next, secure the TT motors to "tt\_motor\_bottom.stl" using "tt\_motor\_stopper1.stl" and "tt\_motor\_stopper2\_LR.stl".<br />
-![TT motors fixed with tt_motor_stopper parts](/images/tt_motor_assemble.jpg)
+![TT motors fixed with tt_motor_stopper parts](/images/tt-motor-assemble.jpg)
 :::
 
 ## Wiring
@@ -172,13 +172,13 @@ In the tables below, "Point A" and "Point B" are directly connected in the circu
 
 The wiring diagram for the ESP32-DevKitC (with the defaults in config.esp32-classic.json) is shown below (the breadboard alone doesn't have enough holes, so the TB6612FNG is wired on a mini breadboard).
 
-![Wiring diagram for TT motors with the TB6612FNG driver and ESP32](/fritzing/png/tt_motor.png)
+![Wiring diagram for TT motors with the TB6612FNG driver and ESP32](/fritzing/png/tt-motor.png)
 
 :::note[TB6612FNG wiring tip 1]
 The TB6612FNG has each pin's role printed on the back — check it carefully before wiring.
 
 ※ Of course, once plugged into the breadboard the pin positions are mirrored left-right compared to viewing the back side — keep that in mind.<br />
-![Pin layout on the back of the TB6612FNG motor driver](/images/mobile_tb6612fng_backside.png)<br />
+![Pin layout on the back of the TB6612FNG motor driver](/images/mobile-tb6612fng-backside.png)<br />
 [Reference image: TB6612FNG dual motor driver (max 1.2A continuous) (Switch Science)](https://www.switch-science.com/products/385)
 :::
 
@@ -189,13 +189,13 @@ For the TB6612FNG's PWMA–PWMB pins, if you set the corresponding ESP32-side pi
 
 which keeps the wiring much tidier.
 
-![TB6612FNG wired on a mini breadboard](/images/TB6612FNG_%20wiring.jpg)
+![TB6612FNG wired on a mini breadboard](/images/TB6612FNG-wiring.jpg)
 :::
 
 ## Finished Result
 
 The finished robot from this guide looks like this:<br />
-![Completed mobile smabo driven by TT motors](/images/smabo_tt_motor.jpg)
+![Completed mobile smabo driven by TT motors](/images/smabo-tt-motor.jpg)
 
 ## Operation
 
@@ -211,7 +211,7 @@ In the smabo-web "Config" tab, enable:
 
 - "Modes/dc\_drive"
 
-![Enabling Modes/dc_drive in the smabo-web Config tab](/images/mobile_config_dc_drive_enable.png)
+![Enabling Modes/dc_drive in the smabo-web Config tab](/images/mobile-config-dc-drive-enable-en.png)
 
 ### Manual Control
 
@@ -219,9 +219,9 @@ This section explains controller-based control.
 
 You can control smabo's mobile robot using the controller on the "Drive" tab.
 
-![Drive controller in the smabo-web Drive tab](/images/mobile_web_drive_tab.png)
+![Drive controller in the smabo-web Drive tab](/images/mobile-web-drive-tab-en.png)
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/tt_motor_manual_control.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/tt-motor-manual-control.mp4" type="video/mp4"></video>
 
 ### Image-Processing Control
 
@@ -231,14 +231,14 @@ This section explains image-processing based control.
 
 Turn on the **Camera** button at the bottom of smabo-app's screen.
 
-![The Camera button at the bottom of smabo-app's screen](/images/app_camera_button_en.png)
+![The Camera button at the bottom of smabo-app's screen](/images/app-camera-button-en.png)
 
 <br>
 
 This time the phone processes the images and passes on the results, so in smabo-web's **Config** tab, under **Phone (smabo-app)** > **Camera**, turn on (this is the default)
 - Image processing results (/vision/\*)
 
-![Phone (smabo-app) > Camera > Send outside in smabo-web's Config tab](/images/app_settings_vision_results_en.png)
+![Phone (smabo-app) > Camera > Send outside in smabo-web's Config tab](/images/app-settings-vision-results-en.png)
 
 :::note
 If you turn on **Video (WebRTC)**, the video is sent to a program outside the phone (such as one on a PC), which can then process it.
@@ -251,7 +251,7 @@ In the "Vision" tab's "Detection" section:
 - enable "Enabled", and
 - set any recognition mode (here, "color" mode is configured to recognize a blue object)
 
-![Setting smabo-web to detect an object of a chosen color](/images/neck_vision_detection.jpg)
+![Setting smabo-web to detect an object of a chosen color](/images/neck-vision-detection-en.png)
 
 <br />
 
@@ -259,19 +259,19 @@ Next, under "Behaviors",
 
 - enable "Drive follow".
 
-![Enabling Drive follow in Behaviors](/images/mobile_vision_drive_follow_enable.png)
+![Enabling Drive follow in Behaviors](/images/mobile-vision-drive-follow-enable-en.png)
 
 <br />
 
 In Drive follow mode, the mobile robot moves forward/backward so that the recognized object's apparent size (as seen by the camera) matches the "Target size" (you can check the exact size via the blue box in the preview screen).
 
-![Checking the target size with the blue frame in preview](/images/mobile_vision_target_size_preview.png)
+![Checking the target size with the blue frame in preview](/images/mobile-vision-target-size-preview.png)
 
 <br />
 
 Once configured, bring the recognition target in front of the smartphone camera and smabo's mobile robot will move to follow it.
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/tt_motor_img_proc.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/tt-motor-img-proc.mp4" type="video/mp4"></video>
 
 ## Next
 

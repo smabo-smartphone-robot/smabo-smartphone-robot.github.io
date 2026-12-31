@@ -25,7 +25,7 @@ PCA9685 (I2C)  ←→  サーボ全軸（首・ハンド・アーム）  @ 50 Hz
 
 @fig-j58に、PWMバスの分離を示します。
 
-![マイコンはI2CでPCA9685につなぎ、首・ハンド・アームのサーボを動かす。モーターはLEDCのPWMと方向ピンでTB6612FNGにつなぐ。エンコーダーはGPIO割り込み、LiDARはUARTで読む](/images/design/mcu_parts.drawio.svg)
+![マイコンはI2CでPCA9685につなぎ、首・ハンド・アームのサーボを動かす。モーターはLEDCのPWMと方向ピンでTB6612FNGにつなぐ。エンコーダーはGPIO割り込み、LiDARはUARTで読む](/images/design/mcu-parts.drawio.svg)
 
 : PWMバスの分離 {#fig-j58}
 
@@ -54,10 +54,11 @@ LiDARの配線は、次のとおりです。
 | 0 | `left_hand` | 左ハンド |
 | 1 | `right_hand` | 右ハンド |
 | 2 | `head_pan` | 首 パン |
-| 3 | `arm_joint_1` | アーム 第1軸 |
-| 4 | `arm_joint_2` | アーム 第2軸 |
-| 5 | `arm_joint_3` | アーム 第3軸 |
-| 6 | `arm_joint_4` | アーム 第4軸 |
+| 3 | `head_tilt` | 首 チルト |
+| 4 | `arm_joint_1` | アーム 第1軸 |
+| 5 | `arm_joint_2` | アーム 第2軸 |
+| 6 | `arm_joint_3` | アーム 第3軸 |
+| 7 | `arm_joint_4` | アーム 第4軸 |
 
 : デフォルトPCA9685チャンネル割り当て {#tbl-j94}
 

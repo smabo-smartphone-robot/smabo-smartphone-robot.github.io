@@ -59,6 +59,9 @@
   filter: drop-shadow(0 8px 20px rgba(79, 70, 229, 0.28));
 }
 .sys-node.is-active .sys-node__label { fill: var(--indigo-dark); }
+/* line icons before the names (sysmap.js ICONS), in the colour of the name */
+.sys-icon { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sys-node.is-active .sys-icon, .sys-dt__frame-label .sys-icon { stroke: var(--indigo-dark); }
 
 /* ----- arrow markers (filled by class set in the marker <path>) ----- */
 .sys-arrow--dim    { fill: var(--line); opacity: 0.7; }

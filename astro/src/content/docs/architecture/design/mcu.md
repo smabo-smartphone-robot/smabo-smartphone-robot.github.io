@@ -78,7 +78,7 @@ smabo-mcu/
 
 モジュールのつながり（矢印は「呼び出す・使う」）は@fig-m76のとおりです。
 
-![main.pyがwifi_manager・improv・config・ws_client・http_server・servo_bank・robotを使う。wifi_managerとconfigはboardでマイコンごとの値を読む。robotはtasks・config_rules・driversを使い、server_link・servo_controller・random_motion・dc_motors・wheel_publisher・lidar_ld06を動かす。その下に部品ごとのドライバー（dc_motorsの下はmotor_tb6612とdrive_diff）がある](/images/design/mcu_modules.drawio.svg)
+![main.pyがwifi_manager・improv・config・ws_client・http_server・servo_bank・robotを使う。wifi_managerとconfigはboardでマイコンごとの値を読む。robotはtasks・config_rules・driversを使い、server_link・servo_controller・random_motion・dc_motors・wheel_publisher・lidar_ld06を動かす。その下に部品ごとのドライバー（dc_motorsの下はmotor_tb6612とdrive_diff）がある](/images/design/mcu-modules.drawio.svg)
 
 : モジュール {#fig-m76}
 
@@ -89,7 +89,7 @@ smabo-mcu/
 
 @fig-m27に、分担の決まりを示します。
 
-![制御（dc_motors・servo_controller・wheel_publisher・robot・sensors・configとwifi_manager）は、部品が変わっても同じ。対象はモーター・台車の形・サーボ・エンコーダー・LiDAR・距離センサー・マイコン。その下のドライバー（motor_tb6612・drive_diff・servo_pca9685・encoder_irq・lidar_ld06・sensor_〇〇・board_esp32）だけが部品に合わせて替わり、設定の名前かマイコンの種類で選ばれる](/images/design/mcu_layers.drawio.svg)
+![制御（dc_motors・servo_controller・wheel_publisher・robot・sensors・configとwifi_manager）は、部品が変わっても同じ。対象はモーター・台車の形・サーボ・エンコーダー・LiDAR・距離センサー・マイコン。その下のドライバー（motor_tb6612・drive_diff・servo_pca9685・encoder_irq・lidar_ld06・sensor_〇〇・board_esp32）だけが部品に合わせて替わり、設定の名前かマイコンの種類で選ばれる](/images/design/mcu-layers.drawio.svg)
 
 : 分担の決まり {#fig-m27}
 
@@ -109,7 +109,7 @@ smabo-mcu/
 起動後にasyncio上で動作するタスクの一覧です。サブシステムのタスクは `Robot._tasks` で名前管理され、
 モード変更や設定変更のときに個別にキャンセル・再生成されます（@fig-f64）。
 
-![servosでservo_follower・servo_persist・random_*・joint_statesのタスクが動く。dc_driveでdrive_wd、encoder_driveでdrive_wdとodom、lidarでscanが動く](/images/design/mcu_tasks.drawio.svg)
+![servosでservo_follower・servo_persist・random_*・joint_statesのタスクが動く。dc_driveでdrive_wd、encoder_driveでdrive_wdとodom、lidarでscanが動く](/images/design/mcu-tasks.drawio.svg)
 
 : サブシステムごとのタスク {#fig-f64}
 

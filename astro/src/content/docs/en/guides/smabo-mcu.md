@@ -67,7 +67,7 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![bread_board_stopper_bottom_l](/images/mcu_print_bread_board_stopper_bottom_l.png)
+    ![bread_board_stopper_bottom_l](/images/mcu-print-bread-board-stopper-bottom-l.png)
 
 <br />
 
@@ -75,7 +75,7 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![bread_board_stopper_bottom_r](/images/mcu_print_bread_board_stopper_bottom_r.png)
+    ![bread_board_stopper_bottom_r](/images/mcu-print-bread-board-stopper-bottom-r.png)
 
 <br />
 
@@ -83,7 +83,7 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![bread_board_stopper](/images/mcu_print_bread_board_stopper.png)
+    ![bread_board_stopper](/images/mcu-print-bread-board-stopper.png)
 
 <br />
 
@@ -91,7 +91,7 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![mini_bread_board_stand](/images/mcu_print_mini_bread_board_stand.png)
+    ![mini_bread_board_stand](/images/mcu-print-mini-bread-board-stand.png)
 
 <br />
 
@@ -99,7 +99,7 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![pca9685_stopper_l](/images/mcu_print_pca9685_stopper_l.png)
+    ![pca9685_stopper_l](/images/mcu-print-pca9685-stopper-l.png)
 
 <br />
 
@@ -107,7 +107,7 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![pca9685_stopper_r_bottom](/images/mcu_print_pca9685_stopper_r_bottom.png)
+    ![pca9685_stopper_r_bottom](/images/mcu-print-pca9685-stopper-r-bottom.png)
 
 <br />
 
@@ -115,7 +115,7 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![pca9685_stopper_r_top](/images/mcu_print_pca9685_stopper_r_top.png)
+    ![pca9685_stopper_r_top](/images/mcu-print-pca9685-stopper-r-top.png)
 
 <br />
 
@@ -123,12 +123,12 @@ Print the following parts oriented as shown in the images.
 
     <br />
 
-    ![in_base_plate_wire_hole](/images/mcu_print_in_base_plate_wire_hole.png)
+    ![in_base_plate_wire_hole](/images/mcu-print-in-base-plate-wire-hole.png)
     - This part can be used as an internal divider inside smabo.
 
         <br />
 
-        ![Partition inside base plate](/images/mcu_in_base_plate_partition.jpg)
+        ![Partition inside base plate](/images/mcu-in-base-plate-partition.jpg)
 
 ## About the Breadboard
 
@@ -141,18 +141,18 @@ In smabo, the + rail is split into two zones:
 
 The left side is 3.3 V so that no signal above 3.3 V reaches the ESP32's signal pins (they are 3.3 V pins).
 
-![Breadboard power rails](/images/mcu_breadboard_power_rails.png)
+![Breadboard power rails](/images/mcu-breadboard-power-rails.png)
 
 <br />
 
 Therefore, remove the factory-installed jumper wire in the center of the + rail.
 
-![Remove jumper wire](/images/mcu_breadboard_remove_jumper.png)
+![Remove jumper wire](/images/mcu-breadboard-remove-jumper.png)
 
 :::note[Inside the breadboard]
 Looking at the back of the breadboard, you can see metal strips running along each row.
 
-<img src="/images/mcu_breadboard_back.png" alt="Metal strips on the back of the breadboard" width="300">
+<img src="/images/mcu-breadboard-back.png" alt="Metal strips on the back of the breadboard" width="300">
 
 <br />
 
@@ -160,7 +160,7 @@ Looking at the back of the breadboard, you can see metal strips running along ea
 
 Any holes connected to the same strip are electrically connected, so multiple jump wires inserted in those holes form a circuit.
 
-![Breadboard connections](/images/mcu_breadboard_connection.png)
+![Breadboard connections](/images/mcu-breadboard-connection.png)
 
 On the SAD101 in particular, the + rail is split in the middle — left and right are separate. The factory jumper wire was there to bridge them into one continuous rail.
 
@@ -187,7 +187,7 @@ Use the printed parts to mount the breadboard, PCA9685, and mini breadboard. Pay
 - Place the battery box inside smabo and route only the jump wires outside, connecting them to the breadboard.
     - Wiring positions are explained in the Wiring section below.
 
-![Assembly key points](/images/mcu_assembly_points.jpg)
+![Assembly key points](/images/mcu-assembly-points.jpg)
 :::
 
 ## Wiring
@@ -195,7 +195,7 @@ Use the printed parts to mount the breadboard, PCA9685, and mini breadboard. Pay
 :::caution[About the breadboard + rail]
 Always remove the + rail jumper wire that came with the SAD101. Leaving it in may <strong class="red">damage the ESP32 and actuators</strong>.
 
-![Remove jumper wire](/images/mcu_breadboard_remove_jumper.png)
+![Remove jumper wire](/images/mcu-breadboard-remove-jumper.png)
 :::
 
 <br />
@@ -228,7 +228,7 @@ Please wire carefully.
 
 The wiring diagram for the ESP32-DevKitC (with the defaults in config.esp32-classic.json) is shown below.
 
-![Wiring diagram](/fritzing/png/mcu_battery_box.png)
+![Wiring diagram](/fritzing/png/mcu-battery-box.png)
 
 ## Finished Result
 
@@ -252,13 +252,13 @@ Once installation is complete, launch Thonny.
 
 Connect the ESP32 to your PC via USB, then click the bottom-right button and select 'MicroPython (ESP32)'.
 
-![Thonny — select interpreter](/images/mcu_thonny_select_interpreter.jpg)
+![Thonny — select interpreter](/images/mcu-thonny-select-interpreter.png)
 
 <br />
 
 Select all Python files inside 'smabo-mcu', right-click and choose 'Upload to /' to flash them to the ESP32.
 
-![Thonny — upload source](/images/mcu_thonny_upload_source.jpg)
+![Thonny — upload source](/images/mcu-thonny-upload-source.png)
 
 #### Flashing the Config File
 
@@ -266,7 +266,7 @@ Next, flash the config file.
 
 From the configs directory, select the JSON file matching your ESP32 model and copy it as 'config.json'.
 
-![Copy config file](/images/mcu_config_copy.jpg)
+![Copy config file](/images/mcu-config-copy.png)
 
 <br />
 
@@ -284,13 +284,13 @@ ESP32 only supports 2.4 GHz WiFi.
 Use the 'G' SSID here.
 :::
 
-![Config WiFi and IP settings](/images/mcu_config_wifi_ip.jpg)
+![Config WiFi settings](/images/mcu-config-wifi.png)
 
 <br />
 
 Once you have filled in the settings, flash config.json to the ESP32 the same way you flashed the source code.
 
-![Upload config to ESP32](/images/mcu_config_upload.jpg)
+![Upload config to ESP32](/images/mcu-config-upload.png)
 
 ## Operation
 

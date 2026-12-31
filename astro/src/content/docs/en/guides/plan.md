@@ -55,7 +55,7 @@ The completed robot looks like this.
 
 Note: no new wiring is added, so it is the same as in [Robot Arm](/en/guides/arm/).
 
-![smabo with the robot arm](/images/arm_complete.webp)
+![smabo with the robot arm](/images/arm-complete.webp)
 
 ## Operation
 
@@ -78,13 +78,13 @@ In 'Modes/servos' in the 'Config' tab of smabo-web:
 
 Then click 'Save'.
 
-![The Config tab of smabo-web, with arm_joint_1 to arm_joint_4 enabled and mode set to manual outlined in red](/images/plan_servo_settings.png)
+![The Config tab of smabo-web, with arm_joint_1 to arm_joint_4 enabled and mode set to manual outlined in red](/images/plan-servo-settings-en.png)
 
 ### Starting Motion Planning
 
 In the Motion Plan tab of smabo-ros's control screen, click 'Start MoveIt' and wait until it shows 'Motion Plan: running'.
 
-![The Motion Plan tab of smabo-ros's control screen, with the 'Start MoveIt' button outlined in red](/images/plan_start.png)
+![The Motion Plan tab of smabo-ros's control screen, with the 'Start MoveIt' button outlined in red](/images/plan-start-en.png)
 
 ### Setting the Goal Pose
 
@@ -93,14 +93,14 @@ Set the pose you want the robot arm to move to.
 First, select the group to move in 'Planning group'.  
 Here, select 'arm'.
 
-![The Motion Plan tab of smabo-ros's control screen, with 'arm' in 'Planning group' outlined in red](/images/plan_group_arm.png)
+![The Motion Plan tab of smabo-ros's control screen, with 'arm' in 'Planning group' outlined in red](/images/plan-group-arm-en.png)
 
 <br />
 
 Next, set the pose of the robot arm.  
 Set arm\_joint\_1 to 3 to any angles you like.
 
-![The Motion Plan tab of smabo-ros's control screen, with the goal angle sliders for arm_joint_1 to 3 outlined in red](/images/plan_goal_joints.png)
+![The Motion Plan tab of smabo-ros's control screen, with the goal angle sliders for arm_joint_1 to 3 outlined in red](/images/plan-goal-joints-en.png)
 
 ### Planning and Executing
 
@@ -108,7 +108,7 @@ Plan the motion and execute it.
 
 First, press 'Plan' to plan the motion of the robot arm from the current pose to the goal pose.
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/plan_web.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/plan-web.mp4" type="video/mp4"></video>
 
 <br />
 
@@ -118,7 +118,7 @@ Then press 'Execute', and you can see the real smabo arm move as planned with 'P
 
 Note: in the video below, the 'Plan & Execute' button plans and executes the motion in one step.
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/plan_real.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/plan-real.mp4" type="video/mp4"></video>
 
 ## Next
 

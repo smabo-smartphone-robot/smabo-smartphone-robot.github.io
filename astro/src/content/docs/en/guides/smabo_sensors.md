@@ -67,13 +67,13 @@ Then open the **Sensors** tab in smabo-web.
 
 Each of smabo's sensors can be turned on or off with the buttons at the bottom left.
 
-![Sensor on/off buttons at the bottom left of smabo-app](/images/app_sensor_toggle.png)
+![Sensor on/off buttons at the bottom left of smabo-app](/images/app-sensor-toggle.png)
 
 <br />
 
 With the sensors turned on, open the **Sensors** tab in smabo-web to see each sensor's data.
 
-![Smartphone sensor data visualized in smabo-web](/images/app_sensor_web.png)
+![Smartphone sensor data visualized in smabo-web](/images/app-sensor-web-en.png)
 
 ## Next
 

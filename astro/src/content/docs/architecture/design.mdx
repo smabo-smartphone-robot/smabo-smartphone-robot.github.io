@@ -11,7 +11,7 @@ import PageToc from '../../../components/PageToc.astro';
 <p class="dhero-title">スマホが頭脳の、小さなロボット</p>
 <p class="dhero-sub">スマホのsmabo-appの中でサーバーが動き、ほかのコンポーネントは全部そこにつながります。この設計書は、その作りを全体からコンポーネントの中まで説明します。</p>
 </div>
-<img src="/images/arm_complete.webp" alt="アームを付けたsmabo。スマホの画面に目が映っている" />
+<img src="/images/arm-complete.webp" alt="アームを付けたsmabo。スマホの画面に目が映っている" />
 </div>
 
 <PageToc variant="box" />
@@ -31,13 +31,13 @@ smaboは、スマホを頭脳にした小さなロボットです。スマホの
 
 @fig-o11に、コンポーネントと、それぞれが動く場所を示します。
 
-![smaboの絵。スマホにsmabo-app、ロボットの中のマイコンにsmabo-mcuが入る。smabo-webはPCかタブレットのブラウザー、smabo-ros（任意）はPCかSBCで動く](/images/design/overall_look.drawio.svg)
+![smaboの絵。スマホにsmabo-app、ロボットの中のマイコンにsmabo-mcuが入る。smabo-webはPCかタブレットのブラウザー、smabo-ros（任意）はPCかSBCで動く](/images/design/overall-look.drawio.svg)
 
 : コンポーネントと、動く場所 \{#fig-o11\}
 
 @fig-o12に、コンポーネントを3つのまとまりに分けて示します。
 
-![smabo本体はsmabo-appとsmabo-mcu。外部ツールのsmabo-webと、機能拡張のsmabo-ros（任意）は、smabo-appとつながる。LLMのサービス（任意）へは、smabo-appからつなぐ](/images/design/overall_blocks.drawio.svg)
+![smabo本体はsmabo-appとsmabo-mcu。外部ツールのsmabo-webと、機能拡張のsmabo-ros（任意）は、smabo-appとつながる。LLMのサービス（任意）へは、smabo-appからつなぐ](/images/design/overall-blocks.drawio.svg)
 
 : 本体・外部ツール・機能拡張 \{#fig-o12\}
 
@@ -56,7 +56,7 @@ smaboは、スマホを頭脳にした小さなロボットです。スマホの
 
 <div class="ccards ccards-links">
 <a class="ccard" href="/architecture/design/security-overview/"><span class="ccard-t"><strong>5. セキュリティー</strong><span class="ccard-k">章の概要</span></span></a>
-<a class="ccard" href="/architecture/design/decisions-overview/"><span class="ccard-t"><strong>13. 判断と課題</strong><span class="ccard-k">章の概要</span></span></a>
+<a class="ccard" href="/architecture/design/decisions-overview/"><span class="ccard-t"><strong>14. 判断と課題</strong><span class="ccard-k">章の概要</span></span></a>
 </div>
 
 ## コンポーネント
@@ -67,13 +67,14 @@ smaboは、スマホを頭脳にした小さなロボットです。スマホの
 <div class="ccards ccards-links">
 <a class="ccard" href="/architecture/design/inside-overview/"><span class="ccard-t"><strong>9. コンポーネントの中</strong><span class="ccard-k">章の概要</span></span></a>
 <a class="ccard" href="/architecture/design/mcu-overview/"><span class="ccard-t"><strong>10. マイコンの中</strong><span class="ccard-k">章の概要</span></span></a>
+<a class="ccard" href="/architecture/design/hardware-overview/"><span class="ccard-t"><strong>11. ハードウェア</strong><span class="ccard-k">章の概要</span></span></a>
 </div>
 
 ### smabo本体（基本機能）
 
 smaboの基本機能は、smabo-appとsmabo-mcuでできています（@fig-o13）。
 
-![smabo本体のsmabo-appとsmabo-mcuを強調した図。smabo-appはサーバー・顔・スマホのセンサー・LLMのクライアント・画像処理・音声、smabo-mcuはモーターとサーボを動かし、センサーを読む](/images/design/overall_basic.drawio.svg)
+![smabo本体のsmabo-appとsmabo-mcuを強調した図。smabo-appはサーバー・顔・スマホのセンサー・LLMのクライアント・画像処理・音声、smabo-mcuはモーターとサーボを動かし、センサーを読む](/images/design/overall-basic.drawio.svg)
 
 : 基本機能を受け持つコンポーネント \{#fig-o13\}
 
@@ -89,8 +90,8 @@ smabo-mcuは、動かせるもの・測れるものをサーバーに知らせ�
 </div>
 
 <div class="ccards">
-<a class="ccard" href="/architecture/design/app/"><span class="ccard-t"><strong>smabo-app</strong><span class="ccard-k">smabo本体・スマホ</span></span><img src="/images/design/screens/app_face.png" alt="smabo-appの顔の画面。目が2つ映っている" loading="lazy" /></a>
-<a class="ccard" href="/architecture/design/mcu/"><span class="ccard-t"><strong>smabo-mcu</strong><span class="ccard-k">smabo本体・マイコン</span></span><img src="/images/mcu_assembly_points.jpg" alt="ロボットの中のマイコン・PCA9685・TB6612FNG" loading="lazy" /></a>
+<a class="ccard" href="/architecture/design/app/"><span class="ccard-t"><strong>smabo-app</strong><span class="ccard-k">smabo本体・スマホ</span></span><img src="/images/design/screens/app-face.png" alt="smabo-appの顔の画面。目が2つ映っている" loading="lazy" /></a>
+<a class="ccard" href="/architecture/design/mcu/"><span class="ccard-t"><strong>smabo-mcu</strong><span class="ccard-k">smabo本体・マイコン</span></span><img src="/images/mcu-assembly-points.jpg" alt="ロボットの中のマイコン・PCA9685・TB6612FNG" loading="lazy" /></a>
 </div>
 
 ### 外部ツール
@@ -98,7 +99,7 @@ smabo-mcuは、動かせるもの・測れるものをサーバーに知らせ�
 smabo-webを使うと、smaboの設定の変更と、センサーの値の表示や手で動かすなどの基本的な操作を、ブラウザーからできます（@fig-o14）。
 smabo-webの画面は、スマホの中のサーバーが配ります。
 
-![外部ツールのsmabo-webを強調した図。smabo-webは設定・センサーの表示・手で動かすを受け持ち、smabo-appとつながる](/images/design/overall_tool.drawio.svg)
+![外部ツールのsmabo-webを強調した図。smabo-webは設定・センサーの表示・手で動かすを受け持ち、smabo-appとつながる](/images/design/overall-tool.drawio.svg)
 
 : 外部ツールのsmabo-web \{#fig-o14\}
 
@@ -106,11 +107,11 @@ smabo-webの画面は、スマホの中のサーバーが配ります。
 
 <div class="ccards ccards-links">
 <a class="ccard" href="/architecture/design/screens-overview/"><span class="ccard-t"><strong>7. 画面</strong><span class="ccard-k">章の概要</span></span></a>
-<a class="ccard" href="/architecture/design/flows-overview/"><span class="ccard-t"><strong>12. シーケンス図集</strong><span class="ccard-k">章の概要</span></span></a>
+<a class="ccard" href="/architecture/design/flows-overview/"><span class="ccard-t"><strong>13. シーケンス図集</strong><span class="ccard-k">章の概要</span></span></a>
 </div>
 
 <div class="ccards">
-<a class="ccard" href="/architecture/design/web/"><span class="ccard-t"><strong>smabo-web</strong><span class="ccard-k">外部ツール・ブラウザー</span></span><img src="/images/design/screens/web_drive.png" alt="smabo-webの走行の画面" loading="lazy" /></a>
+<a class="ccard" href="/architecture/design/web/"><span class="ccard-t"><strong>smabo-web</strong><span class="ccard-k">外部ツール・ブラウザー</span></span><img src="/images/design/screens/web-drive.png" alt="smabo-webの走行の画面" loading="lazy" /></a>
 </div>
 
 ### 機能拡張
@@ -118,7 +119,7 @@ smabo-webの画面は、スマホの中のサーバーが配ります。
 smaboは、トピックのやり取りを通じて、機能を足せます（@fig-o15）。
 例はsmabo-rosで、ナビゲーション（Nav2）と動作計画（MoveIt 2）を足します。ほかのプログラムも、同じ方法でつなげます。
 
-![機能拡張のsmabo-ros（任意）を強調した図。smabo-rosはROS 2との連携・Nav2・MoveIt 2を受け持ち、smabo-appとつながる](/images/design/overall_ext.drawio.svg)
+![機能拡張のsmabo-ros（任意）を強調した図。smabo-rosはROS 2との連携・Nav2・MoveIt 2を受け持ち、smabo-appとつながる](/images/design/overall-ext.drawio.svg)
 
 : 機能拡張のsmabo-ros \{#fig-o15\}
 
@@ -127,7 +128,7 @@ smaboは、トピックのやり取りを通じて、機能を足せます（@fi
 </div>
 
 <div class="ccards">
-<a class="ccard" href="/architecture/design/smabo-ros/"><span class="ccard-t"><strong>smabo-ros</strong><span class="ccard-k">機能拡張・PCかSBC（任意）</span></span><img src="/images/design/screens/ros_nav.png" alt="smabo-rosのNavigationの画面。地図とロボットの位置" loading="lazy" /></a>
+<a class="ccard" href="/architecture/design/smabo-ros/"><span class="ccard-t"><strong>smabo-ros</strong><span class="ccard-k">機能拡張・PCかSBC（任意）</span></span><img src="/images/design/screens/ros-nav.png" alt="smabo-rosのNavigationの画面。地図とロボットの位置" loading="lazy" /></a>
 </div>
 
 ### 開発用のコンポーネント
@@ -135,11 +136,11 @@ smaboは、トピックのやり取りを通じて、機能を足せます（@fi
 ロボットを動かすときには使わず、作るときと試すときに使うコンポーネントです。作るときに守る決まりは、開発の決まりの章にあります。
 
 <div class="ccards ccards-links">
-<a class="ccard" href="/architecture/design/development-overview/"><span class="ccard-t"><strong>11. 開発の決まり</strong><span class="ccard-k">章の概要</span></span></a>
+<a class="ccard" href="/architecture/design/development-overview/"><span class="ccard-t"><strong>12. 開発の決まり</strong><span class="ccard-k">章の概要</span></span></a>
 </div>
 
 <div class="ccards">
-<a class="ccard" href="/architecture/design/sim/"><span class="ccard-t"><strong>smabo-sim</strong><span class="ccard-k">開発用・PC</span></span><img src="/images/design/screens/sim_phone.png" alt="smabo-simのスマホの代わりの画面。目が2つ映っている" loading="lazy" /></a>
+<a class="ccard" href="/architecture/design/sim/"><span class="ccard-t"><strong>smabo-sim</strong><span class="ccard-k">開発用・PC</span></span><img src="/images/design/screens/sim-phone.png" alt="smabo-simのスマホの代わりの画面。目が2つ映っている" loading="lazy" /></a>
 <a class="ccard" href="/architecture/design/components/#smabo-protocol"><span class="ccard-t"><strong>smabo-protocol</strong><span class="ccard-k">開発用</span></span></a>
 <a class="ccard" href="/architecture/design/external-programs/"><span class="ccard-t"><strong>smabo-extension-template</strong><span class="ccard-k">開発用</span></span></a>
 </div>

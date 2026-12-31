@@ -196,17 +196,24 @@ smabo-webのConfigタブは、部品ごとのドライバーの欄を `GET /conf
 | フィールド | 型 | 説明 |
 |---|---|---|
 | `channel` | int | PCA9685チャンネル番号 (0–15) |
-| `min_angle` | float | 最小角度 (deg) |
-| `max_angle` | float | 最大角度 (deg) |
-| `min_us` | int | 最小パルス幅 (µs)。デフォルト `500` |
-| `max_us` | int | 最大パルス幅 (µs)。デフォルト `2500` |
+| `min_angle` | float | 動かせる最小の角度 (deg)。0°がサーボの中央。サーボタブで変える |
+| `max_angle` | float | 動かせる最大の角度 (deg) |
+| `min_us` | int | サーボの一方の端のパルス幅 (µs)。デフォルト `500` |
+| `max_us` | int | サーボのもう一方の端のパルス幅 (µs)。デフォルト `2500` |
+| `actuation_range` | float | `min_us` から `max_us` までにサーボが回る角度 (deg)。0°はその中央。デフォルト `180` |
 | `init_angle` | float | `last_angle` が無いときの起動時の角度 (deg) |
 | `max_speed` | float | 最大角速度 (deg/s)。`0` = 即時移動 |
 | `enabled` | bool | `true` で角度を保持、`false` で脱力（PWM停止）。デフォルト `true` |
-| `invert` | bool | 角度を可動域の中央で反転して出力（左右のハンドを対称に動かす）。デフォルト `false` |
+| `invert` | bool | 角度をサーボの中央（0°）で反転して出力（左右のハンドを対称に動かす）。デフォルト `false` |
 | `last_angle` | float | 最後の角度 (deg)。自動で保存され、起動時と `enabled` に戻したときにこの角度から始める |
 
 : サーボ共通スペック {#tbl-f83}
+
+サーボそのもの（`min_us`・`max_us`・`actuation_range`）と、関節を動かせる範囲（`min_angle`・`max_angle`）は別々に設定します。範囲を変えても、角度とパルス幅の対応は変わりません。
+
+サーボそのものは設定タブで、関節を動かせる範囲はサーボタブで変えます。範囲はsmabo-mcuに保存し、どの指令もこの範囲に収めます。
+
+範囲は±`actuation_range`/2を超えられません。超える値を保存すると、smabo-mcuがその端の値に直します。
 
 ### サーボ（`servos`）
 
@@ -215,9 +222,9 @@ smabo-webのConfigタブは、部品ごとのドライバーの欄を `GET /conf
 | キー | 型 | デフォルト | 説明 |
 |---|---|---|---|
 | `servos.driver` | string | `"pca9685"` | サーボのドライバー（`servo_<名前>.py`）。関節ごとに変えるときは `servos.joints.<名前>.driver` |
-| `servos.behavior` | string | `"manual"` | `"manual"` / `"random"` |
+| `servos.behavior` | string | `"random"` | `"manual"` / `"random"` |
 | `servos.joints` | dict | @tbl-f71 | 全サーボ定義。`joint名 → servo spec` |
-| `servos.random_groups` | list | `[]` | ランダム動作のタイミンググループ定義 |
+| `servos.random_groups` | list | @tbl-g59 | ランダム動作のタイミンググループ定義 |
 | `servos.joint_states_rate` | float | `20.0` | `/joint_states` 送信レート (Hz)。`0` で無効 |
 | `servos.joints.<名前>.mode` | string | なし | `"velocity"` で360°サーボ。`/joint_command` の速さで回り、パルスの範囲の真ん中が停止。`max_speed` は端での速さ（deg/s） |
 
@@ -230,14 +237,15 @@ smabo-webのConfigタブは、部品ごとのドライバーの欄を `GET /conf
 | `servos.joints.left_hand` | ch=0, ±90°, max_speed=0（即時） |
 | `servos.joints.right_hand` | ch=1, ±90°, max_speed=0（即時） |
 | `servos.joints.head_pan` | ch=2, ±90°, max_speed=120 |
-| `servos.joints.arm_joint_1` | ch=3, ±90°, max_speed=90 |
-| `servos.joints.arm_joint_2` | ch=4, ±90°, max_speed=90 |
-| `servos.joints.arm_joint_3` | ch=5, ±90°, max_speed=90 |
-| `servos.joints.arm_joint_4` | ch=6, ±90°, max_speed=90 |
+| `servos.joints.head_tilt` | ch=3, ±10°, max_speed=120 |
+| `servos.joints.arm_joint_1` | ch=4, ±90°, max_speed=90 |
+| `servos.joints.arm_joint_2` | ch=5, ±90°, max_speed=90 |
+| `servos.joints.arm_joint_3` | ch=6, ±90°, max_speed=90 |
+| `servos.joints.arm_joint_4` | ch=7, ±90°, max_speed=90 |
 
 : デフォルトの `servos.joints` {#tbl-f71}
 
-> 首はパン（`head_pan`）だけです。首チルトが必要な場合は `servos.joints.head_tilt` を追加してください。
+> 首はパン（`head_pan`）とチルト（`head_tilt`）です。チルトは±10°を超えると首の部品どうしが当たるので、範囲を±10°にしています。
 > アームの軸数を変えるには `servos.joints` に `arm_joint_N` エントリーを追加・削除します。`POST /config` で変更すると `servos` サブシステムが再起動されます。
 
 @tbl-g58に、`servos.random_groups`（グループの定義）をまとめます。
@@ -252,17 +260,47 @@ smabo-webのConfigタブは、部品ごとのドライバーの欄を `GET /conf
 | `center_pull` | float | 中立角への引き戻しの強さ0–1（既定0.12） |
 | `drift_speed` | float | ドリフト速度（`max_speed` に対する割合、既定0.4） |
 | `long_pause_prob` | float | 時々の長い静止（settle）の確率0–1（既定0.22） |
+| `saccade_spread` | float | サッカードで見る範囲（可動域に対する割合0–1、中立角が中心、既定0.76） |
+| `step` | {関節名: [float, float]} | 1回に動く角度の `[最小, 最大]` (deg)。関節ごと。省略した関節は決めない |
+| `main_sequence` | [float, float] | `[a, b]` で、一番速いところの速さを a + b × 角度 (deg/s) にする。加速して減速する。省略時は一定の速さ |
+| `pause_on_command` | float | 外から指令（`/joint_trajectory`）を受けた関節を、最後の指令から休ませる時間 (s)。既定3.0 |
 
 : `servos.random_groups`（グループの定義）{#tbl-g58}
 
+@tbl-g59に、デフォルトの `servos.random_groups` をまとめます。
+
+| フィールド | 値 |
+|---|---|
+| `name` | `neck` |
+| `joints` | `head_pan`・`head_tilt` |
+| `interval` | `[1.0, 5.0]` |
+| `step` | `head_pan`：`[3.0, 30.0]`、`head_tilt`：`[2.0, 6.0]` |
+| `saccade_spread` | `0.4` |
+| `drift` | `0.04` |
+| `center_pull` | `0.15` |
+| `main_sequence` | `[13.2, 1.27]` |
+
+: デフォルトの `servos.random_groups` {#tbl-g59}
+
+首のパンとチルトは、同じグループで一緒に動きます。
+
+画像処理の追従やサーボタブで首を動かしている間は、ランダム動作はその関節を動かしません。最後の指令から `pause_on_command` 秒たつと、その位置からまた動き出します。
+
+人は、頭を上下より左右に大きく回します。そのため、1回の動きはパンを3〜30°、チルトを2〜6°にしています。チルトは±10°しか回らず、2°より小さい動きは見えにくいためです。
+
+大きく見回すのは中立角のまわり4割の範囲です。小さな動きは中立角に引き戻します。こうして、パンはたいてい±30°の内に収まります。
+
+速さは、頭が同じ角度を回るときの速さに合わせます（13.2 + 1.27 × 角度、deg/s）。動き始めと止まる前はゆっくり動きます。次に動くまでは1〜5秒です。
+
 > `saccade_prob` 以降は**生物的ランダム動作のチューニング**用です（すべて任意）。
 > 省略時は既定値。サッカード時はフル `max_speed`、ドリフト時は `max_speed × drift_speed`。
+> `main_sequence` があるときは、その速さ（ドリフト時は `drift_speed` 倍）で、`max_speed` を超えません。
 > 中立角は `init_angle`（可動域外なら中央）です。`max_speed`=0 のサーボはランダム時 120°/s で滑らかに動きます。
 
 **グループ構成の例**
 
 ```
-neck  グループ: ["head_pan"]                — 1.0〜3.0 秒ごとに発火
+neck  グループ: ["head_pan","head_tilt"]    — 1.0〜5.0 秒ごとに発火
 hands グループ: ["left_hand","right_hand"] — 2.0〜5.0 秒ごとに同時発火
 ```
 

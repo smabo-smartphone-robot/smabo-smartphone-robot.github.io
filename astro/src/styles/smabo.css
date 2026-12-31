@@ -55,6 +55,24 @@
 :root:not([data-theme="light"]) .sl-markdown-content .rmap-wrap :is(.band-label, .band-label .req) {
 	fill: var(--sl-color-white);
 }
+/* the nodes left out of the highlight: instead of fading the whole node (its text faded too and was hard to
+   read), they keep full opacity and step back with a plain grey card; the text stays clearly readable. */
+.sl-markdown-content .rmap-wrap .rmap--hovering .node:not(.is-hover, .is-prereq, .is-unlock) { opacity: 1; }
+.sl-markdown-content .rmap-wrap .rmap--hovering .node:not(.is-hover, .is-prereq, .is-unlock) .node__box {
+	fill: #eef0f3;
+	stroke: #c9ced6;
+	filter: none;
+}
+.sl-markdown-content .rmap-wrap .rmap--hovering .node:not(.is-hover, .is-prereq, .is-unlock) .node__label { fill: #3f4652; }
+.sl-markdown-content .rmap-wrap .rmap--hovering .node:not(.is-hover, .is-prereq, .is-unlock) .node__sub { fill: #5b6372; }
+.sl-markdown-content .rmap-wrap .rmap--hovering .node:not(.is-hover, .is-prereq, .is-unlock) .node__icon { stroke: #5b6372; }
+:root:not([data-theme="light"]) .sl-markdown-content .rmap-wrap .rmap--hovering .node:not(.is-hover, .is-prereq, .is-unlock) .node__box {
+	fill: #2b2f38;
+	stroke: #5a606c;
+}
+:root:not([data-theme="light"]) .sl-markdown-content .rmap-wrap .rmap--hovering .node:not(.is-hover, .is-prereq, .is-unlock) .node__label { fill: #eceef2; }
+:root:not([data-theme="light"]) .sl-markdown-content .rmap-wrap .rmap--hovering .node:not(.is-hover, .is-prereq, .is-unlock) .node__sub { fill: #c3c7cf; }
+:root:not([data-theme="light"]) .sl-markdown-content .rmap-wrap .rmap--hovering .node:not(.is-hover, .is-prereq, .is-unlock) .node__icon { stroke: #c3c7cf; }
 :root:not([data-theme="light"]) .sl-markdown-content .sys-wrap .sys-svg {
 	--ws: #8fb3e6;
 	--webrtc: #f2b84b;
@@ -165,13 +183,59 @@
 
 /* ---- top page (splash) ---- */
 /* the hero image carries the title, as on the current site */
-.hero { padding-block: 1rem 0; grid-template-columns: 1fr !important; }
+.hero { padding-block: 1rem 0; grid-template-columns: minmax(0, 1fr) !important; }
 .hero > .stack {                    /* the h1: for screen readers and search only */
 	position: absolute; width: 1px; height: 1px; overflow: hidden;
 	clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
 }
-.hero > .hero-html { justify-content: center; width: min(100%, 600px) !important; }
-.hero .hero-html img { width: 600px; max-width: 100%; height: auto; display: block; border-radius: 12px; }
+.hero > .hero-html { justify-content: center; width: min(100%, 600px) !important; min-width: 0; }
+.hero .hero-html img, .hero .hero-html > video { width: 600px; max-width: 100%; height: auto; display: block; border-radius: 12px; }
+/* the introduction video, one scene per slide (hero-slides.js) */
+.hero-slides { width: 600px; max-width: 100%; min-width: 0; }
+.hero-slides > video { width: 100%; height: auto; display: block; border-radius: 12px; }
+.hero-slides__track {
+	display: flex; width: 100%; overflow-x: auto; scroll-snap-type: x mandatory;
+	overscroll-behavior-x: contain; scrollbar-width: none; border-radius: 12px;
+}
+.hero-slides__track::-webkit-scrollbar { display: none; }
+.hero-slides__slide { flex: 0 0 100%; aspect-ratio: 16 / 9; scroll-snap-align: center; scroll-snap-stop: always; }
+.hero-slides__slide video { width: 100%; height: 100%; display: block; object-fit: cover; }
+/* a phone held upright (under 768 px): the tall clips (hero-slides.js data-dir-sp),
+ * from edge to edge of the screen, the whole 9:16 picture */
+@media (max-width: 767px) {
+	.hero { padding-top: 0; }
+	:root:not([data-has-sidebar]) main { overflow-x: clip; }   /* 100vw counts a desktop browser's scroll bar: no sideways scroll */
+	.content-panel:has(.hero) { padding-top: 0; }
+	.hero > .hero-html, .hero-slides { width: 100vw !important; max-width: none; margin-inline: calc(50% - 50vw); }
+	.hero-slides__track { border-radius: 0; }
+	/* as tall as the screen under the header, measured with the browser's bars shown (svh, as lovot.life),
+	 * so the video does not slip under them. object-fit: cover trims what does not fit: never narrower
+	 * than 1:2 (at most 6% off each side) and never wider than 153vw tall (at most 7% off the top and the
+	 * bottom), so the captions and labels, kept inside those margins, always show. */
+	.hero-slides__slide {
+		aspect-ratio: auto;
+		height: clamp(153vw, calc(100vh - var(--sl-nav-height)), 200vw);
+		height: clamp(153vw, calc(100svh - var(--sl-nav-height)), 200vw);
+	}
+}
+.hero-slides { position: relative; }
+/* the dots sit on the video, along its bottom edge (under the captions) */
+.hero-slides__dots {
+	position: absolute; left: 0; right: 0; bottom: 0.25rem;
+	display: flex; justify-content: center; flex-wrap: wrap; margin: 0; pointer-events: none;
+}
+.hero-slides__dots button { pointer-events: auto; }
+.hero-slides__dots button {
+	width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer;
+	display: grid; place-items: center;
+}
+.hero-slides__dots button::before {
+	content: ""; width: 8px; height: 8px; border-radius: 50%;
+	background: rgba(255, 255, 255, 0.6); box-shadow: 0 0 3px rgba(0, 0, 0, 0.45);   /* seen on light and dark pictures */
+	transition: background-color 0.2s, transform 0.2s;
+}
+.hero-slides__dots button[aria-current="true"]::before { background: #fff; transform: scale(1.3); }
+.hero-slides__dots button:focus-visible { outline: 2px solid var(--sl-color-accent); outline-offset: -2px; border-radius: 50%; }
 .media-cover {
 	position: relative;
 	display: inline-block;
@@ -182,7 +246,7 @@
 	overflow: hidden;
 }
 /* every top-page video fills the same 16:9 box (the videos themselves are
- * 16:9; ros_nav_plan_16x9.mp4 is ros_nav_plan.mp4 with each half cropped) */
+ * 16:9; ros-nav-plan-16x9.mp4 is ros-nav-plan.mp4 with each half cropped) */
 .media-cover video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .media-cover__overlay {
 	position: absolute;
@@ -198,10 +262,15 @@
 	margin: 0;
 	color: #fff;
 	font-weight: 700;
-	font-size: clamp(0.85rem, 0.7rem + 0.6vw, 1.05rem);
+	/* sized to the video's width, so on a phone each line stays one line */
+	font-size: clamp(0.8rem, 4.2cqi, 1.05rem);
 	line-height: 1.5;
 	text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
+/* the part in brackets: smaller and lighter */
+.sl-markdown-content .media-cover__overlay small { font-size: min(0.8em, 3.4cqi); font-weight: 500; white-space: nowrap; }   /* one line down to a 320 px screen */
+.media-cover { container-type: inline-size; }
+@container (max-width: 480px) { .media-cover__overlay { padding-inline: 8px; } }
 .cta-block { margin-block: 0 28px; }
 /* top page: space the sections (h2 + video) apart so each reads as its own item */
 :root[data-has-hero] .sl-markdown-content > div:has(> h2),
@@ -262,3 +331,36 @@ mobile-starlight-toc nav > ul > li:first-child { display: none; }
 .attacks th:nth-child(2) {
   white-space: nowrap;
 }
+
+/* The search on a phone: Starlight keeps 5rem beside the search box for its cancel button, but
+   「キャンセル」 is wider than that and ran into the box. More room, and the box and the button
+   the same height, their words on one line. (From 50rem the cancel button is hidden.) */
+@media (max-width: 49.99rem) {
+	#starlight__search { --sl-search-cancel-space: 6.25rem; }
+	#starlight__search .pagefind-ui__search-input { height: calc(64px * var(--pagefind-ui-scale)); }
+	site-search button[data-close-modal] {
+		display: flex; justify-content: flex-end; align-items: center;
+		height: calc(64px * var(--pagefind-ui-scale)); padding-block: 0; white-space: nowrap;
+	}
+}
+
+/* sidebar guide icons: the same icons as the roadmap (roadmap.js ICONS): Tabler Icons v3.62.0
+   (MIT, Copyright (c) 2020-2026 Paweł Kuna), and smabo's own robot-arm and pc-smabo. */
+.sb-ico::before { content: ""; flex: none; width: 1.05em; height: 1.05em; margin-inline-end: 0.4em; background: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; mask: var(--ico) center / contain no-repeat; }
+a.sb-ico { display: flex; align-items: center; }
+.sb-ico--car { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0'/%3E%3Cpath d='M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0'/%3E%3Cpath d='M5 17h-2v-6l2 -5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-6m-6 -6h15m-6 0v-5'/%3E%3C/svg%3E"); }
+.sb-ico--cpu { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 6a1 1 0 0 1 1 -1h12a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-12a1 1 0 0 1 -1 -1l0 -12'/%3E%3Cpath d='M9 9h6v6h-6l0 -6'/%3E%3Cpath d='M3 10h2'/%3E%3Cpath d='M3 14h2'/%3E%3Cpath d='M10 3v2'/%3E%3Cpath d='M14 3v2'/%3E%3Cpath d='M21 10h-2'/%3E%3Cpath d='M21 14h-2'/%3E%3Cpath d='M14 21v-2'/%3E%3Cpath d='M10 21v-2'/%3E%3C/svg%3E"); }
+.sb-ico--device-desktop { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10'/%3E%3Cpath d='M7 20h10'/%3E%3Cpath d='M9 16v4'/%3E%3Cpath d='M15 16v4'/%3E%3C/svg%3E"); }
+.sb-ico--device-mobile { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 5a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-14'/%3E%3Cpath d='M11 4h2'/%3E%3Cpath d='M12 17v.01'/%3E%3C/svg%3E"); }
+.sb-ico--device-mobile-vibration { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -14'/%3E%3Cpath d='M8 4l2 0'/%3E%3Cpath d='M9 17l0 .01'/%3E%3Cpath d='M21 6l-2 3l2 3l-2 3l2 3'/%3E%3C/svg%3E"); }
+.sb-ico--eye { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0'/%3E%3Cpath d='M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6'/%3E%3C/svg%3E"); }
+.sb-ico--gauge { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0'/%3E%3Cpath d='M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0'/%3E%3Cpath d='M13.41 10.59l2.59 -2.59'/%3E%3Cpath d='M7 12a5 5 0 0 1 5 -5'/%3E%3C/svg%3E"); }
+.sb-ico--hand-grab { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 11v-3.5a1.5 1.5 0 0 1 3 0v2.5'/%3E%3Cpath d='M11 9.5v-3a1.5 1.5 0 0 1 3 0v3.5'/%3E%3Cpath d='M14 7.5a1.5 1.5 0 0 1 3 0v2.5'/%3E%3Cpath d='M17 9.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1 -6 6h-2h.208a6 6 0 0 1 -5.012 -2.7l-.196 -.3c-.312 -.479 -1.407 -2.388 -3.286 -5.728a1.5 1.5 0 0 1 .536 -2.022a1.867 1.867 0 0 1 2.28 .28l1.47 1.47'/%3E%3C/svg%3E"); }
+.sb-ico--map-2 { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 18.5l-3 -1.5l-6 3v-13l6 -3l6 3l6 -3v7.5'/%3E%3Cpath d='M9 4v13'/%3E%3Cpath d='M15 7v5.5'/%3E%3Cpath d='M21.121 20.121a3 3 0 1 0 -4.242 0c.418 .419 1.125 1.045 2.121 1.879c1.051 -.89 1.759 -1.516 2.121 -1.879'/%3E%3Cpath d='M19 18v.01'/%3E%3C/svg%3E"); }
+.sb-ico--microphone { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5a3 3 0 0 1 3 -3a3 3 0 0 1 3 3v5a3 3 0 0 1 -3 3a3 3 0 0 1 -3 -3l0 -5'/%3E%3Cpath d='M5 10a7 7 0 0 0 14 0'/%3E%3Cpath d='M8 21l8 0'/%3E%3Cpath d='M12 17l0 4'/%3E%3C/svg%3E"); }
+.sb-ico--mood-smile { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0'/%3E%3Cpath d='M9 10l.01 0'/%3E%3Cpath d='M15 10l.01 0'/%3E%3Cpath d='M9.5 15a3.5 3.5 0 0 0 5 0'/%3E%3C/svg%3E"); }
+.sb-ico--puzzle { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h3a1 1 0 0 0 1 -1v-1a2 2 0 0 1 4 0v1a1 1 0 0 0 1 1h3a1 1 0 0 1 1 1v3a1 1 0 0 0 1 1h1a2 2 0 0 1 0 4h-1a1 1 0 0 0 -1 1v3a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-1a2 2 0 0 0 -4 0v1a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h1a2 2 0 0 0 0 -4h-1a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1'/%3E%3C/svg%3E"); }
+.sb-ico--pc-smabo { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5a1 1 0 0 1 1 -1h8a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-8a1 1 0 0 1 -1 -1z'/%3E%3Cpath d='M2 15h12'/%3E%3Cpath d='M15 13h5a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2h-5a2 2 0 0 1 -2 -2v-3a2 2 0 0 1 2 -2z'/%3E%3Cpath d='M16 16.5h.01'/%3E%3Cpath d='M19 16.5h.01'/%3E%3Cpath d='M8 12v3'/%3E%3Cpath d='M13 8h3a2 2 0 0 1 2 2v3'/%3E%3C/svg%3E"); }
+.sb-ico--robot-arm { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 21h10'/%3E%3Cpath d='M6 21v-2a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v2'/%3E%3Cpath d='M9 18l-2 -8'/%3E%3Cpath d='M5 8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0'/%3E%3Cpath d='M9 7.5l7 -2'/%3E%3Cpath d='M16 5.5l3 -2.5'/%3E%3Cpath d='M16 5.5l3 2'/%3E%3C/svg%3E"); }
+.sb-ico--rotate-360 { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16h4v4'/%3E%3Cpath d='M19.458 11.042c.86 -2.366 .722 -4.58 -.6 -5.9c-2.272 -2.274 -7.185 -1.045 -10.973 2.743c-3.788 3.788 -5.017 8.701 -2.744 10.974c2.227 2.226 6.987 1.093 10.74 -2.515'/%3E%3C/svg%3E"); }
+.sb-ico--route { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0'/%3E%3Cpath d='M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4'/%3E%3Cpath d='M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5'/%3E%3C/svg%3E"); }

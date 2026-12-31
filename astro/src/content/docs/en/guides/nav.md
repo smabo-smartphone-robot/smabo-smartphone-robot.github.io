@@ -24,9 +24,9 @@ This page explains how to implement the "Navigation" feature.
 Specifically, you will:
 
 - Run SLAM
-    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav_slam_real.mp4" type="video/mp4"></video>
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav-slam-real.mp4" type="video/mp4"></video>
 - Run navigation
-    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav_goal_real.mp4" type="video/mp4"></video>
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav-goal-real.mp4" type="video/mp4"></video>
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
@@ -64,17 +64,17 @@ Print the following parts oriented as shown in the images.
 :::
 
 - smabo-hardware/stl/lidar/ld19/ld19\_base.stl
-    ![3D-printed LD19 base ld19_base](/images/nav_print_ld19_base.png)
+    ![3D-printed LD19 base ld19_base](/images/nav-print-ld19-base.png)
 
 <br />
 
 - smabo-hardware/stl/lidar/ld19/ld19\_stopper1.stl
-    ![3D-printed LD19 stopper ld19_stopper1](/images/nav_print_ld19_stopper1.png)
+    ![3D-printed LD19 stopper ld19_stopper1](/images/nav-print-ld19-stopper1.png)
 
 <br />
 
 - smabo-hardware/stl/lidar/ld19/ld19\_stopper2.stl
-    ![3D-printed LD19 stopper ld19_stopper2](/images/nav_print_ld19_stopper2.png)
+    ![3D-printed LD19 stopper ld19_stopper2](/images/nav-print-ld19-stopper2.png)
 
 ## Assembly
 
@@ -93,7 +93,7 @@ Note: the video also includes parts printed in previous steps.
 :::caution[About the breadboard + rail]
 Always <strong class="red">remove the + rail jumper wire that came with the SAD101</strong>.
 Leaving it in may <strong class="red">damage the ESP32 and actuators</strong>.
-![Remove the jumper wire from the middle of the breadboard](/images/mcu_breadboard_remove_jumper.png)
+![Remove the jumper wire from the middle of the breadboard](/images/mcu-breadboard-remove-jumper.png)
 :::
 
 <br />
@@ -167,7 +167,7 @@ The wiring diagram for the ESP32-DevKitC (with the defaults in config.esp32-clas
 
 The completed robot looks like this.
 
-![The finished navigation robot with the LD19 LiDAR](/images/nav_complete.jpg)
+![The finished navigation robot with the LD19 LiDAR](/images/nav-complete.jpg)
 
 ## Operation
 
@@ -192,49 +192,49 @@ In the Navigation tab of smabo-ros's control screen, click 'Start Nav2' and wait
 
 In the 'Navigation/SLAM' tab of smabo-ros's control screen, click 'Start SLAM'.
 
-![The Navigation/SLAM tab of smabo-ros's control screen, with the 'Start SLAM' button boxed in red](/images/nav_slam_start.png)
+![The Navigation/SLAM tab of smabo-ros's control screen, with the 'Start SLAM' button boxed in red](/images/nav-slam-start-en.png)
 
 
 
 In smabo-web's 'Drive' tab, drive smabo with the controller to build the map.
   - If you place smabo-web ('Drive' tab) and smabo-ros's control screen ('Navigation' tab) side by side in the browser, you can check how the map is coming along while you drive smabo.
 
-![smabo-web's 'Drive' tab on the left and the 'Navigation' tab of smabo-ros's control screen on the right, with the map being built shown in View](/images/nav_slam_drive_split.png)
+![smabo-web's 'Drive' tab on the left and the 'Navigation' tab of smabo-ros's control screen on the right, with the map being built shown in View](/images/nav-slam-drive-split-en.png)
 
 
 When the map is finished, enter any map name and click 'Save'.
 
-![The Navigation/SLAM tab of smabo-ros's control screen, with the map name field and the 'Save' button boxed in red](/images/nav_slam_save.png)
+![The Navigation/SLAM tab of smabo-ros's control screen, with the map name field and the 'Save' button boxed in red](/images/nav-slam-save-en.png)
 
 
 <br>
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav_slam_real.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav-slam-real.mp4" type="video/mp4"></video>
 
 ### Navigation
 
 In the 'Navigation/Navigation' tab of smabo-ros's control screen, select the map you just built and click 'Start Navigation'.
 
-![The Navigation/Navigation tab of smabo-ros's control screen, with the map name selector and the 'Start Navigation' button boxed in red](/images/nav_nav_start.png)
+![The Navigation/Navigation tab of smabo-ros's control screen, with the map name selector and the 'Start Navigation' button boxed in red](/images/nav-nav-start-en.png)
 
 
 Click the 'Nav2 Goal' button in 'View'.
 
-![The Navigation tab of smabo-ros's control screen, with the 'Nav2 Goal' button in View boxed in red](/images/nav_goal_button.png)
+![The Navigation tab of smabo-ros's control screen, with the 'Nav2 Goal' button in View boxed in red](/images/nav-goal-button-en.png)
 
 When you specify any position on the map, smabo starts driving toward it.
   - Arrow position: the goal position
   - Arrow direction: the direction smabo faces after reaching the goal
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav_goal_web.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav-goal-web.mp4" type="video/mp4"></video>
 
 :::note
 If smabo's position on the map drifts, you can correct it with 'Pose Estimate'.
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav_pose_estimate_web.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav-pose-estimate-web.mp4" type="video/mp4"></video>
 :::
 
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav_goal_real.mp4" type="video/mp4"></video>
+<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav-goal-real.mp4" type="video/mp4"></video>
 
 ## Next
 

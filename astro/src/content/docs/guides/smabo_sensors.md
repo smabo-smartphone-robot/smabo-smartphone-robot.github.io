@@ -59,19 +59,19 @@ description: "スマホのマイク・カメラ・IMU・GPS を smabo のセン�
 
 「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認">こちらの起動手順</a>」の内容を実行してください。
 
-その後、smabo-webの「センサー（Sensors）」タブを開いてください。
+その後、smabo-webの「センサー」タブを開いてください。
 
 ### 各種センサーの状態を可視化
 
 smaboの各種センサのON/OFFは左下のボタンで設定できます。
 
-![smabo-app左下のセンサーON/OFFボタン](/images/app_sensor_toggle.png)
+![smabo-app左下のセンサーON/OFFボタン](/images/app-sensor-toggle.png)
 
 <br>
 
-センサをONにした状態で、smabo-webの「センサー（Sensors）」タブを確認すると、各種センサの情報を可視化できます。
+センサをONにした状態で、smabo-webの「センサー」タブを確認すると、各種センサの情報を可視化できます。
 
-![smabo-webで可視化したスマホのセンサー情報](/images/app_sensor_web.png)
+![smabo-webで可視化したスマホのセンサー情報](/images/app-sensor-web.png)
 
 ## 次回
 
