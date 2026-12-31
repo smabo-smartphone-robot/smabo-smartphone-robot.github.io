@@ -251,11 +251,6 @@ Verify that your smartphone fits securely.
 
 There is no wiring this time.
 
-## Finished Result
-
-The completed base looks like this:<br />
-![Completed base](/images/base-complete.jpg)
-
 ## Operation
 
 There is no operation this time.

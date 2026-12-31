@@ -3,7 +3,14 @@ title: "Getting Started"
 description: "An overview of how to build smabo: the three stages, and what you need for each."
 ---
 
-You build smabo in three stages: start with just your phone, then add a microcontroller, then a PC/SBC.
+As the roadmap below shows, smabo is built so that you can add features step by step, in three stages:
+- Phone only
+- Phone + microcontroller
+- Phone + microcontroller + PC/SBC
+
+<br>
+
+Pick the guides you need from the roadmap, to suit your own setup.
 
 :::note
 smabo's source code and 3D models are published on GitHub at [smabo-smartphone-robot](https://github.com/smabo-smartphone-robot).
@@ -30,12 +37,12 @@ For product links and other details, see "Required Parts" in each guide.
 | Guide | What you need |
 | --- | --- |
 | [smabo-app](/en/guides/smabo-app/) | A smartphone |
-| [smabo-web](/en/guides/smabo-web/) | Only the parts used in smabo-app (nothing extra) |
-| [smabo's Face](/en/guides/smabo_face/) | Only the parts used in smabo-web (nothing extra) |
-| [Phone Sensors](/en/guides/smabo_sensors/) | Only the parts used in smabo-web (nothing extra) |
-| [Audio Processing](/en/guides/audioproc/) | Only the parts used in smabo-web (nothing extra) |
-| [Image Processing](/en/guides/imgproc/) | Only the parts used in smabo-web (nothing extra) |
-| [Base Parts](/en/guides/base/) | The parts used in smabo-web, plus<ul><li>A 3D printer</li></ul> |
+| [smabo-web](/en/guides/smabo-web/) | Same as above |
+| [smabo's Face](/en/guides/smabo_face/) | Same as above |
+| [Phone Sensors](/en/guides/smabo_sensors/) | Same as above |
+| [Audio Processing](/en/guides/audioproc/) | Same as above |
+| [Image Processing](/en/guides/imgproc/) | Same as above |
+| [Base Parts](/en/guides/base/) | Same as above + a 3D printer |
 
 ### 2. Transform (phone + microcontroller)
 
@@ -52,10 +59,7 @@ For product links and other details, see "Required Parts" in each guide.
 
 | Guide | What you need |
 | --- | --- |
-| [smabo-ros](/en/guides/smabo-ros/) | The parts used in smabo-mcu, plus<ul><li>A PC</li></ul> |
-| [Navigation](/en/guides/nav/) | The parts used in w/ Encoder and smabo-ros, plus<ul><li>LiDAR (LDROBOT LD19)</li><li>A cable to connect it</li></ul> |
-| [Motion Planning](/en/guides/plan/) | Only the parts used in Robot Arm and smabo-ros (nothing extra) |
+| [smabo-ros](/en/guides/smabo-ros/) | The parts used in smabo-mcu, plus<ul><li>PC or SBC</li></ul> |
+| [Navigation](/en/guides/nav/) | The parts used in w/ Encoder and smabo-ros, plus<ul><li>LiDAR (LDROBOT LD19)</li></ul> |
+| [Motion Planning](/en/guides/plan/) | The parts used in Robot Arm and smabo-ros |
 
-:::note
-Connect the smartphone, PC and ESP32 to the same network.
-:::

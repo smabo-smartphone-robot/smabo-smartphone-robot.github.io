@@ -24,6 +24,8 @@ This page explains how to implement the "Motion Planning" feature.
 Specifically, you will:
 
 - Run motion planning
+  <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/plan-real.mp4" type="video/mp4"></video>
+
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"

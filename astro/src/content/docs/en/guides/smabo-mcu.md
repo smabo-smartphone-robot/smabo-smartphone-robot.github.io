@@ -120,15 +120,8 @@ Print the following parts oriented as shown in the images.
 <br />
 
 - \[Optional\] smabo-hardware/stl/base/in\_base\_plate\_wire\_hole.stl
-
-    <br />
-
+    This part can be used as a divider inside smabo.
     ![in_base_plate_wire_hole](/images/mcu-print-in-base-plate-wire-hole.png)
-    - This part can be used as an internal divider inside smabo.
-
-        <br />
-
-        ![Partition inside base plate](/images/mcu-in-base-plate-partition.jpg)
 
 ## About the Breadboard
 
@@ -229,12 +222,6 @@ Please wire carefully.
 The wiring diagram for the ESP32-DevKitC (with the defaults in config.esp32-classic.json) is shown below.
 
 ![Wiring diagram](/fritzing/png/mcu-battery-box.png)
-
-## Finished Result
-
-The completed robot looks like this.
-
-\<Image of the finished robot goes here\>
 
 ## Setting Up smabo-mcu
 
