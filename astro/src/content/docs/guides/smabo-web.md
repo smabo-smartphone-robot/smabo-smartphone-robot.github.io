@@ -1,84 +1,80 @@
 ---
 title: "smabo-web"
-description: "設定変更・手動制御・センサ可視化を行うブラウザツール「smabo-web」を、smabo-appから開きます。"
+description: "Open smabo-web — the browser-based tool for configuration, manual control, and sensor visualization — from smabo-app."
 ---
 
-## ロードマップ
+## Roadmap
 
-本ページは、以下ロードマップ「smabo-web」のガイドページです。
+This page is the guide for the "smabo-web" node on the roadmap below.
 
-また、本ページは「[smabo-app](/guides/smabo-app/)」のガイドを実施している前提で話を進めます。
+This guide assumes you have completed the [smabo-app](/guides/smabo-app/) setup.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="web"
-       aria-label="smabo 製作ガイドのロードマップ図（smabo-web をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (smabo-web highlighted)"></svg>
 </div>
 
-## 概要
+## Overview
 
-本ページでは「smabo-web」の使い方について解説します。
+This page explains how to use "smabo-web".
 
-smabo-webはsmaboの中で
+smabo-web serves as:
 
-- smaboの設定の変更、手動操作、センサの可視化などの補助的ツール
-
-の役割を担います。
+- An auxiliary tool for smabo configuration, manual operation, and sensor visualization
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["制御値"]},{"from":"app","to":"web","transport":"ws","lines":["センサ値"]},{"from":"app","to":"web","transport":"webrtc","lines":["画像"]},{"from":"web","to":"mcu","transport":"rest","lines":["マイコンの設定変更"]}]' data-active="web"
-       aria-label="smabo システム構成図（smabo-web をハイライト）"></svg>
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["Control values"]},{"from":"app","to":"web","transport":"ws","lines":["Sensor values"]},{"from":"app","to":"web","transport":"webrtc","lines":["Camera feed"]},{"from":"web","to":"mcu","transport":"rest","lines":["smabo-mcu config"]}]' data-active="web"
+       aria-label="smabo system diagram (smabo-web highlighted)"></svg>
 </div>
 
-## 必要パーツ
+## Required Parts
 
-今回、必要なパーツはありません。
+No parts are needed this time.
 
-## パーツの印刷
+## 3D Printing Parts
 
-今回、印刷するパーツはありません。
+There are no parts to print this time.
 
-## 組み立て手順
+## Assembly
 
-今回、組み立てはありません。
+There is no assembly this time.
 
-## 配線
+## Wiring
 
-今回、配線はありません。
+There is no wiring this time.
 
-## 完成形
+## Finished Result
 
-今回、完成形の変更はありません。
+The finished robot does not change this time.
 
-## smabo-webのセットアップ
+## Setting Up smabo-web
 
-smabo-webは、smabo-appの内蔵Webサーバーが配信するので、別途インストールは不要です。
+smabo-app serves smabo-web. You only open the phone's address in a browser on your PC, so there is nothing to install.
 
-## 動作手順
+## Operation
 
-### 起動手順
+### Startup Procedure
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認">こちらの起動手順</a>」の内容を実行してください。
+<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認">Follow the startup procedure here</a>.
 
-<br>
+<br />
 
-各種プログラムの起動、通信が確認できればOKです。
+Setup is complete once all programs start and communication is confirmed.
 
-## 次回
+## Next
 
-次回は、以下ロードマップの
+Next, follow the guides for:
 
-- [smaboの顔](/guides/smabo_face/)
-- [スマホのセンサー](/guides/smabo_sensors/)
-- [音声処理](/guides/audioproc/)
-- [画像処理](/guides/imgproc/)
-- [ベースパーツの作成](/guides/base/)
-
-について解説します。
+- [smabo's face](/guides/smabo_face/)
+- [Phone sensors](/guides/smabo_sensors/)
+- [Audio processing](/guides/audioproc/)
+- [Image processing](/guides/imgproc/)
+- [Base parts assembly](/guides/base/)
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="face,sensors,voice,imgproc,baseparts"
-       aria-label="smabo 製作ガイドのロードマップ図（次回：顔・スマホセンサ・音声処理・画像処理・ベースパーツの作成 を順番にハイライト）"></svg>
+       aria-label="smabo build guide roadmap (next: face, phone sensors, audio processing, image processing, base parts highlighted)"></svg>
 </div>

@@ -165,7 +165,7 @@
 
   // ---- build the SVG (one instance per .rmap-svg element on the page) ---
   function buildRoadmap(svg, idx) {
-  var isEn = window.location.pathname.indexOf('/en/') !== -1;
+  var isEn = (document.documentElement.lang || 'en').indexOf('ja') !== 0;
   var guideDir = GUIDE_DIR;
   /* Starlight: media paths are site-absolute ("/images/…") */
   function abs(p) { return p.charAt(0) === "/" ? p : guideDir + p; }

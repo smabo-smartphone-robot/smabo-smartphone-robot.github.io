@@ -3,29 +3,30 @@
 // (pagination B); elsewhere Starlight's own.
 import Default from '@astrojs/starlight/components/Pagination.astro';
 import { isDesignPage } from '../designSidebar';
-import { BASE, sectionOf, SECTIONS } from '../designNav';
+import { sectionOf, slugOf as slugOfPath, langOf, tr } from '../designNav';
 const { prev, next } = Astro.locals.starlightRoute.pagination;
 const design = isDesignPage(Astro.url);
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const slugOf = (href: string) => href.replace(/^\/en(?=\/)/, '').slice(BASE.length).replace(/\/$/, '');
+const slugOf = (href: string) => slugOfPath(href);
+const lang = langOf(Astro.url);
 const PIC: Record<string, string> = { know: 's4', how: 'sensor', inside: 'joint', ref: 'top' };
 const ns = next ? sectionOf(slugOf(next.href)) : undefined;
 const nchap = next && ns ? ns.chapters.find(([, p]) => p.some(([k]) => k === slugOf(next.href)))?.[0] ?? '' : '';
 ---
 {design ? (
-	<nav class="pnext print:hidden" aria-label="前後のページ">
+	<nav class="pnext print:hidden" aria-label={tr('前後のページ', lang)}>
 		{next && ns && (
 			<a class="pnext-card" href={next.href} rel="next">
 				<span class="pnext-tx">
-					<span class="pnext-k">NEXT · {ns.label}</span>
+					<span class="pnext-k">NEXT · {tr(ns.label, lang)}</span>
 					<strong>{next.label}</strong>
-					<span class="pnext-sub">{nchap}</span>
+					<span class="pnext-sub">{tr(nchap, lang)}</span>
 					<span class="pnext-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></span>
 				</span>
 				<span class="pnext-im" aria-hidden="true"><img src={`${base}images/design-home/${PIC[ns.key]}.webp`} alt="" loading="lazy" /></span>
 			</a>
 		)}
-		{prev && <a class="pnext-prev" href={prev.href} rel="prev">← 前のページ: {prev.label}</a>}
+		{prev && <a class="pnext-prev" href={prev.href} rel="prev">← {tr('前のページ', lang)}: {prev.label}</a>}
 	</nav>
 ) : <Default />}
 <style>

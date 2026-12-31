@@ -1,125 +1,122 @@
 ---
-title: "音声処理"
-description: "ウェイクワードで起動して話しかけると スマホ（smabo-app）が音声認識し、smabo-web から任意の文章を発話させます。"
+title: "Audio Processing"
+description: "Wake smabo with a wake word and talk to it — the phone (smabo-app) recognizes your speech, and smabo-web makes smabo say any text."
 ---
 
-## ロードマップ
+## Roadmap
 
-本ページは、以下ロードマップ「音声処理」のガイドページです。
+This page is the guide for the "Audio Processing" node on the roadmap below.
 
-また、本ページは「smabo-web」のガイドを実施している前提で話を進めます。
+This guide assumes you have completed the [smabo-web](/guides/smabo-web/) guide.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="voice"
-       aria-label="smabo 製作ガイドのロードマップ図（音声処理 をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (Audio Processing highlighted)"></svg>
 </div>
 
-## 概要
+## Overview
 
-本ページでは「音声処理機能」について解説します。
+This page explains the **Audio Processing feature** of smabo.
 
-具体的には、以下の内容を実施します。
-- スマホで取得した音声を、音声認識
-  - 認識結果をsmabo-webに表示
-![smabo-webに表示されたsmabo-appの音声認識結果](/images/app-recognized-speech.png)
+Specifically, you will:
 
-- smabo-webで指定した文字列を発話
-![smabo-webで指定した文字列をsmaboが発話する画面](/images/app-speech-say.jpg)
+- Recognize speech captured by the phone
+
+    - Display the recognition result in smabo-web
+
+    ![Speech recognition result from smabo-app shown in smabo-web](/images/app-recognized-speech-en.png)
+
+- Make smabo speak a text string entered in smabo-web
+
+    ![smabo speaking text entered in smabo-web](/images/app-speech-say-en.png)
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"app","to":"web","transport":"ws","lines":["音声認識結果"]},{"from":"web","to":"app","transport":"ws","lines":["発話文字列"]}]'
-       aria-label="smabo システム構成図（音声処理 をハイライト）"></svg>
+       data-flows='[{"from":"app","to":"web","transport":"ws","lines":["Speech recognition result"]},{"from":"web","to":"app","transport":"ws","lines":["Text to speak"]}]'
+       aria-label="smabo system diagram (Audio Processing highlighted)"></svg>
 </div>
 
-## 必要パーツ
+## Required Parts
 
-本機能の実装に必要なパーツを以下に記載します。
+The following parts are required to implement this feature.
 
-| 部品名 | 商品URL | 備考 |
+| Part | Product URL | Notes |
 | --- | --- | --- |
-| スマートフォン | - | smabo-appをインストール済みのスマホ |
+| Smartphone | \- | A smartphone with smabo-app installed |
 
-## パーツの印刷
+## 3D Printing Parts
 
-今回、印刷するパーツはありません。
+There are no parts to print this time.
 
-## 組み立て手順
+## Assembly
 
-今回、組み立てはありません。
+There is no assembly this time.
 
-## 配線
+## Wiring
 
-今回、配線はありません。
+There is no wiring this time.
 
-## 完成形
+## Finished Result
 
-今回、完成形の変更はありません。
+The finished robot does not change this time.
 
-## 動作手順
+## Operation
 
-### 起動手順
+### Startup Procedure
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認">こちらの起動手順</a>」の内容を実行してください。
+Follow <a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認">the startup procedure here</a>.
 
-その後、smabo-webの「顔」タブを開いてください。
+Then open the **Face** tab in smabo-web.
 
-### smabo-appの設定
+### smabo-app Settings
 
-smabo-appの画面下にある「音声」ボタンをONにしてください。
+Turn on the **Voice** button at the bottom of smabo-app's screen.
 
-![smabo-appの画面下の「音声」ボタン](/images/app-voice-button.png)
+![The Voice button at the bottom of smabo-app's screen](/images/app-voice-button-en.png)
 
-<br>
+This time the phone recognizes speech and passes on the result, so in smabo-web's **Config** tab, under **Phone (smabo-app)** > **Voice**, turn on **Text recognised by smabo-app (/speech_to_text)** (this is the default).
 
-また、今回はスマホ内部で音声認識した結果を送信するため、smabo-webの「設定」タブの「スマホ (smabo-app)」→「音声」で
-- smabo-appで認識した文字 (/speech_to_text)
-
-をONにしてください（初期設定ではONになっています）。
-
-![smabo-webの設定タブの「スマホ (smabo-app)」→「音声」→「送信するデータ」](/images/app-settings-speech-text.png)
+![Phone (smabo-app) > Voice > Send outside in smabo-web's Config tab](/images/app-settings-speech-text-en.png)
 
 :::note
-「音声データ (/speech/audio)」をONにすると、音声を外部（PCなど）に渡して、そちらで音声処理することもできます。
+If you turn on **Audio (/speech/audio)**, the audio is passed to a program outside the phone (such as one on a PC), which can then process it.
 :::
 
-### 音声認識
+### Speech Recognition
 
-smaboに対して「smabo」と話しかけると、smaboの目が虹色に光ります（wake upワードはsmabo-webの「設定」タブの「スマホ (smabo-app)」から変更できます）。
+Say **"smabo"** to smabo and its eyes light up in rainbow colors (the wake word can be changed in **Phone (smabo-app)** in smabo-web's **Config** tab).
 
-目が虹色の状態で何か言葉を話すと、音声認識が開始されます（認識する言語は、smabo-webの「設定」タブの「スマホ (smabo-app)」から変更できます）。
+While the eyes are rainbow-colored, say something and speech recognition starts (the recognition language can be changed in **Phone (smabo-app)** in smabo-web's **Config** tab).
 
-![smabo-appが音声を聞き取っている画面](/images/app-voice-listening.png)
+![smabo-app listening for voice input](/images/app-voice-listening.png)
 
-<br>
+<br />
 
-目の色が戻った後に、smabo-webの「顔」タブの「認識した音声（アプリから）」を確認すると、先ほど話した言葉が表示されます。
+After the eye color returns to normal, check **Recognized speech (from app)** in the **Face** tab of smabo-web — it shows what you just said.
 
-![smabo-webに表示されたsmabo-appの音声認識結果](/images/app-recognized-speech.png)
+![Speech recognition result from smabo-app shown in smabo-web](/images/app-recognized-speech-en.png)
 
-### 音声発話
+### Speech Output
 
-smabo-webの「顔」タブの「発話 / Say」で、任意の文章を入力し、「話す」ボタンをクリックすると入力された音声がスマホから発話されます（発話する言語は、smabo-webの「設定」タブの「スマホ (smabo-app)」から変更できます）。
+In **Speech / Say** in the **Face** tab of smabo-web, enter any text and click the **Say** button — the phone speaks the text (the speech language can be changed in **Phone (smabo-app)** in smabo-web's **Config** tab).
 
-![smabo-webで指定した文字列をsmaboが発話する画面](/images/app-speech-say.jpg)
+![smabo speaking text entered in smabo-web](/images/app-speech-say-en.png)
 
-<br>
+<br />
 
-なお、smabo-appの顔の画面にある「読み上げ」「吹き出し」ボタンにて、発話のON/OFF、吹き出しの有無を設定可能です。
+The **Bubble ON** and **Speak ON** buttons turn the speech output and the speech bubble on or off.
 
-![smabo-appの発話ON/OFFと吹き出し表示の設定](/images/app-speech-toggle.png)
+![smabo-app toggles for speech output and speech bubble](/images/app-speech-toggle.png)
 
-## 次回
+## Next
 
-次回は、以下ロードマップの
+Next, the following node on the roadmap is explained:
 
-- [ベースパーツの作成](/guides/base/)
-
-について解説します。
+- [Base Parts](/guides/base/)
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="baseparts"
-       aria-label="smabo 製作ガイドのロードマップ図（次回：ベースパーツの作成 をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (next: Base Parts highlighted)"></svg>
 </div>

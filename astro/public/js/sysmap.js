@@ -169,7 +169,7 @@
 
   /* ---- main build -------------------------------------------------------- */
   function build(svg) {
-    var isEn = window.location.pathname.indexOf('/en/') !== -1;
+    var isEn = (document.documentElement.lang || 'en').indexOf('ja') !== 0;
     var variant = svg.getAttribute("data-variant") || "";
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     if (variant === "ros-detail") { rosDetail(svg, isEn); return; }

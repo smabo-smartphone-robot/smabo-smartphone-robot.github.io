@@ -1,11 +1,12 @@
 // The design document (/architecture/design/…) has its own sidebar. It is reached
 // by URL only: the guides' sidebar (astro.config.mjs) does not list it.
 import { defineRouteMiddleware, type StarlightRouteData } from '@astrojs/starlight/route-data';
+import { langOf, tr } from './designNav';
 
 const BASE = '/architecture/design/';
 
 /** The path without its locale, ending in a slash. */
-const bare = (url: URL) => url.pathname.replace(/^\/en(?=\/)/, '').replace(/\/?$/, '/');
+const bare = (url: URL) => url.pathname.replace(/^\/ja(?=\/)/, '').replace(/\/?$/, '/');
 export const isDesignPage = (url: URL) => bare(url).startsWith(BASE);
 
 const PAGES: [string, [string, string][]][] = [
@@ -32,16 +33,19 @@ type Link = Extract<Entry, { type: 'link' }>;
 export const onRequest = defineRouteMiddleware((context) => {
 	if (!isDesignPage(context.url)) return;
 	const here = bare(context.url);
+	const lang = langOf(context.url);
+	const pre = lang === 'ja' ? '/ja' : '';
 	const route = context.locals.starlightRoute;
 	const links: Link[] = [];
 	route.sidebar = PAGES.map(([label, pages]): Entry => ({
 		type: 'group',
-		label,
+		label: tr(label, lang),
 		collapsed: false,
 		badge: undefined,
 		entries: pages.map(([slug, text]) => {
-			const href = BASE + (slug ? `${slug}/` : '');
-			const link: Link = { type: 'link', label: text, href, isCurrent: href === here, badge: undefined, attrs: {} };
+			const path = BASE + (slug ? `${slug}/` : '');
+			const href = pre + path;
+			const link: Link = { type: 'link', label: tr(text, lang), href, isCurrent: path === here, badge: undefined, attrs: {} };
 			links.push(link);
 			return link;
 		}),

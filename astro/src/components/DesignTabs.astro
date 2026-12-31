@@ -1,12 +1,13 @@
 ---
 // The design document's four sections as tabs under the header (Stripe-style).
-import { SECTIONS, sectionOf, href, BASE } from '../designNav';
-const slug = Astro.url.pathname.replace(/^\/en(?=\/)/, '').slice(BASE.length).replace(/\/$/, '');
+import { SECTIONS, sectionOf, hrefIn, slugOf, langOf, tr } from '../designNav';
+const slug = slugOf(Astro.url);
+const lang = langOf(Astro.url);
 const now = sectionOf(slug);
 ---
-<nav class="dtabs print:hidden" aria-label="設計書の区分">
+<nav class="dtabs print:hidden" aria-label={tr('設計書の区分', lang)}>
 	{SECTIONS.map((s) => {
 		const first = s.chapters[0][1][0][0];
-		return <a href={href(first)} aria-current={s === now ? 'page' : undefined} title={s.sub}>{s.label}</a>;
+		return <a href={hrefIn(first, lang)} aria-current={s === now ? 'page' : undefined} title={tr(s.sub, lang)}>{tr(s.label, lang)}</a>;
 	})}
 </nav>

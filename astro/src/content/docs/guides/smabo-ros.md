@@ -1,110 +1,105 @@
 ---
-title: "smabo-ros（セットアップ・概要）"
-description: "必要な構成：smabo-app + smabo-mcu + smabo-ros"
+title: "smabo-ros (Setup & Overview)"
+description: "Required setup: smabo-app + smabo-mcu + smabo-ros"
 ---
 
-## ロードマップ
+## Roadmap
 
-本ページは、以下ロードマップ「smabo-ros」のガイドページです。
+This page is the guide for the 'smabo-ros' node on the roadmap below.
 
-また、本ページは「[smabo-mcu](/guides/smabo-mcu/)」のガイドを実施している前提で話を進めます。
+This guide assumes you have completed the [smabo-mcu](/guides/smabo-mcu/) guide.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="ros"
-       aria-label="smabo 製作ガイドのロードマップ図（smabo-ros をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (smabo-ros highlighted)"></svg>
 </div>
 
-## 概要
+## Overview
 
-本ページでは「smabo-ros」のセットアップ手順について解説します。
+This page explains how to set up smabo-ros.
 
-smabo-rosはsmaboの中で
+In smabo, smabo-ros is responsible for:
 
-- smaboのセンサ値や制御値をROS2通信として扱う
+- Handling smabo's sensor values and control values as ROS 2 messages
 
-役割を担います。
+Using ROS 2 lets you use the libraries (such as Nav2 and MoveIt2) needed for "Navigation" and "Motion Planning" in the later guides.
 
-ROS2通信を使うことで、以降のガイドで登場する「ナビゲーション」や「動作計画」で使用するライブラリ（Nav2やMoveIt2など）を利用することができます。
-
-なお、smabo-rosはPCにてセットアップします。
+smabo-ros runs on a PC and connects to smabo-app's server as a client. It turns the sensor values and camera feed it receives from smabo-app into ROS 2 topics, and sends the control values computed on the ROS 2 side back to smabo-app.
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"app","to":"ros","transport":"ws","lines":["センサ値"]},{"from":"app","to":"ros","transport":"webrtc","lines":["画像"]},{"from":"ros","to":"app","transport":"ws","lines":["制御値"]},{"from":"app","to":"mcu","transport":"ws","lines":["制御値"]},{"from":"mcu","to":"app","transport":"ws","lines":["センサ値"]}]' data-active="ros"
-       aria-label="smabo システム構成図（smabo-ros は smabo-app のサーバーにつなぐ外部のプログラムの 1 つ）"></svg>
+       data-flows='[{"from":"app","to":"ros","transport":"ws","lines":["Sensor values"]},{"from":"app","to":"ros","transport":"webrtc","lines":["Camera feed"]},{"from":"ros","to":"app","transport":"ws","lines":["Control values"]},{"from":"app","to":"mcu","transport":"ws","lines":["Control values"]},{"from":"mcu","to":"app","transport":"ws","lines":["Sensor values"]}]' data-active="ros"
+       aria-label="smabo system diagram (smabo-ros is one outside device connected to smabo-app's server)"></svg>
 </div>
 
-<br>
-
-smabo-rosの中は、下図のようになっています。
+The inside of smabo-ros looks like this.
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 540" role="img" data-variant="ros-detail"
-       aria-label="smabo-ros の内部（smabo-app・smabo-mcu から来るデータを ROS 2 に変換し、ROS2 ノードと Nav2・MoveIt2 などの ROS 2 のツールが ROS 2 で通信する）"></svg>
+       aria-label="Inside smabo-ros (data from smabo-app and smabo-mcu is converted to ROS 2; the ROS 2 nodes and tools such as Nav2 and MoveIt2 talk over ROS 2)"></svg>
 </div>
 
-## 必要パーツ
+## Required Parts
 
-必要なパーツはありません。
+No parts are needed.
 
-## パーツの印刷
+## 3D Printing Parts
 
-今回、新たに追加されるパーツはありません。
+No new parts are added this time.
 
-## 組み立て手順
+## Assembly
 
-今回、組み立てはありません。
+There is no assembly this time.
 
-## 配線
+## Wiring
 
-今回、配線はありません。
+There is no wiring this time.
 
-## 完成形
+## Finished Result
 
-今回、完成形の変更はありません。
+The finished robot does not change this time.
 
-## 環境の構築
+## Setting Up the Environment
 
-smabo-rosの環境構築手順を以下に示します。
+The steps to set up the smabo-ros environment are shown below.
 
-### Dockerのインストール
+### Installing Docker
 
-smabo-rosはDockerで動かすため、PCにDockerをインストールしてください。
+smabo-ros runs in Docker, so install Docker on your PC.
 
 - Windows
-  - WSLに[Docker Engine (ubuntu)](https://docs.docker.com/engine/install/ubuntu/) をインストールします。
-  - インストールが完了したら、sudoなしでDockerを使えるようにします。
-    - [参考：Dockerコマンドをsudoなしで実行する方法](https://qiita.com/DQNEO/items/da5df074c48b012152ee)
+  - Install [Docker Engine (ubuntu)](https://docs.docker.com/engine/install/ubuntu/) in WSL.
+  - Once installed, make Docker usable without sudo.
+    - [Reference: running Docker commands without sudo (Japanese)](https://qiita.com/DQNEO/items/da5df074c48b012152ee)
 - Mac
-  - [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/) をインストールします。
-- Linux（Ubuntu など）
-  - [Docker Engine](https://docs.docker.com/engine/install/)をインストールします。
-    - 使用するLinuxディストリビューションに応じて、インストール手順が異なります。
-  - インストールが完了したら、sudoなしでDockerを使えるようにします。
-    - [参考：Dockerコマンドをsudoなしで実行する方法](https://qiita.com/DQNEO/items/da5df074c48b012152ee)
+  - Install [Docker Desktop](https://docs.docker.com/desktop/setup/install/mac-install/).
+- Linux (Ubuntu, etc.)
+  - Install [Docker Engine](https://docs.docker.com/engine/install/).
+    - The installation steps differ depending on your Linux distribution.
+  - Once installed, make Docker usable without sudo.
+    - [Reference: running Docker commands without sudo (Japanese)](https://qiita.com/DQNEO/items/da5df074c48b012152ee)
 
 <br />
 
+### Cloning smabo-ros
 
-### smabo-rosのクローン
-
-以下コマンドでsmabo-rosリポジトリをクローンします。
+Clone the smabo-ros repository with the commands below.
 
 ```bash
-# ホームディレクトリへ移動
+# Move to your home directory
 cd ~
 ```
 
 ```bash
-# smabo-rosリポジトリのクローン
+# Clone the smabo-ros repository
 git clone https://github.com/smabo-smartphone-robot/smabo-ros
 ```
 
-### Docker Imageのビルド
+### Building the Docker Image
 
-以下コマンドで、Docker Imageをビルドします。  
-※ 初回はビルドに時間がかかります（数十分程度）。
+Build the Docker image with the commands below.  
+Note: the first build takes a while (tens of minutes).
 
 ```bash
 cd ~/smabo-ros
@@ -114,41 +109,37 @@ cd ~/smabo-ros
 docker compose build
 ```
 
+<br>
 
+You're done once it finishes without errors.
 
 <br>
 
-エラーが出ずに完了すればOKです。
-
-<br>
-
-:::note[プログラムを更新したとき]
-smabo-rosを更新したときは、もう一度`docker compose build`を実行してください。
+:::note[When you update the program]
+After updating smabo-ros, run `docker compose build` again.
 :::
 
-## 動作手順
+## Operation
 
-以下手順で、動作の確認を行います。
+Check that everything works with the steps below.
 
-### 起動手順
+### Startup Procedure
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-rosの起動,smabo-rosの操作画面を開く,smabo-app---外部端末smabo-rosの接続確認">こちらの起動手順</a>」の内容を実行してください。
+<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-rosの起動,smabo-rosの操作画面を開く,smabo-app---外部端末smabo-rosの接続確認">Follow the startup procedure here</a>.
 
 <br />
 
-各種プログラムの起動、通信が確認できればOKです。
+Setup is complete once all programs start and communication is confirmed.
 
-## 次回
+## Next
 
-次回は、以下ロードマップの
+Next, the following nodes on the roadmap are explained:
 
-- [ナビゲーション](/guides/nav/)
-- [動作計画](/guides/plan/)
-
-について解説します。
+- [Navigation](/guides/nav/)
+- [Motion Planning](/guides/plan/)
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="nav,plan"
-       aria-label="smabo 製作ガイドのロードマップ図（ナビゲーション・動作計画 をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (Navigation and Motion Planning highlighted)"></svg>
 </div>

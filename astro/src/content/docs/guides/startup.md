@@ -1,54 +1,54 @@
 ---
-title: "起動手順"
-description: "各コンポーネント（smabo-app / smabo-web / mcu / smabo-ros）の起動・接続手順をまとめた共通ページです。各ガイドの「動作手順」から参照されます。"
+title: "Startup Procedure"
+description: "Startup and connection procedures for each component (smabo-app / smabo-web / mcu / smabo-ros). Referenced from \"Operation\" sections in individual guides."
 ---
 
-**スマホ、PC、ESP32は全て「同一ネットワーク」に接続した状態で、以下手順を実行してください。**
+**Connect the smartphone, PC and ESP32 to the "same network" before following the steps below.**
 
-## smabo-appの起動
+## Launch smabo-app
 
-スマホでsmabo-appを起動します。
+Launch smabo-app on your smartphone.
 
 
-## smabo-webを開く
+## Open smabo-web
 
-PCなどのブラウザから、以下のアドレスにアクセスしてください。
+Open the following address in a browser on your PC or another device:
 
 ```
 http://smabo-app.local:9090/
 ```
 
-### smabo-appから直接開く
+### Open it directly from smabo-app
 
-smabo-webは、smabo-appの「smabo-webを開く」ボタンからも開くことが可能です。
+You can also open smabo-web from the "Open smabo-web" button in smabo-app.
 
-![smabo-appの設定画面の「smabo-webを開く」ボタン](/images/app-open-web.png)
+![The "Open smabo-web" button on smabo-app's settings screen](/images/app-open-web.png)
 
 :::note
-smabo-appは、バックグラウンド動作に対応していませんが、「smabo-webを開く」ボタン経由で開いた場合は、smabo-app上でsmabo-webを開くことになるため、通信状態は維持されます。
+smabo-app does not run in the background, but when you open smabo-web with the "Open smabo-web" button, smabo-web opens inside smabo-app, so the connection is kept.
 :::
 
-## smabo-app <-> smabo-webの接続確認
+## smabo-app <-> smabo-web Connection Check
 
-smabo-webアクセス時に、右下に「smabo-app に接続中」と表示されればOKです。
+When you open smabo-web, "Connected to smabo-app" should appear in the bottom-right corner.
 
-![smabo-web右下の接続表示](/images/web-app-connected.png)
+![Connection status in the bottom-right of smabo-web](/images/web-app-connected-en.png)
 
-## smabo-app <-> smabo-mcuの接続確認
+## smabo-app <-> smabo-mcu Connection Check
 
-smabo-appの画面上部の「smabo-mcu」の枠で、「WebSocket」のランプが緑になればOKです。
+In the "smabo-mcu" box at the top of the smabo-app screen, the "WebSocket" lamp should turn green.
 
-![smabo-appの画面上部の「smabo-mcu」の枠で、WebSocketのランプが緑になった状態](/images/app-mcu-connected.png)
+![The 'WebSocket' lamp turned green in the 'smabo-mcu' box at the top of the smabo-app screen](/images/app-mcu-connected-en.png)
 
-## smabo-web <-> smabo-mcuの接続確認
+## smabo-web <-> smabo-mcu Connection Check
 
-「設定」タブの「マイコン (smabo-mcu)」→「マイコンの接続確認」で、「REST (web↔smabo-mcu)」の右の「Ping」ボタンをクリックし、OKと表示されれば良いです。
+In the "Config" tab, under "Microcontroller (smabo-mcu)" > "smabo-mcu connection check", click the "Ping" button next to "REST (web↔smabo-mcu)". If "OK" is displayed, the connection is working.
 
-![smabo-webからマイコンへのREST疎通確認（OK表示）](/images/mcu-web-rest-ping.png)
+![REST connectivity check from smabo-web to smabo-mcu (OK)](/images/mcu-web-rest-ping-en.png)
 
-## smabo-rosの起動
+## Launch smabo-ros
 
-PCからsmabo-rosを起動します。
+Launch smabo-ros on your PC.
 
 ```bash
 cd ~/smabo-ros
@@ -58,18 +58,18 @@ cd ~/smabo-ros
 SMABO_SERVER_URL=ws://smabo-app.local:9090 docker compose up
 ```
 
-## smabo-rosの操作画面を開く
+## Open smabo-ros's Control Screen
 
-smabo-rosを起動したPCのブラウザで、以下のURLにアクセスしてください。
+Open the following URL in a browser on the PC running smabo-ros.
 
 ```
 http://localhost:9091/
 ```
 
-※他の端末からは `http://<PCのアドレス>:9091/` にアクセスしてください
+*From another device, open `http://<the PC's address>:9091/`.
 
-## smabo-app <-> 外部端末（smabo-ros）の接続確認
+## smabo-app <-> Outside device (smabo-ros) Connection Check
 
-smabo-webの「接続の確認」を開き、「つながっているもの」に`smabo-ros-bridge`が表示されればOKです。
+Open smabo-web's connection check. If `smabo-ros-bridge` is listed under "Everyone connected", the connection is working.
 
-![smabo-webの「接続の確認」の「つながっているもの」に、smabo-ros-bridgeが表示された状態](/images/web-ext-connected.png)
+!['smabo-ros-bridge' under 'Everyone connected' in smabo-web's connection check](/images/web-ext-connected-en.png)

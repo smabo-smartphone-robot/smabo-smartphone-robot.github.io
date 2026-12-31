@@ -4,10 +4,10 @@
 // figures, tables and cards: design-ui.css).
 import Default from '@astrojs/starlight/components/MarkdownContent.astro';
 import { isDesignPage } from '../designSidebar';
-import { BASE } from '../designNav';
+import { slugOf } from '../designNav';
 import ChapterPages from './ChapterPages.astro';
 import RobotView from './RobotView.astro';
-const slug = Astro.url.pathname.replace(/^\/en(?=\/)/, '').slice(BASE.length).replace(/\/$/, '');
+const slug = slugOf(Astro.url);
 const overview = isDesignPage(Astro.url) && slug.endsWith('-overview');
 ---
 

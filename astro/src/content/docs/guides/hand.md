@@ -1,262 +1,297 @@
 ---
-title: "ハンド"
-description: "ハンドのコントローラー制御とランダム制御を実装します。"
+title: "Hand"
+description: "Implement controller control and random control of the hand."
 ---
 
-## ロードマップ
+## Roadmap
 
-本ページは、以下ロードマップ「ハンド」のガイドページです。
+This page is the guide for the 'Hand' node on the roadmap below.
 
-また、本ページは「[smabo-mcu](/guides/smabo-mcu/)」のガイドを実施している前提で話を進めます。
+This guide assumes you have completed the [smabo-mcu](/guides/smabo-mcu/) setup.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="hand"
-       aria-label="smabo 製作ガイドのロードマップ図（ハンド をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (Hand highlighted)"></svg>
 </div>
 
-## 概要
+## Overview
 
-本ページでは「ハンド機能」について解説します。
+This page explains the Hand feature.
 
-具体的には、以下の内容を実施します。
-- ハンドのコントローラー制御
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-hand-manual.mp4" type="video/mp4"></video>
+Specifically, you will implement:
 
-- ハンドのランダム制御
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-hand-random.mp4" type="video/mp4"></video>
+- Manual controller control of the hand
+
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-hand-manual.mp4" type="video/mp4"></video>
+
+- Random motion control of the hand
+
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-hand-random.mp4" type="video/mp4"></video>
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["サーボ制御値"]},{"from":"app","to":"mcu","transport":"ws","lines":["サーボ制御値"]},{"from":"web","to":"mcu","transport":"rest","lines":["マイコンの設定変更"]}]' data-active="web,app,mcu"
-       aria-label="smabo システム構成図（smabo-web・smabo-app・smabo-mcu をハイライト）"></svg>
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["Servo control values"]},{"from":"app","to":"mcu","transport":"ws","lines":["Servo control values"]},{"from":"web","to":"mcu","transport":"rest","lines":["smabo-mcu config"]}]' data-active="web,app,mcu"
+       aria-label="smabo system diagram (smabo-web, smabo-app, smabo-mcu highlighted)"></svg>
 </div>
 
-## 必要パーツ
+## Required Parts
 
-「[smabo-mcu](/guides/smabo-mcu/)」のパーツに加えて、以下のパーツが必要です。
+In addition to the parts from [smabo-mcu](/guides/smabo-mcu/), you need the following.
 
-| 部品名 | 商品URL | 備考 |
-| --- | --- | --- |
-| SG90 × 2 | [link](https://akizukidenshi.com/catalog/g/gM-08761/) | 互換品でも良いですが、ホーンのサイズが純正と異なる場合は、パーツにうまくはまりません。<br>そのため、ホーンを削るか、3Dモデルの修正が発生する可能性があります。 |
-
-## パーツの印刷
-
-今回、新たに追加されるパーツを3Dプリンタで印刷します。
-
-> 3Dプリンタは機種によって「印刷する際に使用するソフト」が異なるため、ここでは具体的な設定手順ではなく、ポイントのみを記載します。
-
-<br>
-
-以下のパーツを図の向きに設定して、印刷してください。
-
-:::note[印刷の際の注意点]
-- パーツのつけ外しの際に、根本から折れにくくするため、凸部は横向きにして印刷
-- サポート材は必ずONにした状態で印刷
+:::note[Buying outside Japan]
+The links go to shops in Japan and are only examples. These are common parts: search for the name or model number in the first column at a shop near you.
 :::
 
-- smabo-hardware/stl/hand/sg90/sg90_plate_1.stl × 2
-    左右で同じパーツを使用するため、2つ印刷します
-    ![3Dプリントしたハンド用パーツsg90_plate_1](/images/hand-print-sg90-plate-1.png)
+| Part | Example (Japanese shop) | Notes |
+| --- | --- | --- |
+| SG90 × 2 | [link](https://akizukidenshi.com/catalog/g/gM-08761/) | Compatible alternatives OK, but if the horn size differs from the genuine part, the printed parts will not fit well.<br>In that case, you may need to trim the horn or modify the 3D model. |
 
-<br>
 
-- smabo-hardware/stl/hand/sg90/sg90_plate_2.stl × 2
-    左右で同じパーツを使用するため、2つ印刷します
-    ![3Dプリントしたハンド用パーツsg90_plate_2](/images/hand-print-sg90-plate-2.png)
+## 3D Printing Parts
 
-<br>
+Print the newly added parts on your 3D printer.
 
-- smabo-hardware/stl/hand/sg90/sg90_base.stl × 2
-    左右で同じパーツを使用するため、2つ印刷します
-    ![3Dプリントしたハンド用パーツsg90_base](/images/hand-print-sg90-base.png)
+> Because slicer software varies by printer model, only key points are noted here rather than step-by-step slicer instructions.
 
-<br>
+<br />
 
-- smabo-hardware/stl/hand/sg90/arm_hand.stl × 2
-    左右で同じパーツを使用するため、2つ印刷します
-    ![3Dプリントしたハンド用パーツarm_hand](/images/hand-print-arm-hand.png)
+Print the following parts oriented as shown in the images.
 
-## 組み立て手順
+:::note[Printing tips]
+- Orient convex protrusions sideways to prevent fractures at the base when attaching/detaching.
+- Always enable support material.
+:::
 
-以下動画のように、必要パーツを組み立てます。
+- smabo-hardware/stl/hand/sg90/sg90\_plate\_1.stl × 2
 
-※ 動画には、前回までに印刷したパーツも含まれます
+    <br />
+
+    Print 2 (same part used on left and right)
+
+    <br />
+
+    ![sg90_plate_1](/images/hand-print-sg90-plate-1.png)
+
+<br />
+
+- smabo-hardware/stl/hand/sg90/sg90\_plate\_2.stl × 2
+
+    <br />
+
+    Print 2 (same part used on left and right)
+
+    <br />
+
+    ![sg90_plate_2](/images/hand-print-sg90-plate-2.png)
+
+<br />
+
+- smabo-hardware/stl/hand/sg90/sg90\_base.stl × 2
+
+    <br />
+
+    Print 2 (same part used on left and right)
+
+    <br />
+
+    ![sg90_base](/images/hand-print-sg90-base.png)
+
+<br />
+
+- smabo-hardware/stl/hand/sg90/arm\_hand.stl × 2
+
+    <br />
+
+    Print 2 (same part used on left and right)
+
+    <br />
+
+    ![arm_hand](/images/hand-print-arm-hand.png)
+
+## Assembly
+
+Assemble the required parts as shown in the video below.
+
+Note: the video also includes parts printed in previous steps.
 
 <p>
-  <iframe src="/assembly_movie/hand.html" title="ハンド 組み立て手順"
+  <iframe src="/assembly_movie/hand.html" title="Hand Assembly"
           loading="lazy" allowfullscreen
           style="width:100%; height:520px; max-height:80vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#0a0e16;"></iframe>
 </p>
 
-:::note[組み立ての際のポイント]
-組み立て動画では、SG90の取り付け手順は分からないため、以下に記載します。
+:::note[Assembly tips]
+The assembly video does not show how to attach the SG90 servos, so the steps are described here.
 
-なお、各ハンドの可動範囲は下動画のようになるため、参考にしながら組み立ててください。
+The range of motion of each hand is shown below; use it as a reference while assembling.
 <p>
-  <iframe src="/assembly_movie/hand_joint_range.html" title="ハンド 可動範囲"
+  <iframe src="/assembly_movie/hand_joint_range.html" title="Hand Range of Motion"
           loading="lazy" allowfullscreen
           style="width:100%; height:520px; max-height:80vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#0a0e16;"></iframe>
 </p>
 
-<br>
+<br />
 
-最初に、下図のように「sg90_plate_1」と「sg90_plate_2」でsg90を固定し、ボディに取り付けます。
-![sg90_plateでSG90サーボを固定する手順](/images/hand-create-1.jpg)
-![SG90サーボを固定したハンドパーツをボディに取り付ける手順](/images/hand-create-2.jpg)
+First, fix the SG90 between sg90\_plate\_1 and sg90\_plate\_2 as shown, then attach the assembly to the body.
 
-<br>
+![Hand assembly step 1](/images/hand-create-1.jpg)
 
-そして、sg90_baseを上から被せてホーンをはめ込みます（工具不要でも組み立て可能ですが、SG90に付属のネジでホーンとサーボを固定してもOKです）。
-![sg90_baseを上からスライドさせてサーボホーンにはめる](/images/hand-create-3.jpg)
+![Hand assembly step 2](/images/hand-create-2.jpg)
+
+<br />
+
+Slide sg90\_base over from the top and fit the horn in. No tools required, but you may optionally screw the horn to the servo using the included screws.
+
+![Hand assembly step 3](/images/hand-create-3.jpg)
 :::
 
-## 配線
+## Wiring
 
-下記表の内容に従って、配線します。
+Wire according to the tables below.
 
-※ 下記表において、「接続先1」と「接続先2」は、両者が回路的に直接繋がっていることを指します。
+In the tables below, "Point A" and "Point B" are directly connected in the circuit.
 
-### 乾電池
+### Battery
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| 乾電池バッテリーボックスの+極 | ブレッドボードの+極の<strong class="red">右側</strong> | 以降、右側を6V電圧として扱うため注意 |
-| 乾電池バッテリーボックスの-極 | ブレッドボードの-極 | - |
+| Battery box (+) | Breadboard + rail (<strong class="red">right</strong> side) | From here on, the right side is the 6 V rail |
+| Battery box (-) | Breadboard - rail | \- |
 
 ### ESP32
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| ESP32の3.3V | ブレッドボードの+極の<strong class="red">左側</strong> | 以降、左側を3.3V電圧として扱うため注意 |
-| ESP32のGND | ブレッドボードの-極 | - |
+| ESP32 3.3V | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 3.3 V rail |
+| ESP32 GND | Breadboard - rail | \- |
 
 ### PCA9685
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| PCA9685のV+ | ブレッドボードの+極の<strong class="red">右側</strong> | サーボの電源（6V） |
-| PCA9685のVCC | ブレッドボードの+極の<strong class="red">左側</strong> | ロジックの電源（3.3V）。SDA・SCLの信号もこの電圧になる |
-| PCA9685のSDA | config.jsonの`i2c/sda`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 18<br>- config.esp32s3-devkitc1.json：GPIO 11 |
-| PCA9685のSCL | config.jsonの`i2c/scl`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 5<br>- config.esp32s3-devkitc1.json：GPIO 10 |
-| PCA9685のGND | ブレッドボードの-極 | - |
+| PCA9685 V+ | Breadboard + rail (<strong class="red">right</strong> side) | Servo power (6 V) |
+| PCA9685 VCC | Breadboard + rail (<strong class="red">left</strong> side) | Logic power (3.3 V); SDA and SCL also use this voltage |
+| PCA9685 SDA | ESP32 pin set in config.json `i2c/sda` | Default pins:<br>- config.esp32-classic.json: GPIO 18<br>- config.esp32s3-devkitc1.json: GPIO 11 |
+| PCA9685 SCL | ESP32 pin set in config.json `i2c/scl` | Default pins:<br>- config.esp32-classic.json: GPIO 5<br>- config.esp32s3-devkitc1.json: GPIO 10 |
+| PCA9685 GND | Breadboard - rail | \- |
 
 ### SG90
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| SG90（左手）のコネクタ | PCA9685のchannel 0 | - |
-| SG90（右手）のコネクタ | PCA9685のchannel 1 | - |
+| SG90 (left hand) connector | PCA9685 channel 0 | Insert so the brown wire (GND) is on the PCA9685's GND side |
+| SG90 (right hand) connector | PCA9685 channel 1 | Insert so the brown wire (GND) is on the PCA9685's GND side |
 
-<br>
+<br />
 
-ESP32-DevKitC（config.esp32-classic.jsonに記載のデフォルト設定の場合）の配線図は、以下になります。
+The wiring diagram for the ESP32-DevKitC (with the defaults in config.esp32-classic.json) is shown below.
 
-※ デフォルト設定の場合、左腕のサーボをchannel=0, 右腕のサーボをchannel=1に接続してください。
+Note: with the default settings, connect the left arm servo to channel=0, and the right arm servo to channel=1.
 
-![ハンド用サーボ2個とPCA9685・ESP32の配線図](/fritzing/png/hand.png)
+![Hand wiring diagram](/fritzing/png/hand.png)
 
-:::note[配線の際のポイント]
-SG90のケーブルは、smabo背面右下の隙間から通す形でPCA9685に接続してください。
+:::note[Wiring tip]
+Route the SG90 cables through the gap at the bottom-right of the smabo back panel to reach the PCA9685.
 :::
 
-## 完成形
+## Finished Result
 
-今回作成したロボットの完成形は下図のようになります。
+The completed robot looks like this.
 
-![ハンドを取り付けたsmaboの完成形](/images/smabo-hand.jpg)
+![smabo with hands](/images/smabo-hand.jpg)
 
-## 動作手順
+## Operation
 
-### 起動手順
+### Startup Procedure
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認">こちらの起動手順</a>」の内容を実行してください。
+<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認">Follow the startup procedure here</a>.
 
-その後、smabo-webの「設定」タブを開いてください。
+Then open the 'Config' tab in smabo-web.
 
-### サーボ設定
+### Servo Settings
 
-smabo-webの「設定」タブの「モード/サーボ」にて、各サーボの設定を変更可能です。
+Servo settings can be changed in the 'Modes/servos' section of the 'Config' tab in smabo-web.
 
-最初に、「ハンドの左右のサーボモータは反対方向についている」ため、回転方向を合わせるために、
-- 「right_hand」のみ「反転」を有効
+First, since the left and right hand servos are mounted in opposite directions, enable:
 
-にし、「保存」をクリックします。
+- 'invert' for 'right\_hand' only
 
-![smabo-webの設定でright_handの反転を有効化](/images/hand-servo-inverse.png)
+Then click 'Save'.
 
-<br>
+![Enable invert for right_hand](/images/hand-servo-inverse-en.png)
 
-次に、
-- 「left_hand」「right_hand」を有効化
+<br />
 
-します。
+Next, enable:
 
-![smabo-webの設定でleft_handとright_handを有効化](/images/hand-servo-enable.png)
+- 'left\_hand' and 'right\_hand'
 
-### コントローラー制御
+![Enable left_hand and right_hand](/images/hand-servo-enable-en.png)
 
-コントローラー制御の手順を説明します。
+### Manual Control
 
-「設定」タブの「モード/サーボ」にて、left_hand, right_handの
+Steps for manual controller control.
 
-- 「モード」を「手動」
+In the 'Config' tab → 'Modes/servos', for left\_hand and right\_hand, set:
 
-に設定し、「保存」をクリックしてください。
+- 'mode' to 'manual'
 
-![ハンドのサーボのモードを手動に設定](/images/hand-mode-manual.png)
+Then click 'Save'.
 
-<br>
+![Mode set to manual](/images/hand-mode-manual-en.png)
 
-「サーボ」タブで各サーボの角度を変更すると、それに合わせて左右の腕が動作します。
+<br />
+
+Adjust servo angles in the 'Servo' tab to move both arms.
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-hand-manual.mp4" type="video/mp4"></video>
 
-### ランダム制御
+### Random Control
 
-ランダム制御の手順を説明します。
+Steps for random motion control.
 
-「設定」タブの「モード/サーボ」にて、left_hand, right_handの
+In the 'Config' tab → 'Modes/servos', for left\_hand and right\_hand, set:
 
-- 「モード」を「ランダム」
-- 「グループ」を「hands」
+- 'mode' to 'random'
+- 'group' to 'hands'
 
-に設定し、「保存」をクリックしてください。
+Then click 'Save'.
 
-![ハンドのサーボのモードをランダム、グループをhandsに設定](/images/hand-mode-random.png)
+![Mode set to random](/images/hand-mode-random-en.png)
 
 :::note[random_group]
-同じrandom_groupに設定されたサーボモーターは、同じタイミングでランダムに動作します。
+Servos assigned to the same random\_group will move at the same random time.
 
-<br>
+<br />
 
-逆に、左右のハンドを異なるタイミングでランダムに動かしたい場合は、left_hand, right_handそれぞれが別のrandom_groupに属するように設定してください。
+If you want the left and right hands to move at independent random times, assign left\_hand and right\_hand to different random\_groups.
 
-<br>
+<br />
 
-なお、新規のrandom_groupは「+ ランダムのグループを追加」をクリックすると、追加できます。
+New random\_groups can be added by clicking the "+ Add Random group" button.
 
-![smabo-webの「+ ランダムのグループを追加」でランダム動作グループを追加](/images/hand-add-random-group.png)
+![Add random group](/images/hand-add-random-group-en.png)
 :::
 
-<br>
+<br />
 
-しばらく待つと、ランダムなタイミングで左右のハンドが動作することが確認できます。
+After a moment, both hands will move at random intervals.
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-hand-random.mp4" type="video/mp4"></video>
 
-## 次回
+## Next
 
-本ページは、ロードマップの終端の1つです。
+This is a terminal node on the roadmap.
 
-<br>
+<br />
 
-smaboには、他にも様々な機能があります。
+smabo has many other features to explore.
 
-他にも試したい機能がある場合は、ロードマップからお好きなページをご覧ください。
+If you want to explore other features, pick another page from the roadmap.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active=""
-       aria-label="smabo 製作ガイドのロードマップ図（次回）"></svg>
+       aria-label="smabo build guide roadmap"></svg>
 </div>

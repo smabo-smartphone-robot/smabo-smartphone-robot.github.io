@@ -1,275 +1,286 @@
 ---
-title: "移動ロボット"
-description: "TTモータとどこでもキャスターSを使い、コントローラー・画像処理による移動ロボット機能を実装します。"
+title: "Mobile Robot"
+description: "Implement controller and image-processing driven mobile robot control using a TT motor and a universal caster."
 ---
 
-## ロードマップ
+## Roadmap
 
-本ページは、以下ロードマップ「移動ロボット」のガイドページです。
+This page is the guide for the 'Mobile Robot' node on the roadmap below.
 
-また、本ページは「[smabo-mcu](/guides/smabo-mcu/)」のガイドを実施している前提で話を進めます。
+This guide assumes you have completed the [smabo-mcu](/guides/smabo-mcu/) setup.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="mobile"
-       aria-label="smabo 製作ガイドのロードマップ図（移動ロボットをハイライト）"></svg>
+       aria-label="smabo build guide roadmap (Mobile Robot highlighted)"></svg>
 </div>
 
-## 概要
+## Overview
 
-本ページでは「移動ロボット」機能の実装について解説します。
+This page explains how to implement the "Mobile Robot" feature.
 
-<br>
+<br />
 
-具体的には、以下の内容を実施します。
+Specifically, you will implement:
 
-- 移動ロボットのコントローラー制御
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/tt-motor-manual-control.mp4" type="video/mp4"></video>
+- Controller control of the mobile robot
 
-- 移動ロボットの画像処理による制御
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/tt-motor-img-proc.mp4" type="video/mp4"></video>
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/tt-motor-manual-control.mp4" type="video/mp4"></video>
+
+- Image-processing based control of the mobile robot
+
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/tt-motor-img-proc.mp4" type="video/mp4"></video>
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"app","to":"mcu","transport":"ws","lines":["速度指令"]},{"from":"web","to":"app","transport":"ws","lines":["速度指令","画像処理設定"]},{"from":"app","to":"web","transport":"webrtc","lines":["画像"]},{"from":"app","to":"web","transport":"ws","lines":["画像処理結果"]},{"from":"web","to":"mcu","transport":"rest","lines":["マイコンの設定変更"]}]'
-       aria-label="smabo システム構成図（移動ロボットに関わるデータの流れをハイライト）"></svg>
+       data-flows='[{"from":"app","to":"mcu","transport":"ws","lines":["Velocity command"]},{"from":"web","to":"app","transport":"ws","lines":["Velocity command","Image processing settings"]},{"from":"app","to":"web","transport":"webrtc","lines":["Image"]},{"from":"app","to":"web","transport":"ws","lines":["Image processing result"]},{"from":"web","to":"mcu","transport":"rest","lines":["smabo-mcu config"]}]'
+       aria-label="smabo system architecture diagram (data flow for the mobile robot highlighted)"></svg>
 </div>
 
-## 必要パーツ
+## Required Parts
 
-「[smabo-mcu](/guides/smabo-mcu/)」のパーツに加えて、以下のパーツが必要です。
+In addition to the parts from [smabo-mcu](/guides/smabo-mcu/), you need the following.
 
-| 部品名 | 商品URL | 備考 |
-| --- | --- | --- |
-| トイDCモータ用タイヤ | [link](https://www.amazon.co.jp/dp/B0GGBJ28H4) | 互換品でも可。 |
-| TTモータ | [link](https://www.amazon.co.jp/dp/B0F87YT715) | コネクタピン付きの方が、ブレッドボードに差しやすくて、抜けにくいのでお勧めです。<br><br> 互換品は多数ありますが、[一般的なTTモーターの寸法](https://docs.sunfounder.com/projects/3in1-kit/ja/latest/components/component_tt_motor.html)と大きく異なる場合は、上手く取り付けることができないので注意してください。 |
-| どこでもキャスターS | [link](https://www.amazon.co.jp/dp/B0091GH8YU) | - |
-
-## パーツの印刷
-
-今回、新たに追加されるパーツを3Dプリンタで印刷します。
-
-> 3Dプリンタは機種によって「印刷する際に使用するソフト」が異なるため、ここでは具体的な設定手順ではなく、ポイントのみを記載します。
-
-<br>
-
-以下のパーツを図の向きに設定して、印刷してください。
-
-:::note[印刷の際の注意点]
-- パーツのつけ外しの際に、根本から折れにくくするため、凸部は横向きにして印刷
-- サポート材は必ずONにした状態で印刷
+:::note[Buying outside Japan]
+The links go to shops in Japan and are only examples. These are common parts: search for the name or model number in the first column at a shop near you.
 :::
 
-- smabo-hardware/stl/mobile_robot/dc_motor_caster.stl
-    ![3Dプリントした移動ロボット用パーツdc_motor_caster](/images/mobile-print-dc-motor-caster.png)
+| Part | Example (Japanese shop) | Notes |
+| --- | --- | --- |
+| Tires for the toy DC motor | [link](https://www.amazon.co.jp/dp/B0GGBJ28H4) | Compatible tires are fine too. |
+| TT motor | [link](https://www.amazon.co.jp/dp/B0F87YT715) | The version with connector pins is recommended — easier to plug into a breadboard and less likely to slip out.<br><br>Many compatible motors exist, but if the dimensions differ significantly from a [standard TT motor](https://docs.sunfounder.com/projects/3in1-kit/ja/latest/components/component_tt_motor.html), it may not mount correctly — please check carefully. |
+| Universal caster S | [link](https://www.amazon.co.jp/dp/B0091GH8YU) | \- |
 
-<br>
+## 3D Printing Parts
 
-- smabo-hardware/stl/mobile_robot/tt_motor/tt_motor_bottom.stl
-    ![3Dプリントした移動ロボット用パーツtt_motor_bottom](/images/mobile-print-tt-motor-bottom.png)
+Print the newly added parts on your 3D printer.
 
-<br>
+> The software used to drive a 3D printer varies by model, so this section only covers the key points rather than exact settings.
 
-- smabo-hardware/stl/mobile_robot/tt_motor/tt_motor_stopper1.stl × 2
-  - 左右にモータをつけるので2つ印刷します。
-    ![3Dプリントしたttモーター固定パーツtt_motor_stopper1](/images/mobile-print-tt-motor-stopper1.png)
+<br />
 
-<br>
+Print the following parts in the orientation shown.
 
-- smabo-hardware/stl/mobile_robot/tt_motor/tt_motor_stopper2_LR.stl
-  - 左右のモーター用のパーツがつながっているので、1つ印刷します。
-    ![3Dプリントしたttモーター固定パーツtt_motor_stopper2_LR](/images/mobile-print-tt-motor-stopper2-LR.png)
+:::note[Printing notes]
+- Print protruding features sideways so they don't snap off at the base when attaching/detaching parts
+- Always print with supports turned ON
+:::
 
-## 組み立て手順
+- smabo-hardware/stl/mobile\_robot/dc\_motor\_caster.stl
 
-以下動画のように、必要パーツを組み立てます。
+    <br />
 
-※ 動画には、前回までに印刷したパーツも含まれます
+    ![3D-printed mobile robot part dc_motor_caster](/images/mobile-print-dc-motor-caster.png)
+
+<br />
+
+- smabo-hardware/stl/mobile\_robot/tt\_motor/tt\_motor\_bottom.stl
+
+    <br />
+
+    ![3D-printed mobile robot part tt_motor_bottom](/images/mobile-print-tt-motor-bottom.png)
+
+<br />
+
+- smabo-hardware/stl/mobile\_robot/tt\_motor/tt\_motor\_stopper1.stl × 2
+    - Print two — one for each motor (left/right).
+
+        <br />
+
+        ![3D-printed TT motor stopper tt_motor_stopper1](/images/mobile-print-tt-motor-stopper1.png)
+
+<br />
+
+- smabo-hardware/stl/mobile\_robot/tt\_motor/tt\_motor\_stopper2\_LR.stl
+    - Print one — the left and right stoppers are joined into a single part.
+
+        <br />
+
+        ![3D-printed TT motor stopper tt_motor_stopper2_LR](/images/mobile-print-tt-motor-stopper2-LR.png)
+
+## Assembly
+
+Assemble the required parts as shown in the video below.
+
+※ The video also includes parts printed in earlier guides.
 
 <p>
-  <iframe src="/assembly_movie/smabo_tt_motor.html" title="移動ロボット 組み立て手順"
+  <iframe src="/assembly_movie/smabo_tt_motor.html" title="Mobile Robot Assembly"
           loading="lazy" allowfullscreen
           style="width:100%; height:520px; max-height:80vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#0a0e16;"></iframe>
 </p>
 
-:::note[組み立ての際のポイント]
-組み立て動画では、ttモーター、及びどこでもキャスターSの取り付け手順は分からないため、以下に記載します。
+:::note[Assembly tips]
+The assembly video doesn't show how to attach the TT motors and the universal caster S, so the steps are described below.
 
-<br>
+<br />
 
-最初に、下図のように「dc_motor_caster.stl」にどこでもキャスターSを貼り付けます。
-![どこでもキャスターSを貼り付ける前のdc_motor_caster](/images/dc-motor-caster-before.jpg)
-![どこでもキャスターSを貼り付けたdc_motor_caster](/images/dc-motor-caster-after.jpg)
+First, attach the universal caster S to "dc\_motor\_caster.stl" as shown below.<br />
+![dc_motor_caster before attaching the caster](/images/dc-motor-caster-before.jpg) ![dc_motor_caster with the caster attached](/images/dc-motor-caster-after.jpg)
 
-<br>
+<br />
 
-次に、「tt_motor_bottom.stl」に対して「tt_motor_stopper1.stl」「tt_motor_stopper2_LR.stl」を使ってttモーターを固定します。
-![tt_motor_stopperでttモーターを固定した状態](/images/tt-motor-assemble.jpg)
+Next, secure the TT motors to "tt\_motor\_bottom.stl" using "tt\_motor\_stopper1.stl" and "tt\_motor\_stopper2\_LR.stl".<br />
+![TT motors fixed with tt_motor_stopper parts](/images/tt-motor-assemble.jpg)
 :::
 
-## 配線
+## Wiring
 
-下記表の内容に従って、配線します。
+Wire according to the tables below.
 
-※ 下記表において、「接続先1」と「接続先2」は、両者が回路的に直接繋がっていることを指します。
+In the tables below, "Point A" and "Point B" are directly connected in the circuit.
 
-### 乾電池
+### Battery
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| 乾電池バッテリーボックスの+極 | ブレッドボードの+極の<strong class="red">右側</strong> | 以降、右側を6V電圧として扱うため注意 |
-| 乾電池バッテリーボックスの-極 | ブレッドボードの-極 | - |
+| Battery box (+) | Breadboard + rail (<strong class="red">right</strong> side) | From here on, the right side is the 6 V rail |
+| Battery box (-) | Breadboard - rail | \- |
 
 ### ESP32
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| ESP32の3.3V | ブレッドボードの+極の<strong class="red">左側</strong> | 以降、左側を3.3V電圧として扱うため注意 |
-| ESP32のGND | ブレッドボードの-極 | - |
+| ESP32 3.3V | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 3.3 V rail |
+| ESP32 GND | Breadboard - rail | \- |
 
 ### TB6612FNG
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| TB6612FNGのPWMA | config.jsonの`dc/pins/pwma`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 32<br>- config.esp32s3-devkitc1.json：GPIO 4 |
-| TB6612FNGのAIN2 | config.jsonの`dc/pins/ain2`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 33<br>- config.esp32s3-devkitc1.json：GPIO 5 |
-| TB6612FNGのAIN1 | config.jsonの`dc/pins/ain1`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 25<br>- config.esp32s3-devkitc1.json：GPIO 6 |
-| TB6612FNGのSTBY | config.jsonの`dc/pins/stby`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 26<br>- config.esp32s3-devkitc1.json：GPIO 7 |
-| TB6612FNGのBIN1 | config.jsonの`dc/pins/bin1`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 27<br>- config.esp32s3-devkitc1.json：GPIO 15 |
-| TB6612FNGのBIN2 | config.jsonの`dc/pins/bin2`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 14<br>- config.esp32s3-devkitc1.json：GPIO 16 |
-| TB6612FNGのPWMB | config.jsonの`dc/pins/pwmb`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 12<br>- config.esp32s3-devkitc1.json：GPIO 17 |
-| TB6612FNGのVM | ブレッドボードの+極の<strong class="red">右側</strong> | モーターの電源（6V） |
-| TB6612FNGのVCC | ブレッドボードの+極の<strong class="red">左側</strong> | ロジックの電源（3.3V） |
-| TB6612FNGのGND | ブレッドボードの-極 | TB6612FNGには3つGNDピンがありますが、全てブレッドボードの-極に挿してください |
+| TB6612FNG PWMA | ESP32 pin set in config.json `dc/pins/pwma` | Default pins:<br>- config.esp32-classic.json: GPIO 32<br>- config.esp32s3-devkitc1.json: GPIO 4 |
+| TB6612FNG AIN2 | ESP32 pin set in config.json `dc/pins/ain2` | Default pins:<br>- config.esp32-classic.json: GPIO 33<br>- config.esp32s3-devkitc1.json: GPIO 5 |
+| TB6612FNG AIN1 | ESP32 pin set in config.json `dc/pins/ain1` | Default pins:<br>- config.esp32-classic.json: GPIO 25<br>- config.esp32s3-devkitc1.json: GPIO 6 |
+| TB6612FNG STBY | ESP32 pin set in config.json `dc/pins/stby` | Default pins:<br>- config.esp32-classic.json: GPIO 26<br>- config.esp32s3-devkitc1.json: GPIO 7 |
+| TB6612FNG BIN1 | ESP32 pin set in config.json `dc/pins/bin1` | Default pins:<br>- config.esp32-classic.json: GPIO 27<br>- config.esp32s3-devkitc1.json: GPIO 15 |
+| TB6612FNG BIN2 | ESP32 pin set in config.json `dc/pins/bin2` | Default pins:<br>- config.esp32-classic.json: GPIO 14<br>- config.esp32s3-devkitc1.json: GPIO 16 |
+| TB6612FNG PWMB | ESP32 pin set in config.json `dc/pins/pwmb` | Default pins:<br>- config.esp32-classic.json: GPIO 12<br>- config.esp32s3-devkitc1.json: GPIO 17 |
+| TB6612FNG VM | Breadboard + rail (<strong class="red">right</strong> side) | Motor power (6 V) |
+| TB6612FNG VCC | Breadboard + rail (<strong class="red">left</strong> side) | Logic power (3.3 V) |
+| TB6612FNG GND | Breadboard - rail | The TB6612FNG has three GND pins; connect all of them to the breadboard's - rail |
 
-### TTモーター
+### TT motor
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| TTモーター（左車輪）の端子1 | TB6612FNGのA01 | - |
-| TTモーター（左車輪）の端子2 | TB6612FNGのA02 | 前後が逆に回るときは、端子1と端子2を入れ替える |
-| TTモーター（右車輪）の端子1 | TB6612FNGのB02 | - |
-| TTモーター（右車輪）の端子2 | TB6612FNGのB01 | 前後が逆に回るときは、端子1と端子2を入れ替える |
+| TT motor (left wheel) terminal 1 | TB6612FNG A01 | \- |
+| TT motor (left wheel) terminal 2 | TB6612FNG A02 | If the wheel turns the wrong way, swap terminals 1 and 2 |
+| TT motor (right wheel) terminal 1 | TB6612FNG B02 | \- |
+| TT motor (right wheel) terminal 2 | TB6612FNG B01 | If the wheel turns the wrong way, swap terminals 1 and 2 |
 
-<br>
+<br />
 
-ESP32-DevKitC（config.esp32-classic.jsonに記載のデフォルト設定の場合）の配線図は、以下になります（ブレッドボードだけだと穴が足りないため、TB6612FNGは、ミニブレッドボードにて配線しています）。
+The wiring diagram for the ESP32-DevKitC (with the defaults in config.esp32-classic.json) is shown below (the breadboard alone doesn't have enough holes, so the TB6612FNG is wired on a mini breadboard).
 
-![ttモーターとモータードライバTB6612FNG・ESP32の配線図](/fritzing/png/tt-motor.png)
+![Wiring diagram for TT motors with the TB6612FNG driver and ESP32](/fritzing/png/tt-motor.png)
 
-:::note[TB6612FNG配線の際のポイント1]
-TB6612FNGは、裏側に各ピンの役割が記載してあるため、配線前によく確認しておきましょう。
+:::note[TB6612FNG wiring tip 1]
+The TB6612FNG has each pin's role printed on the back — check it carefully before wiring.
 
-※ 当然ですが、ブレッドボードに挿すと裏面から見たピン位置と左右逆になるため注意しましょう。
-![TB6612FNGモータードライバ裏面のピン配置](/images/mobile-tb6612fng-backside.png)
-[参考画像：デュアル・モータードライバTB6612FNG(連続最大1.2A)（スイッチサイエンス）](https://www.switch-science.com/products/385)
+※ Of course, once plugged into the breadboard the pin positions are mirrored left-right compared to viewing the back side — keep that in mind.<br />
+![Pin layout on the back of the TB6612FNG motor driver](/images/mobile-tb6612fng-backside.png)<br />
+[Reference image: TB6612FNG dual motor driver (max 1.2A continuous) (Switch Science)](https://www.switch-science.com/products/385)
 :::
 
-:::note[TB6612FNG配線の際のポイント]
-TB6612FNGのPWMA〜PWMBピンについてですが、「ESP32側で対応するピン位置を連続になるように設定」しておけば、下図のように
-- ジャンプワイヤーを一本ずつ剥かず、7本分まとめて扱うことができる
+:::note[TB6612FNG wiring tip]
+For the TB6612FNG's PWMA–PWMB pins, if you set the corresponding ESP32-side pins to be consecutive, you can
 
-ため配線がすっきりします。
+- handle all 7 jumper wires as a single bundle instead of stripping/routing them one by one
 
-![ミニブレッドボード上のTB6612FNGの配線](/images/TB6612FNG-wiring.jpg)
+which keeps the wiring much tidier.
+
+![TB6612FNG wired on a mini breadboard](/images/TB6612FNG-wiring.jpg)
 :::
 
-## 完成形
+## Finished Result
 
-今回作成したロボットの完成形は下図のようになります。
+The finished robot from this guide looks like this:<br />
+![Completed mobile smabo driven by TT motors](/images/smabo-tt-motor.jpg)
 
-![ttモーターで走る移動ロボット版smaboの完成形](/images/smabo-tt-motor.jpg)
+## Operation
 
-## 動作手順
+### Startup Procedure
 
-### 起動手順
+Follow the steps in <a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認">this startup procedure</a>.
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認">こちらの起動手順</a>」の内容を実行してください。
+Then open the "Config" tab in smabo-web.
 
-その後、smabo-webの「設定」タブを開いてください。
+### Enabling the DC Motor
 
-### dcモータの有効化
+In the smabo-web "Config" tab, enable:
 
-smabo-webの「設定」タブにて
+- "Modes/dc\_drive"
 
-- 「モード/dc_drive」を有効化
+![Enabling Modes/dc_drive in the smabo-web Config tab](/images/mobile-config-dc-drive-enable-en.png)
 
-します。
+### Manual Control
 
-![smabo-webの設定でモード/dc_driveを有効化](/images/mobile-config-dc-drive-enable.png)
+This section explains controller-based control.
 
-### コントローラー制御
+You can control smabo's mobile robot using the controller on the "Drive" tab.
 
-コントローラー制御の手順を説明します。
-
-「走行」タブのコントローラで移動ロボットのsmaboを制御できます。
-
-![smabo-webの走行タブのコントローラ](/images/mobile-web-drive-tab.png)
+![Drive controller in the smabo-web Drive tab](/images/mobile-web-drive-tab-en.png)
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/tt-motor-manual-control.mp4" type="video/mp4"></video>
 
-### 画像処理による制御
+### Image-Processing Control
 
-画像処理による制御の手順を説明します。
+This section explains image-processing based control.
 
-#### smabo-appの設定
+#### smabo-app Settings
 
-smabo-appの画面下にある「カメラ」ボタンをONにしてください。
+Turn on the **Camera** button at the bottom of smabo-app's screen.
 
-![smabo-appの画面下の「カメラ」ボタン](/images/app-camera-button.png)
+![The Camera button at the bottom of smabo-app's screen](/images/app-camera-button-en.png)
 
 <br>
 
-今回はスマホの中で画像処理して、その結果を渡すので、smabo-webの「設定」タブの「スマホ (smabo-app)」→「カメラ」で
-- 画像処理の結果 (/vision/\*)
+This time the phone processes the images and passes on the results, so in smabo-web's **Config** tab, under **Phone (smabo-app)** > **Camera**, turn on (this is the default)
+- Image processing results (/vision/\*)
 
-をONにしてください（初期設定ではONになっています）。
-
-![smabo-webの設定タブの「スマホ (smabo-app)」→「カメラ」→「送信するデータ」](/images/app-settings-vision-results.png)
+![Phone (smabo-app) > Camera > Send outside in smabo-web's Config tab](/images/app-settings-vision-results-en.png)
 
 :::note
-「映像 (WebRTC)」をONにすると、映像を外部（PCなど）に送信して、そちらで画像処理することもできます。
+If you turn on **Video (WebRTC)**, the video is sent to a program outside the phone (such as one on a PC), which can then process it.
 :::
 
-#### smabo-webの設定
+#### smabo-web Settings
 
-「画像処理」タブの「検出」にて、
-- 「有効」を有効化し、
-- 任意の認識モードを設定（ここでは、colorモードで青色の物体を認識するように設定しています）
+In the "Vision" tab's "Detection" section:
 
-します。
+- enable "Enabled", and
+- set any recognition mode (here, "color" mode is configured to recognize a blue object)
 
-![smabo-webで指定した色の物体を認識する設定](/images/neck-vision-detection.jpg)
+![Setting smabo-web to detect an object of a chosen color](/images/neck-vision-detection-en.png)
 
-<br>
+<br />
 
-次に、「動作」の
-- 「Drive follow」を有効化します。
+Next, under "Behaviors",
 
-![動作のDrive followを有効化](/images/mobile-vision-drive-follow-enable.png)
+- enable "Drive follow".
 
-<br>
+![Enabling Drive follow in Behaviors](/images/mobile-vision-drive-follow-enable-en.png)
 
-なお、Drive followモードでは、カメラから見た認識物体のサイズが「目標の大きさ」を維持するように、移動ロボットが前後方向に動きます（具体的なサイズは、preview画面の青枠にて確認可能）。
+<br />
 
-![previewの青枠で目標サイズを確認](/images/mobile-vision-target-size-preview.png)
+In Drive follow mode, the mobile robot moves forward/backward so that the recognized object's apparent size (as seen by the camera) matches the "Target size" (you can check the exact size via the blue box in the preview screen).
 
-<br>
+![Checking the target size with the blue frame in preview](/images/mobile-vision-target-size-preview.png)
 
-設定完了後、スマホカメラの前に認識対象の物体を近づけると、物体に追従するように移動ロボットのsmaboが動作します。
+<br />
+
+Once configured, bring the recognition target in front of the smartphone camera and smabo's mobile robot will move to follow it.
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/tt-motor-img-proc.mp4" type="video/mp4"></video>
 
-## 次回
+## Next
 
-次回は、以下ロードマップの
+Next, we'll cover the following node on the roadmap:
 
-- [エンコーダ付移動ロボット](/guides/encmobile/)
-
-について解説します。
+- [Encoder Mobile Robot](/guides/encmobile/)
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="encmobile"
-       aria-label="smabo 製作ガイドのロードマップ図（次回：エンコーダ付移動ロボット をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (next: Encoder Mobile Robot highlighted)"></svg>
 </div>

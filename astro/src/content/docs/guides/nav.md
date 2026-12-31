@@ -1,258 +1,247 @@
 ---
-title: "ナビゲーション"
-description: "必要な構成：smabo-app + smabo-mcu + smabo-ros"
+title: "Navigation"
+description: "Required setup: smabo-app + smabo-mcu + smabo-ros"
 ---
 
+## Roadmap
 
-## ロードマップ
+This page is the guide for the 'Navigation' node on the roadmap below.
 
-本ページは、以下ロードマップ「ナビゲーション」のガイドページです。
-
-また、本ページは「[エンコーダ付移動ロボット](/guides/encmobile/)」「[smabo-ros](/guides/smabo-ros/)」のガイドを実施している前提で話を進めます。
+This guide assumes you have completed the [Encoder Mobile Robot](/guides/encmobile/) and [smabo-ros](/guides/smabo-ros/) guides.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="nav"
-       aria-label="smabo 製作ガイドのロードマップ図（ナビゲーション をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (Navigation highlighted)"></svg>
 </div>
 
-## 概要
+## Overview
 
-本ページでは「ナビゲーション」機能の実装について解説します。
+This page explains how to implement the "Navigation" feature.
 
-<br>
+<br />
 
-具体的には、以下の内容を実施します。
+Specifically, you will:
 
-- SLAMの実施
+- Run SLAM
     <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav-slam-real.mp4" type="video/mp4"></video>
-- ナビゲーションの実施
+- Run navigation
     <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav-goal-real.mp4" type="video/mp4"></video>
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["手動の速度指令"]},{"from":"ros","to":"app","transport":"ws","lines":["速度指令"]},{"from":"app","to":"mcu","transport":"ws","lines":["速度指令"]},{"from":"mcu","to":"app","transport":"ws","lines":["LiDAR値","オドメトリ"]},{"from":"app","to":"ros","transport":"ws","lines":["LiDAR値","オドメトリ"]}]' data-active="ros,app,mcu"
-       aria-label="smabo システム構成図（smabo-ros・smabo-app・smabo-mcu をハイライト）"></svg>
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["Manual speed"]},{"from":"ros","to":"app","transport":"ws","lines":["Speed commands"]},{"from":"app","to":"mcu","transport":"ws","lines":["Speed commands"]},{"from":"mcu","to":"app","transport":"ws","lines":["LiDAR scan","Odometry"]},{"from":"app","to":"ros","transport":"ws","lines":["LiDAR scan","Odometry"]}]' data-active="ros,app,mcu"
+       aria-label="smabo system diagram (smabo-ros, smabo-app and smabo-mcu highlighted)"></svg>
 </div>
 
 
-## 必要パーツ
+## Required Parts
 
-「[エンコーダ付移動ロボット](/guides/encmobile/)」のパーツに加えて、以下のパーツが必要です。
+In addition to the parts from [Encoder Mobile Robot](/guides/encmobile/), you need the following.
 
-| 部品名 | 商品URL | 備考 |
-| --- | --- | --- |
-| LiDAR（LDROBOT LD19） | - | - |
-| ブレッドボード-JST-ZHRケーブル(4ピン×1.5mmピッチ シングルコネクタ) | [link](https://www.marutsu.co.jp/GoodsDetail.jsp?salesGoodsCode=2238003) | LD19をESP32に接続するために使用（LD19の付属品としてついてくる場合は不要） | 
-
-## パーツの印刷
-
-今回、新たに追加されるパーツを3Dプリンタで印刷します。
-
-> 3Dプリンタは機種によって「印刷する際に使用するソフト」が異なるため、ここでは具体的な設定手順ではなく、ポイントのみを記載します。
-
-<br>
-
-以下のパーツを図の向きに設定して、印刷してください。
-
-:::note[印刷の際の注意点]
-- パーツのつけ外しの際に、根本から折れにくくするため、凸部は横向きにして印刷
-- サポート材は必ずONにした状態で印刷
+:::note[Buying outside Japan]
+The links go to shops in Japan and are only examples. These are common parts: search for the name or model number in the first column at a shop near you.
 :::
 
-- smabo-hardware/stl/lidar/ld19/ld19_base.stl
-    ![3DプリントしたLD19の土台パーツld19_base](/images/nav-print-ld19-base.png)
+| Part | Example (Japanese shop) | Notes |
+| --- | --- | --- |
+| LiDAR (LDROBOT LD19) | \- | \- |
+| Breadboard-to-JST ZHR cable (4-pin, 1.5 mm pitch, single connector) | [link](https://www.marutsu.co.jp/GoodsDetail.jsp?salesGoodsCode=2238003) | Connects the LD19 to the ESP32 (not needed if it comes with your LD19) |
 
-<br>
+## 3D Printing Parts
 
-- smabo-hardware/stl/lidar/ld19/ld19_stopper1.stl
-    ![3DプリントしたLD19固定パーツld19_stopper1](/images/nav-print-ld19-stopper1.png)
+Print the newly added parts on your 3D printer.
 
-<br>
+> Because slicer software varies by printer model, only key points are noted here rather than step-by-step slicer instructions.
 
-- smabo-hardware/stl/lidar/ld19/ld19_stopper2.stl
-    ![3DプリントしたLD19固定パーツld19_stopper2](/images/nav-print-ld19-stopper2.png)
+<br />
 
-## 組み立て手順
+Print the following parts oriented as shown in the images.
 
-以下動画のように、必要パーツを組み立てます。
+:::note[Printing tips]
+- Orient convex protrusions sideways to prevent fractures at the base when attaching/detaching.
+- Always enable support material.
+:::
 
-※ 動画には、前回までに印刷したパーツも含まれます
+- smabo-hardware/stl/lidar/ld19/ld19\_base.stl
+    ![3D-printed LD19 base ld19_base](/images/nav-print-ld19-base.png)
+
+<br />
+
+- smabo-hardware/stl/lidar/ld19/ld19\_stopper1.stl
+    ![3D-printed LD19 stopper ld19_stopper1](/images/nav-print-ld19-stopper1.png)
+
+<br />
+
+- smabo-hardware/stl/lidar/ld19/ld19\_stopper2.stl
+    ![3D-printed LD19 stopper ld19_stopper2](/images/nav-print-ld19-stopper2.png)
+
+## Assembly
+
+Assemble the required parts as shown in the video below.
+
+Note: the video also includes parts printed in previous steps.
 
 <p>
-  <iframe src="/assembly_movie/smabo_DG01D-E_ld19.html" title="ナビゲーション 組み立て手順"
+  <iframe src="/assembly_movie/smabo_DG01D-E_ld19.html" title="Navigation Assembly"
           loading="lazy" allowfullscreen
           style="width:100%; height:520px; max-height:80vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#0a0e16;"></iframe>
 </p>
 
-## 配線
+## Wiring
 
-:::caution[ブレッドボードの+極について]
-SAD101購入時についていた、<strong class="red">+極のジャンプワイヤーは必ず外してください</strong>。
-ついたままだと、<strong class="red">ESP32, アクチュエータが破損する</strong>可能性があります。
-![ブレッドボード中央のジャンプワイヤーを外す](/images/mcu-breadboard-remove-jumper.png)
+:::caution[About the breadboard + rail]
+Always <strong class="red">remove the + rail jumper wire that came with the SAD101</strong>.
+Leaving it in may <strong class="red">damage the ESP32 and actuators</strong>.
+![Remove the jumper wire from the middle of the breadboard](/images/mcu-breadboard-remove-jumper.png)
 :::
 
-<br>
+<br />
 
-下記表の内容に従って、配線します。
+Wire according to the tables below.
 
-※ 下記表において、「接続先1」と「接続先2」は、両者が回路的に直接繋がっていることを指します。
+In the tables below, "Point A" and "Point B" are directly connected in the circuit.
 
-### 乾電池
+### Battery
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| 乾電池バッテリーボックスの+極 | ブレッドボードの+極の<strong class="red">右側</strong> | 以降、右側を6V電圧として扱うため注意 |
-| 乾電池バッテリーボックスの-極 | ブレッドボードの-極 | - |
+| Battery box (+) | Breadboard + rail (<strong class="red">right</strong> side) | From here on, the right side is the 6 V rail |
+| Battery box (-) | Breadboard - rail | \- |
 
 ### ESP32
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| ESP32の3.3V | ブレッドボードの+極の<strong class="red">左側</strong> | 以降、左側を3.3V電圧として扱うため注意 |
-| ESP32のGND | ブレッドボードの-極 | - |
+| ESP32 3.3V | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 3.3 V rail |
+| ESP32 GND | Breadboard - rail | \- |
 
 ### TB6612FNG
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| TB6612FNGのPWMA | config.jsonの`dc/pins/pwma`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 32<br>- config.esp32s3-devkitc1.json：GPIO 4 |
-| TB6612FNGのAIN2 | config.jsonの`dc/pins/ain2`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 33<br>- config.esp32s3-devkitc1.json：GPIO 5 |
-| TB6612FNGのAIN1 | config.jsonの`dc/pins/ain1`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 25<br>- config.esp32s3-devkitc1.json：GPIO 6 |
-| TB6612FNGのSTBY | config.jsonの`dc/pins/stby`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 26<br>- config.esp32s3-devkitc1.json：GPIO 7 |
-| TB6612FNGのBIN1 | config.jsonの`dc/pins/bin1`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 27<br>- config.esp32s3-devkitc1.json：GPIO 15 |
-| TB6612FNGのBIN2 | config.jsonの`dc/pins/bin2`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 14<br>- config.esp32s3-devkitc1.json：GPIO 16 |
-| TB6612FNGのPWMB | config.jsonの`dc/pins/pwmb`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 12<br>- config.esp32s3-devkitc1.json：GPIO 17 |
-| TB6612FNGのVM | ブレッドボードの+極の<strong class="red">右側</strong> | モーターの電源（6V） |
-| TB6612FNGのVCC | ブレッドボードの+極の<strong class="red">左側</strong> | ロジックの電源（3.3V） |
-| TB6612FNGのGND | ブレッドボードの-極 | TB6612FNGには3つGNDピンがありますが、全てブレッドボードの-極に挿してください |
+| TB6612FNG PWMA | ESP32 pin set in config.json `dc/pins/pwma` | Default pins:<br>- config.esp32-classic.json: GPIO 32<br>- config.esp32s3-devkitc1.json: GPIO 4 |
+| TB6612FNG AIN2 | ESP32 pin set in config.json `dc/pins/ain2` | Default pins:<br>- config.esp32-classic.json: GPIO 33<br>- config.esp32s3-devkitc1.json: GPIO 5 |
+| TB6612FNG AIN1 | ESP32 pin set in config.json `dc/pins/ain1` | Default pins:<br>- config.esp32-classic.json: GPIO 25<br>- config.esp32s3-devkitc1.json: GPIO 6 |
+| TB6612FNG STBY | ESP32 pin set in config.json `dc/pins/stby` | Default pins:<br>- config.esp32-classic.json: GPIO 26<br>- config.esp32s3-devkitc1.json: GPIO 7 |
+| TB6612FNG BIN1 | ESP32 pin set in config.json `dc/pins/bin1` | Default pins:<br>- config.esp32-classic.json: GPIO 27<br>- config.esp32s3-devkitc1.json: GPIO 15 |
+| TB6612FNG BIN2 | ESP32 pin set in config.json `dc/pins/bin2` | Default pins:<br>- config.esp32-classic.json: GPIO 14<br>- config.esp32s3-devkitc1.json: GPIO 16 |
+| TB6612FNG PWMB | ESP32 pin set in config.json `dc/pins/pwmb` | Default pins:<br>- config.esp32-classic.json: GPIO 12<br>- config.esp32s3-devkitc1.json: GPIO 17 |
+| TB6612FNG VM | Breadboard + rail (<strong class="red">right</strong> side) | Motor power (6 V) |
+| TB6612FNG VCC | Breadboard + rail (<strong class="red">left</strong> side) | Logic power (3.3 V) |
+| TB6612FNG GND | Breadboard - rail | The TB6612FNG has three GND pins; connect all of them to the breadboard's - rail |
 
 ### DG01D-E
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| DG01D-E（左車輪）のG | ブレッドボードの-極 | - |
-| DG01D-E（左車輪）のH1 | config.jsonの`encoder/left/b`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 21<br>- config.esp32s3-devkitc1.json：GPIO 42 |
-| DG01D-E（左車輪）のH2 | config.jsonの`encoder/left/a`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 19<br>- config.esp32s3-devkitc1.json：GPIO 41 |
-| DG01D-E（左車輪）のV | ブレッドボードの+極の<strong class="red">左側</strong> | エンコーダの電源（3.3V）。H1・H2の信号もこの電圧になる |
-| DG01D-E（左車輪）のM+ | TB6612FNGのA02 | - |
-| DG01D-E（左車輪）のM- | TB6612FNGのA01 | - |
-| DG01D-E（右車輪）のG | ブレッドボードの-極 | - |
-| DG01D-E（右車輪）のH1 | config.jsonの`encoder/right/a`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 22<br>- config.esp32s3-devkitc1.json：GPIO 2 |
-| DG01D-E（右車輪）のH2 | config.jsonの`encoder/right/b`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 23<br>- config.esp32s3-devkitc1.json：GPIO 1 |
-| DG01D-E（右車輪）のV | ブレッドボードの+極の<strong class="red">左側</strong> | エンコーダの電源（3.3V）。H1・H2の信号もこの電圧になる |
-| DG01D-E（右車輪）のM+ | TB6612FNGのB02 | - |
-| DG01D-E（右車輪）のM- | TB6612FNGのB01 | - |
+| DG01D-E (left wheel) G | Breadboard - rail | \- |
+| DG01D-E (left wheel) H1 | ESP32 pin set in config.json `encoder/left/b` | Default pins:<br>- config.esp32-classic.json: GPIO 21<br>- config.esp32s3-devkitc1.json: GPIO 42 |
+| DG01D-E (left wheel) H2 | ESP32 pin set in config.json `encoder/left/a` | Default pins:<br>- config.esp32-classic.json: GPIO 19<br>- config.esp32s3-devkitc1.json: GPIO 41 |
+| DG01D-E (left wheel) V | Breadboard + rail (<strong class="red">left</strong> side) | Encoder power (3.3 V); H1 and H2 also use this voltage |
+| DG01D-E (left wheel) M+ | TB6612FNG A02 | \- |
+| DG01D-E (left wheel) M- | TB6612FNG A01 | \- |
+| DG01D-E (right wheel) G | Breadboard - rail | \- |
+| DG01D-E (right wheel) H1 | ESP32 pin set in config.json `encoder/right/a` | Default pins:<br>- config.esp32-classic.json: GPIO 22<br>- config.esp32s3-devkitc1.json: GPIO 2 |
+| DG01D-E (right wheel) H2 | ESP32 pin set in config.json `encoder/right/b` | Default pins:<br>- config.esp32-classic.json: GPIO 23<br>- config.esp32s3-devkitc1.json: GPIO 1 |
+| DG01D-E (right wheel) V | Breadboard + rail (<strong class="red">left</strong> side) | Encoder power (3.3 V); H1 and H2 also use this voltage |
+| DG01D-E (right wheel) M+ | TB6612FNG B02 | \- |
+| DG01D-E (right wheel) M- | TB6612FNG B01 | \- |
 
 ### LD19
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| LD19のTx | config.jsonの`lidar/rx`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 4<br>- config.esp32s3-devkitc1.json：GPIO 18 |
-| LD19のPWM | ブレッドボードの-極 | 回転速度の制御入力。外部から速度制御しないため、GNDにつないで内蔵の速度制御（10Hz）で回す |
-| LD19のP5V | ESP32の5V | LiDARの電源（5V）。<strong class="red">3.3Vでは動かないため、+極の左側ではなくESP32の5Vピンに直接つなぐ</strong> |
-| LD19のGND | ブレッドボードの-極 | - |
+| LD19 Tx | ESP32 pin set in config.json `lidar/rx` | Default pins:<br>- config.esp32-classic.json: GPIO 4<br>- config.esp32s3-devkitc1.json: GPIO 18 |
+| LD19 PWM | Breadboard - rail | Rotation speed control input. Speed is not controlled externally, so tie it to GND to spin at the built-in speed control (10 Hz) |
+| LD19 P5V | ESP32 5V | LiDAR power (5 V). <strong class="red">It does not run on 3.3 V, so connect it directly to the ESP32's 5V pin, not to the left side of the + rail</strong> |
+| LD19 GND | Breadboard - rail | \- |
+
+<br />
+
+The wiring diagram for the ESP32-DevKitC (with the defaults in config.esp32-classic.json) is shown below.
+
+![Wiring diagram for the LD19 LiDAR, the DG01D-E encoder motors and the ESP32](/fritzing/png/nav.png)
+
+## Finished Result
+
+The completed robot looks like this.
+
+![The finished navigation robot with the LD19 LiDAR](/images/nav-complete.jpg)
+
+## Operation
+
+Check that everything works with the steps below.
+
+### Startup Procedure
+
+<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認,smabo-rosの起動,smabo-rosの操作画面を開く,smabo-app---外部端末smabo-rosの接続確認">Follow the startup procedure here</a>.
 
 <br>
 
-ESP32-DevKitC（config.esp32-classic.jsonに記載のデフォルト設定の場合）の配線図は、以下になります。
+Then, in the 'Config' tab of smabo-web, enable:
 
-![LiDAR LD19・エンコーダ付きモーターDG01D-EとESP32の配線図](/fritzing/png/nav.png)
+- 'dc\_drive' and 'encoder' inside it
+- 'lidar'
 
-## 完成形
+### Building a Map
 
-今回作成したロボットの完成形は下図のようになります。
+This section explains how to run SLAM.
 
-![LiDAR LD19を載せたナビゲーションロボットの完成形](/images/nav-complete.jpg)
+In the Navigation tab of smabo-ros's control screen, click 'Start Nav2' and wait until it shows 'Nav2 running, no map'.
 
-## 動作手順
+In the 'Navigation/SLAM' tab of smabo-ros's control screen, click 'Start SLAM'.
 
-以下手順で、動作の確認を行います。
-
-### 起動手順
-
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認,smabo-rosの起動,smabo-rosの操作画面を開く,smabo-app---外部端末smabo-rosの接続確認">こちらの起動手順</a>」の内容を実行してください。
-
-<br>
-
-次に、smabo-webの「設定」タブにて
-
-- 「dc_drive」と、その中の「encoder」
-- 「lidar」
-
-を有効化します。
-
-### 地図作成
-
-SLAMの手順を説明します。
-
-smabo-rosの操作画面の「ナビゲーション」タブで、「Nav2 を開始」をクリックし、「Nav2 実行中、地図なし」と表示されるまで待ちます。
-
-smabo-rosの操作画面の「ナビゲーション」タブの「SLAM」にて、「SLAM を開始」をクリックします。
-
-![smabo-rosの操作画面のNavigation/SLAMタブ。「Start SLAM」ボタンを赤枠で囲んだ画面](/images/nav-slam-start.png)
-
-<br>
-
-smabo-webの「走行」タブにて、コントローラーでsmaboを操作して、地図を作成します。
-  - smabo-web（「走行」タブ）とsmabo-rosの操作画面（「ナビゲーション」タブ）をブラウザで左右に並べると、smaboを操作しながら、地図の作成状況を確認できます。
-
-![左側にsmabo-webの「走行」タブ、右側にsmabo-rosの操作画面の「ナビゲーション」タブを並べ、「表示」に作成途中の地図が表示されている画面](/images/nav-slam-drive-split.png)
-
-
-<br>
-
-
-地図が完成したら、任意の地図名を入力して「保存」をクリックします。
-
-![smabo-rosの操作画面のナビゲーション/SLAMタブ。地図名の入力欄と「保存」ボタンを赤枠で囲んだ画面](/images/nav-slam-save.png)
+![The Navigation/SLAM tab of smabo-ros's control screen, with the 'Start SLAM' button boxed in red](/images/nav-slam-start-en.png)
 
 
 
+In smabo-web's 'Drive' tab, drive smabo with the controller to build the map.
+  - If you place smabo-web ('Drive' tab) and smabo-ros's control screen ('Navigation' tab) side by side in the browser, you can check how the map is coming along while you drive smabo.
 
-<br>
+![smabo-web's 'Drive' tab on the left and the 'Navigation' tab of smabo-ros's control screen on the right, with the map being built shown in View](/images/nav-slam-drive-split-en.png)
+
+
+When the map is finished, enter any map name and click 'Save'.
+
+![The Navigation/SLAM tab of smabo-ros's control screen, with the map name field and the 'Save' button boxed in red](/images/nav-slam-save-en.png)
+
+
 <br>
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav-slam-real.mp4" type="video/mp4"></video>
 
-### ナビゲーション
+### Navigation
 
-smabo-rosの操作画面の「ナビゲーション」タブの「ナビゲーション」にて、先ほど作成したマップを選択し、「ナビゲーションを開始」をクリックします。
+In the 'Navigation/Navigation' tab of smabo-ros's control screen, select the map you just built and click 'Start Navigation'.
 
-![smabo-rosの操作画面のナビゲーション/ナビゲーションタブ。マップ名の選択欄と「ナビゲーションを開始」ボタンを赤枠で囲んだ画面](/images/nav-nav-start.png)
-
-<br>
+![The Navigation/Navigation tab of smabo-ros's control screen, with the map name selector and the 'Start Navigation' button boxed in red](/images/nav-nav-start-en.png)
 
 
-「表示」の「Nav2 のゴール」ボタンをクリックします。
+Click the 'Nav2 Goal' button in 'View'.
 
-![smabo-rosの操作画面のナビゲーションタブ。「表示」の「Nav2 のゴール」ボタンを赤枠で囲んだ画面](/images/nav-goal-button.png)
+![The Navigation tab of smabo-ros's control screen, with the 'Nav2 Goal' button in View boxed in red](/images/nav-goal-button-en.png)
 
-<br>
-
-
-地図上の任意の位置を指定すると、そこに向かってsmaboが走行を開始します。
-  - 矢印の位置：ゴール位置
-  - 矢印の向き：ゴールした後にsmaboのむく方向
+When you specify any position on the map, smabo starts driving toward it.
+  - Arrow position: the goal position
+  - Arrow direction: the direction smabo faces after reaching the goal
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav-goal-web.mp4" type="video/mp4"></video>
 
 :::note
-地図上のsmaboの自己位置がずれた場合は「位置の推定」にて、自己位置を補正できます。
+If smabo's position on the map drifts, you can correct it with 'Pose Estimate'.
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav-pose-estimate-web.mp4" type="video/mp4"></video>
 :::
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/nav-goal-real.mp4" type="video/mp4"></video>
 
+## Next
 
-## 次回
-
-本ページは、ロードマップ上の終着点のひとつです。
+This page is one of the end points of the roadmap.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="nav"
-       aria-label="smabo 製作ガイドのロードマップ図（ナビゲーション をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (Navigation highlighted)"></svg>
 </div>

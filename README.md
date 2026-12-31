@@ -13,7 +13,7 @@ smabo プロジェクトの公式サイト（GitHub Pages）。
 ```
 .
 ├── astro/                     # サイト本体（Astro Starlight）
-│   ├── src/content/docs/      # 原稿（日本語・英語のガイド、トップページ、設計書）
+│   ├── src/content/docs/      # 原稿（英語のガイド・トップページ・設計書。日本語は ja/ の下）
 │   ├── public/                # 画像・動画・配線図・組み立て動画・サイト用スクリプト
 │   ├── drafts/                # 公開しない下書き
 │   └── templates/             # 組み立て動画ページのひな形

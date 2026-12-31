@@ -6,10 +6,10 @@ smabo の製作ガイドと設計書のサイトです。[Astro Starlight](https
 
 | 内容 | ファイル | URL |
 | --- | --- | --- |
-| 日本語ガイド | `src/content/docs/guides/<id>.md` | `/guides/<id>/` |
-| 英語ガイド | `src/content/docs/en/guides/<id>.md` | `/en/guides/<id>/` |
-| トップページ | `src/content/docs/index.md`、`src/content/docs/en/index.md` | `/`、`/en/` |
-| 設計書 | `src/content/docs/architecture/design.mdx`（はじめに）と `architecture/design/<ページ>.md` | `/architecture/design/`、`/architecture/design/<ページ>/` |
+| 英語ガイド | `src/content/docs/guides/<id>.md` | `/guides/<id>/` |
+| 日本語ガイド | `src/content/docs/ja/guides/<id>.md` | `/ja/guides/<id>/` |
+| トップページ | `src/content/docs/index.md`、`src/content/docs/ja/index.md` | `/`、`/ja/` |
+| 設計書 | 英語は `src/content/docs/architecture/design.mdx`（はじめに）と `architecture/design/<ページ>.md`、日本語は `ja/` の下の同じ場所 | `/architecture/design/<ページ>/`、`/ja/architecture/design/<ページ>/` |
 | 下書き（公開されません） | `drafts/`（準備中ガイド、`system.md`） | ― |
 | 組み立て動画ページのひな形 | `templates/assembly-viewer-template.html` | ― |
 

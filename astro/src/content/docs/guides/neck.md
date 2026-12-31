@@ -1,346 +1,354 @@
 ---
-title: "首振り"
-description: "MG996Rサーボを使った首振り機能。コントローラー・ランダム・画像処理による首振り制御を実装します。"
+title: "Head Rotation (Neck)"
+description: "Head rotation with an MG996R servo. Implement head rotation driven by a controller, by random motion, and by image processing."
 ---
 
-## ロードマップ
+## Roadmap
 
-本ページは、以下ロードマップ「首振り」のガイドページです。
+This page is the guide for the 'Head Rotation (Neck)' node on the roadmap below.
 
-また、本ページは「[smabo-mcu](/guides/smabo-mcu/)」のガイドを実施している前提で話を進めます。
+This guide assumes you have completed the [smabo-mcu](/guides/smabo-mcu/) setup.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="neck"
-       aria-label="smabo 製作ガイドのロードマップ図（首振り をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (Head Rotation highlighted)"></svg>
 </div>
 
-## 概要
+## Overview
 
-本ページでは「首振り機能」について解説します。
+This page explains the Head Rotation (Neck) feature.
 
-<br>
+<br />
 
-具体的には、以下の内容を実施します。
+Specifically, you will implement:
 
-- 首振りのコントローラー制御
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-neck-manual.mp4" type="video/mp4"></video>
+- Manual controller control
 
-- 首振りのランダム制御
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-neck-random.mp4" type="video/mp4"></video>
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-neck-manual.mp4" type="video/mp4"></video>
 
-- 画像認識による首振り制御
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-neck-img-proc.mp4" type="video/mp4"></video>
+- Random motion control
 
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-neck-random.mp4" type="video/mp4"></video>
 
-<br>
+- Image-recognition-based head tracking
+
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-neck-img-proc.mp4" type="video/mp4"></video>
+
+<br />
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["サーボ制御値","画像処理設定"]},{"from":"app","to":"mcu","transport":"ws","lines":["サーボ制御値"]},{"from":"web","to":"mcu","transport":"rest","lines":["マイコンの設定変更"]},{"from":"app","to":"web","transport":"webrtc","lines":["画像"]},{"from":"app","to":"web","transport":"ws","lines":["画像処理結果"]}]' data-active="web,app,mcu"
-       aria-label="smabo システム構成図（首振り をハイライト）"></svg>
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["Servo control values","Image processing settings"]},{"from":"app","to":"mcu","transport":"ws","lines":["Servo control values"]},{"from":"web","to":"mcu","transport":"rest","lines":["smabo-mcu config"]},{"from":"app","to":"web","transport":"webrtc","lines":["Camera feed"]},{"from":"app","to":"web","transport":"ws","lines":["Image processing result"]}]' data-active="web,app,mcu"
+       aria-label="smabo system diagram (Head Rotation highlighted)"></svg>
 </div>
 
-## 必要パーツ
+## Required Parts
 
-「[smabo-mcu](/guides/smabo-mcu/)」のパーツに加えて、以下のパーツが必要です。
+In addition to the parts from [smabo-mcu](/guides/smabo-mcu/), you need the following.
 
-| 部品名 | 商品URL | 備考 |
-| --- | --- | --- |
-| MG996R × 2 | [link](https://akizukidenshi.com/catalog/g/g112534/) | 互換品でも良いですが、ホーンのサイズが純正と異なる場合は、パーツにうまくはまりません。<br>そのため、ホーンを削るか、3Dモデルの修正が発生する可能性があります。 |
-
-## パーツの印刷
-
-今回、新たに追加されるパーツを3Dプリンタで印刷します。
-
-> 3Dプリンタは機種によって「印刷する際に使用するソフト」が異なるため、ここでは具体的な設定手順ではなく、ポイントのみを記載します。
-
-<br>
-
-以下のパーツを図の向きに設定して、印刷してください。
-
-:::note[印刷の際の注意点]
-- パーツのつけ外しの際に、根本から折れにくくするため、凸部は横向きにして印刷
-- サポート材は必ずONにした状態で印刷
+:::note[Buying outside Japan]
+The links go to shops in Japan and are only examples. These are common parts: search for the name or model number in the first column at a shop near you.
 :::
 
-<br>
+| Part | Example (Japanese shop) | Notes |
+| --- | --- | --- |
+| MG996R × 2 | [link](https://akizukidenshi.com/catalog/g/g112534/) | Compatible alternatives OK, but if the horn size differs from the genuine part, the printed parts will not fit well.<br>In that case, you may need to trim the horn or modify the 3D model. |
 
-- smabo-hardware/stl/neck/mg996r/pan_stand_left.stl
-    ![3Dプリントした首振り用パーツpan_stand_left](/images/neck-print-pan-stand-left.png)
 
-<br>
+## 3D Printing Parts
 
-- smabo-hardware/stl/neck/mg996r/pan_stand_right.stl
-    ![3Dプリントした首振り用パーツpan_stand_right](/images/neck-print-pan-stand-right.png)
+Print the newly added parts on your 3D printer.
 
-<br>
+> Because slicer software varies by printer model, only key points are noted here rather than step-by-step slicer instructions.
 
-- smabo-hardware/stl/neck/mg996r/pan_plate_top.stl
-    ![3Dプリントした首振り用パーツpan_plate_top](/images/neck-print-pan-plate-top.png)
+<br />
 
-<br>
+Print the following parts oriented as shown in the images.
 
-- smabo-hardware/stl/neck/mg996r/tilt_post.stl
-    ![3Dプリントした首振り用パーツtilt_post](/images/neck-print-tilt-post.png)
+:::note[Printing tips]
+- Orient convex protrusions sideways to prevent fractures at the base when attaching/detaching.
+- Always enable support material.
+:::
 
-<br>
+<br />
 
-- smabo-hardware/stl/neck/mg996r/tilt_holder_bottom.stl
-    ![3Dプリントした首振り用パーツtilt_holder_bottom](/images/neck-print-tilt-holder-bottom.png)
+- smabo-hardware/stl/neck/mg996r/pan\_stand\_left.stl
 
-<br>
+    ![pan_stand_left](/images/neck-print-pan-stand-left.png)
 
-- smabo-hardware/stl/neck/mg996r/tilt_holder_top.stl
-    ![3Dプリントした首振り用パーツtilt_holder_top](/images/neck-print-tilt-holder-top.png)
+<br />
 
-<br>
+- smabo-hardware/stl/neck/mg996r/pan\_stand\_right.stl
 
-- smabo-hardware/stl/neck/mg996r/tilt_horn_lid.stl
-    ![3Dプリントした首振り用パーツtilt_horn_lid](/images/neck-print-tilt-horn-lid.png)
+    ![pan_stand_right](/images/neck-print-pan-stand-right.png)
 
-<br>
+<br />
 
-- smabo-hardware/stl/neck/mg996r/tilt_holder_side.stl
-    ![3Dプリントした首振り用パーツtilt_holder_side](/images/neck-print-tilt-holder-side.png)
+- smabo-hardware/stl/neck/mg996r/pan\_plate\_top.stl
 
-## 組み立て手順
+    ![pan_plate_top](/images/neck-print-pan-plate-top.png)
 
-以下動画のように、必要パーツを組み立てます。
+<br />
 
-※ 動画には、前回までに印刷したパーツも含まれます
+- smabo-hardware/stl/neck/mg996r/tilt\_post.stl
+
+    ![tilt_post](/images/neck-print-tilt-post.png)
+
+<br />
+
+- smabo-hardware/stl/neck/mg996r/tilt\_holder\_bottom.stl
+
+    ![tilt_holder_bottom](/images/neck-print-tilt-holder-bottom.png)
+
+<br />
+
+- smabo-hardware/stl/neck/mg996r/tilt\_holder\_top.stl
+
+    ![tilt_holder_top](/images/neck-print-tilt-holder-top.png)
+
+<br />
+
+- smabo-hardware/stl/neck/mg996r/tilt\_horn\_lid.stl
+
+    ![tilt_horn_lid](/images/neck-print-tilt-horn-lid.png)
+
+<br />
+
+- smabo-hardware/stl/neck/mg996r/tilt\_holder\_side.stl
+
+    ![tilt_holder_side](/images/neck-print-tilt-holder-side.png)
+
+## Assembly
+
+Assemble the required parts as shown in the video below.
+
+Note: the video also includes parts printed in previous steps.
 
 <p>
-  <iframe src="/assembly_movie/neck.html" title="首振り 組み立て動画"
+  <iframe src="/assembly_movie/neck.html" title="Neck Assembly"
           loading="lazy" allowfullscreen
           style="width:100%; height:520px; max-height:80vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#0a0e16;"></iframe>
 </p>
 
-:::note[組み立ての際のポイント]
-組み立て動画では、MG996Rの取り付け手順は分からないため、以下に記載します。
+:::note[Assembly tips]
+The assembly video does not show how to attach the MG996R servo, so the steps are described here.
 
-なお、首振りの可動範囲は下動画のようになるため、参考にしながら組み立ててください。
-左右（head_pan）は-90°から+90°まで、上下（head_tilt）は-10°から+10°まで動きます。
+The range of motion of the neck is shown below; use it as a reference while assembling.
+The neck turns left and right (head_pan) from -90° to +90°, and up and down (head_tilt) from -10° to +10°.
 <p>
-  <iframe src="/assembly_movie/neck_joint_range.html" title="首振り 可動範囲"
+  <iframe src="/assembly_movie/neck_joint_range.html" title="Neck Range of Motion"
           loading="lazy" allowfullscreen
           style="width:100%; height:520px; max-height:80vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#0a0e16;"></iframe>
 </p>
 
-<br>
+<br />
 
-最初に、下図のように「pan_stand_left」と「pan_stand_right」でMG996Rを固定します。
-![pan_stand_leftとpan_stand_rightでMG996Rを固定した状態](/images/neck-create-1.png)
+First, fix the MG996R between pan\_stand\_left and pan\_stand\_right as shown below.
 
-<br>
+![The MG996R fixed between pan_stand_left and pan_stand_right](/images/neck-create-1.png)
 
-そして、pan_plate_topを上から被せてホーンをはめ込みます（工具不要でも組み立て可能ですが、MG996Rに付属のネジでホーンとサーボを固定してもOKです）。
+<br />
 
-![pan_plate_topを被せてサーボホーンをはめた状態](/images/neck-create-2.png)
+Then put pan\_plate\_top over it from the top and fit the horn in (no tools are needed, but you may also fix the horn to the servo with the screws included with the MG996R).
 
-<br>
+![pan_plate_top put on, with the servo horn fitted in](/images/neck-create-2.png)
 
+<br />
 
-次に、tilt_postにサーボホーン、tilt_holder_bottomにサーボを取り付け、tilt_holder_top、tilt_horn_lidで固定します。
+Next, attach a servo horn to tilt\_post and a servo to tilt\_holder\_bottom, and fix them with tilt\_holder\_top and tilt\_horn\_lid.
 
-![tilt_post・tilt_holder_bottom・tilt_holder_top・tilt_horn_lidでチルト用のMG996Rを組み立てた状態](/images/neck-create-3.png)
+![The tilt MG996R assembled with tilt_post, tilt_holder_bottom, tilt_holder_top and tilt_horn_lid](/images/neck-create-3.png)
 
+<br />
 
-<br>
+The assembled parts do not fit into the base as they are, so take off part of the base first, then attach them.
 
-
-組み上がった各パーツはそのままだとbaseに入らないため、一度baseの一部を外してから取り付けてください。
-
-![baseの一部を外して首振りのパーツを取り付ける様子](/images/neck-create-4.png)
-
-
+![Attaching the neck parts with part of the base taken off](/images/neck-create-4.png)
 :::
 
-## 配線
+## Wiring
 
-下記表の内容に従って、配線します。
+Wire according to the tables below.
 
-※ 下記表において、「接続先1」と「接続先2」は、両者が回路的に直接繋がっていることを指します。
+In the tables below, "Point A" and "Point B" are directly connected in the circuit.
 
-### 乾電池
+### Battery
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| 乾電池バッテリーボックスの+極 | ブレッドボードの+極の<strong class="red">右側</strong> | 以降、右側を6V電圧として扱うため注意 |
-| 乾電池バッテリーボックスの-極 | ブレッドボードの-極 | - |
+| Battery box (+) | Breadboard + rail (<strong class="red">right</strong> side) | From here on, the right side is the 6 V rail |
+| Battery box (-) | Breadboard - rail | \- |
 
 ### ESP32
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| ESP32の3.3V | ブレッドボードの+極の<strong class="red">左側</strong> | 以降、左側を3.3V電圧として扱うため注意 |
-| ESP32のGND | ブレッドボードの-極 | - |
+| ESP32 3.3V | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 3.3 V rail |
+| ESP32 GND | Breadboard - rail | \- |
 
 ### PCA9685
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| PCA9685のV+ | ブレッドボードの+極の<strong class="red">右側</strong> | サーボの電源（6V） |
-| PCA9685のVCC | ブレッドボードの+極の<strong class="red">左側</strong> | ロジックの電源（3.3V）。SDA・SCLの信号もこの電圧になる |
-| PCA9685のSDA | config.jsonの`i2c/sda`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 18<br>- config.esp32s3-devkitc1.json：GPIO 11 |
-| PCA9685のSCL | config.jsonの`i2c/scl`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 5<br>- config.esp32s3-devkitc1.json：GPIO 10 |
-| PCA9685のGND | ブレッドボードの-極 | - |
+| PCA9685 V+ | Breadboard + rail (<strong class="red">right</strong> side) | Servo power (6 V) |
+| PCA9685 VCC | Breadboard + rail (<strong class="red">left</strong> side) | Logic power (3.3 V); SDA and SCL also use this voltage |
+| PCA9685 SDA | ESP32 pin set in config.json `i2c/sda` | Default pins:<br>- config.esp32-classic.json: GPIO 18<br>- config.esp32s3-devkitc1.json: GPIO 11 |
+| PCA9685 SCL | ESP32 pin set in config.json `i2c/scl` | Default pins:<br>- config.esp32-classic.json: GPIO 5<br>- config.esp32s3-devkitc1.json: GPIO 10 |
+| PCA9685 GND | Breadboard - rail | \- |
 
 ### MG996R
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| MG996R（首のパン）のコネクタ | PCA9685のchannel 2 | - |
-| MG996R（首のチルト）のコネクタ | PCA9685のchannel 3 | - |
+| MG996R (neck pan) connector | PCA9685 channel 2 | Insert so the brown wire (GND) is on the PCA9685's GND side |
+| MG996R (neck tilt) connector | PCA9685 channel 3 | Insert so the brown wire (GND) is on the PCA9685's GND side |
 
-<br>
+<br />
 
-ESP32-DevKitC（config.esp32-classic.jsonに記載のデフォルト設定の場合）の配線図は、以下になります。
+The wiring diagram for the ESP32-DevKitC (with the defaults in config.esp32-classic.json) is shown below.
 
-※ デフォルト設定の場合、首のパンのサーボをchannel=2、チルトのサーボをchannel=3に接続してください。
+Note: with the default settings, connect the neck's pan servo to channel=2 and its tilt servo to channel=3.
 
-![首振り用サーボとPCA9685・ESP32の配線図](/fritzing/png/neck.png)
+![Neck wiring diagram](/fritzing/png/neck.png)
 
-## 完成形
+## Finished Result
 
-今回作成したロボットの完成形は下図のようになります。
+The completed robot looks like this.
 
-![首振り機構を取り付けたsmaboの完成形](/images/smabo-neck.png)
+![smabo with neck servo](/images/smabo-neck.png)
 
+## Operation
 
-## 動作手順
+### Startup Procedure
 
-### 起動手順
+<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認">Follow the startup procedure here</a>.
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認">こちらの起動手順</a>」の内容を実行してください。
+Then open the 'Config' tab in smabo-web.
 
-その後、smabo-webの「設定」タブを開いてください。
+### Servo Settings
 
-### サーボ設定
+Servo settings can be changed in the 'Modes/servos' section of the 'Config' tab in smabo-web.
 
-smabo-webの「設定」タブの「モード/サーボ」にて、各サーボの設定を変更可能です。
+Here, enable:
 
-ここでは、
-- 「head_pan」と「head_tilt」を有効化
+- 'head\_pan' and 'head\_tilt'
 
-します。
+![Enable head_pan](/images/neck-config-head-pan-enable-en.png)
 
-![smabo-webの設定でhead_panを有効化](/images/neck-config-head-pan-enable.jpg)
+### Manual Control
 
-### コントローラー制御
+Steps for manual controller control.
 
-コントローラー制御の手順を説明します。
+In the 'Config' tab → 'Modes/servos', for head\_pan and head\_tilt, set:
 
-「設定」タブの「モード/サーボ」にて、head_panとhead_tiltの
-- 「モード」を「手動」
+- 'mode' to 'manual'
 
-に設定し、「保存」をクリックしてください。
+Then click 'Save'.
 
-![head_panのモードを手動に設定](/images/neck-config-mode-manual.jpg)
+![Mode set to manual](/images/neck-config-mode-manual-en.png)
 
-<br>
+<br />
 
-「サーボ」タブで各サーボの角度を変更すると、それに合わせてsmaboが左右（head_pan）と上下（head_tilt）に動作します。
+Adjust the servo angles in the 'Servo' tab to turn smabo left and right (head\_pan) and up and down (head\_tilt).
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-neck-manual.mp4" type="video/mp4"></video>
 
-### ランダム制御
+### Random Control
 
-ランダム制御の手順を説明します。
+Steps for random motion control.
 
-「設定」タブの「モード/サーボ」にて、head_panとhead_tiltの
-- 「モード」を「ランダム」
-- 「グループ」を「neck」
+In the 'Config' tab → 'Modes/servos', for head\_pan and head\_tilt, set:
 
-に設定し、「保存」をクリックしてください。
+- 'mode' to 'random'
+- 'group' to 'neck'
 
-![head_panのモードをランダム、グループをneckに設定](/images/neck-config-mode-random.jpg)
+Then click 'Save'.
+
+![Mode set to random](/images/neck-config-mode-random-en.png)
 
 :::note[random_group]
-同じrandom_groupに設定されたサーボモーターは、同じタイミングでランダムに動作します。
+Servos assigned to the same random\_group will move at the same random time.
 
-<br>
+<br />
 
-なお、新規のrandom_groupは「+ ランダムのグループを追加」をクリックすると、追加できます。
+New random\_groups can be added by clicking the "+ Add Random group" button.
 
-![smabo-webの「+ ランダムのグループを追加」でランダム動作グループを追加](/images/hand-add-random-group.png)
+![Add random group](/images/hand-add-random-group-en.png)
 :::
 
-<br>
+<br />
 
-しばらく待つと、ランダムなタイミングでsmaboが左右と上下に動作することが確認できます。
+After a moment, smabo will turn left/right and up/down at random intervals.
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-neck-random.mp4" type="video/mp4"></video>
 
-### 画像処理による制御
+### Image-Processing Control
 
-画像処理による制御の手順を説明します。
+Steps for image-recognition-based control.
 
-#### smabo-appの設定
+#### smabo-app Settings
 
-smabo-appの画面下にある「カメラ」ボタンをONにしてください。
+Turn on the **Camera** button at the bottom of smabo-app's screen.
 
-![smabo-appの画面下の「カメラ」ボタン](/images/app-camera-button.png)
+![The Camera button at the bottom of smabo-app's screen](/images/app-camera-button-en.png)
 
 <br>
 
-今回はスマホの中で画像処理して、その結果を渡すので、smabo-webの「設定」タブの「スマホ (smabo-app)」→「カメラ」で
-- 画像処理の結果 (/vision/\*)
+This time the phone processes the images and passes on the results, so in smabo-web's **Config** tab, under **Phone (smabo-app)** > **Camera**, turn on (this is the default)
+- Image processing results (/vision/\*)
 
-をONにしてください（初期設定ではONになっています）。
-
-![smabo-webの設定タブの「スマホ (smabo-app)」→「カメラ」→「送信するデータ」](/images/app-settings-vision-results.png)
+![Phone (smabo-app) > Camera > Send outside in smabo-web's Config tab](/images/app-settings-vision-results-en.png)
 
 :::note
-「映像 (WebRTC)」をONにすると、映像を外部（PCなど）に送信して、そちらで画像処理することもできます。
+If you turn on **Video (WebRTC)**, the video is sent to a program outside the phone (such as one on a PC), which can then process it.
 :::
 
-#### smabo-webの設定
+#### smabo-web Settings
 
-「設定」タブの「モード/サーボ」にて、head_panとhead_tiltの
-- 「モード」を「手動」
+In the 'Config' tab → 'Modes/servos', set head\_pan's and head\_tilt's:
 
-に設定し、「保存」をクリックしてください。
+- 'mode' to 'manual'
 
-![head_panのモードを手動に設定](/images/neck-config-mode-manual.jpg)
+Then click 'Save'.
 
-<br>
+![Mode set to manual for image control](/images/neck-config-mode-manual-en.png)
 
-「画像処理」タブの「検出」にて、
-- 「有効」を有効化し、
-- 任意の認識モードを設定（ここでは、colorモードで青色の物体を認識するように設定しています）
+<br />
 
-します。
+In the 'Vision' tab → 'Detection':
 
-![smabo-webで指定した色の物体を認識する設定](/images/neck-vision-detection.jpg)
+- Enable 'Enabled', and
+- Select your detection mode (e.g., color mode to track a blue object)
 
-<br>
+![Vision detection settings](/images/neck-vision-detection-en.png)
 
-次に、「動作」の
-- 「Servo follow」を有効化し、
-- 「パンの関節（左右）」を「head_pan」
-- 「パンの向き」を「逆にする」
-- 「チルトの関節（上下）」を「head_tilt」（初期設定ではhead_tiltになっています）
-- 「チルトの向き」を「逆にする」
+<br />
 
-に設定します。
+In 'Behaviors':
 
-![動作でServo followを有効にし、パンとチルトの向きを逆にする設定](/images/neck-vision-servo-follow.png)
+- Enable 'Servo follow', and set
+- 'Pan joint (horizontal)' to 'head\_pan'
+- 'Pan direction' to 'Reverse'
+- 'Tilt joint (vertical)' to 'head\_tilt' (this is the default)
+- 'Tilt direction' to 'Reverse'
 
-<br>
+![Servo follow settings](/images/neck-vision-servo-follow-en.png)
 
-設定完了後、スマホカメラの前に認識対象の物体を近づけると、物体に追従するようにsmaboが首振りすることが確認できます。
+<br />
+
+After configuring, place the target object in front of the phone camera. smabo will rotate its head to track the object.
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/smabo-neck-img-proc.mp4" type="video/mp4"></video>
 
-## 次回
+## Next
 
-本ページはロードマップ上の終着点のひとつです。
+This is a terminal node on the roadmap.
 
-他の機能も実装する場合は、ロードマップから次のページへ進んでください。
+To explore other features, pick another page from the roadmap.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="neck"
-       aria-label="smabo 製作ガイドのロードマップ図（首振り をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (Head Rotation highlighted)"></svg>
 </div>

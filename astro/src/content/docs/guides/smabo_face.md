@@ -1,110 +1,110 @@
 ---
-title: "smaboの顔"
-description: "スマホ画面に表示される smabo の顔をカスタマイズし、表情の変更やコントローラーでの視線操作を行います。"
+title: "smabo's Face"
+description: "Customize smabo's face shown on the phone screen, change its expression, and move its eyes with a controller."
 ---
 
-## ロードマップ
+## Roadmap
 
-本ページは、以下ロードマップ「smaboの顔」のガイドページです。
+This page is the guide for the "smabo's Face" node on the roadmap below.
 
-また、本ページは「smabo-web」のガイドを実施している前提で話を進めます。
+This guide assumes you have completed the [smabo-web](/guides/smabo-web/) guide.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="face"
-       aria-label="smabo 製作ガイドのロードマップ図（smaboの顔 をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (smabo's Face highlighted)"></svg>
 </div>
 
-## 概要
+## Overview
 
-本ページでは「smaboの顔機能」について解説します。
+This page explains the **Face feature** of smabo.
 
-具体的には、以下の内容を実施します。
+Specifically, you will:
 
-- smabo-webから、smaboの表情を変更
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye-change.mp4" type="video/mp4"></video>
+- Change smabo's expression from smabo-web
 
-- smabo-webから、smaboの目をコントロール
-<video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye-control-manual.mp4" type="video/mp4"></video>
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye-change.mp4" type="video/mp4"></video>
+
+- Control smabo's eyes from smabo-web
+
+    <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye-control-manual.mp4" type="video/mp4"></video>
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["表情変更","目の制御"]}]'
-       aria-label="smabo システム構成図（smaboの顔 をハイライト）"></svg>
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["Expression change","Eye control"]}]'
+       aria-label="smabo system diagram (smabo's Face highlighted)"></svg>
 </div>
 
-## 必要パーツ
+## Required Parts
 
-本機能の実装に必要なパーツを以下に記載します。
+The following parts are required to implement this feature.
 
-| 部品名 | 商品URL | 備考 |
+| Part | Product URL | Notes |
 | --- | --- | --- |
-| スマートフォン | - | smabo-appをインストールしたスマートフォン |
+| Smartphone | \- | A smartphone with smabo-app installed |
 
-## パーツの印刷
+## 3D Printing Parts
 
-今回、印刷するパーツはありません。
+There are no parts to print this time.
 
-## 組み立て手順
+## Assembly
 
-今回、組み立てはありません。
+There is no assembly this time.
 
-## 配線
+## Wiring
 
-今回、配線はありません。
+There is no wiring this time.
 
-## 完成形
+## Finished Result
 
-今回、完成形の変更はありません。
+The finished robot does not change this time.
 
-## 動作手順
+## Operation
 
-### 起動手順
+### Startup Procedure
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認">こちらの起動手順</a>」の内容を実行してください。
+Follow <a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認">the startup procedure here</a>.
 
-その後、smabo-webの「顔」タブを開いてください。
+Then open the **Face** tab in smabo-web.
 
-### smaboの顔のカスタマイズ
+### Customizing smabo's Face
 
-smaboの顔は、「顔の設定」から設定を変更できます。
+smabo's face can be changed from **Face Settings**.
 
-![smabo-appの「顔の設定」ボタン](/images/app-face-settings-button.png)
+![Face Settings button in smabo-app](/images/app-face-settings-button.png)
 
-<br>
+<br />
 
-設定では「目の大きさ」「目の種類」「背景色の変更」などができます。
+In the settings you can change the eye size, the eye type, the background color, and more.
 
-![smabo-appの顔の設定画面（目の種類・背景色など）](/images/app-face-settings.png)
+![smabo-app face settings: eye type, background color and more](/images/app-face-settings.png)
 
-### smaboの表情の変更
+### Changing smabo's Expression
 
-smabo-webの「顔」タブの「表情」で表情名を入力し「設定」をクリックすると、smaboの表情が変化します。
+In the **Expression** section of the **Face** tab in smabo-web, enter an expression name (the name given in smabo-app's Face settings) and click **Set**, or click one of the expression-name buttons — smabo's eye type changes. Names are not case-sensitive.
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye-change.mp4" type="video/mp4"></video>
 
-### smaboの目をコントローラーで動かす
+### Moving smabo's Eyes with a Controller
 
-smaboの目はデフォルトでは、ランダムに動きますが、モードを「追従」に変更すると、外部からの通信により自由に動かすことができます。
+By default smabo's eyes move randomly, but if you change the mode to **Follow**, they can be moved freely by commands from outside.
 
-![smabo-appの顔のモードを「追従」に設定](/images/app-eye-follow-mode.png)
+![Setting the smabo-app face mode to Follow](/images/app-eye-follow-mode.png)
 
-<br>
+<br />
 
-例えば、smabo-webの「顔」タブの「視線の操作」でコントローラを操作すると、それに合わせて目が動くことが確認できます。
+For example, operate the controller in **Gaze control** in the **Face** tab of smabo-web and the eyes move along with it.
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/eye-control-manual.mp4" type="video/mp4"></video>
 
-## 次回
+## Next
 
-次回は、以下ロードマップの
+Next, the following node on the roadmap is explained:
 
-- [ベースパーツの作成](/guides/base/)
-
-について解説します。
+- [Base Parts](/guides/base/)
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="baseparts"
-       aria-label="smabo 製作ガイドのロードマップ図（次回：ベースパーツの作成 をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (next: Base Parts highlighted)"></svg>
 </div>

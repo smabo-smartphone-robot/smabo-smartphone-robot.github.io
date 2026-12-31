@@ -1,248 +1,237 @@
 ---
-title: "エンコーダ付移動ロボット"
-description: "必要な構成：smabo-app + smabo-mcu"
+title: "Encoder Mobile Robot"
+description: "Required setup: smabo-app + smabo-mcu"
 ---
 
-## ロードマップ
+## Roadmap
 
-本ページは、以下ロードマップ「エンコーダ付移動ロボット」のガイドページです。
+This page is the guide for the 'Encoder Mobile Robot' node on the roadmap below.
 
-また、本ページは「[移動ロボット](/guides/mobile/)」のガイドを実施している前提で話を進めます。
+This guide assumes you have completed the [Mobile Robot](/guides/mobile/) guide.
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="encmobile"
-       aria-label="smabo 製作ガイドのロードマップ図（エンコーダ付移動ロボット をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (Encoder Mobile Robot highlighted)"></svg>
 </div>
 
-## 概要
+## Overview
 
-本ページでは「エンコーダ付移動ロボット」機能の実装について解説します。
+This page explains how to implement the "Encoder Mobile Robot" feature.
 
-<br>
+<br />
 
-具体的には、以下の内容を実施します。
+Specifically, you will:
 
-- エンコーダ付きDCモータによる移動量推定
+- Estimate the distance traveled with encoder DC motors (odometry)
     <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/encmobile-drive-real.mp4" type="video/mp4"></video>
 
 <div class="sys-wrap" style="max-width:760px;margin-inline:auto">
   <svg class="sys-svg" viewBox="0 0 1200 520" role="img"
-       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["速度指令"]},{"from":"app","to":"mcu","transport":"ws","lines":["速度指令"]},{"from":"mcu","to":"app","transport":"ws","lines":["オドメトリ","ホイール速度"]},{"from":"app","to":"web","transport":"ws","lines":["オドメトリ"]},{"from":"web","to":"mcu","transport":"rest","lines":["マイコンの設定変更"]}]' data-active="web,app,mcu"
-       aria-label="smabo システム構成図（smabo-web・smabo-app・smabo-mcu をハイライト）"></svg>
+       data-flows='[{"from":"web","to":"app","transport":"ws","lines":["Velocity command"]},{"from":"app","to":"mcu","transport":"ws","lines":["Velocity command"]},{"from":"mcu","to":"app","transport":"ws","lines":["Odometry","Wheel speed"]},{"from":"app","to":"web","transport":"ws","lines":["Odometry"]},{"from":"web","to":"mcu","transport":"rest","lines":["smabo-mcu config"]}]' data-active="web,app,mcu"
+       aria-label="smabo system diagram (smabo-web, smabo-app and smabo-mcu highlighted)"></svg>
 </div>
 
 
-## 必要パーツ
+## Required Parts
 
-「[移動ロボット](/guides/mobile/)」のパーツに加えて、以下のパーツが必要です。
+In addition to the parts from [Mobile Robot](/guides/mobile/), you need the following.
 
-| 部品名 | 商品URL | 備考 |
-| --- | --- | --- |
-| エンコーダ付きホビーメタルギアドモーター（DG01D-E） | [link](https://www.switch-science.com/products/6374) | 「移動ロボット」のTTモータの代わりに使います（2個） |
-
-## パーツの印刷
-
-今回、新たに追加されるパーツを3Dプリンタで印刷します。
-
-> 3Dプリンタは機種によって「印刷する際に使用するソフト」が異なるため、ここでは具体的な設定手順ではなく、ポイントのみを記載します。
-
-<br>
-
-以下のパーツを図の向きに設定して、印刷してください。
-
-:::note[印刷の際の注意点]
-- パーツのつけ外しの際に、根本から折れにくくするため、凸部は横向きにして印刷
-- サポート材は必ずONにした状態で印刷
+:::note[Buying outside Japan]
+The links go to shops in Japan and are only examples. These are common parts: search for the name or model number in the first column at a shop near you.
 :::
 
-- smabo-hardware/stl/mobile_robot/DG01D-E/DG1D-E_bottom.stl
-    ![3Dプリントしたエンコーダ付移動ロボット用パーツDG1D-E_bottom](/images/encmobile-print-DG1D-E-bottom.png)
+| Part | Example (Japanese shop) | Notes |
+| --- | --- | --- |
+| Hobby metal gearmotor with encoder (DG01D-E) | [link](https://www.switch-science.com/products/6374) | Used instead of the TT motors from "Mobile Robot" (2 pcs) |
 
-<br>
+## 3D Printing Parts
 
-- smabo-hardware/stl/mobile_robot/DG01D-E/DG01D-E_stopper1_L.stl
-    ![3Dプリントした左モーター固定パーツDG01D-E_stopper1_L](/images/encmobile-print-DG01D-E-stopper1-L.png)
+Print the newly added parts on your 3D printer.
 
-<br>
+> Because slicer software varies by printer model, only key points are noted here rather than step-by-step slicer instructions.
 
-- smabo-hardware/stl/mobile_robot/DG01D-E/DG01D-E_stopper1_R.stl
-    ![3Dプリントした右モーター固定パーツDG01D-E_stopper1_R](/images/encmobile-print-DG01D-E-stopper1-R.png)
+<br />
 
-<br>
+Print the following parts oriented as shown in the images.
 
-- smabo-hardware/stl/mobile_robot/DG01D-E/DG01D-E_stopper2_LR.stl
-    ![3Dプリントしたモーター固定パーツDG01D-E_stopper2_LR](/images/encmobile-print-DG01D-E-stopper2-LR.png)
+:::note[Printing tips]
+- Orient convex protrusions sideways to prevent fractures at the base when attaching/detaching.
+- Always enable support material.
+:::
 
-## 組み立て手順
+- smabo-hardware/stl/mobile\_robot/DG01D-E/DG1D-E\_bottom.stl
+    ![3D-printed encoder mobile robot part DG1D-E_bottom](/images/encmobile-print-DG1D-E-bottom.png)
 
-以下動画のように、必要パーツを組み立てます。
+<br />
 
-※ 動画には、前回までに印刷したパーツも含まれます
+- smabo-hardware/stl/mobile\_robot/DG01D-E/DG01D-E\_stopper1\_L.stl
+    ![3D-printed left motor stopper DG01D-E_stopper1_L](/images/encmobile-print-DG01D-E-stopper1-L.png)
+
+<br />
+
+- smabo-hardware/stl/mobile\_robot/DG01D-E/DG01D-E\_stopper1\_R.stl
+    ![3D-printed right motor stopper DG01D-E_stopper1_R](/images/encmobile-print-DG01D-E-stopper1-R.png)
+
+<br />
+
+- smabo-hardware/stl/mobile\_robot/DG01D-E/DG01D-E\_stopper2\_LR.stl
+    ![3D-printed motor stopper DG01D-E_stopper2_LR](/images/encmobile-print-DG01D-E-stopper2-LR.png)
+
+## Assembly
+
+Assemble the required parts as shown in the video below.
+
+Note: the video also includes parts printed in previous steps.
 
 <p>
-  <iframe src="/assembly_movie/smabo_DG01D-E.html" title="エンコーダ付移動ロボット 組み立て手順"
+  <iframe src="/assembly_movie/smabo_DG01D-E.html" title="Encoder Mobile Robot Assembly"
           loading="lazy" allowfullscreen
           style="width:100%; height:520px; max-height:80vh; border:1px solid var(--line); border-radius:var(--radius-sm); background:#0a0e16;"></iframe>
 </p>
 
-:::note[組み立ての際のポイント]
-組み立て動画では、DG01D-E、及びどこでもキャスターSの取り付け手順は分からないため、以下に記載します。
+:::note[Assembly tips]
+The assembly video does not show how to attach the DG01D-E motors and the universal caster S, so the steps are described here.
 
-最初に、下図のように「dc_motor_caster.stl」にどこでもキャスターSを貼り付けます。
-![どこでもキャスターSを貼り付ける前のdc_motor_caster](/images/dc-motor-caster-before.jpg)
-![どこでもキャスターSを貼り付けたdc_motor_caster](/images/dc-motor-caster-after.jpg)
+First, attach the universal caster S to "dc\_motor\_caster.stl" as shown below.
+![dc_motor_caster before attaching the caster](/images/dc-motor-caster-before.jpg)
+![dc_motor_caster with the caster attached](/images/dc-motor-caster-after.jpg)
 
-<br>
+Next, fix the DG01D-E motors to "DG1D-E\_bottom.stl" using "DG01D-E\_stopper1\_L.stl", "DG01D-E\_stopper1\_R.stl" and "DG01D-E\_stopper2\_LR.stl".
 
-次に、「DG1D-E_bottom.stl」に対して「DG01D-E_stopper1_L.stl」「DG01D-E_stopper1_R.stl」「DG01D-E_stopper2_LR.stl」を使って、DG01D-Eを固定します。
-
-![DG01D-E_stopper1_L・stopper1_R・stopper2_LRでDG01D-Eを固定したDG1D-E_bottom](/images/encmobile-dg01de-fixed.jpg)
+![DG1D-E_bottom with the DG01D-E motors fixed by DG01D-E_stopper1_L, stopper1_R and stopper2_LR](/images/encmobile-dg01de-fixed.jpg)
 
 :::
 
-## 配線
+## Wiring
 
-:::caution[ブレッドボードの+極について]
-SAD101購入時についていた、<strong class="red">+極のジャンプワイヤーは必ず外してください</strong>。
-ついたままだと、<strong class="red">ESP32, アクチュエータが破損する</strong>可能性があります。
-![ブレッドボード中央のジャンプワイヤーを外す](/images/mcu-breadboard-remove-jumper.png)
+:::caution[About the breadboard + rail]
+Always <strong class="red">remove the + rail jumper wire that came with the SAD101</strong>.
+Leaving it in may <strong class="red">damage the ESP32 and actuators</strong>.
+![Remove the jumper wire from the middle of the breadboard](/images/mcu-breadboard-remove-jumper.png)
 :::
 
-<br>
+<br />
 
-下記表の内容に従って、配線します。
+Wire according to the tables below.
 
-※ 下記表において、「接続先1」と「接続先2」は、両者が回路的に直接繋がっていることを指します。
+In the tables below, "Point A" and "Point B" are directly connected in the circuit.
 
-### 乾電池
+### Battery
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| 乾電池バッテリーボックスの+極 | ブレッドボードの+極の<strong class="red">右側</strong> | 以降、右側を6V電圧として扱うため注意 |
-| 乾電池バッテリーボックスの-極 | ブレッドボードの-極 | - |
+| Battery box (+) | Breadboard + rail (<strong class="red">right</strong> side) | From here on, the right side is the 6 V rail |
+| Battery box (-) | Breadboard - rail | \- |
 
 ### ESP32
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| ESP32の3.3V | ブレッドボードの+極の<strong class="red">左側</strong> | 以降、左側を3.3V電圧として扱うため注意 |
-| ESP32のGND | ブレッドボードの-極 | - |
+| ESP32 3.3V | Breadboard + rail (<strong class="red">left</strong> side) | From here on, the left side is the 3.3 V rail |
+| ESP32 GND | Breadboard - rail | \- |
 
 ### TB6612FNG
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| TB6612FNGのPWMA | config.jsonの`dc/pins/pwma`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 32<br>- config.esp32s3-devkitc1.json：GPIO 4 |
-| TB6612FNGのAIN2 | config.jsonの`dc/pins/ain2`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 33<br>- config.esp32s3-devkitc1.json：GPIO 5 |
-| TB6612FNGのAIN1 | config.jsonの`dc/pins/ain1`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 25<br>- config.esp32s3-devkitc1.json：GPIO 6 |
-| TB6612FNGのSTBY | config.jsonの`dc/pins/stby`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 26<br>- config.esp32s3-devkitc1.json：GPIO 7 |
-| TB6612FNGのBIN1 | config.jsonの`dc/pins/bin1`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 27<br>- config.esp32s3-devkitc1.json：GPIO 15 |
-| TB6612FNGのBIN2 | config.jsonの`dc/pins/bin2`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 14<br>- config.esp32s3-devkitc1.json：GPIO 16 |
-| TB6612FNGのPWMB | config.jsonの`dc/pins/pwmb`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 12<br>- config.esp32s3-devkitc1.json：GPIO 17 |
-| TB6612FNGのVM | ブレッドボードの+極の<strong class="red">右側</strong> | モーターの電源（6V） |
-| TB6612FNGのVCC | ブレッドボードの+極の<strong class="red">左側</strong> | ロジックの電源（3.3V） |
-| TB6612FNGのGND | ブレッドボードの-極 | TB6612FNGには3つGNDピンがありますが、全てブレッドボードの-極に挿してください |
+| TB6612FNG PWMA | ESP32 pin set in config.json `dc/pins/pwma` | Default pins:<br>- config.esp32-classic.json: GPIO 32<br>- config.esp32s3-devkitc1.json: GPIO 4 |
+| TB6612FNG AIN2 | ESP32 pin set in config.json `dc/pins/ain2` | Default pins:<br>- config.esp32-classic.json: GPIO 33<br>- config.esp32s3-devkitc1.json: GPIO 5 |
+| TB6612FNG AIN1 | ESP32 pin set in config.json `dc/pins/ain1` | Default pins:<br>- config.esp32-classic.json: GPIO 25<br>- config.esp32s3-devkitc1.json: GPIO 6 |
+| TB6612FNG STBY | ESP32 pin set in config.json `dc/pins/stby` | Default pins:<br>- config.esp32-classic.json: GPIO 26<br>- config.esp32s3-devkitc1.json: GPIO 7 |
+| TB6612FNG BIN1 | ESP32 pin set in config.json `dc/pins/bin1` | Default pins:<br>- config.esp32-classic.json: GPIO 27<br>- config.esp32s3-devkitc1.json: GPIO 15 |
+| TB6612FNG BIN2 | ESP32 pin set in config.json `dc/pins/bin2` | Default pins:<br>- config.esp32-classic.json: GPIO 14<br>- config.esp32s3-devkitc1.json: GPIO 16 |
+| TB6612FNG PWMB | ESP32 pin set in config.json `dc/pins/pwmb` | Default pins:<br>- config.esp32-classic.json: GPIO 12<br>- config.esp32s3-devkitc1.json: GPIO 17 |
+| TB6612FNG VM | Breadboard + rail (<strong class="red">right</strong> side) | Motor power (6 V) |
+| TB6612FNG VCC | Breadboard + rail (<strong class="red">left</strong> side) | Logic power (3.3 V) |
+| TB6612FNG GND | Breadboard - rail | The TB6612FNG has three GND pins; connect all of them to the breadboard's - rail |
 
 ### DG01D-E
 
-| 接続先1 | 接続先2 | 補足 |
+| Point A | Point B | Notes |
 | --- | --- | --- |
-| DG01D-E（左車輪）のG | ブレッドボードの-極 | - |
-| DG01D-E（左車輪）のH1 | config.jsonの`encoder/left/b`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 21<br>- config.esp32s3-devkitc1.json：GPIO 42 |
-| DG01D-E（左車輪）のH2 | config.jsonの`encoder/left/a`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 19<br>- config.esp32s3-devkitc1.json：GPIO 41 |
-| DG01D-E（左車輪）のV | ブレッドボードの+極の<strong class="red">左側</strong> | エンコーダの電源（3.3V）。H1・H2の信号もこの電圧になる |
-| DG01D-E（左車輪）のM+ | TB6612FNGのA02 | - |
-| DG01D-E（左車輪）のM- | TB6612FNGのA01 | - |
-| DG01D-E（右車輪）のG | ブレッドボードの-極 | - |
-| DG01D-E（右車輪）のH1 | config.jsonの`encoder/right/a`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 22<br>- config.esp32s3-devkitc1.json：GPIO 2 |
-| DG01D-E（右車輪）のH2 | config.jsonの`encoder/right/b`に設定したESP32のピン | それぞれのデフォルトピンは以下<br>- config.esp32-classic.json：GPIO 23<br>- config.esp32s3-devkitc1.json：GPIO 1 |
-| DG01D-E（右車輪）のV | ブレッドボードの+極の<strong class="red">左側</strong> | エンコーダの電源（3.3V）。H1・H2の信号もこの電圧になる |
-| DG01D-E（右車輪）のM+ | TB6612FNGのB02 | - |
-| DG01D-E（右車輪）のM- | TB6612FNGのB01 | - |
+| DG01D-E (left wheel) G | Breadboard - rail | \- |
+| DG01D-E (left wheel) H1 | ESP32 pin set in config.json `encoder/left/b` | Default pins:<br>- config.esp32-classic.json: GPIO 21<br>- config.esp32s3-devkitc1.json: GPIO 42 |
+| DG01D-E (left wheel) H2 | ESP32 pin set in config.json `encoder/left/a` | Default pins:<br>- config.esp32-classic.json: GPIO 19<br>- config.esp32s3-devkitc1.json: GPIO 41 |
+| DG01D-E (left wheel) V | Breadboard + rail (<strong class="red">left</strong> side) | Encoder power (3.3 V); H1 and H2 also use this voltage |
+| DG01D-E (left wheel) M+ | TB6612FNG A02 | \- |
+| DG01D-E (left wheel) M- | TB6612FNG A01 | \- |
+| DG01D-E (right wheel) G | Breadboard - rail | \- |
+| DG01D-E (right wheel) H1 | ESP32 pin set in config.json `encoder/right/a` | Default pins:<br>- config.esp32-classic.json: GPIO 22<br>- config.esp32s3-devkitc1.json: GPIO 2 |
+| DG01D-E (right wheel) H2 | ESP32 pin set in config.json `encoder/right/b` | Default pins:<br>- config.esp32-classic.json: GPIO 23<br>- config.esp32s3-devkitc1.json: GPIO 1 |
+| DG01D-E (right wheel) V | Breadboard + rail (<strong class="red">left</strong> side) | Encoder power (3.3 V); H1 and H2 also use this voltage |
+| DG01D-E (right wheel) M+ | TB6612FNG B02 | \- |
+| DG01D-E (right wheel) M- | TB6612FNG B01 | \- |
 
-<br>
+<br />
 
-ESP32-DevKitC（config.esp32-classic.jsonに記載のデフォルト設定の場合）の配線図は、以下になります。
+The wiring diagram for the ESP32-DevKitC (with the defaults in config.esp32-classic.json) is shown below.
 
-![エンコーダ付きモーターDG01D-EとESP32の配線図](/fritzing/png/encmobile.png)
+![Wiring diagram for the DG01D-E encoder motors and the ESP32](/fritzing/png/encmobile.png)
 
-:::note[配線の際のポイント]
-DG01D-Eのケーブルは、上から
-- G（GND）
-- H1（エンコーダ）
-- H2（エンコーダ）
-- V（エンコーダの電源）
-- M+（モーター）
-- M-（モーター）
+:::note[Wiring tips]
+From the top, the DG01D-E cable is in this order:
+- G (GND)
+- H1 (encoder)
+- H2 (encoder)
+- V (encoder power)
+- M+ (motor)
+- M- (motor)
 
-の順番になっています。
+<br />
 
-<br>
+However, the colors of the included cable seem to differ between units, so
+- <strong class="red">do not trust the cable colors</strong>; check the order as seen from the direction in the image below
 
-ただし、付属のケーブルは「色の順番が個体によって異なる」ことがあるようなので
-- <strong class="red">ケーブルの色は信用せず</strong>、下図の向きから見たときの順番を確認してください
+Note: connecting it in reverse order may damage the DG01D-E.
 
-※ 逆順に接続すると、DG01D-Eが破損する可能性があります。
-
-
-![ケーブルを挿したDG01D-E。ケーブルの色の順番を確認する向き](/images/encmobile-dg01de-cable.jpg)
-
-
-
+![DG01D-E with the cable plugged in, seen from the direction to check the cable order](/images/encmobile-dg01de-cable.jpg)
 :::
 
-## 完成形
+## Finished Result
 
-今回作成したロボットの完成形は下図のようになります。
+The completed robot looks like this.
 
-![エンコーダ付移動ロボットの完成形](/images/encmobile-complete.jpg)
+![The finished encoder mobile robot](/images/encmobile-complete.jpg)
 
-## 動作手順
+## Operation
 
-以下手順で、動作の確認を行います。
+Check that everything works with the steps below.
 
-### 起動手順
+### Startup Procedure
 
-「<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認">こちらの起動手順</a>」の内容を実行してください。
+<a href="/guides/startup/" data-steps="smabo-appの起動,smabo-webを開く,smabo-app---smabo-webの接続確認,smabo-app---smabo-mcuの接続確認,smabo-web---smabo-mcuの接続確認">Follow the startup procedure here</a>.
 
-その後、smabo-webの「設定」タブを開いてください。
+Then open the 'Config' tab in smabo-web.
 
-### エンコーダ走行の有効化
+### Enabling Encoder Drive
 
-smabo-webの「設定」タブにて
+In the 'Config' tab of smabo-web, enable:
 
-- 「dc_drive」を有効化し、
-- 「dc_drive」の中の「encoder」を有効化
+- 'dc\_drive', and
+- 'encoder' inside 'dc\_drive'
 
-します。
+![Enabling dc_drive and the encoder inside it in the smabo-web Config tab](/images/encmobile-config-encoder-enable-en.png)
 
-![smabo-webの設定でdc_driveとその中のencoderを有効化](/images/encmobile-config-encoder-enable.png)
+### Checking It Works
 
-### 動作確認
+In the 'Drive' tab, drive smabo with the controller. It works if:
+- the 'Position' values and the track in the 'Trail Map' change to follow smabo's actual position
 
-「走行」タブにて、コントローラでsmaboを動作させた時に、
-- 「位置」の値や「走行の軌跡」での軌道が実際のsmaboの位置に合わせて変化
+![Position and Trail Map in the smabo-web Drive tab](/images/encmobile-drive-odom-en.png)
 
-していればOKです。
-
-![smabo-webの走行タブの位置と走行の軌跡](/images/encmobile-drive-odom.png)
-
-
-<br>
+<br />
 
 <video autoplay loop muted playsinline style="max-width:100%"><source src="/video/encmobile-drive-real.mp4" type="video/mp4"></video>
 
-## 次回
+## Next
 
-次回は、以下ロードマップの
+Next, the following node on the roadmap is explained:
 
-- [ナビゲーション](/guides/nav/)
-
-について解説します。
+- [Navigation](/guides/nav/)
 
 <div class="rmap-wrap" style="max-width:520px;margin-inline:auto">
   <svg id="rmap-svg-next" class="rmap-svg" viewBox="220 -28 920 1290" role="img"
        data-guide-dir="/guides/" data-design-dir="/architecture/" data-active="nav"
-       aria-label="smabo 製作ガイドのロードマップ図（次回：ナビゲーション をハイライト）"></svg>
+       aria-label="smabo build guide roadmap (next: Navigation highlighted)"></svg>
 </div>
