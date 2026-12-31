@@ -40,7 +40,7 @@ The tabs are Face / Sensors / Drive / Servo / Vision / LLM / Config / Log.
 
 : What each layer contains, and its files {#tbl-e13}
 
-The Config tab's sections ([W-07 Config](/architecture/design/screens/#w-07設定)) map to files as follows (@tbl-h78).
+The Config tab's sections ([W-07 Config](/architecture/design/screens/#w-07-config)) map to files as follows (@tbl-h78).
 
 | Section | Files (under `src/tabs/config/`) |
 |---|---|
@@ -64,7 +64,7 @@ How far the stick is pushed becomes a fraction of the speed (`components/joystic
 The 10 % around the center is 0, and outside that it follows a squared curve. A small push moves slowly, and pushing to the edge gives the top speed.
 
 The keys (W/A/S/D and the arrow keys) are the same as pushing the stick all the way in the direction of the keys held.
-The formula is in [Calculations](/architecture/design/algorithms/#ジョイスティックの効き方).
+The formula is in [Calculations](/architecture/design/algorithms/#how-the-joystick-responds).
 
 ## Keeping the state after a reload
 

@@ -22,7 +22,7 @@ How to read the diagrams below.
   Arrows from outside actors to `WSClient` in the diagrams are actually relayed by the server.
 - Arrows from smabo-web to `HTTP` are also relayed through the server's `/devices/smabo-mcu/…`.
 
-**Robot devices**: After connecting, the microcontroller sends `/joint_info`, `/mobile_robot_info` and `/sensor_info` (how the server handles them is in [The robot's devices](/architecture/design/routing/#ロボットの機器)).
+**Robot devices**: After connecting, the microcontroller sends `/joint_info`, `/mobile_robot_info` and `/sensor_info` (how the server handles them is in [The robot's devices](/architecture/design/routing/#the-robots-devices)).
 Topic names are the same when sending and receiving; `/cmd_vel` sent by smabo-web reaches the microcontroller as `/cmd_vel` too.
 
 ## Startup and connection
@@ -121,7 +121,7 @@ sequenceDiagram
 
 : Driving control (cmd_vel) {#fig-h37}
 
-> How wheel speeds are turned into duty, and one step of speed control, are in [How things are calculated](/architecture/design/algorithms/#車輪の速さとduty).
+> How wheel speeds are turned into duty, and one step of speed control, are in [How things are calculated](/architecture/design/algorithms/#wheel-speeds-and-duty).
 
 ### The loop sending wheel state, and wheel speed control
 
@@ -151,7 +151,7 @@ sequenceDiagram
 
 : The loop sending wheel state {#fig-e81}
 
-Wheel speed control (`encoder_drive` and `dc.speed_control`) is PI control with feedforward ([How things are calculated](/architecture/design/algorithms/#車輪の速度制御pi制御)).
+Wheel speed control (`encoder_drive` and `dc.speed_control`) is PI control with feedforward ([How things are calculated](/architecture/design/algorithms/#wheel-speed-control-pi-control)).
 
 @fig-j55 shows wheel speed control.
 

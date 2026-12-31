@@ -19,8 +19,8 @@ Instead, every program follows the same rules ([What is fixed and what is free](
 1. `advertise` the topics to send and `subscribe` to the topics to read. Only subscribed topics arrive.
 2. Publish `/hello` once: `{"client": name, "version": x.y.z, "protocol": N, "http_port": P}`. `http_port` is the port of the settings REST API; leave it out if there is none.
 3. The server sends `/server/info` right after connecting. If the protocol numbers differ, both the server and the client warn.
-4. Robot devices tell what they can move with `/joint_info`, `/mobile_robot_info` and `/sensor_info` ([The robot's devices](/architecture/design/routing/#ロボットの機器)).
-5. Screens a person drives from send `{"op":"control","action":"join"}` ([Control](/architecture/design/routing/#操作権同時に操縦できるのは1つのブラウザーだけ)).
+4. Robot devices tell what they can move with `/joint_info`, `/mobile_robot_info` and `/sensor_info` ([The robot's devices](/architecture/design/routing/#the-robots-devices)).
+5. Screens a person drives from send `{"op":"control","action":"join"}` ([Control](/architecture/design/routing/#control-only-one-browser-can-drive-at-a-time)).
 
 The server sends a WebSocket ping every 5 seconds, so even a microcontroller whose power was cut is detected as disconnected in about 10 seconds (@fig-j17).
 

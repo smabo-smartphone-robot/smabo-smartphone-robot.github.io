@@ -73,7 +73,7 @@ smabo-web moves by tabs. It is a single page, with no screen transitions.
 | Stopping | Driving commands send 0 when a key is released or the window loses focus. Anyone can press STOP |
 | Connection display | Bottom right in smabo-web, at the top of the face screen in smabo-app |
 | When unusable | When something cannot be operated because a device is not connected, settings have not arrived yet and so on, the reason is shown and the button is disabled |
-| Keeping state | What the user chose in smabo-web (tab layout, speed limit and so on) is restored after reloading ([Keeping state after reload](/architecture/design/web/#リロード後の状態保持)) |
+| Keeping state | What the user chose in smabo-web (tab layout, speed limit and so on) is restored after reloading ([Keeping state after reload](/architecture/design/web/#keeping-the-state-after-a-reload)) |
 | Commands that return a result | After sending, "Waiting for the phone…" is shown, then replaced by done, stopped partway, or not run when the reply arrives |
 
 : Shared rules {#tbl-h20}

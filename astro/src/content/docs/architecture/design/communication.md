@@ -24,13 +24,13 @@ smabo is **built around a server**: **smabo-app** on the phone doubles as the se
 as WebSocket clients. Each component only needs to know the server's (the phone's) address,
 and they do not connect to each other directly (the server relays the settings REST too).
 
-Which components each feature needs is in [Introduction](/architecture/design/#全体の構成).
+Which components each feature needs is in [Introduction](/architecture/design/#overall-structure).
 
 smabo-ros is one example of an external program that connects to the server. The rules and safety mechanisms live in the server and the protocol,
 so other programs connect the same way.
 
 Devices other than the microcontroller can also become devices that move the robot, once they tell what they can move
-([Shared information for joints and mobile robots](/architecture/design/robot-info/#しくみ)).
+([Shared information for joints and mobile robots](/architecture/design/robot-info/#how-it-works)).
 
 ## The communication rules
 
@@ -40,10 +40,10 @@ Devices other than the microcontroller can also become devices that move the rob
 |---|---|
 | Protocol | RFC 6455 WebSocket, UTF-8 JSON (compatible with rosbridge v2.0), 1 message = 1 frame |
 | Listening | smabo-app's server listens at **the single path `/`** on `:9090`. HTTP on the same port also serves smabo-web's screens and `/devices/…`, the speech recognition settings (`/speech/config`), what tools are allowed (`/tools/config`), LLM settings and conversation (`/llm/…`) and the MCP server (`/mcp`). It can be found as `smabo-app.local` over mDNS |
-| Connecting | Connect → `advertise` the topics to send and `subscribe` to the topics to read → send `/hello` once → `publish` ([The connection flow](/architecture/design/connect/#つなぐときの流れ)) |
+| Connecting | Connect → `advertise` the topics to send and `subscribe` to the topics to read → send `/hello` once → `publish` ([The connection flow](/architecture/design/connect/#the-connection-flow)) |
 | Settings | The microcontroller (`:80`) and phone (`:8081`) each have a REST API. smabo-web sends to the server's `/devices/smabo-mcu/…` and `/devices/smabo-app/…`, and the server **relays** to the device |
 | Authentication | None (meant for use on a trusted LAN). Any device on the same Wi-Fi can connect |
-| Checking where connections come from | Browser pages are accepted only when opened inside the LAN (`Origin` is a LAN address or name). Pages from other sites, and connections whose `Host` is not a LAN name (DNS rebinding), get 403. This applies to all of WebSocket, REST and MCP, and to the REST and rosbridge of the microcontroller, phone and smabo-ros ([Security](/architecture/design/security/#前提と表の見方)) |
+| Checking where connections come from | Browser pages are accepted only when opened inside the LAN (`Origin` is a LAN address or name). Pages from other sites, and connections whose `Host` is not a LAN name (DNS rebinding), get 403. This applies to all of WebSocket, REST and MCP, and to the REST and rosbridge of the microcontroller, phone and smabo-ros ([Security](/architecture/design/security/#assumptions-and-how-to-read-the-tables)) |
 
 : The communication rules {#tbl-n79}
 

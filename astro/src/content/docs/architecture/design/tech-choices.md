@@ -16,7 +16,7 @@ description: "The technologies chosen, and why."
 These are the technologies chosen, and why.
 
 - Where the reason is not settled yet, it says "undecided".
-- The undecided ones are also listed in [Choices without a recorded reason](/architecture/design/decisions/#理由の記録がないもの).
+- The undecided ones are also listed in [Choices without a recorded reason](/architecture/design/decisions/#without-a-recorded-reason).
 
 @tbl-f22 lists the technology choices.
 

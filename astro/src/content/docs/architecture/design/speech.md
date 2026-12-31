@@ -63,10 +63,10 @@ so after the recording is sent, the phone turns the same recording into text (An
 
 ## Reading aloud
 
-Reading aloud is requested with `/speech/say`, and the result comes back on `/speech/say/result` ([Commands with a result](/architecture/design/routing/#結果の返る指令)).
+Reading aloud is requested with `/speech/say`, and the result comes back on `/speech/say/result` ([Commands with a result](/architecture/design/routing/#commands-with-a-result)).
 
 ## Related pages
 
-- JSON examples: [Topics and messages](/architecture/design/topics/#顔と声)
-- Sequence diagrams for each scene: [Guide flows (audio processing)](/architecture/design/guide-flows-basic/#音声処理)
+- JSON examples: [Topics and messages](/architecture/design/topics/#face-and-voice)
+- Sequence diagrams for each scene: [Guide flows (audio processing)](/architecture/design/guide-flows-basic/#audio-processing)
 - How the LLM uses the text: [LLM and MCP](/architecture/design/llm/)

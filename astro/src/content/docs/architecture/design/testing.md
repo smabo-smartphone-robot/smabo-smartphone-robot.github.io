@@ -86,7 +86,7 @@ What the checks contain is in [Static analysis](/architecture/design/static-anal
 |---|---|
 | Merging | CI passes completely |
 | Releasing | The version number and tag match (smabo-web's release CI checks this). Record what was checked on the real robot and what was not |
-| Not checked on the real robot | Written in [Limits and open issues](/architecture/design/limits/#実機でまだ確かめていないこと) |
+| Not checked on the real robot | Written in [Limits and open issues](/architecture/design/limits/#not-checked-on-the-real-robot-yet) |
 
 : Pass criteria {#tbl-c51}
 

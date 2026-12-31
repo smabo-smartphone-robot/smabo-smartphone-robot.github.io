@@ -30,7 +30,7 @@ flowchart TD
 : Flow of the server's routing {#fig-j84}
 
 - Commands such as `/cmd_vel` are delivered the same way, so any program can read commands sent by anyone (commands stopped by control do not arrive).
-- The topics smabo's programs use are in [Topics and messages](/architecture/design/topics/#一覧). Other topics are delivered too.
+- The topics smabo's programs use are in [Topics and messages](/architecture/design/topics/#list). Other topics are delivered too.
 
 This is the same idea as an MQTT broker delivering to those who subscribed.
 
@@ -59,7 +59,7 @@ The server and screens use them to calculate position, show the range things can
 
 - Commands actually move things only when the feature is on on the device's side.
 - For the LLM to move the body, "Move the robot" in smabo-web's settings must also be on.
-- What the three contain is in [Shared information for joints and mobile robots](/architecture/design/robot-info/#しくみ).
+- What the three contain is in [Shared information for joints and mobile robots](/architecture/design/robot-info/#how-it-works).
 
 - The `/odom`, `/joint_states`, `/scan` and `/range` the server uses for calculations are only those sent by devices.
 - When other programs send them, they are only delivered to those who subscribed.
@@ -107,7 +107,7 @@ Control is a rule among the screens that sent `join`. There is no priority betwe
 
 If both send at once, both commands reach the device. Users have to take care, for example by not moving it by hand during navigation.
 
-The LLM's tools stop on a person's operation. If a driving or servo command (including a stop) comes from a browser while a tool that moves the body ([LLM and MCP](/architecture/design/llm/#しくみ)) is running, that tool is stopped (@fig-g93).
+The LLM's tools stop on a person's operation. If a driving or servo command (including a stop) comes from a browser while a tool that moves the body ([LLM and MCP](/architecture/design/llm/#how-it-works)) is running, that tool is stopped (@fig-g93).
 
 ![The screen that sends a driving or arm command while nobody has control becomes the driver. When another screen takes control or it is given up, the robot is stopped before control moves. Commands from screens that are not driving are dropped, but stops get through](/images/design/control-right.drawio.svg)
 

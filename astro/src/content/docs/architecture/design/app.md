@@ -38,14 +38,14 @@ The bundled smabo-web is the zip from smabo-web's GitHub Releases, taken in with
 | Range sensor positions (`/sensor_info`) and obstacles ahead | `obstacles.dart` |
 | The latest sensor values, battery and part problems (`/sensor_values`, `/battery_state`, `/diagnostics`; for `get_status`) | `readings.dart` |
 | The stopping mechanism (`/emergency_stop`; no motion commands are delivered while stopped) | `emergency_stop.dart` |
-| LLM conversation, tools, MCP server, settings | `llm/` ([LLM and MCP](/architecture/design/llm/#しくみ)) |
+| LLM conversation, tools, MCP server, settings | `llm/` ([LLM and MCP](/architecture/design/llm/#how-it-works)) |
 | Config relay (`/devices/…`) and serving smabo-web | `gateway.dart` |
 | mDNS (`smabo-app.local`) | `mdns.dart` |
 
 : Inside the server (smabo_server) {#tbl-n83}
 
 The phone's IMU (`/imu/data`) is converted to ROS time by smabo-ros's `server_bridge` and published on `/imu/data`.
-For how it is used in SLAM, see [Evaluating the phone's IMU](/architecture/design/smabo-ros-tuning/#スマホimuの評価2026-11-22の実測).
+For how it is used in SLAM, see [Evaluating the phone's IMU](/architecture/design/smabo-ros-tuning/#evaluating-the-phones-imu-measured-2026-11-22).
 
 ## Used in front (no background support)
 
@@ -93,11 +93,11 @@ Behavior while another app is in front (background) is intentionally not support
 `sensor_service.dart` makes one IMU value each time a gyro value comes in. The time is when the sensor measured it, not when it was sent.
 Values less than `0.8 / rate_hz` seconds after the previous one are dropped (slightly early ones pass, so jitter does not halve the number sent).
 
-The orientation (`orientation`) is found with a complementary filter that blends the gyro and acceleration ([Calculations](/architecture/design/algorithms/#スマホのimuの向き相補フィルター)).
+The orientation (`orientation`) is found with a complementary filter that blends the gyro and acceleration ([Calculations](/architecture/design/algorithms/#the-phone-imus-orientation-complementary-filter)).
 
 ## Distance traveled (odometry)
 
-The server does not calculate odometry. It delivers the `/odom` integrated by the device that drives (smabo-mcu), and uses it for the distance traveled in the LLM's tools too ([Calculations](/architecture/design/algorithms/#走った量の計算オドメトリー)).
+The server does not calculate odometry. It delivers the `/odom` integrated by the device that drives (smabo-mcu), and uses it for the distance traveled in the LLM's tools too ([Calculations](/architecture/design/algorithms/#calculating-distance-traveled-odometry)).
 
 - The wheels in `/joint_states` (`wheel_joints` in `/mobile_robot_info`) are only delivered, and used in `get_status` to tell which wheels turned.
 - `/odom` that the phone's settings say not to send out is delivered only to smabo-web.
@@ -105,4 +105,4 @@ The server does not calculate odometry. It delivers the `/odom` integrated by th
 ## Calculating how to move the arm's tip
 
 When the LLM tool `move_arm` moves the tip, the server's `arm.dart` finds the joint angles.
-It is solved by inverse kinematics with damped least squares ([Calculations](/architecture/design/algorithms/#アームの手先を動かす計算逆運動学)).
+It is solved by inverse kinematics with damped least squares ([Calculations](/architecture/design/algorithms/#calculating-how-to-move-the-arms-tip-inverse-kinematics)).

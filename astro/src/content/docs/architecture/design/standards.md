@@ -28,7 +28,7 @@ For each standard, this page says where smabo follows it and where it does not.
 
 | Standard or specification | Status | Where it is used |
 |---|---|---|
-| [rosbridge v2.0 protocol](https://github.com/RobotWebTools/rosbridge_suite/blob/ros2/ROSBRIDGE_PROTOCOL.md) | Follows | The messages between the server and all components (`op` values such as `subscribe` and `publish`). [The communication rules](/architecture/design/communication/#通信の決まり) |
+| [rosbridge v2.0 protocol](https://github.com/RobotWebTools/rosbridge_suite/blob/ros2/ROSBRIDGE_PROTOCOL.md) | Follows | The messages between the server and all components (`op` values such as `subscribe` and `publish`). [The communication rules](/architecture/design/communication/#the-communication-rules) |
 | [WebSocket (RFC 6455)](https://www.rfc-editor.org/rfc/rfc6455) | Follows | The channel between the components and the server |
 | [JSON (RFC 8259)](https://www.rfc-editor.org/rfc/rfc8259) | Follows | The form of messages and settings |
 | HTTP (REST) | Follows | The devices' settings (`GET/POST /config` and so on) and the server's relay (`/devices/…`). [Config relay](/architecture/design/config-relay/) |
@@ -48,7 +48,7 @@ For each standard, this page says where smabo follows it and where it does not.
 | [vision_msgs](https://github.com/ros-perception/vision_msgs) | Follows | The results of image processing (compatible with `Detection2DArray`) |
 | [REP-103 (units and coordinates)](https://www.ros.org/reps/rep-0103.html) | Follows | m, rad, seconds. x forward, y left, z up |
 | [REP-105 (coordinate frame names)](https://www.ros.org/reps/rep-0105.html) | Follows | The names `odom` and `base_link`, and the link `odom → base_link` |
-| [ROS 2 action states (GoalStatus)](https://github.com/ros2/rcl_interfaces/blob/rolling/action_msgs/msg/GoalStatus.msg) | Partly | The names of `status` in commands with a result (accepted, succeeded, aborted, rejected). [Commands with a result](/architecture/design/routing/#結果の返る指令) |
+| [ROS 2 action states (GoalStatus)](https://github.com/ros2/rcl_interfaces/blob/rolling/action_msgs/msg/GoalStatus.msg) | Partly | The names of `status` in commands with a result (accepted, succeeded, aborted, rejected). [Commands with a result](/architecture/design/routing/#commands-with-a-result) |
 
 : Robots {#tbl-c77}
 

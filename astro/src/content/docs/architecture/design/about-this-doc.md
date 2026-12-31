@@ -57,7 +57,7 @@ Why this order was chosen is in [How chapters are divided](#how-chapters-are-div
 |---|---|
 | How components connect and talk | [How communication works](/architecture/design/communication/) |
 | What data flows | [Topics and messages](/architecture/design/topics/) |
-| What happens when two people operate at once | [Control](/architecture/design/routing/#操作権同時に操縦できるのは1つのブラウザーだけ) |
+| What happens when two people operate at once | [Control](/architecture/design/routing/#control-only-one-browser-can-drive-at-a-time) |
 | Using other motors, devices or sensors | [Shared information for joints, driving and sensors](/architecture/design/robot-info/) |
 | Connecting your own program | [Writing external programs](/architecture/design/external-programs/) |
 | How it is moved by voice or the LLM | [Speech](/architecture/design/speech/), [LLM and MCP](/architecture/design/llm/) |

@@ -116,7 +116,7 @@ Whatever the LLM asks, the server keeps the following rules (@tbl-c94).
 
 How obstacles are handled depends on the tool.
 
-- `move` and `move_sideways` stop before obstacles in the direction of travel if there is a LiDAR or range sensor ([Range sensors and obstacles](/architecture/design/robot-info/#距離センサーと障害物range-sensor_info)). They do not go around them.
+- `move` and `move_sideways` stop before obstacles in the direction of travel if there is a LiDAR or range sensor ([Range sensors and obstacles](/architecture/design/robot-info/#range-sensors-and-obstacles-range-sensor_info)). They do not go around them.
 - `turn` stops if something is seen within 3 cm outside the circle the body's corners pass through.
 - `move_arm` and `move_arm_to` do not look at obstacles.
 - If the server itself stops, the microcontroller's dead man (`dc.cmd_timeout`) stops driving.
@@ -156,7 +156,7 @@ The list's `id` can be left out. Then the result's `id` is empty too.
 
 - Tools with `moves` set to `true` (`true` if not given) are treated as tools that move the body, usable only while `allow_motion` is on.
 - A result can carry an image (`image_mime`, `image_data`, base64 up to 2 MB). The server passes it to the LLM and MCP only when `allow_camera` is on; otherwise it drops it and says so in the result.
-- To write your own, you can use [the template](/architecture/design/external-programs/#例2-llmのツールを足す).
+- To write your own, you can use [the template](/architecture/design/external-programs/#example-2-adding-an-llm-tool).
 - smabo-ros registers the following while Nav2 or MoveIt 2 is running: `where_am_i`, `remember_place`, `go_to_place`, `go_to_position`, `move_arm_to_pose`.
 
 ## Settings and API keys

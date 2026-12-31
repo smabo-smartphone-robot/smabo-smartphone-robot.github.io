@@ -71,7 +71,7 @@ The lines join people to groups of use cases. The actors of each use case are in
 |---|---|
 | Preconditions | The phone, microcontroller and browser are on the same Wi-Fi, and the microcontroller is connected to the server |
 | Basic flow | 1. Open the "Drive" tab 2. Use the arrow keys or a controller 3. The browser sends `/cmd_vel` and the microcontroller turns the wheels 4. Letting go sends a stop (0) |
-| Exceptions | If another browser is driving, this one only watches, and "Take control" moves control over ([Control](/architecture/design/routing/#操作権同時に操縦できるのは1つのブラウザーだけ)). If commands stop for [`dc.cmd_timeout`](/architecture/design/mcu-config/), the microcontroller stops by itself |
+| Exceptions | If another browser is driving, this one only watches, and "Take control" moves control over ([Control](/architecture/design/routing/#control-only-one-browser-can-drive-at-a-time)). If commands stop for [`dc.cmd_timeout`](/architecture/design/mcu-config/), the microcontroller stops by itself |
 | Afterwards | The wheels are stopped |
 
 : UC-01 "Drive" {#tbl-c16}

@@ -28,7 +28,7 @@ Position, direction and size are always measured from `base_link` in the same di
 
 The device that moves the robot (currently mainly the microcontroller) is treated as replaceable, and the side that moves joints and the base does not read that device's settings directly.
 Instead, it reads two pieces of information that the device sends itself and the server gathers and delivers.
-What changes before and after this information arrives is in the diagram in [The robot's devices](/architecture/design/routing/#ロボットの機器) (@fig-c43).
+What changes before and after this information arrives is in the diagram in [The robot's devices](/architecture/design/routing/#the-robots-devices) (@fig-c43).
 
 ![smabo-mcu and other devices send /joint_info and /mobile_robot_info, and the server gathers and delivers them. The joint list is used by the LLM's tools, smabo-web, image processing following and external programs; the driving information by the LLM's tools, odometry, smabo-web and external programs](/images/design/robot-info-flow.drawio.svg)
 

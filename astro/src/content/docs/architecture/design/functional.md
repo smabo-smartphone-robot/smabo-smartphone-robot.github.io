@@ -23,10 +23,10 @@ The "Component" column is the one mainly in charge of the feature.
 | ID | Feature | Component | Details |
 |---|---|---|---|
 | FR-01 | Run the server inside the phone and connect every component (`:9090`, compatible with rosbridge v2.0) | smabo-app | [How communication works](/architecture/design/communication/) |
-| FR-02 | Deliver each topic sent to those who subscribed to it | smabo-app | [The server's routing](/architecture/design/routing/#サーバーの振り分け) |
+| FR-02 | Deliver each topic sent to those who subscribed to it | smabo-app | [The server's routing](/architecture/design/routing/#the-servers-routing) |
 | FR-03 | Make the server findable by the name `smabo-app.local` (mDNS) | smabo-app | [Deployment](/architecture/design/deployment/) |
-| FR-04 | Decide the one browser that can drive, and let it be handed over (control) | smabo-app | [Control](/architecture/design/routing/#操作権同時に操縦できるのは1つのブラウザーだけ) |
-| FR-05 | Relay the devices' settings (REST) from the server's `/devices/…` | smabo-app | [Config relay](/architecture/design/config-relay/#設定の中継) |
+| FR-04 | Decide the one browser that can drive, and let it be handed over (control) | smabo-app | [Control](/architecture/design/routing/#control-only-one-browser-can-drive-at-a-time) |
+| FR-05 | Relay the devices' settings (REST) from the server's `/devices/…` | smabo-app | [Config relay](/architecture/design/config-relay/#config-relay) |
 | FR-06 | Tell the list of what is connected | smabo-app | [How communication works](/architecture/design/communication/) |
 
 : Connection and relay {#tbl-d18}
@@ -37,7 +37,7 @@ The "Component" column is the one mainly in charge of the feature.
 
 | ID | Feature | Component | Details |
 |---|---|---|---|
-| FR-07 | Drive the base with the browser's keys and a controller (`/cmd_vel`) | smabo-web, smabo-mcu | [Driving keys](/architecture/design/web/#走行driveタブのキー操作) |
+| FR-07 | Drive the base with the browser's keys and a controller (`/cmd_vel`) | smabo-web, smabo-mcu | [Driving keys](/architecture/design/web/#driving-keys-drive-tab) |
 | FR-08 | When commands stop, the device stops the wheels by itself (dead man) | smabo-mcu | [The microcontroller's behavior](/architecture/design/mcu-flows/) |
 | FR-09 | Work out odometry from the wheel rotation (`/odom`) | smabo-mcu | [Joints, driving and sensors](/architecture/design/robot-info/) |
 | FR-10 | Let the kind of driving (with or without encoders, the drive type) be chosen in the settings | smabo-mcu | [The microcontroller's settings](/architecture/design/mcu-config/) |
@@ -77,7 +77,7 @@ The "Component" column is the one mainly in charge of the feature.
 
 | ID | Feature | Component | Details |
 |---|---|---|---|
-| FR-20 | Send the phone's IMU and GPS | smabo-app | [Topics and messages](/architecture/design/topics/#センサー) |
+| FR-20 | Send the phone's IMU and GPS | smabo-app | [Topics and messages](/architecture/design/topics/#sensors) |
 | FR-21 | Send the phone camera's video to the browser over WebRTC | smabo-app, smabo-web | [Guide flows: Basics](/architecture/design/guide-flows-basic/) |
 | FR-22 | Send one turn of the LiDAR (`/scan`) | smabo-mcu | [The microcontroller's communication](/architecture/design/mcu-protocol/) |
 | FR-23 | Send the range sensors' values and positions (`/range`, `/sensor_info`) | smabo-mcu | [Joints, driving and sensors](/architecture/design/robot-info/) |
@@ -116,9 +116,9 @@ The "Component" column is the one mainly in charge of the feature.
 
 | ID | Feature | Component | Details |
 |---|---|---|---|
-| FR-32 | Read and write the microcontroller's and phone's settings from a browser | smabo-web | [Config relay](/architecture/design/config-relay/#設定の中継) |
+| FR-32 | Read and write the microcontroller's and phone's settings from a browser | smabo-web | [Config relay](/architecture/design/config-relay/#config-relay) |
 | FR-33 | Send the microcontroller's Wi-Fi settings over Bluetooth | smabo-web, smabo-mcu | [The microcontroller's settings](/architecture/design/mcu-config/) |
-| FR-34 | Restore what was chosen in the browser after a reload | smabo-web | [Keeping the state after a reload](/architecture/design/web/#リロード後の状態保持) |
+| FR-34 | Restore what was chosen in the browser after a reload | smabo-web | [Keeping the state after a reload](/architecture/design/web/#keeping-the-state-after-a-reload) |
 | FR-35 | Show the screens in Japanese and English | smabo-app, smabo-web | [Screens](/architecture/design/screens/) |
 
 : Settings {#tbl-d62}

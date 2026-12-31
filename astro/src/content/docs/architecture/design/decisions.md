@@ -16,7 +16,7 @@ description: "A record of why smabo's design chose each approach from among seve
 
 This page records the decisions in smabo's design where there were two or more options.
 Each decision lists, in the same order, what was decided, the other options, why it was chosen, and the evidence (see [Michael Nygard: Documenting Architecture Decisions](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions)).
-Evidence is listed in this order: standards, examples in several products or robots, references with only one source, and original. How it is written is in [About this document](/architecture/design/about-this-doc/#根拠の書き方).
+Evidence is listed in this order: standards, examples in several products or robots, references with only one source, and original. How it is written is in [About this document](/architecture/design/about-this-doc/#how-evidence-is-written).
 Detailed explanations of the mechanisms are on each decision's "Details" page.
 
 ## How things connect
@@ -65,7 +65,7 @@ This decision is as follows.
   - It was made the user's responsibility to take care. TurtleBot3 also leaves this to the user (reference).
   - Control was kept between browsers to stop two joysticks canceling each other's commands.
 - **Evidence**: Reference: TurtleBot3 tells users to stop keyboard teleoperation before navigation ([TurtleBot3 e-Manual](https://emanual.robotis.com/docs/en/platform/turtlebot3/navigation/)). No other robot doing the same was found, so there is only one source. Some robots do use priorities.
-- **Details**: [Control](/architecture/design/routing/#操作権同時に操縦できるのは1つのブラウザーだけ).
+- **Details**: [Control](/architecture/design/routing/#control-only-one-browser-can-drive-at-a-time).
 
 ### Settings use each device's REST API, relayed by the server
 
@@ -111,7 +111,7 @@ This decision is as follows.
   - Example: calculating odometry in the microcontroller firmware and sending it, with IMU fusion done by robot_localization on the PC, is the same as linorobot2 ([description](https://linorobot.github.io/linorobot2/odometry)).
   - Example: calculating on the PC side from the wheel values (ros2_control's `diff_drive_controller`, [description](https://control.ros.org/jazzy/doc/ros2_controllers/diff_drive_controller/doc/userdoc.html)) is the shape for when the PC and wheels are joined by an uninterrupted wire such as USB.
   - Original: not looking at the kind of sensor in obstacle decisions.
-- **Details**: [Calculating distance traveled](/architecture/design/algorithms/#走った量の計算オドメトリー), [Range sensors and obstacles](/architecture/design/robot-info/#距離センサーと障害物range-sensor_info).
+- **Details**: [Calculating distance traveled](/architecture/design/algorithms/#calculating-distance-traveled-odometry), [Range sensors and obstacles](/architecture/design/robot-info/#range-sensors-and-obstacles-range-sensor_info).
 
 ## Messages
 
@@ -139,7 +139,7 @@ This decision is as follows.
 - **Evidence**:
   - Standard: matching requests and replies by id is the same as [JSON-RPC 2.0](https://www.jsonrpc.org/specification).
   - Example: the state names are those of ROS 2 actions' [GoalStatus](https://github.com/ros2/rcl_interfaces/blob/rolling/action_msgs/msg/GoalStatus.msg).
-- **Details**: [Commands that return a result](/architecture/design/routing/#結果の返る指令).
+- **Details**: [Commands that return a result](/architecture/design/routing/#commands-with-a-result).
 
 ### Only camera video bypasses the server
 
@@ -151,7 +151,7 @@ This decision is as follows.
 - **Evidence**:
   - Standard: [WebRTC (W3C)](https://www.w3.org/TR/webrtc/).
   - Standard: base64 turns 3 bytes into 4 characters, so the size grows about 4/3 times ([RFC 4648](https://www.rfc-editor.org/rfc/rfc4648)).
-- **Details**: [Camera video](/architecture/design/topics/#カメラの映像webrtc).
+- **Details**: [Camera video](/architecture/design/topics/#camera-video-webrtc).
 
 ### No database
 
@@ -246,9 +246,9 @@ The "Evidence" column lists standards or examples in several products that make 
 | Size of photos passed to the LLM | Long side 768 px | [LLM and MCP](/architecture/design/llm/) | Original |
 | Time during which talks with the same id are not processed | 60 seconds from the reply | [Topics and messages](/architecture/design/topics/#llmprompt) | Original |
 | Recording format | 16 kHz mono, stops after 1.5 seconds of silence | [Speech](/architecture/design/speech/) | Example: 16 kHz mono is the format recommended by Google's ([Best practices](https://docs.cloud.google.com/speech-to-text/docs/best-practices)) and Microsoft Azure's ([audio format](https://learn.microsoft.com/en-us/azure/ai-services/speech-service/how-to-use-audio-input-streams)) speech recognition, and the format Whisper ([audio.py](https://github.com/openai/whisper/blob/main/whisper/audio.py)) uses. 1.5 seconds of silence is original |
-| Number of entries kept in smabo-web's log | 500 | [Screen specifications](/architecture/design/screens/#w-08ログ) | Original |
+| Number of entries kept in smabo-web's log | 500 | [Screen specifications](/architecture/design/screens/#w-08-log) | Original |
 | Port numbers | Phone server 9090, phone settings 8081, microcontroller settings 80, smabo-ros control screen 9091 | [Deployment](/architecture/design/deployment/) | Standard: 80 is HTTP's default port ([RFC 9110](https://www.rfc-editor.org/rfc/rfc9110)). 9090 is the default port of rosbridge, whose specification it follows ([rosbridge_suite](https://wiki.ros.org/rosbridge_suite/Tutorials/RunningRosbridge)). 8081 and 9091 are original |
-| How the joystick responds | 0 within the center 10 %, a squared curve outside it | [smabo-web](/architecture/design/web/#ジョイスティックの効き方) | Example: a dead zone in the center also exists in XInput ([XINPUT_GAMEPAD](https://learn.microsoft.com/en-us/windows/win32/api/xinput/ns-xinput-xinput_gamepad)), Unity ([Input System](https://docs.unity3d.com/Packages/com.unity.inputsystem@1.7/manual/Gamepad.html)) and ROS 2's `joy` ([joy](https://docs.ros.org/en/jazzy/p/joy/)). 10 % and the squared curve are original |
+| How the joystick responds | 0 within the center 10 %, a squared curve outside it | [smabo-web](/architecture/design/web/#how-the-joystick-responds) | Example: a dead zone in the center also exists in XInput ([XINPUT_GAMEPAD](https://learn.microsoft.com/en-us/windows/win32/api/xinput/ns-xinput-xinput_gamepad)), Unity ([Input System](https://docs.unity3d.com/Packages/com.unity.inputsystem@1.7/manual/Gamepad.html)) and ROS 2's `joy` ([joy](https://docs.ros.org/en/jazzy/p/joy/)). 10 % and the squared curve are original |
 | Image processing rate limit | 10 fps on the phone | [Image processing](/architecture/design/vision/) | Original |
 | LLM conversation history | The last 10 exchanges. Cleared after 5 minutes without being spoken to | Not in the design document (`llm_config.dart` in `smabo_server`) | Original |
 

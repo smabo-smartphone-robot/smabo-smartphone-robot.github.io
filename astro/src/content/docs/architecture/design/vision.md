@@ -87,7 +87,7 @@ flowchart LR
 - **neck → `/joint_trajectory`**: The offset of the target's direction goes through PID to decide the neck angles. The signs are set by `pan_sign` / `tilt_sign`
 - **drive → `/cmd_vel`**: The sideways offset and apparent size each go through PID to decide the turning and forward speeds. It stops when the target is lost
 
-The PID formulas and rules are in [Calculations](/architecture/design/algorithms/#画像処理の追いかけpid).
+The PID formulas and rules are in [Calculations](/architecture/design/algorithms/#following-with-image-processing-pid).
 
 > Conflict with manual operation: each policy outputs only while vision is enabled. Gaze shares the same `/robot_face/look_at` as the manual GazePad in smabo-web's Face tab, so **while vision gaze is enabled, the Face tab's GazePad is disabled** to keep them exclusive ("Vision is controlling gaze" is shown). For neck / drive too, vision's output takes priority while vision is enabled.
 

@@ -9,7 +9,7 @@ Guide: [smabo-ros](/guides/smabo-ros/). "smabo-ros" in the diagrams means the no
 
 ### Starting and converting data
 
-For connecting, see [the startup procedure](/architecture/design/guide-flows-basic/#共通の起動手順). Once connected, `server_bridge` converts in both directions (@fig-g51).
+For connecting, see [the startup procedure](/architecture/design/guide-flows-basic/#startup-procedure). Once connected, `server_bridge` converts in both directions (@fig-g51).
 
 <pre class="mermaid">
 sequenceDiagram
@@ -94,7 +94,7 @@ sequenceDiagram
 
 ### Making a map (SLAM)
 
-For the flow when saving fails, see the diagram in [Starting Navigation, and switching between SLAM and map navigation](/architecture/design/smabo-ros/#navigationの起動とslam--地図ナビの切り替え) (@fig-k90).
+For the flow when saving fails, see the diagram in [Starting Navigation, and switching between SLAM and map navigation](/architecture/design/smabo-ros/#starting-navigation-and-switching-between-slam-and-map-navigation) (@fig-k90).
 
 <pre class="mermaid">
 sequenceDiagram
@@ -161,7 +161,7 @@ sequenceDiagram
 
 : Navigation {#fig-h45}
 
-Nav2 and manual operation have no priority over each other, and if both send at once, both arrive. Do not move it by hand during navigation ([Control](/architecture/design/routing/#操作権同時に操縦できるのは1つのブラウザーだけ)).
+Nav2 and manual operation have no priority over each other, and if both send at once, both arrive. Do not move it by hand during navigation ([Control](/architecture/design/routing/#control-only-one-browser-can-drive-at-a-time)).
 
 ## Motion planning
 

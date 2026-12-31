@@ -9,7 +9,7 @@ Guide: [smabo-mcu](/guides/smabo-mcu/)
 
 ### From flashing to connecting
 
-For checking the connection, see [the startup procedure](/architecture/design/guide-flows-basic/#共通の起動手順); for what happens at startup, see [Startup sequence](/architecture/design/mcu-flows/#起動シーケンス) and [Connecting to the server](/architecture/design/mcu-flows/#サーバーへの接続ハンドシェイク) (@fig-m6).
+For checking the connection, see [the startup procedure](/architecture/design/guide-flows-basic/#startup-procedure); for what happens at startup, see [Startup sequence](/architecture/design/mcu-flows/#startup-sequence) and [Connecting to the server](/architecture/design/mcu-flows/#connecting-to-the-server-handshake) (@fig-m6).
 
 <pre class="mermaid">
 sequenceDiagram
@@ -116,7 +116,7 @@ sequenceDiagram
 
 : The hand's random control {#fig-h92}
 
-For details, see [Random motion](/architecture/design/mcu-flows/#ランダム動作グループ独立タイマー).
+For details, see [Random motion](/architecture/design/mcu-flows/#random-motion-independent-timer-per-group).
 
 ## Head rotation
 

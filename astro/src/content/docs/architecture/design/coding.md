@@ -125,7 +125,7 @@ How the design document's diagrams are drawn is in [How this document is made](/
 |---|---|---|
 | File names | Screen components start with a capital (for example `Drive.tsx`). Others start lowercase (for example `driveModes.ts`) | Example: starting screen component files with a capital is the same as the React style guides of [Airbnb](https://github.com/airbnb/javascript/tree/master/react) and [Dynatrace](https://developer.dynatrace.com/develop/reference/react-style-guide/) |
 | Type checks | Checked with `strict` (`tsconfig.json`) | Guide: the tool's default (`strict` is on in the settings `tsc --init` makes too; [TypeScript: strict](https://www.typescriptlang.org/tsconfig/#strict)) |
-| State | Global state lives in a `zustand` store. What the user chose is saved to `localStorage` and restored ([Keeping the state after a reload](/architecture/design/web/#リロード後の状態保持)) | Own |
+| State | Global state lives in a `zustand` store. What the user chose is saved to `localStorage` and restored ([Keeping the state after a reload](/architecture/design/web/#keeping-the-state-after-a-reload)) | Own |
 | Tests | Put them next to the source file as `*.test.ts` | Own |
 
 : Rules for TypeScript {#tbl-e52}

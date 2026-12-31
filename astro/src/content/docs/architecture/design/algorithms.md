@@ -14,7 +14,7 @@ description: "The algorithms and formulas used on the pages of the design docume
 
 ## The phone IMU's orientation (complementary filter)
 
-Used by `sensor_service.dart` in [smabo-app](/architecture/design/app/#スマホのimuの向き).
+Used by `sensor_service.dart` in [smabo-app](/architecture/design/app/#the-phone-imus-orientation).
 
 1. Add the gyro value × the time since the previous value to roll, pitch and yaw (nothing is added when more than 1 second has passed).
 2. Find the direction of gravity from the acceleration. Roll = atan2(ay, az), pitch = atan2(−ax, √(ay² + az²)).
@@ -24,7 +24,7 @@ Yaw has nothing to blend with, so the gyro is only added. It drifts slowly over 
 
 ## Calculating distance traveled (odometry)
 
-smabo-mcu's `odom.py` works it out from the left and right wheel speeds v<sub>L</sub>, v<sub>R</sub> and the measured time dt. The server does not calculate it; it delivers the `/odom` sent by the device ([smabo-app](/architecture/design/app/#走った量オドメトリー)).
+smabo-mcu's `odom.py` works it out from the left and right wheel speeds v<sub>L</sub>, v<sub>R</sub> and the measured time dt. The server does not calculate it; it delivers the `/odom` sent by the device ([smabo-app](/architecture/design/app/#distance-traveled-odometry)).
 
 ```text
 dL = vL × dt,  dR = vR × dt
@@ -94,7 +94,7 @@ Whether the tip's orientation can be chosen depends on the number of arm joints 
 
 ## Wheel speeds and duty
 
-Used by `WheelDrive` in [the microcontroller's driving control](/architecture/design/mcu-flows/#走行制御-cmd_vel).
+Used by `WheelDrive` in [the microcontroller's driving control](/architecture/design/mcu-flows/#driving-control-cmd_vel).
 
 ```text
 v_l = v − ω × wheel spacing / 2
@@ -109,7 +109,7 @@ Both the conversion to duty in open loop and the feedforward of speed control us
 
 ## Wheel speed control (PI control)
 
-[The microcontroller's wheel speed control](/architecture/design/mcu-flows/#車輪の状態を送るループと車輪の速度制御) decides the duty for each wheel from the measured wheel speed.
+[The microcontroller's wheel speed control](/architecture/design/mcu-flows/#the-loop-sending-wheel-state-and-wheel-speed-control) decides the duty for each wheel from the measured wheel speed.
 
 ```text
 duty = ff × target + kp × error + I
@@ -145,7 +145,7 @@ The PID's integral and derivative are kept across frames, and reset when the tar
 
 ## How the joystick responds
 
-[smabo-web](/architecture/design/web/#ジョイスティックの効き方) turns how far the stick is pushed, s (−1 to 1), into a fraction of the speed.
+[smabo-web](/architecture/design/web/#how-the-joystick-responds) turns how far the stick is pushed, s (−1 to 1), into a fraction of the speed.
 
 ```text
 0                          when |s| ≤ 0.1

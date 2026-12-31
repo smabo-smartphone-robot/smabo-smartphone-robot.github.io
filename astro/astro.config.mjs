@@ -20,9 +20,7 @@ export default defineConfig({
 		starlight({
 			title: 'smabo',
 			// Fail the build on broken links between pages and to headings.
-			// While the design document is being translated, links into it from English pages are not checked
-			// (its pages not yet in English are shown from Japanese). Remove the exclude when it is done.
-			plugins: [starlightLinksValidator({ exclude: ['/architecture/design/', '/architecture/design/**'] })],
+			plugins: [starlightLinksValidator()],
 			// The design document's own sidebar.
 			routeMiddleware: './src/designSidebar.ts',
 			favicon: '/favicon.ico',
@@ -40,8 +38,7 @@ export default defineConfig({
 			// Code blocks as plain frames (no terminal-window title added).
 			expressiveCode: { defaultProps: { frame: 'code' } },
 			logo: { src: './src/assets/smabo-icon.png', alt: 'smabo' },
-			// Pages not yet in English (the design document) are shown from Japanese.
-			defaultLocale: 'ja',
+			defaultLocale: 'root',
 			locales: {
 				root: { label: 'English', lang: 'en' },
 				ja: { label: '日本語', lang: 'ja' },

@@ -22,7 +22,7 @@ description: "The components that make up smabo, and the role, implementation an
 
 smabo-protocol holds three things:
 
-- `protocol.json`: the source of truth for the topic table ([Topics and messages](/architecture/design/topics/#一次情報))
+- `protocol.json`: the source of truth for the topic table ([Topics and messages](/architecture/design/topics/#source-of-truth))
 - `messages.json`: what the types contain
 - `gen.py`: makes the copies for each repository
 
@@ -45,4 +45,4 @@ To add a topic:
 - smabo-sim: [smabo-sim](/architecture/design/sim/)
 - smabo-mcu: [The microcontroller's structure](/architecture/design/mcu/)
 - smabo-ros: [smabo-ros](/architecture/design/smabo-ros/)
-- smabo-extension-template: [Writing external programs](/architecture/design/external-programs/#テンプレート)
+- smabo-extension-template: [Writing external programs](/architecture/design/external-programs/#template)

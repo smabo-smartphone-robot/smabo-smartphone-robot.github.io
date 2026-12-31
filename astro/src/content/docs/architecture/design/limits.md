@@ -38,10 +38,10 @@ The supported OSes are Android 7.0 (API 24) or later and iOS 13 or later.
 | Without range sensors, `move`, `move_sideways` and `turn` do not stop either | They drive, only saying "not watching" in the result | [Range sensors and obstacles](/architecture/design/robot-info/) |
 | Standard servos cannot read their real angle | `/joint_states` is the commanded angle. Moving it by hand or getting stuck goes unnoticed | [Joints, driving and sensors](/architecture/design/robot-info/) |
 | A base without encoders cannot measure how far it moved | No `/odom`. `move` and `turn` become estimates from time | [LLM and MCP](/architecture/design/llm/) |
-| The microcontroller treats `time_from_start` in `/joint_trajectory` as "the time to start moving" | It does not arrive at that time but starts moving at the set speed from then. It arrives later than specified | [The microcontroller's communication](/architecture/design/mcu-protocol/#joint_trajectoryサーボ制御) |
+| The microcontroller treats `time_from_start` in `/joint_trajectory` as "the time to start moving" | It does not arrive at that time but starts moving at the set speed from then. It arrives later than specified | [The microcontroller's communication](/architecture/design/mcu-protocol/#joint_trajectory-servo-control) |
 | Encoders are counted in software | Pulses are missed at high speed | [The microcontroller's hardware](/architecture/design/mcu-hardware/) |
 | The microphone can serve only one use at a time | Recognizing while also sending the recording needs Android 13 or later. On devices that cannot, text wins | [Speech](/architecture/design/speech/) |
-| Stop (`/emergency_stop`) is a software stop | It does not arrive if Wi-Fi drops. It is not a safety function | [Camera, values, battery and stopping](/architecture/design/robot-info/#カメラ値電池止める仕組み) |
+| Stop (`/emergency_stop`) is a software stop | It does not arrive if Wi-Fi drops. It is not a safety function | [Camera, values, battery and stopping](/architecture/design/robot-info/#camera-values-battery-and-stopping) |
 | Obstacles are seen only as points above the floor | A sensor pointed down sees only things nearer than the floor. Drops are reported by sensors that return 0 | [Range sensors and obstacles](/architecture/design/robot-info/) |
 | The LLM answers 10 times a minute, with up to 3 waiting | Anything beyond is not answered | [LLM and MCP](/architecture/design/llm/) |
 

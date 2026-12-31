@@ -54,7 +54,7 @@ Each message is one line of JSON.
 {"op": "publish", "topic": "/speech/say", "msg": {"id": "1", "text": "Hello"}}
 ```
 
-Sending `/hello` shows the name and version under "Connection" in smabo-web. For topics that cannot be used, see [Your own programs](/architecture/design/routing/#自分で作ったプログラム).
+Sending `/hello` shows the name and version under "Connection" in smabo-web. For topics that cannot be used, see [Your own programs](/architecture/design/routing/#your-own-programs).
 
 ## Template
 
@@ -142,7 +142,7 @@ In your own program you write four things (@tbl-n14).
 | What to write | Description |
 |---|---|
 | `name`, `version` | The name and version shown under "Connection" in smabo-web |
-| `subscribe` | Topics to receive ([Topics and messages](/architecture/design/topics/#一覧)) |
+| `subscribe` | Topics to receive ([Topics and messages](/architecture/design/topics/#list)) |
 | `on_message` | What to do when something arrives |
 | `run` | What you send yourself. **It is called again every time it reconnects** |
 
@@ -300,7 +300,7 @@ if __name__ == "__main__":
 ### Topics of your own
 
 You can decide on and use topics smabo does not have. No registration is needed; they reach the programs that subscribed.
-Choose names that do not overlap those in [Topics and messages](/architecture/design/topics/#一覧).
+Choose names that do not overlap those in [Topics and messages](/architecture/design/topics/#list).
 
 ```python
 await self.send("/my_robot/battery", {"percent": 80})   # sender
@@ -328,7 +328,7 @@ subscribe = ["/my_robot/battery"]                        # receiver
 
 External programs follow these rules.
 
-- **Follow the rules for names and topics.** Do not use the names of smabo's programs (`smabo-mcu` and so on) except for something that stands in for them. See [What is fixed and what is free](/architecture/design/connect/#決まっていることと自由なこと).
+- **Follow the rules for names and topics.** Do not use the names of smabo's programs (`smabo-mcu` and so on) except for something that stands in for them. See [What is fixed and what is free](/architecture/design/connect/#what-is-fixed-and-what-is-free).
 - **Commands have no priority.** If `/cmd_vel` or `/joint_trajectory` is sent at the same time as a person's operation or another program, both reach the device. Do not move it at the same time.
 - **Decide what happens when it drops.** After reconnecting, do not start the same motion again (`started` in Example 1).
 - **Do not block receiving.** Split slow work into another task. Otherwise, you will not notice cancellation or stop notices.

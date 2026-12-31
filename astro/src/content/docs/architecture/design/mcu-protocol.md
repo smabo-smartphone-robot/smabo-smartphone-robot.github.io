@@ -37,7 +37,7 @@ description: "The messages the microcontroller receives and sends, and its setti
 > Below, publishes "server → microcontroller" and "microcontroller → server" are logical exchanges with smabo-web and others,
 > relayed by the server (the physical peer is always the server).
 >
-> How the server handles the `/joint_info`, `/mobile_robot_info` and `/sensor_info` the microcontroller sends is in [The robot's devices](/architecture/design/routing/#ロボットの機器).
+> How the server handles the `/joint_info`, `/mobile_robot_info` and `/sensor_info` the microcontroller sends is in [The robot's devices](/architecture/design/routing/#the-robots-devices).
 > Topic names are the same for sending and receiving (the `/odom` the microcontroller sends also reaches smabo-web as `/odom`).
 
 ## Server → microcontroller (receiving)
@@ -187,8 +187,8 @@ This is `ConfigHTTPServer` in `http_server.py`. smabo-web calls it through the s
 | Method, path | Body | Response | What it does |
 |---|---|---|---|
 | `GET /config` | ― | All settings (JSON) | `wifi.password` is `"****"` |
-| `POST /config` | A partial patch of the settings | `{"ok": true}` | Deep-merges and saves. Pin and bus changes [restart it](/architecture/design/mcu-config/#強制再起動machinereset) |
-| `POST /mode` | Partial modes | `{"ok": true}` | Enables or disables subsystems ([Switching modes](/architecture/design/mcu-flows/#モード切り替え)) |
+| `POST /config` | A partial patch of the settings | `{"ok": true}` | Deep-merges and saves. Pin and bus changes [restart it](/architecture/design/mcu-config/#forced-restart-machinereset) |
+| `POST /mode` | Partial modes | `{"ok": true}` | Enables or disables subsystems ([Switching modes](/architecture/design/mcu-flows/#switching-modes)) |
 | `GET /status` | None | `{"servo_driver", "lidar", "encoders", "sensors", "modes"}` | Connection state of the parts. What cannot be checked is `null` |
 | `OPTIONS *` | ― | 204 | CORS preflight |
 
