@@ -305,9 +305,9 @@ sequenceDiagram
 
 : 音声認識（機能拡張で認識する）{#fig-h8}
 
-### 音声発話
+### 音声合成
 
-@fig-m93に、音声発話を示します。
+@fig-m93に、音声合成を示します。
 
 <pre class="mermaid">
 sequenceDiagram
@@ -331,7 +331,7 @@ sequenceDiagram
     end
 </pre>
 
-: 音声発話 {#fig-m93}
+: 音声合成 {#fig-m93}
 
 ## 画像処理
 

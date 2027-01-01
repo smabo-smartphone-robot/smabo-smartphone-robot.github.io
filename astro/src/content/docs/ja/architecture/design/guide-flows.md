@@ -26,7 +26,7 @@ description: "製作ガイドの操作ごとに、裏で起きていることの
 | [共通の起動手順](/ja/guides/startup/) | [4個](/ja/architecture/design/guide-flows-basic/#共通の起動手順): smabo-appの起動とsmabo-webの接続・smabo-appとマイコンの接続確認・smabo-webとマイコンの接続確認（Ping）・smabo-rosの起動と接続確認 |
 | [smaboの顔](/ja/guides/smabo_face/) | [3個](/ja/architecture/design/guide-flows-basic/#smaboの顔): 顔のカスタマイズ・表情の変更・目をコントローラーで動かす |
 | [スマホセンサー](/ja/guides/smabo_sensors/) | [2個](/ja/architecture/design/guide-flows-basic/#スマホセンサー): IMU・GPSの可視化・カメラの映像（プレビュー） |
-| [音声処理](/ja/guides/audioproc/) | [4個](/ja/architecture/design/guide-flows-basic/#音声処理): 音声認識（スマホで認識する、既定）・音声認識（外部サービスで認識する）・音声認識（機能拡張で認識する）・音声発話 |
+| [音声処理](/ja/guides/audioproc/) | [4個](/ja/architecture/design/guide-flows-basic/#音声処理): 音声認識（スマホで認識する、既定）・音声認識（外部サービスで認識する）・音声認識（機能拡張で認識する）・音声合成 |
 | [画像処理](/ja/guides/imgproc/) | [2個](/ja/architecture/design/guide-flows-basic/#画像処理): 画像認識・認識結果で目を動かす |
 | [ベースパーツの作成](/ja/guides/base/) | なし（組み立てだけ） |
 | [smabo-mcu](/ja/guides/smabo-mcu/) | [1個](/ja/architecture/design/guide-flows-transform/#smabo-mcu): 書き込みから接続まで |

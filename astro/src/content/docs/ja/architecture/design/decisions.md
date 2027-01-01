@@ -241,7 +241,7 @@ description: "smaboの作りで、いくつかの案の中からなぜその方�
 
 | もの | 今の値 | 載っているページ | 根拠 |
 |---|---|---|---|
-| マイコンのデッドマン（指令が来ないと止まるまで） | 0.5秒（`dc.cmd_timeout`） | [マイコンの設定](/ja/architecture/design/mcu-config/) | 参考：ros2_controlの `diff_drive_controller` も、指令が0.5秒来なければ古いとみなす（`cmd_vel_timeout` の既定値。[説明](https://control.ros.org/jazzy/doc/ros2_controllers/diff_drive_controller/doc/userdoc.html)）。出典は1つだけ |
+| マイコンの指令のタイムアウト（指令が来ないと止まるまで） | 0.5秒（`dc.cmd_timeout`） | [マイコンの設定](/ja/architecture/design/mcu-config/) | 参考：ros2_controlの `diff_drive_controller` も、指令が0.5秒来なければ古いとみなす（`cmd_vel_timeout` の既定値。[説明](https://control.ros.org/jazzy/doc/ros2_controllers/diff_drive_controller/doc/userdoc.html)）。出典は1つだけ |
 | LLMの呼びすぎの防止 | 1分に10回、順番待ち3つ、ツールの往復5回（`max_steps`） | [LLMとMCP](/ja/architecture/design/llm/) | 独自 |
 | LLMに渡す写真の大きさ | 長い辺768 px | [LLMとMCP](/ja/architecture/design/llm/) | 独自 |
 | 同じidの話しかけを処理しない時間 | 返事から60秒 | [トピックとメッセージ](/ja/architecture/design/topics/#llmprompt) | 独自 |

@@ -19,7 +19,7 @@ description: "Nav2の値を変えた理由と、LiDAR・IMUの扱いの根拠で
 
 | 項目 | 値 | 理由 |
 |---|---|---|
-| `FollowPath.rotate_to_goal_heading` | `true` | ゴールに着いたあとの向き合わせをRotationShimがその場回転で行う（DWBに任せると止まりかけの低速で時間がかかった） |
+| `FollowPath.rotate_to_goal_heading` | `true` | ゴールに着いたあとの向き合わせをRotationShimがその場での旋回で行う（DWBに任せると止まりかけの低速で時間がかかった） |
 | `FollowPath.max_angular_accel` | `10.0` | RotationShimは「今の速度＋加速度÷周波数」までしか出さないので、2.0では止まった状態から0.2 rad/sしか出ず回らなかった |
 | `acc_lim_theta` / `decel_lim_theta` | `8.0` / `-8.0` | DWBの探索範囲が最低回転速度に届くように |
 | `min_speed_xy` / `min_speed_theta` | `0.05` / `0.75` | 遅すぎる指令ではモーターが鳴るだけで動かない。どちらかを超える軌道だけを候補にする（OR） |
@@ -69,7 +69,7 @@ sequenceDiagram
 ## スマホIMUの評価（2026-11-22の実測）
 
 smabo-appの `/imu/data`（加速度・角速度）を、SLAMの回転推定に使えるかを実機で確かめました。
-基準はLiDARのスキャン照合（回転の前後で止まった状態のスキャンを比べ、一致誤差4〜5 mm）です（@tbl-h15）。
+基準はLiDARのスキャン照合（回転の前後で止まった状態のスキャンを比べ、スキャンどうしのずれ4〜5 mm）です（@tbl-h15）。
 
 | 項目 | 結果 |
 |---|---|
@@ -83,7 +83,7 @@ smabo-appの `/imu/data`（加速度・角速度）を、SLAMの回転推定に�
 
 @fig-c55に、スマホIMUの評価（2026-11-22の実測）を示します。
 
-![その場回転1回で測った角度。左回りはジャイロ383度、LiDAR 370度、オドメトリー353度。右回りはジャイロ385度、LiDAR 365度、オドメトリー351度](/images/design/imu-turn.drawio.svg)
+![その場での旋回1回で測った角度。左回りはジャイロ383度、LiDAR 370度、オドメトリー353度。右回りはジャイロ385度、LiDAR 365度、オドメトリー351度](/images/design/imu-turn.drawio.svg)
 
 : スマホIMUの評価（2026-11-22の実測）{#fig-c55}
 

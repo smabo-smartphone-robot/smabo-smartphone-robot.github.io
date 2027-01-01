@@ -51,12 +51,12 @@ smabo-mcu/
 ├── servo_pca9685.py     # サーボのドライバー: 角度 → PCA9685 のパルス
 ├── pca9685.py           # PCA9685 のチップの制御（I2C）
 ├── random_motion.py     # グループ単位のランダム動作（タイミンググループ管理）
-├── dc_motors.py         # 車輪の走行（cmd_vel・車輪の速度制御・デッドマン停止）。車輪の計算は drive_<名前>.py
-├── drive_diff.py        # 差動 2 輪の運動学（体の速度 ↔ 左右の車輪の速度）。今対応している台車はこれだけ。ほかの台車のひな形も兼ねる
+├── dc_motors.py         # 車輪の走行（cmd_vel・車輪の速度制御・タイムアウトによる停止）。車輪の計算は drive_<名前>.py
+├── drive_diff.py        # 差動 2 輪の運動学（台車の速度 ↔ 左右の車輪の速度）。今対応している台車はこれだけ。ほかの台車のひな形も兼ねる
 ├── motor_tb6612.py      # モーターのドライバー: デューティー → TB6612FNG のピン
 ├── encoder_irq.py       # エンコーダーのドライバー: GPIO 割り込みによるカウント
 ├── wheel_publisher.py   # エンコーダー → /odom と車輪の /joint_states の送信と速度制御への入力
-├── odom.py              # 体の速度を積分した /odom（どの台車も。smabo-sim に同じ写し）
+├── odom.py              # 台車の速度を積分した /odom（どの台車も。smabo-sim に同じ写し）
 ├── lidar_ld06.py        # LD06 / LD19（LD06 形式・YDLIDAR 形式）→ /scan
 ├── sensors.py           # 自分で足したセンサー → /range（距離）・/sensor_values（ほかの値）
 ├── batteries.py         # 設定の batteries の電池 → /battery_state
@@ -96,12 +96,12 @@ smabo-mcu/
 - **共通化ポイント**: 首・ハンド・アームを含む全サーボを `servo_group`（`JointGroup` の単一インスタンス）で管理する。 ランダム動作のグループ分けは `RandomMotion` が担い、`JointGroup` 自体はグループを意識しない。
 - **部品をさわる所の分担**: ピンやI2Cを直接さわるのは、ドライバー（`motor_tb6612.py`・`servo_pca9685.py`・`encoder_irq.py`）だけ。 速度制御・停止・軌道・角度の範囲は `dc_motors.py`・`servo_controller.py` が受け持つので、部品が変わっても同じ。
 - **部品を変える**: ドライバーは設定の `dc.driver`・`servos.driver`（関節ごとにも書ける）・`encoder.driver`・`lidar.driver` の名前で選ぶ。`drivers.py` が `motor_<名前>.py` のようなファイルだけを読み込む。ひな形は `*_example.py`。
-- **台車を変える**: 体の速度と車輪の速度の計算（運動学）は、設定の`dc.drive`の名前で`drive_<名前>.py`を選ぶ。今あるのは差動2輪の`drive_diff.py`だけで、ほかの台車はこれを写して足す。横にも動ける台車は`LATERAL = True`と書き、横の速さも受け取る。`LATERAL`のない台車は`/cmd_vel`の横の速さを無視する。左右2輪でない台車も、エンコーダーを車輪ごとに書けば、`body()`で体の速度を出して`/odom`を送る。車輪は`/joint_states`に`<名前>_wheel_joint`で送る。
+- **台車を変える**: 台車の速度と車輪の速度の計算（運動学）は、設定の`dc.drive`の名前で`drive_<名前>.py`を選ぶ。今あるのは差動2輪の`drive_diff.py`だけで、ほかの台車はこれを写して足す。横にも動ける台車は`LATERAL = True`と書き、横の速さも受け取る。`LATERAL`のない台車は`/cmd_vel`の横の速さを無視する。左右2輪でない台車も、エンコーダーを車輪ごとに書けば、`body()`で台車の速度を出して`/odom`を送る。車輪は`/joint_states`に`<名前>_wheel_joint`で送る。
 - **ドライバーが動かないとき**: 止めるのはその部品だけ。 モーターは片方でも動かなければ両方を止め、速度制御中にエンコーダーが読めなくなったら走るのを止める。
 - **角度を読めるサーボ**: ドライバーに `read()` があれば、`/joint_states` に実際の角度を出し、`/joint_info` のその関節に `reads_position: true` を付ける。サーバーは、指令した角度ではなく測った角度として扱う。
 - **サーバーとの通信の分担**: `WSClient` はWebSocketの接続・再接続・送信キューだけを持ち、 どのトピックをどの形で送るか（ハンドシェイク、notice）は `ServerLink` が持つ。 トピック表はsmabo-protocolから生成した `protocol_gen.py` を使う。
 - **共通の情報**: 関節・走行・距離センサーの情報は、設定から `robot_info.py` が共通の形（rad・m・秒）で作る。サーバーやほかのプログラムは、マイコンの設定の形を知らない。
-- **オドメトリーの分担**: マイコンがエンコーダーから体の速度を出し、x/y/θ に積分して `nav_msgs/Odometry`（`/odom`）を送る（`odom.py`）。Wi-Fiが切れてつなぎ直しても、位置が続く。車輪の角度と速さも `/joint_states` で送る（ROS 2のjoint_state_broadcasterと同じ形）。smabo-webの車輪の表示と、smabo-rosの `odom_source:=ros` が使う。IMUやGPSとの融合は、`/odom` を受け取る側（例：robot_localization）で行う。
+- **オドメトリーの分担**: マイコンがエンコーダーから台車の速度を出し、x/y/θ に積分して `nav_msgs/Odometry`（`/odom`）を送る（`odom.py`）。Wi-Fiが切れてつなぎ直しても、位置が続く。車輪の角度と速さも `/joint_states` で送る（ROS 2のjoint_state_broadcasterと同じ形）。smabo-webの車輪の表示と、smabo-rosの `odom_source:=ros` が使う。IMUやGPSとの融合は、`/odom` を受け取る側（例：robot_localization）で行う。
 - **サーバーの名前を探す**: サーバーの名前（`smabo-app.local`）は別スレッドで探す。 スマホが見つからないときは1回に約12秒かかりますが、その間もREST APIなどほかのタスクは止まらない。
 
 ## 動いているタスク
@@ -121,7 +121,7 @@ smabo-mcu/
 | `servo_persist` | `Robot._persist_angles_task()` | 関節角を2秒ごとに `last_angle` として保存（0.5° 以上動いたときだけ） | `modes.servos = true` |
 | `random_<name>` | `RandomMotion.run_group(name)` | グループ単位のランダムタイマー（グループ数分起動） | `modes.servos = true` |
 | `joint_states` | `Robot._joint_states_task()` | `/joint_states` 送信（MoveIt2連携用） | `modes.servos = true` |
-| `drive_wd` | `WheelDrive.watchdog_task()` | cmd_velデッドマン監視（100 ms周期） | `dc_drive` or `encoder_drive` |
+| `drive_wd` | `WheelDrive.watchdog_task()` | cmd_velのタイムアウト監視（100 ms周期） | `dc_drive` or `encoder_drive` |
 | `odom` | `WheelPublisher.run()` | エンコーダー読み取り・速度制御への入力・積分した `/odom` と車輪の `/joint_states` の送信 | `modes.encoder_drive = true` |
 | `scan` | `Ld06.run()` | LiDARのUART読み取り・1回転ごとの `/scan` 送信 | `modes.lidar = true` |
 | `range_<name>` | `RangeSensor.run()` | センサーの読み取りと `/range`（距離）か `/sensor_values`（ほかの値）の送信（センサーの数だけ） | 設定の `sensors` にあり、`enabled` が `false` でない |
