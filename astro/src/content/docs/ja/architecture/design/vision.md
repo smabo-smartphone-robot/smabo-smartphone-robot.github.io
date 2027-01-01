@@ -56,7 +56,7 @@ sequenceDiagram
 | モード | 内容 | 文字列配信 |
 |---|---|---|
 | `off` | 無効 | — |
-| `aruco` | ARマーカー検出（位置＋ID）。辞書は `aruco_dict`（`"ALL"` で全辞書走査） | マーカー番号 → `/vision/markers` |
+| `aruco` | ARマーカー検出（位置＋ID）。辞書は `aruco_dict`（`"ALL"` ですべての辞書を試す） | マーカー番号 → `/vision/markers` |
 | `color` | 指定色の物体の中心（HSVしきい値）。色はカラーパレットの任意RGB（`color_rgb`）または名前付きプリセット | — |
 | `face` | 顔検出（OpenCV Haar） | — |
 | `qr` | QRコード（位置＋内容） | 内容 → `/vision/markers` |

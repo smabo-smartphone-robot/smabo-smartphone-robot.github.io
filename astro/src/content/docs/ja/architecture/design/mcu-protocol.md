@@ -29,7 +29,7 @@ description: "マイコンが受け取る・送るメッセージと、設定の
 | WebSocket | RFC 6455（テキストフレーム）。マイコンが **クライアント**としてサーバー（smabo-app）へ接続 |
 | 接続先 | `ws://<server-host>:<port>`（`server.host` / `server.port`、既定ポート `9090`） |
 | フォーマット | UTF-8 JSON、1メッセージ = 1フレーム |
-| 認証 | なし（信頼済みLAN内利用前提） |
+| 認証 | なし（信頼できる人だけが使うWi-Fiの中で使う前提） |
 | REST API | `http://<マイコンの IP>:<http.port>/`（既定80）。設定とモード（[REST API](#rest-api設定とモード)） |
 
 : 接続情報 {#tbl-h47}
@@ -70,7 +70,7 @@ description: "マイコンが受け取る・送るメッセージと、設定の
 
 > - `"mode": "velocity"` の関節（360°サーボ）だけが受ける。ほかの名前は無視される
 > - パルスの範囲の真ん中が停止、両端がどちら向きにも最大の速さ（`max_speed`）
-> - 0.5秒指令が届かないと止まる（車輪と同じ決まり）
+> - 指令が0.5秒届かないと止まる（車輪と同じ決まり）
 
 ### `/emergency_stop`（止める）
 
@@ -114,7 +114,7 @@ description: "マイコンが受け取る・送るメッセージと、設定の
 
 項目と例： [`/odom`](/ja/architecture/design/topics/#odom)
 
-> エンコーダーで測った車輪の速さから体の速度を出し、マイコンが積分して送ります（`odom.py`）。サーバーはそのまま配ります。
+> エンコーダーで測った車輪の速さから台車の速度を出し、マイコンが積分して送ります（`odom.py`）。サーバーはそのまま配ります。
 > デフォルト **20 Hz** で送信（`encoder.publish_rate`）。`encoder_drive` モードが無効のときは送信しません。
 > covariance と frame 名は、設定の `encoder.covariance.*`・`encoder.odom_frame`・`encoder.base_frame` から付けます。
 

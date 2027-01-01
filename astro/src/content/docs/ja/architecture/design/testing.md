@@ -45,7 +45,7 @@ flowchart LR
 | smabo-app | `flutter test` | 61 | 指令と結果、顔の描画、設定、音声の振り分け、画像処理、翻訳 |
 | smabo_server（smabo-appの中） | `dart test` | 161 | 中継と振り分け、操作権、オドメトリー、関節と移動ロボット、障害物、LLMとMCP、接続元の確認 |
 | smabo-web | Vitest | 94 | サーバーからのメッセージの扱い、変換、設定のマージ、翻訳 |
-| smabo-mcu | pytest（PCのPython） | 144 | 設定、ボード、台車の運動学、モーターとデッドマン、ドライバー、エンコーダー、BluetoothでのWi-Fiの設定、LiDAR、センサー、サーボ、接続 |
+| smabo-mcu | pytest（PCのPython） | 144 | 設定、ボード、台車の運動学、モーターと指令のタイムアウト、ドライバー、エンコーダー、BluetoothでのWi-Fiの設定、LiDAR、センサー、サーボ、接続 |
 | smabo-sim | pytest | 133 | マイコンとスマホのまね（実機のマイコンとの一致を含む）、REST API、ワールド、MuJoCo |
 | smabo-ros | colcon test（pytest） | 124 | ブリッジの振り分け、時刻の換算、オドメトリー、ロボットの構成 |
 | smabo-rosの画面 | Vitest | 33 | ROSの型の変換、TF、ロボットのモデル |

@@ -42,7 +42,7 @@ smabo-rosは、サーバーにつなぐ外部のプログラムの1つの例で�
 | 待受 | smabo-appのサーバーが `:9090` の **`/` 1か所**で待ち受ける。同じポートのHTTPでsmabo-webの画面と `/devices/…`、音声認識の設定（`/speech/config`）、ツールに許可すること（`/tools/config`）、LLMの設定と会話（`/llm/…`）、MCPサーバー（`/mcp`）も配る。mDNSで `smabo-app.local` として見つかる |
 | 接続手順 | 接続 → 送るトピックを `advertise`、読むトピックを `subscribe` → `/hello` を1回送る → `publish`（[つなぐときの流れ](/ja/architecture/design/connect/#つなぐときの流れ)） |
 | 設定系 | マイコン（`:80`）とスマホ（`:8081`）がそれぞれREST APIを持つ。smabo-webはサーバーの `/devices/smabo-mcu/…`・`/devices/smabo-app/…` へ送り、サーバーが機器へ**中継**する |
-| 認証 | なし（信頼済みLAN内利用前提）。同じWi-Fiにいる機器なら、どれでもつながる |
+| 認証 | なし（信頼できる人だけが使うWi-Fiの中で使う前提）。同じWi-Fiにいる機器なら、どれでもつながる |
 | 接続元の確認 | ブラウザーのページは、LANの中で開いたもの（`Origin` がLANのアドレスか名前）だけを受け付ける。ほかのサイトのページや、`Host` がLANの名前でない接続（DNSリバインディング）は403。WebSocket・REST・MCPのすべてと、マイコン・スマホ・smabo-rosのREST・rosbridgeに共通（[セキュリティー](/ja/architecture/design/security/#前提と表の見方)） |
 
 : 通信の決まり {#tbl-n79}

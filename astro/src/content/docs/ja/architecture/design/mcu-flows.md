@@ -142,7 +142,7 @@ sequenceDiagram
         WheelPublisher-&gt;&gt;WheelPublisher: count → 距離 → 速度 (m/s)、実dtを計測
         WheelPublisher-&gt;&gt;WheelDrive: update_speed(v_l, v_r, dt)
         WheelDrive-&gt;&gt;WheelDrive: 車輪ごとにPI制御でdutyを決める
-        WheelPublisher-&gt;&gt;WheelPublisher: 体の速度を積分 → x・y・θ（odom.py）
+        WheelPublisher-&gt;&gt;WheelPublisher: 台車の速度を積分 → x・y・θ（odom.py）
         WheelPublisher-&gt;&gt;Robot: publish("/odom", {...})・publish("/joint_states", {name, position, velocity})
         Robot-&gt;&gt;Server: {"op":"publish","topic":"/odom","msg":{...}} と /joint_states
         Server-&gt;&gt;Server: どちらもそのまま配信
@@ -291,7 +291,7 @@ sequenceDiagram
 
 > グループ内のサーボは**同じ瞬間**に動き出しますが、目標角度はそれぞれ独立に決まります。
 > グループ間のタイマーは完全に独立しており、自然にずれていきます。
-> 動きは、ふだんは中立角へ引き戻しながらの小さなゆらぎ（ドリフト）で、ときどき大きく素早い注視（サッカード）が入ります。
+> 動きは、ふだんは中立位置へ引き戻しながらの小さなゆらぎ（ドリフト）で、ときどき大きく素早い注視（サッカード）が入ります。
 
 ### /joint_states送信ループ
 

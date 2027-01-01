@@ -26,7 +26,7 @@ description: "各リポジトリーのコードの分け方と、使っている
 |---|---|---|
 | 出版・購読（Pub/Sub） | コンポーネントはサーバーとだけつながり、トピックを送る・受け取る。相手の場所を知らない | 例：ROS 2の[トピック](https://docs.ros.org/en/jazzy/Concepts/Basic/About-Topics.html)と同じ形 |
 | 1つの定義からの生成 | トピックと型は smabo-protocol に書き、各リポジトリーの写しは `gen.py` が作る | 例：[rosidl](https://docs.ros.org/en/jazzy/Concepts/Advanced/About-Internal-Interfaces.html)・[Protocol Buffers](https://protobuf.dev/overview/)と同じ |
-| 共通のテストの値 | オドメトリの計算は、smabo-protocol の `odometry_cases.json` を各言語のテストが読む | 独自 |
+| 共通のテストの値 | オドメトリーの計算は、smabo-protocol の `odometry_cases.json` を各言語のテストが読む | 独自 |
 | 差し替え口 | 替わりうるものは、決まった口（抽象クラス・ファイル名）の後ろに置く（Strategy） | 独自 |
 | 計算と通信を分ける | 計算は値を返すだけにして、送る・受け取るのは外側に置く。時刻は外から渡す | 独自 |
 
